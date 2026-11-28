@@ -4,8 +4,6 @@ The learner pastes a word or phrase, optionally with its source sentence, or pas
 
 The [preparation decision](../decision-external-preparation-agent.md#preparation-by-provider) fixes the models. Paid subscriptions keep `claude-opus-5-5` and `gpt-6.1-sol` at medium effort: prepare, then at most two review→revise rounds. Gemini free recognizes the input in one `gemini-3.8-flash-low` call, and the program builds basic practice. Token savings come from how Coach calls the strong models. Never move writing or checking to weaker models; branch `coach-plan-trial` shows that this loses card quality.
 
-Paid prompts now go to Claude and Codex directly as the command argument. On the 12 English inputs this used 62% (652,522 of 1,050,279) of the file-delivery tokens on Claude and 43% (603,986 of 1,399,884) on Codex, so the 70% target is met and no further token-saving step is planned. The fresh blind review of those outputs against the file-delivery baseline (`.phrase-gym-coach/direct-prompt-20261128/blind`) is still open. If it finds fewer full cards, lower cue quality or a material error, investigate the delivery change before step 1.
-
 ## 1. Choose the Coach provider in Settings
 
 This is not implemented anywhere yet, including the trial branch. Follow the [routing decision](../architecture.md#coach-provider-selection).
@@ -19,7 +17,7 @@ Add **Coach provider** to Settings with these choices: **Autodetect** (the defau
 
 Keep model and effort explicit on every call, and keep news-recap’s free Flash discovery and pacing.
 
-Use the learner's global CLI environment and remove the Coach-only tool and permission restrictions: Claude's `--tools`, `--allowed-tools`, `--disallowed-tools` and `--permission-mode manual`, and Codex's `phrase-gym-coach` permission profile. Run each call from an attempt directory outside the repository, as news-recap does, so no project instructions load. Then rerun the direct-delivery token measurement on the same inputs and compare it with the 2026-11-28 direct sums (652,522 tokens on Claude, 603,986 on Codex). If tokens rise, report the rise to the user with options and a recommendation. Do not keep restrictions on your own.
+Use the learner's global CLI environment and remove the Coach-only tool and permission restrictions: Claude's `--tools`, `--allowed-tools`, `--disallowed-tools` and `--permission-mode manual`, and Codex's `phrase-gym-coach` permission profile. Run each call from an attempt directory outside the repository, as news-recap does, so no project instructions load. Then rerun the direct-delivery token measurement on the same inputs and compare it with the 2026-11-28 direct sums (652,522 tokens on Claude, 603,986 on Codex); reuse these sums only if no prompt, rule, schema or adapter change has landed since; otherwise rerun current direct delivery on the same inputs first and use that as the baseline. If tokens rise, report the rise to the user with options and a recommendation. Do not keep restrictions on your own.
 
 **Acceptance check.** Fake adapters demonstrate the following:
 

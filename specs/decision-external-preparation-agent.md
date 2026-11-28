@@ -82,7 +82,7 @@ Card quality on the paid routes comes from strong models. Weaker, cheaper models
 | Gemini free | One recognition call with `gemini-3.8-flash-low` under the Antigravity routing policy. The program builds [basic wording practice](decision-targeted-drilling.md#basic-wording-practice) from the confirmed text. |
 | Gemini subscription | Preparation design remains open until measured on that subscription. |
 
-The paid routes keep this flow until a token-saving change passes measurement on the same held-out inputs with fresh blind semantic review: no fewer complete cards, no lower cue quality and no materially wrong result. A change that lowers card quality is rejected whatever it saves. Most of each paid call is CLI overhead and extra rounds spent fetching the task, not Coach content, which is where savings are sought first.
+The paid routes keep this flow until a token-saving change passes measurement on the same held-out inputs with fresh blind semantic review: no fewer complete cards, no lower cue quality and no materially wrong result. A change that lowers card quality is rejected whatever it saves. Most of each paid call is CLI overhead, not Coach content, which is where savings are sought first.
 
 On subscription routes the review checks the original submission, its learning language, target, correction, source sentence and every addition against the shared content rules, and the revision corrects what it finds. A card that still fails the mechanical checks after the last revision is not published. An unavailable or interrupted review or revision is a service failure, and its incomplete draft is discarded. Every published exercise requires validation, matching audio and atomic publication.
 
