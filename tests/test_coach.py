@@ -280,10 +280,8 @@ def test_claude_reads_only_the_attempt_with_home_and_env_files_denied(tmp_path: 
     assert {"--strict-mcp-config", "--no-session-persistence"} <= set(arguments)
     unwanted = {"--bare", "--dangerously-skip-permissions", "dontAsk", "auto"}
     assert not unwanted & set(arguments)
-    assert arguments[-2:] == [
-        "--",
-        f"Read your task from {attempt}/review-prompt.md and execute it.",
-    ]
+    # The runner appends the prompt after the end of options.
+    assert arguments[-1] == "--"
 
 
 def test_claude_attempts_live_outside_the_checkout_so_no_repository_instructions_load() -> None:
@@ -328,8 +326,7 @@ def test_codex_runs_with_reads_limited_to_the_attempt_and_env_files_denied(
         f'"{workspace}/.env"="none", "{workspace}/**/.env"="none"}}'
     )
     assert "danger" not in " ".join(arguments)
-    assert arguments[-1] == f"Read your task from {attempt}/review-prompt.md and execute it."
-    assert arguments[arguments.index("--cd") + 1] == str(workspace)
+    assert arguments[-2:] == ["--cd", str(workspace)]
 
 
 def test_workspace_is_the_override_then_the_source_checkout_then_a_private_cache(

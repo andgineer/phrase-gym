@@ -10,6 +10,7 @@ from pathlib import Path
 from phrase_gym.coach.agents.antigravity import inject_agy_log_file
 from phrase_gym.coach.agents.command_template import build_run_args
 from phrase_gym.coach.agents.config import INHERITED_ENVIRONMENT
+from phrase_gym.coach.agents.prompt_delivery import with_prompt
 from phrase_gym.coach.agents.subprocess import SubprocessError, SubprocessResult, run_subprocess
 
 MAX_OUTPUT_BYTES = 8 * 1024 * 1024
@@ -182,6 +183,7 @@ def _run_agent_cli(  # noqa: PLR0913
     log_label: str = "",
     error_line: re.Pattern[str] | None = None,
     stop_event: threading.Event | None = None,
+    prompt: str | None = None,
 ) -> SubprocessResult:
     run_args, command_head = build_run_args(
         command_template,
@@ -196,12 +198,14 @@ def _run_agent_cli(  # noqa: PLR0913
         run_args = _inject_skip_git_flag(run_args)
     elif command_name == "agy":
         run_args = inject_agy_log_file(run_args, stderr_path)
+    delivery = "file"
+    if prompt is not None:
+        run_args, delivery = with_prompt(run_args, command_head, prompt, prompt_file)
 
     cmd_line = run_args if isinstance(run_args, str) else shlex.join(run_args)
-    stdout_path.with_name(stdout_path.name.replace("stdout.log", "command.txt")).write_text(
-        cmd_line,
-        "utf-8",
-    )
+    trail = stdout_path.name.removesuffix("stdout.log")
+    stdout_path.with_name(f"{trail}command.txt").write_text(cmd_line, "utf-8")
+    stdout_path.with_name(f"{trail}delivery.txt").write_text(delivery, "utf-8")
 
     env = _child_env()
     for _key in api_key_vars or []:

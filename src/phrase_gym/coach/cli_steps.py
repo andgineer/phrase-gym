@@ -35,6 +35,7 @@ async def run_step(  # noqa: PLR0913
     agent: str,
     command_template: str,
     values: dict[str, str | Path],
+    prompt: str,
     *,
     attempt: Path,
     step: str,
@@ -59,6 +60,7 @@ async def run_step(  # noqa: PLR0913
             log_label=f"{agent} {step}",
             error_line=error_line,
             stop_event=stop_event,
+            prompt=prompt,
         )
     except asyncio.CancelledError:
         # The worker thread outlives the cancelled await; the event makes it stop the child.

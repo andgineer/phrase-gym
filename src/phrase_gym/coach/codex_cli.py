@@ -93,6 +93,7 @@ class CodexCli:
             "Codex",
             self.command_template,
             self.template_values(attempt, step),
+            prompt,
             attempt=attempt,
             step=step,
             cwd=self.workspace,

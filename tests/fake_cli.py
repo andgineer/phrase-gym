@@ -229,15 +229,27 @@ def respond(vendor: str, arguments: list[str], answer_value: object | None, step
     print(json.dumps(envelope))
 
 
+def task(vendor: str, arguments: list[str]) -> tuple[str, str]:
+    bootstrap = re.fullmatch(r"Read your task from (.+) and execute it\.", arguments[-1])
+    if bootstrap:
+        prompt_path = Path(bootstrap[1])
+        return prompt_path.read_text(), prompt_path.name.removesuffix("-prompt.md")
+    assert vendor != "gemini", "Gemini free keeps the prompt file"
+    if vendor == "codex":
+        answer_path = Path(arguments[arguments.index("--output-last-message") + 1])
+        prompt_path = answer_path.with_name(answer_path.name.replace("-answer.json", "-prompt.md"))
+    else:
+        # Claude runs inside the attempt, where the step's prompt was written just before launch.
+        prompt_path = max(Path.cwd().glob("*-prompt.md"), key=lambda path: path.stat().st_mtime_ns)
+    assert prompt_path.read_text() == arguments[-1]
+    return arguments[-1], prompt_path.name.removesuffix("-prompt.md")
+
+
 def main() -> None:
     # runpy replaces argv[0], so the wrapper passes the vendor it imitates as a global.
     vendor = globals().get("VENDOR", "codex")
     arguments = sys.argv[1:]
-    bootstrap = re.fullmatch(r"Read your task from (.+) and execute it\.", arguments[-1])
-    assert bootstrap, arguments[-1]
-    prompt_path = Path(bootstrap[1])
-    step = prompt_path.name.removesuffix("-prompt.md")
-    prompt = prompt_path.read_text()
+    prompt, step = task(vendor, arguments)
     if prompt == "ECHO-ENVIRONMENT":
         respond(vendor, arguments, {"environment": sorted(os.environ)}, step)
         return

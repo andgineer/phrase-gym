@@ -56,6 +56,7 @@ class ClaudeCli:
             "Claude",
             self.command_template,
             template_values(attempt, schema),
+            prompt,
             attempt=attempt,
             step=step,
             cwd=attempt,

@@ -11,19 +11,18 @@ CODEX_MODEL = "--model gpt-6.1-sol -c model_reasoning_effort=medium"
 GEMINI_MODEL = "--model gemini-3.8-flash-low"
 AGENT_LAUNCH_DELAY = {"gemini": 10.0}
 
+# The runner appends the prompt after these paid-route templates, or a prompt-file task if too long.
 _DEFAULT_CODEX_CMD = (
     "codex exec {model} --ephemeral --color never "
     "-c {default_permissions} -c {permission_profile} -c project_doc_max_bytes=0 "
-    "--output-schema {schema_file} --output-last-message {answer_file} --cd {workspace} "
-    '"Read your task from {prompt_file} and execute it."'
+    "--output-schema {schema_file} --output-last-message {answer_file} --cd {workspace}"
 )
 _DEFAULT_CLAUDE_CMD = (
     "claude -p {model} --output-format json --json-schema {schema} --no-session-persistence "
     "--tools Read --allowed-tools {read_scope} "
     '--disallowed-tools "Read(~/**)" "Read(//**/.env)" "Read(//**/.env.*)" '
     "--permission-mode manual --permission-prompts none --strict-mcp-config "
-    "--setting-sources user "
-    '-- "Read your task from {prompt_file} and execute it."'
+    "--setting-sources user --"
 )
 # news-recap's Antigravity template; the runner adds --log-file. -p must come last.
 _DEFAULT_GEMINI_CMD = (
