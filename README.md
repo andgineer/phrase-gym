@@ -5,19 +5,20 @@
 | Name                                                |    Stmts |     Miss |   Cover |   Missing |
 |---------------------------------------------------- | -------: | -------: | ------: | --------: |
 | src/phrase\_gym/\_\_about\_\_.py                    |        1 |        0 |    100% |           |
-| src/phrase\_gym/coach/agents/ai\_agent.py           |      118 |        8 |     93% |21-22, 58, 134-135, 144, 229-230 |
+| src/phrase\_gym/coach/agents/ai\_agent.py           |      124 |        8 |     94% |22-23, 59, 135-136, 145, 233-234 |
 | src/phrase\_gym/coach/agents/antigravity.py         |       89 |        8 |     91% |38, 85, 115-116, 140-143 |
 | src/phrase\_gym/coach/agents/antigravity\_errors.py |       68 |       10 |     85% |14-15, 39, 56, 128-129, 132-134, 139 |
 | src/phrase\_gym/coach/agents/command\_template.py   |       72 |       14 |     81% |18, 29, 41-42, 49, 66-67, 86, 88, 92, 95, 106-107, 109 |
 | src/phrase\_gym/coach/agents/config.py              |        9 |        0 |    100% |           |
+| src/phrase\_gym/coach/agents/prompt\_delivery.py    |       25 |        0 |    100% |           |
 | src/phrase\_gym/coach/agents/subprocess.py          |       94 |       22 |     77% |119-134, 137-146, 149-151, 157-158, 174, 179-180, 194-195, 198-203 |
 | src/phrase\_gym/coach/basic\_card.py                |       68 |        1 |     99% |       114 |
 | src/phrase\_gym/coach/bounded\_process.py           |       46 |        3 |     93% | 28, 79-80 |
 | src/phrase\_gym/coach/card\_checks.py               |       66 |        1 |     98% |        99 |
 | src/phrase\_gym/coach/check\_words.py               |        3 |        0 |    100% |           |
-| src/phrase\_gym/coach/claude\_cli.py                |       33 |        2 |     94% |     68-69 |
-| src/phrase\_gym/coach/cli\_steps.py                 |       52 |        5 |     90% |70, 79-80, 86, 92 |
-| src/phrase\_gym/coach/codex\_cli.py                 |       47 |        1 |     98% |       105 |
+| src/phrase\_gym/coach/claude\_cli.py                |       33 |        2 |     94% |     69-70 |
+| src/phrase\_gym/coach/cli\_steps.py                 |       52 |        5 |     90% |72, 81-82, 88, 94 |
+| src/phrase\_gym/coach/codex\_cli.py                 |       47 |        1 |     98% |       106 |
 | src/phrase\_gym/coach/companion\_checks.py          |       53 |        0 |    100% |           |
 | src/phrase\_gym/coach/gemini\_cli.py                |       52 |        0 |    100% |           |
 | src/phrase\_gym/coach/hint\_checks.py               |      108 |        1 |     99% |        36 |
@@ -80,7 +81,7 @@
 | src/phrase\_gym/server/storage.py                   |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                    |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py             |       53 |        0 |    100% |           |
-| **TOTAL**                                           | **3469** |  **170** | **95%** |           |
+| **TOTAL**                                           | **3500** |  **170** | **95%** |           |
 
 
 ## Setup coverage badge
