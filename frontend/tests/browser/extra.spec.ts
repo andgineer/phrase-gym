@@ -117,6 +117,8 @@ test('Practice from details rates one phrase and returns to its details', async 
   await openDetails(page, texts[1])
   await details(page).getByRole('button', { name: 'Practice' }).click()
   await card(page).getByRole('button', { name: 'Reveal' }).click()
+  // An unrevealed card's delete dialog hides the answer, so wait until the reveal has landed.
+  await expect(card(page).getByRole('heading', { name: texts[1] })).toBeVisible()
   await page.getByRole('button', { name: 'More actions' }).click()
   await page.getByRole('button', { name: 'Delete phrase…' }).click()
   await page

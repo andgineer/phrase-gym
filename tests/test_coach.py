@@ -8,7 +8,7 @@ from pathlib import Path, PureWindowsPath
 import pytest
 from fastapi.testclient import TestClient
 
-from phrase_gym.coach import cli_steps, paths, voice_file
+from phrase_gym.coach import paths, voice_file
 from phrase_gym.coach.agents.ai_agent import _inject_skip_git_flag
 from phrase_gym.coach.agents.command_template import build_run_args
 from phrase_gym.coach.agents.config import _DEFAULT_AGENT_API_KEY_VARS, CLAUDE_MODEL, CODEX_MODEL
@@ -303,21 +303,16 @@ def test_a_windows_folder_is_written_in_claudes_rule_form() -> None:
     assert rule_path(Path("/tmp/tmp1")) == "/tmp/tmp1"
 
 
-def test_attempts_stay_in_the_ignored_coach_folder_of_the_workspace(
+def test_attempts_live_in_the_per_user_coach_folder_with_the_voices_unless_overridden(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    checkout = Path(__file__).resolve().parents[1]
     monkeypatch.delenv("PHRASE_GYM_COACH_WORKSPACE", raising=False)
-    assert attempts_root() == checkout / ".phrase-gym-coach" / "attempts"
+    assert attempts_root() == paths.coach_cache_dir() / "attempts"
+    assert voice_file.voice_cache_dir().parent == paths.coach_cache_dir()
+    assert not attempts_root().is_relative_to(Path(__file__).resolve().parents[1])
     assert CodexCli().attempts == ClaudeCli().attempts == GeminiCli().attempts == attempts_root()
     monkeypatch.setenv("PHRASE_GYM_COACH_WORKSPACE", str(tmp_path / "chosen"))
-    assert cli_steps.coach_workspace() == tmp_path / "chosen"
-    monkeypatch.delenv("PHRASE_GYM_COACH_WORKSPACE")
-    installed = tmp_path / "lib" / "site-packages" / "phrase_gym" / "coach" / "cli_steps.py"
-    installed.parent.mkdir(parents=True)
-    monkeypatch.setattr(cli_steps, "__file__", str(installed))
-    assert cli_steps.coach_workspace() == paths.coach_cache_dir()
-    assert voice_file.voice_cache_dir().parent == paths.coach_cache_dir()
+    assert attempts_root() == tmp_path / "chosen" / "attempts"
 
 
 def test_codex_skips_project_instructions_and_unused_tool_features_on_its_pinned_model(

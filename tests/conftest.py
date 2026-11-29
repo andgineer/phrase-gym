@@ -8,6 +8,12 @@ from phrase_gym.server.app import create_app
 from tests.phrase_packages import Package, make_package
 
 
+@pytest.fixture(autouse=True)
+def private_coach_workspace(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """A test never writes Coach attempts into the learner's real per-user folder."""
+    monkeypatch.setenv("PHRASE_GYM_COACH_WORKSPACE", str(tmp_path / "coach-workspace"))
+
+
 @pytest.fixture
 def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClient]:
     monkeypatch.setenv("PHRASE_GYM_DATA_DIR", str(tmp_path))

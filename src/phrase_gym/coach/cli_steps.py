@@ -26,14 +26,11 @@ class AnswerError(CliError):
 def coach_workspace() -> Path:
     if configured := os.environ.get("PHRASE_GYM_COACH_WORKSPACE"):
         return Path(configured)
-    checkout = Path(__file__).resolve().parents[3]
-    if (checkout / "pyproject.toml").is_file() and (checkout / "src" / "phrase_gym").is_dir():
-        return checkout
     return coach_cache_dir()
 
 
 def attempts_root() -> Path:
-    return coach_workspace() / ".phrase-gym-coach" / "attempts"
+    return coach_workspace() / "attempts"
 
 
 def write_step_files(attempt: Path, step: str, prompt: str, schema: dict[str, Any]) -> Path:
