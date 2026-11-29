@@ -220,7 +220,6 @@ def test_the_runner_redirects_agys_log_into_the_stderr_file(tmp_path: Path) -> N
         prompt_file=tmp_path / "p.md",
         stdout_path=tmp_path / "out.log",
         stderr_path=tmp_path / "err.log",
-        cwd=tmp_path,
         timeout_seconds=10,
         command_template=f"{script} {{model}} -p x",
         values={"model": "--model m"},

@@ -17,12 +17,20 @@ GEMINI_MODEL = f"--model {ROUTE_MODELS['gemini-free'][0]}"
 AGENT_LAUNCH_DELAY = {"gemini": 10.0}
 
 # The runner appends the prompt after these paid-route templates, or a prompt-file task if too long.
+# Cards need no tools beyond reading that file, so the CLIs skip the tool, plugin and server
+# descriptions they would otherwise send with every call; Codex ignores unknown feature names.
 _DEFAULT_CODEX_CMD = (
-    "codex exec {model} --ephemeral --color never "
+    "codex exec {model} --ephemeral --color never -c project_doc_max_bytes=0 "
+    "-c features.plugins=false -c features.apps=false -c features.image_generation=false "
+    "-c features.goals=false -c features.tool_suggest=false "
     "--output-schema {schema_file} --output-last-message {answer_file}"
 )
 _DEFAULT_CLAUDE_CMD = (
-    "claude -p {model} --output-format json --json-schema {schema} --no-session-persistence --"
+    "claude -p {model} --output-format json --json-schema {schema} --no-session-persistence "
+    '--tools Read --allowed-tools "Read(/{workdir}/**)" '
+    '--disallowed-tools "Read(~/**)" "Read(//**/.env)" "Read(//**/.env.*)" '
+    "--permission-mode manual --permission-prompts none --strict-mcp-config "
+    "--setting-sources user --"
 )
 # news-recap's Antigravity template; the runner adds --log-file. -p must come last.
 _DEFAULT_GEMINI_CMD = (

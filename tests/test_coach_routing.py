@@ -38,7 +38,7 @@ class Coach:
         for vendor in VENDORS:
             (tmp_path / vendor).mkdir()
             self.bins[vendor] = fake_cli.executable(
-                tmp_path / vendor, vendor, **options.get(vendor, {})
+                tmp_path / vendor, vendor, attempts_under=tmp_path, **options.get(vendor, {})
             )
         self.preparer = routed_preparer(
             CodexCli(str(self.bins["codex"]), timeout=10, attempts=self.attempts),

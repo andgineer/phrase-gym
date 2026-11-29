@@ -66,8 +66,12 @@ def test_prompt_over_the_argument_limit_is_read_from_its_file(tmp_path: Path) ->
     answer = asyncio.run(codex.ask(attempt, "prepare", prompt, {}))
     assert answer["target"] == "reluctant"
     assert (attempt / "prepare-delivery.txt").read_text() == "file: prompt over 100 KiB"
-    command = (attempt / "prepare-command.txt").read_text()
-    assert command.endswith(f"'Read your task from {attempt}/prepare-prompt.md and execute it.'")
+    # The task file sits in the CLI's own temporary folder, never in the attempt or checkout.
+    task = (attempt / "prepare-command.txt").read_text().rsplit("Read your task from ", 1)[1]
+    task_file = Path(task.removesuffix(" and execute it.'"))
+    assert task_file.name == "task_prompt.txt"
+    assert not task_file.is_relative_to(tmp_path)
+    assert not task_file.exists()
 
 
 def test_posix_limit_counts_utf8_bytes(tmp_path: Path) -> None:
@@ -124,6 +128,7 @@ def windows_claude(tmp_path: Path, name: str) -> tuple[str, str]:
         ClaudeCli(executable.as_posix()).command_template,
         os_name="nt",
         prompt_file=attempt / "prepare-prompt.md",
+        workdir=(tmp_path / "work").as_posix(),
         **template_values({"type": "object"}),
     )
     assert isinstance(command, str)

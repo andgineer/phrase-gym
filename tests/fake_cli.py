@@ -10,13 +10,27 @@ from pathlib import Path
 SOURCE_SEPARATOR = " — "
 
 
-def executable(
-    directory: Path, vendor: str = "codex", *, status: str = "subscription", failure: str = ""
+def executable(  # noqa: PLR0913
+    directory: Path,
+    vendor: str = "codex",
+    *,
+    status: str = "subscription",
+    failure: str = "",
+    attempts_under: Path | None = None,
 ) -> Path:
-    """A fake CLI; *failure* such as "usage-limit" or "usage-limit@review" fails every match."""
+    """A fake CLI; *failure* such as "usage-limit" or "usage-limit@review" fails every match.
+
+    The fake names each step from Coach's attempt files under *attempts_under* (*directory*).
+    """
     # The runner recognizes Antigravity by its command name.
     wrapper = directory / ("agy" if vendor == "gemini" else f"fake-{vendor}")
-    settings = {"VENDOR": vendor, "STATUS": status, "FAILURE": failure, "LOG": f"{wrapper}.log"}
+    settings = {
+        "VENDOR": vendor,
+        "STATUS": status,
+        "FAILURE": failure,
+        "LOG": f"{wrapper}.log",
+        "ATTEMPTS": str((attempts_under or directory).resolve()),
+    }
     wrapper.write_text(
         f"#!{sys.executable}\nimport runpy\nrunpy.run_path({str(Path(__file__))!r}, "
         f"init_globals={settings!r}, run_name='__main__')\n"
@@ -276,17 +290,25 @@ def respond(vendor: str, arguments: list[str], answer_value: object | None, step
 def task(vendor: str, arguments: list[str]) -> tuple[str, str]:
     bootstrap = re.fullmatch(r"Read your task from (.+) and execute it\.", arguments[-1])
     if bootstrap:
+        # The runner writes the file-delivered task into the empty folder the CLI runs in.
         prompt_path = Path(bootstrap[1])
-        return prompt_path.read_text(), prompt_path.name.removesuffix("-prompt.md")
-    assert vendor != "gemini", "Gemini free keeps the prompt file"
+        assert prompt_path.parent.parent == Path.cwd(), (prompt_path, Path.cwd())
+        prompt = prompt_path.read_text()
+    else:
+        assert vendor != "gemini", "Gemini free keeps the prompt file"
+        prompt = arguments[-1]
     if vendor == "codex":
         answer_path = Path(arguments[arguments.index("--output-last-message") + 1])
-        prompt_path = answer_path.with_name(answer_path.name.replace("-answer.json", "-prompt.md"))
+        step_prompt = answer_path.with_name(answer_path.name.replace("-answer.json", "-prompt.md"))
     else:
-        # Claude runs inside the attempt, where the step's prompt was written just before launch.
-        prompt_path = max(Path.cwd().glob("*-prompt.md"), key=lambda path: path.stat().st_mtime_ns)
-    assert prompt_path.read_text() == arguments[-1]
-    return arguments[-1], prompt_path.name.removesuffix("-prompt.md")
+        # Coach keeps each step's prompt in its attempt folder, written just before launch.
+        written = Path(globals()["ATTEMPTS"]).glob("**/*-prompt.md")
+        step_prompt = max(
+            (path for path in written if path.read_text() == prompt),
+            key=lambda path: path.stat().st_mtime_ns,
+        )
+    assert step_prompt.read_text() == prompt
+    return prompt, step_prompt.name.removesuffix("-prompt.md")
 
 
 def main() -> None:

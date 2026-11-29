@@ -1,11 +1,13 @@
 import asyncio
 import json
+import os
 import re
-import tempfile
 import threading
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
+
+from platformdirs import user_cache_path
 
 from phrase_gym.coach.agents.ai_agent import _run_agent_cli, agent_failure
 from phrase_gym.coach.agents.subprocess import SubprocessError, SubprocessResult
@@ -22,8 +24,17 @@ class AnswerError(CliError):
     """The CLI ran but its answer was unusable; the route itself is still available."""
 
 
+def coach_workspace() -> Path:
+    if configured := os.environ.get("PHRASE_GYM_COACH_WORKSPACE"):
+        return Path(configured)
+    checkout = Path(__file__).resolve().parents[3]
+    if (checkout / "pyproject.toml").is_file() and (checkout / "src" / "phrase_gym").is_dir():
+        return checkout
+    return user_cache_path("phrase-gym-coach")
+
+
 def attempts_root() -> Path:
-    return Path(tempfile.gettempdir()).resolve() / "phrase-gym-coach"
+    return coach_workspace() / ".phrase-gym-coach" / "attempts"
 
 
 def write_step_files(attempt: Path, step: str, prompt: str, schema: dict[str, Any]) -> Path:
@@ -43,7 +54,6 @@ async def run_step(  # noqa: PLR0913
     *,
     attempt: Path,
     step: str,
-    cwd: Path,
     timeout: float,
     api_key_vars: list[str],
     error_line: re.Pattern[str],
@@ -56,7 +66,6 @@ async def run_step(  # noqa: PLR0913
             prompt_file=attempt / f"{step}-prompt.md",
             stdout_path=attempt / f"{step}-stdout.log",
             stderr_path=attempt / f"{step}-stderr.log",
-            cwd=cwd,
             timeout_seconds=int(timeout) or 1,
             command_template=command_template,
             values=values,

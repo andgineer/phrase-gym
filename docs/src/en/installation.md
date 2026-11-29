@@ -91,9 +91,13 @@ free tier.
 
 Both subscriptions use the same card rules in separate preparation and review calls: Codex runs
 GPT-6.1 Sol and Claude runs Claude Opus 5.5, both at medium effort, whatever model you use
-elsewhere. Each call runs in a private preparation folder outside the source checkout with your
-normal CLI login, settings, instructions, tools and servers. Coach adds no restrictions of its
-own, so the model may use whatever your CLI settings allow.
+elsewhere. Each call uses your normal subscription login and runs in its own empty temporary
+folder. Cards need no tools, so Coach keeps each call small: Claude may only read the call's own
+task file and loads no MCP servers or project settings, and Codex skips project instructions,
+plugins, apps and other tools the card does not need. Coach keeps each attempt's prompts, answers
+and logs in a `.phrase-gym-coach/attempts` folder: in the source checkout when you run Coach from
+it, otherwise in your user cache folder, or under the folder named by
+`PHRASE_GYM_COACH_WORKSPACE`. A successful attempt's folder is removed.
 
 On Gemini free, Coach runs Gemini 3.8 Flash at low effort and only checks your text: it confirms
 the word or phrase and fixes an obvious typo. You then get a basic card that asks you to fill the
@@ -105,7 +109,7 @@ explanation or extra examples, and a German noun stays as you typed it, without 
 article. The card's instruction and Coach's reasons use your native language from Settings; a
 corrected typo appears only in the **Coach** page, never on the card. Coach runs `agy` the way
 news-recap does: one launch at a time, at least ten seconds apart, with its permission prompts
-skipped, so the model's tools are not limited to the preparation folder. If Antigravity renames the model, Coach switches to the
+skipped, so the model's tools are not limited to its temporary folder. If Antigravity renames the model, Coach switches to the
 cheapest listed Flash model for the rest of its run. Free-tier usage is subject to a quota.
 
 The planned `phrase-gym-coach install` and `phrase-gym-coach uninstall` background-service

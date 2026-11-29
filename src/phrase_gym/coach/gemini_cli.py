@@ -78,7 +78,6 @@ class GeminiCli:
                     prompt_file=attempt / f"{step}-prompt.md",
                     stdout_path=attempt / f"{step}-stdout.log",
                     stderr_path=attempt / f"{step}-stderr.log",
-                    cwd=attempt,
                     timeout_seconds=int(self.timeout) or 1,
                     command_template=self.command_template,
                     values={"model": model},

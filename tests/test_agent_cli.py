@@ -28,11 +28,14 @@ def _fake_result(tmp_path: Path, **changes: object) -> SubprocessResult:
     return SubprocessResult(**{**fields, **changes})  # type: ignore[arg-type]
 
 
-def _run_and_capture_env(tmp_path: Path, **kwargs) -> dict[str, str]:
-    captured: dict[str, str] = {}
+def _run_and_capture(tmp_path: Path, **kwargs) -> dict:
+    captured: dict = {}
+    (tmp_path / "step-prompt.md").write_text("the task")
 
     def fake_run_subprocess(**kw):
-        captured.update(kw["env"])
+        captured.update(kw)
+        task = kw["cwd"] / "input" / "task_prompt.txt"
+        captured["task"] = task.read_text()
         return _fake_result(tmp_path)
 
     with patch("phrase_gym.coach.agents.ai_agent.run_subprocess", side_effect=fake_run_subprocess):
@@ -40,13 +43,16 @@ def _run_and_capture_env(tmp_path: Path, **kwargs) -> dict[str, str]:
             prompt_file=tmp_path / "step-prompt.md",
             stdout_path=tmp_path / "step-stdout.log",
             stderr_path=tmp_path / "step-stderr.log",
-            cwd=tmp_path,
             timeout_seconds=10,
             command_template="echo {model} -- {prompt_file}",
             values={},
             **kwargs,
         )
     return captured
+
+
+def _run_and_capture_env(tmp_path: Path, **kwargs) -> dict[str, str]:
+    return _run_and_capture(tmp_path, **kwargs)["env"]
 
 
 def test_api_keys_removed_by_default(tmp_path, monkeypatch):
@@ -70,9 +76,14 @@ def test_only_allowlisted_variables_reach_the_agent(tmp_path, monkeypatch):
     )
 
 
-def test_command_line_is_kept_beside_the_logs(tmp_path):
-    _run_and_capture_env(tmp_path, api_key_vars=[])
-    assert (tmp_path / "step-command.txt").read_text() == f"echo -- {tmp_path}/step-prompt.md"
+def test_the_cli_runs_in_a_fresh_folder_that_holds_its_task_and_is_removed_after(tmp_path):
+    captured = _run_and_capture(tmp_path, api_key_vars=[])
+    folder = captured["cwd"]
+    assert captured["task"] == "the task"
+    assert not folder.is_relative_to(tmp_path)
+    assert not folder.exists()
+    command = (tmp_path / "step-command.txt").read_text()
+    assert command == f"echo -- {folder}/input/task_prompt.txt"
 
 
 def test_inject_skip_git_list_with_exec() -> None:
@@ -201,9 +212,9 @@ def test_codex_given_as_a_full_path_still_skips_the_git_check(tmp_path):
     with patch("phrase_gym.coach.agents.ai_agent.run_subprocess", side_effect=fake_run_subprocess):
         _run_agent_cli(
             prompt_file=tmp_path / "step-prompt.md",
+            prompt="the task",
             stdout_path=tmp_path / "step-stdout.log",
             stderr_path=tmp_path / "step-stderr.log",
-            cwd=tmp_path,
             timeout_seconds=10,
             command_template='/opt/homebrew/bin/codex exec {model} "{prompt_file}"',
             values={},

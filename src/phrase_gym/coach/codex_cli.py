@@ -57,7 +57,6 @@ class CodexCli:
             prompt,
             attempt=attempt,
             step=step,
-            cwd=attempt,
             timeout=self.timeout,
             api_key_vars=_DEFAULT_AGENT_API_KEY_VARS["codex"],
             error_line=ERROR_LINE,
