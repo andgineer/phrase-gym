@@ -1,8 +1,23 @@
-_DEFAULT_AGENT_API_KEY_VARS: dict[str, list[str]] = {
-    "claude": ["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"],
-    "codex": ["OPENAI_API_KEY"],
-    "gemini": ["ANTIGRAVITY_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"],
-}
+# Coach uses only the learner's subscription login: no CLI sees any vendor's API key or billing
+# switch, nor the session variables of a Claude Code that started Coach.
+STRIPPED_VARIABLES = frozenset(
+    {
+        "ANTHROPIC_API_KEY",
+        "ANTHROPIC_AUTH_TOKEN",
+        "OPENAI_API_KEY",
+        "CODEX_API_KEY",
+        "ANTIGRAVITY_API_KEY",
+        "GEMINI_API_KEY",
+        "GOOGLE_API_KEY",
+        "GOOGLE_APPLICATION_CREDENTIALS",
+        "GOOGLE_GENAI_USE_VERTEXAI",
+        "CLAUDECODE",
+        "CLAUDE_PID",
+        "CLAUDE_EFFORT",
+    },
+)
+# Includes the CLAUDE_CODE_USE_BEDROCK, _VERTEX and _FOUNDRY billing switches.
+STRIPPED_PREFIXES = ("CLAUDE_CODE_",)
 
 # Pinned so card quality does not follow the model the learner last chose for everyday work.
 # Antigravity's free tier serves only Gemini Flash; the effort is part of its model name.

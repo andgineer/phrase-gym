@@ -9,7 +9,6 @@ from phrase_gym.coach.agents.ai_agent import _run_agent_cli
 from phrase_gym.coach.agents.antigravity import launch_agy, paced
 from phrase_gym.coach.agents.antigravity_errors import agy_failure
 from phrase_gym.coach.agents.config import (
-    _DEFAULT_AGENT_API_KEY_VARS,
     _DEFAULT_GEMINI_CMD,
     AGENT_LAUNCH_DELAY,
     GEMINI_MODEL,
@@ -81,7 +80,6 @@ class GeminiCli:
                     timeout_seconds=int(self.timeout) or 1,
                     command_template=self.command_template,
                     values={"model": model},
-                    api_key_vars=_DEFAULT_AGENT_API_KEY_VARS["gemini"],
                     log_label=f"Gemini {step}",
                     stop_event=stop_event,
                 )

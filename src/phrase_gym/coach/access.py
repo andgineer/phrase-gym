@@ -13,7 +13,6 @@ from pathlib import Path
 from typing import Self
 
 from phrase_gym.coach.agents.ai_agent import agent_env
-from phrase_gym.coach.agents.config import _DEFAULT_AGENT_API_KEY_VARS
 from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.cli_steps import CliError
 from phrase_gym.coach.codex_cli import CodexCli
@@ -39,16 +38,15 @@ class Access:
 SubscriptionCli = ClaudeCli | CodexCli
 
 
-def status_output(command: list[str], vendor: str) -> str | None:
+def status_output(command: list[str]) -> str | None:
     """The CLI's own login report, or None when the CLI is missing."""
-    env = agent_env(_DEFAULT_AGENT_API_KEY_VARS[vendor])
     try:
         done = subprocess.run(  # noqa: S603
             command,
             capture_output=True,
             text=True,
             timeout=STATUS_TIMEOUT,
-            env=env,
+            env=agent_env(),
             stdin=subprocess.DEVNULL,
             check=False,
         )
@@ -153,7 +151,7 @@ class AccessCheck:
     @classmethod
     def claude(cls, cli: SubscriptionCli) -> Self:
         def status() -> Access | None:
-            output = status_output([cli.executable, "auth", "status", "--json"], "claude")
+            output = status_output([cli.executable, "auth", "status", "--json"])
             return (
                 Access(False, "Claude CLI not found") if output is None else claude_status(output)
             )
@@ -176,7 +174,7 @@ class AccessCheck:
     @classmethod
     def codex(cls, cli: SubscriptionCli) -> Self:
         def status() -> Access | None:
-            output = status_output([cli.executable, "login", "status"], "codex")
+            output = status_output([cli.executable, "login", "status"])
             return Access(False, "Codex CLI not found") if output is None else codex_status(output)
 
         def state() -> tuple[object, ...]:

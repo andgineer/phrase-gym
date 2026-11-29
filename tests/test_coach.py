@@ -11,7 +11,7 @@ from fastapi.testclient import TestClient
 from phrase_gym.coach import paths, voice_file
 from phrase_gym.coach.agents.ai_agent import _inject_skip_git_flag
 from phrase_gym.coach.agents.command_template import build_run_args
-from phrase_gym.coach.agents.config import _DEFAULT_AGENT_API_KEY_VARS, CLAUDE_MODEL, CODEX_MODEL
+from phrase_gym.coach.agents.config import CLAUDE_MODEL, CODEX_MODEL
 from phrase_gym.coach.claude_cli import ClaudeCli, claude_command, rule_path, template_values
 from phrase_gym.coach.cli_steps import CliError, attempts_root
 from phrase_gym.coach.codex_cli import CodexCli
@@ -21,6 +21,7 @@ from phrase_gym.coach.speech import PiperSpeech
 from phrase_gym.coach.worker import CoachApi, process_once
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
+from tests.coach_environment import assert_only_the_login_is_used, set_learner_environment
 
 
 @pytest.mark.parametrize(
@@ -220,19 +221,12 @@ def test_missing_cli_and_timeout_fail_with_concrete_reasons(tmp_path: Path, cli:
     assert (tmp_path / "b" / "prepare-stderr.log").exists()
 
 
-def test_child_keeps_the_learners_environment_without_its_api_keys(
+def test_every_cli_keeps_the_learners_environment_without_keys_billing_or_session(
     tmp_path: Path, cli: Cli, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    keys = _DEFAULT_AGENT_API_KEY_VARS[
-        {ClaudeCli: "claude", CodexCli: "codex"}.get(type(cli), "gemini")
-    ]
-    for name in keys:
-        monkeypatch.setenv(name, "secret")
-    monkeypatch.setenv("SYSTEMROOT", r"C:\Windows")
+    set_learner_environment(monkeypatch)
     answer = asyncio.run(cli.ask(tmp_path / "env", "probe", "ECHO-ENVIRONMENT", {}))
-    seen = set(answer["environment"])
-    assert {"HOME", "PATH", "SYSTEMROOT"} <= seen
-    assert not seen & set(keys)
+    assert_only_the_login_is_used(set(answer["environment"]))
 
 
 CLAUDE_OPTIONS = [

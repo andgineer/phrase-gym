@@ -16,10 +16,10 @@ from phrase_gym.coach.access import (
     codex_status,
     status_output,
 )
-from phrase_gym.coach.agents.config import _DEFAULT_AGENT_API_KEY_VARS
 from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.codex_cli import CodexCli
 from tests import fake_cli
+from tests.coach_environment import assert_only_the_login_is_used, set_learner_environment
 
 SUBSCRIBED = {"loggedIn": True, "authMethod": "claude.ai", "apiProvider": "firstParty"}
 
@@ -193,14 +193,14 @@ def test_a_claude_relogin_clears_a_remembered_failure_but_routine_rewrites_do_no
     assert fake_cli.launches(Path(cli.executable)) == ["status"]
 
 
-def test_login_checks_receive_no_api_keys(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_login_checks_receive_no_keys_billing_or_session(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
     script = tmp_path / "env-names"
-    script.write_text(f"#!{sys.executable}\nimport os\nprint(sorted(os.environ))\n")
+    names = "import json, os\nprint(json.dumps(sorted(os.environ)))\n"
+    script.write_text(f"#!{sys.executable}\n{names}")
     script.chmod(0o755)
-    monkeypatch.setenv("SYSTEMROOT", "C:\\Windows")
-    for vendor in ("codex", "claude"):
-        for name in _DEFAULT_AGENT_API_KEY_VARS[vendor]:
-            monkeypatch.setenv(name, "secret")
-        output = status_output([str(script)], vendor)
-        assert output is not None and "PATH" in output and "SYSTEMROOT" in output
-        assert not [name for name in _DEFAULT_AGENT_API_KEY_VARS[vendor] if f"'{name}'" in output]
+    set_learner_environment(monkeypatch)
+    output = status_output([str(script)])
+    assert output is not None
+    assert_only_the_login_is_used(set(json.loads(output)))

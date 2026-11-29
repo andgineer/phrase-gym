@@ -8,7 +8,6 @@ from pathlib import Path, PurePath
 from typing import Any
 
 from phrase_gym.coach.agents.config import (
-    _DEFAULT_AGENT_API_KEY_VARS,
     _DEFAULT_CLAUDE_CMD,
     CLAUDE_HOME_DENY,
     CLAUDE_MODEL,
@@ -81,7 +80,6 @@ class ClaudeCli:
             attempt=attempt,
             step=step,
             timeout=self.timeout,
-            api_key_vars=_DEFAULT_AGENT_API_KEY_VARS["claude"],
             error_line=ERROR_LINE,
         )
         envelope = json_envelope(result.stdout_path.read_text(errors="replace"))

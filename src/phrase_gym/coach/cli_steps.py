@@ -51,7 +51,6 @@ async def run_step(  # noqa: PLR0913
     attempt: Path,
     step: str,
     timeout: float,
-    api_key_vars: list[str],
     error_line: re.Pattern[str],
     before_check: Callable[[SubprocessResult], None] | None = None,
 ) -> SubprocessResult:
@@ -65,7 +64,6 @@ async def run_step(  # noqa: PLR0913
             timeout_seconds=int(timeout) or 1,
             command_template=command_template,
             values=values,
-            api_key_vars=api_key_vars,
             log_label=f"{agent} {step}",
             error_line=error_line,
             stop_event=stop_event,

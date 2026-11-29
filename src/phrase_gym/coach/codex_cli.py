@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Any
 
 from phrase_gym.coach.agents.config import (
-    _DEFAULT_AGENT_API_KEY_VARS,
     _DEFAULT_CODEX_CMD,
     CODEX_MODEL,
 )
@@ -58,7 +57,6 @@ class CodexCli:
             attempt=attempt,
             step=step,
             timeout=self.timeout,
-            api_key_vars=_DEFAULT_AGENT_API_KEY_VARS["codex"],
             error_line=ERROR_LINE,
         )
         content = answer.read_text(errors="replace") if answer.is_file() else ""

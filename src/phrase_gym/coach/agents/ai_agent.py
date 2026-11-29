@@ -10,6 +10,7 @@ from pathlib import Path
 
 from phrase_gym.coach.agents.antigravity import inject_agy_log_file
 from phrase_gym.coach.agents.command_template import build_run_args
+from phrase_gym.coach.agents.config import STRIPPED_PREFIXES, STRIPPED_VARIABLES
 from phrase_gym.coach.agents.prompt_delivery import with_prompt
 from phrase_gym.coach.agents.subprocess import SubprocessError, SubprocessResult, run_subprocess
 
@@ -165,12 +166,13 @@ def _error_detail(result: SubprocessResult, error_line: re.Pattern[str]) -> str:
     return ""
 
 
-def agent_env(api_key_vars: list[str] | None) -> dict[str, str]:
-    """news-recap's environment: the learner's own, minus API keys so only the login is used."""
-    env = os.environ.copy()
-    for key in api_key_vars or []:
-        env.pop(key, None)
-    return env
+def agent_env() -> dict[str, str]:
+    """news-recap's environment: the learner's own, minus keys, billing switches and sessions."""
+    return {
+        name: value
+        for name, value in os.environ.items()
+        if name not in STRIPPED_VARIABLES and not name.startswith(STRIPPED_PREFIXES)
+    }
 
 
 def _run_agent_cli(  # noqa: PLR0913
@@ -181,13 +183,12 @@ def _run_agent_cli(  # noqa: PLR0913
     timeout_seconds: int,
     command_template: str,
     values: Mapping[str, str | Path | Callable[[Path], str]],
-    api_key_vars: list[str] | None = None,
     log_label: str = "",
     error_line: re.Pattern[str] | None = None,
     stop_event: threading.Event | None = None,
     prompt: str | None = None,
 ) -> SubprocessResult:
-    env = agent_env(api_key_vars)
+    env = agent_env()
     task = prompt if prompt is not None else prompt_file.read_text("utf-8")
     command_head = command_template.split(maxsplit=1)[0]
     # As in news-recap: logs stay with the attempt, the CLI runs in a fresh empty folder so no

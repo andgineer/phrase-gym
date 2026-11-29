@@ -14,6 +14,7 @@ from phrase_gym.coach.agents.ai_agent import (
     agent_failure,
 )
 from phrase_gym.coach.agents.subprocess import SubprocessResult
+from tests.coach_environment import assert_only_the_login_is_used, set_learner_environment
 
 ERROR_LINE = re.compile(r"^ERROR:.*$", re.M)
 
@@ -55,29 +56,15 @@ def _run_and_capture_env(tmp_path: Path, **kwargs) -> dict[str, str]:
     return _run_and_capture(tmp_path, **kwargs)["env"]
 
 
-def test_api_keys_removed_by_default(tmp_path, monkeypatch):
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "secret-anthropic")
-    env = _run_and_capture_env(tmp_path, api_key_vars=["ANTHROPIC_API_KEY"])
-    assert "ANTHROPIC_API_KEY" not in env
-
-
-def test_unset_key_missing_from_env_is_not_an_error(tmp_path):
-    env = _run_and_capture_env(tmp_path, api_key_vars=["ANTHROPIC_API_KEY"])
-    assert "ANTHROPIC_API_KEY" not in env
-
-
-def test_the_learners_environment_reaches_the_agent_without_its_api_keys(tmp_path, monkeypatch):
-    for name in ("SYSTEMROOT", "APPDATA", "UNRELATED"):
-        monkeypatch.setenv(name, "set")
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "secret")
-    monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "secret")
-    env = _run_and_capture_env(tmp_path, api_key_vars=["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"])
-    assert {"HOME", "PATH", "SYSTEMROOT", "APPDATA", "UNRELATED"} <= set(env)
-    assert not {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"} & set(env)
+def test_the_learners_environment_reaches_the_agent_without_keys_billing_or_session(
+    tmp_path, monkeypatch
+):
+    set_learner_environment(monkeypatch)
+    assert_only_the_login_is_used(set(_run_and_capture_env(tmp_path)))
 
 
 def test_the_cli_runs_in_a_fresh_folder_that_holds_its_task_and_is_removed_after(tmp_path):
-    captured = _run_and_capture(tmp_path, api_key_vars=[])
+    captured = _run_and_capture(tmp_path)
     folder = captured["cwd"]
     assert captured["task"] == "the task"
     assert not folder.is_relative_to(tmp_path)
