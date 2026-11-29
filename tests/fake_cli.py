@@ -78,6 +78,9 @@ def card(
         or ("leaky" in typed and step == "prepare")
         or ("sticky" in typed and step in ("prepare", "revise"))
     )
+    own = EXAMPLES.get(learning, "She felt {} today.").format(target) if word else target
+    # The first draft copies a source that still holds the typo; a revision writes its own example.
+    copied = bool(source) and not (correction and step.startswith("revise") and original in source)
     cues = [
         {"situation": f"Context {index}: __________ here. (={sense} {index})", "partner_line": None}
         for index in range(1, 4 if word else 3)
@@ -89,8 +92,7 @@ def card(
         "target": target,
         "correction": correction,
         "card": {
-            "text": source
-            or (EXAMPLES.get(learning, "She felt {} today.").format(target) if word else target),
+            "text": source if copied else own,
             "explanation": f"{label}: {target}.",
             "cues": cues,
             "recall_hints": [
@@ -121,7 +123,12 @@ REJECTIONS = {
         "Russian": "«fom» может быть разными английскими словами, например from или form.",
     },
 }
-CORRECTIONS = {"definately": "definitely", "belive": "believe", "die tür": "die Tür"}
+CORRECTIONS = {
+    "definately": "definitely",
+    "belive": "believe",
+    "die tür": "die Tür",
+    "Krankenhuas": "Krankenhaus",
+}
 INFLECTIONS = {"come up with": "came up with"}
 LONGEST_SENTENCE = 200
 

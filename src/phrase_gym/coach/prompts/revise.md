@@ -31,8 +31,10 @@ only what the findings and the checklist require; leave every other field exactl
 
 Keep `kind`, `target` and `correction` unless a finding shows that one of them is wrong. Remove
 any mention of the typed misspelling from the card fields; it stays only in `correction`. When
-the input supplies a source sentence, keep it unchanged in `text`. If the input turns out to be
-insufficient for a coherent card, set `outcome` to `insufficient` with a short concrete reason.
+the input supplies a source sentence without the corrected typo, keep it unchanged in `text`; a
+source sentence containing the typo is never used, so `text` is your own natural example. If the
+input turns out to be insufficient for a coherent card, set `outcome` to `insufficient` with a
+short concrete reason.
 
 {{card_format}}
 

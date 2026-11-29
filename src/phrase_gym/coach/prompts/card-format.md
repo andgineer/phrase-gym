@@ -20,7 +20,9 @@ learner may also omit it.
 
 Set `target` to the exact chunk or word the learner must retrieve, as it appears in `text`.
 When a source sentence is supplied, copy it into `text` unchanged, except for trimming
-surrounding quotes or spaces. Without a source sentence, a phrase card's `text` is the
+surrounding quotes or spaces. A source sentence that contains the typo you correct is never used:
+write `text` as for an input without a source sentence, as your own natural example. Without a
+source sentence, a phrase card's `text` is the
 expression itself, written as the learner would say it, and a word card's `text` is one short
 natural sentence using the word in the chosen sense. Coach speaks `text` aloud as the reference
 audio, so keep it a complete, natural spoken unit.

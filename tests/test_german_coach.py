@@ -157,6 +157,30 @@ def test_a_paid_correction_stays_off_the_card_and_shows_in_the_coach_inbox(
     )
 
 
+@pytest.mark.parametrize("vendor", ["claude", "codex"])
+@pytest.mark.parametrize(
+    ("language", "typed", "corrected"),
+    [
+        ("en", "definately — I definately agree with you.", "definitely"),
+        ("de", "Krankenhuas — Er liegt im Krankenhuas.", "Krankenhaus"),
+    ],
+)
+def test_a_source_sentence_with_the_typo_is_replaced_by_the_models_own_example(
+    client: TestClient, tmp_path: Path, vendor: str, language: str, typed: str, corrected: str
+) -> None:
+    speech = SpySpeech()
+    assert (
+        send(client, paid_preparer(vendor, tmp_path), typed, language, speech)["status"] == "added"
+    )
+    card, answer = revealed(client, language)
+    original = typed.split(" — ")[0]
+    assert original not in str(card) + str(answer)
+    assert corrected in answer["text"]
+    assert original not in speech.spoken[0][0]
+    [item] = client.get("/api/coach/inbox").json()["items"]
+    assert item["correction"] == {"original": original, "corrected": corrected}
+
+
 class SpySpeech(PiperSpeech):
     def __init__(self) -> None:
         super().__init__(None, fake=True)

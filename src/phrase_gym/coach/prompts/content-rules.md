@@ -19,7 +19,9 @@ Do not select an arbitrary substring or make the learner reconstruct incidental 
 Prefer one target per card; other useful expressions in the sentence can remain visible context.
 A self-contained routine such as **So far, so good.** can itself be the whole target.
 
-Keep `text` as the complete source example, unchanged; the card's reference audio speaks it. In
+Keep `text` as the complete source example, unchanged; the card's reference audio speaks it. A
+source example that contains a typo the card corrects is not used: write your own natural
+example instead, so the card never shows or speaks the misspelling. In
 `explanation`, name the target chunk explicitly and explain its meaning/use briefly. Keep this
 learner-facing help short; distinguish example context without repeating preparation boilerplate.
 Help text is plain text: in `explanation` and `detailed_explanation`, bold written as `**...**`
@@ -205,8 +207,9 @@ Choose the intended sense from the supplied context, such as the sentence the wo
 Without context, choose the most common useful sense for the learner's level. Teach only that sense on
 the card; another sense needs its own card.
 
-- `text`: the supplied source sentence unchanged when there is one; otherwise one short,
-  natural sentence that uses the word in the chosen sense. It is the revealed example.
+- `text`: the supplied source sentence unchanged when there is one without a corrected typo;
+  otherwise one short, natural sentence that uses the word in the chosen sense. It is the
+  revealed example.
 - `explanation`: name the word and its part of speech, then define the chosen sense in plain
   words of the meaning-layer language that are easier than the word itself, for example
   **reluctant** (adjective):
