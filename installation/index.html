@@ -360,7 +360,7 @@
   <span class="md-ellipsis">
     
   
-  Coach voice setup
+  Coach voices
 
     
   </span>
@@ -550,9 +550,9 @@ npm<span class="w"> </span>--prefix<span class="w"> </span>frontend<span class="
 <div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>run
 </code></pre></div>
 <p>For a source checkout, use <code>uv run phrase-gym run</code> instead. Open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>.
-Use <code>phrase-gym run --help</code> for the port and data-directory options. Keep voice files and learner
-recordings outside the source checkout. Actual microphone and headset acceptance requires
-attended testing on the learner's MacBook.</p>
+Use <code>phrase-gym run --help</code> for the port and data-directory options. Keep learner recordings
+outside the source checkout. Actual microphone and headset acceptance requires attended testing on
+the learner's MacBook.</p>
 <h2 id="preparation-with-coach">Preparation with Coach</h2>
 <p>Coach is the application's separate preparation process for text typed into the <strong>Coach</strong> field.
 It needs two things on the same Mac:</p>
@@ -563,15 +563,17 @@ It needs two things on the same Mac:</p>
   (run <code>claude</code> and log in), or the free tier of the <a href="https://antigravity.google/">Antigravity CLI</a>
   (<code>agy</code>, logged in once with a Google account). Coach uses your normal login and never an API
   key or paid API access.</li>
-<li>Local English and German <a href="../piper-voice/">Piper voices</a> for the reference audio.</li>
+<li>Internet access the first time it speaks a language: Coach installs its local Piper voices for
+  the reference audio by itself, as described in <a href="../piper-voice/">Coach’s voices</a>.</li>
 </ul>
 <p>Run Coach in another terminal:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">PHRASE_GYM_PIPER_CONFIG</span><span class="o">=</span>/absolute/path/to/piper-voice.json<span class="w"> </span>phrase-gym<span class="w"> </span>coach
+<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>coach
 </code></pre></div>
 <p>For a source checkout, use <code>uv run phrase-gym coach</code>. Coach receives typed text through Phrase
 Gym's API, prepares a card, generates its reference audio and publishes it. A card usually takes
-a few minutes. Imports from an external AI agent arrive with complete audio and do not need
-Coach. Piper uses the separately pinned private environment described in the voice setup guide.</p>
+a few minutes. The first card also installs Piper and the first card in each language downloads
+that language's voice; Coach prints a line while it does so. Imports from an external AI agent
+arrive with complete audio and do not need Coach.</p>
 <h3 id="coach-provider">Coach provider</h3>
 <p>Choose which access Coach uses under <strong>Settings</strong> → <strong>Coach provider</strong>:</p>
 <ul>

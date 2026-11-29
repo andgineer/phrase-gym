@@ -27,7 +27,7 @@
     
     
       
-        <title>Set up Coach’s voices - Phrase Gym</title>
+        <title>Coach’s voices - Phrase Gym</title>
       
     
     
@@ -71,7 +71,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#set-up-coachs-voices" class="md-skip">
+        <a href="#coachs-voices" class="md-skip">
           Skip to content
         </a>
       
@@ -107,7 +107,7 @@
         <div class="md-header__topic" data-md-component="header-topic">
           <span class="md-ellipsis">
             
-              Set up Coach’s voices
+              Coach’s voices
             
           </span>
         </div>
@@ -287,6 +287,23 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Coach voices
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="././" class="md-nav__link md-nav__link--active">
         
   
@@ -294,7 +311,7 @@
   <span class="md-ellipsis">
     
   
-  Coach voice setup
+  Coach voices
 
     
   </span>
@@ -302,6 +319,70 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-coach-sets-up-by-itself" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What Coach sets up by itself
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When something goes wrong
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#manual-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Manual setup
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-coach-checks-on-every-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What Coach checks on every card
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -402,6 +483,11 @@
                       
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -413,6 +499,58 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#what-coach-sets-up-by-itself" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What Coach sets up by itself
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#when-something-goes-wrong" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        When something goes wrong
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#manual-setup" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Manual setup
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#what-coach-checks-on-every-card" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        What Coach checks on every card
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -430,60 +568,111 @@
   
 
 
-<h1 id="set-up-coachs-voices">Set up Coach’s voices</h1>
+<h1 id="coachs-voices">Coach’s voices</h1>
 <p>Coach speaks every card's revealed wording with a local Piper voice for that card's learning
-language: one English voice and one German voice. The separately running Coach expects
-<code>PHRASE_GYM_PIPER_CONFIG</code> to name a private JSON file outside the repository. Piper itself is a
-separately pinned environment.</p>
-<p>On the learner's macOS machine, create that private environment outside every repository with the
-same Python minor version as Phrase Gym and these exact packages:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">PIPER</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/Library/Application Support/io.github.andgineer.Phrase-Gym-Coach/piper-1.8.0"</span>
-python3.13<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span><span class="s2">"</span><span class="nv">$PIPER</span><span class="s2">"</span>
-<span class="s2">"</span><span class="nv">$PIPER</span><span class="s2">/bin/python"</span><span class="w"> </span>-I<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-deps<span class="w"> </span>--only-binary<span class="o">=</span>:all:<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span>piper-tts<span class="o">==</span><span class="m">1</span>.8.0<span class="w"> </span><span class="nv">onnxruntime</span><span class="o">==</span><span class="m">1</span>.31.0<span class="w"> </span><span class="nv">flatbuffers</span><span class="o">==</span><span class="m">25</span>.12.19<span class="w"> </span><span class="nv">numpy</span><span class="o">==</span><span class="m">2</span>.5.4<span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="nv">packaging</span><span class="o">==</span><span class="m">25</span>.0<span class="w"> </span><span class="nv">pathvalidate</span><span class="o">==</span><span class="m">3</span>.3.1<span class="w"> </span><span class="nv">protobuf</span><span class="o">==</span><span class="m">7</span>.36.2
-<span class="s2">"</span><span class="nv">$PIPER</span><span class="s2">/bin/python"</span><span class="w"> </span>-I<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>check
+language: one English voice and one German voice. There is nothing to set up: start Coach with
+<code>phrase-gym coach</code> (or <code>uv run phrase-gym coach</code> in a source checkout).</p>
+<h2 id="what-coach-sets-up-by-itself">What Coach sets up by itself</h2>
+<p>The first card that needs speech installs Piper's runtime, and the first card in each learning
+language downloads that language's voice. Coach prints one line while it does so, because that card
+takes longer:</p>
+<div class="highlight"><pre><span></span><code>Coach is installing its Piper speech runtime once; this card takes a few minutes.
+Coach is downloading the German voice de_DE-thorsten-medium (63 MB) once; this card takes longer.
 </code></pre></div>
-<p>Download each voice's model and adjacent JSON configuration outside the repository. The German
-voice is <code>de_DE-thorsten-medium</code> from Piper's voice collection at revision <code>v1.0.0</code>:</p>
-<div class="highlight"><pre><span></span><code><span class="nv">VOICES</span><span class="o">=</span><span class="s2">"</span><span class="nv">$HOME</span><span class="s2">/Library/Caches/io.github.andgineer.Phrase-Gym-Coach/voices"</span>
-<span class="nv">SOURCE</span><span class="o">=</span>https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE/thorsten/medium
-mkdir<span class="w"> </span>-p<span class="w"> </span><span class="s2">"</span><span class="nv">$VOICES</span><span class="s2">/thorsten-medium"</span>
-curl<span class="w"> </span>-fL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$VOICES</span><span class="s2">/thorsten-medium/de_DE-thorsten-medium.onnx"</span><span class="w"> </span><span class="s2">"</span><span class="nv">$SOURCE</span><span class="s2">/de_DE-thorsten-medium.onnx"</span>
-curl<span class="w"> </span>-fL<span class="w"> </span>-o<span class="w"> </span><span class="s2">"</span><span class="nv">$VOICES</span><span class="s2">/thorsten-medium/de_DE-thorsten-medium.onnx.json"</span><span class="w"> </span><span class="se">\</span>
-<span class="w">  </span><span class="s2">"</span><span class="nv">$SOURCE</span><span class="s2">/de_DE-thorsten-medium.onnx.json"</span>
-shasum<span class="w"> </span>-a<span class="w"> </span><span class="m">256</span><span class="w"> </span><span class="s2">"</span><span class="nv">$VOICES</span><span class="s2">"</span>/thorsten-medium/*
-</code></pre></div>
-<p>The German files must have these SHA-256 values:</p>
+<p>A language you never practise is never downloaded. Later cards reuse everything.</p>
 <table>
 <thead>
 <tr>
+<th>What</th>
+<th>macOS</th>
+<th>Linux</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Voice file <code>piper-voice.json</code></td>
+<td><code>~/Library/Application Support/io.github.andgineer.Phrase-Gym-Coach/</code></td>
+<td><code>~/.local/share/io.github.andgineer.Phrase-Gym-Coach/</code></td>
+</tr>
+<tr>
+<td>Piper runtime <code>piper-1.8.0</code> (about 175 MB)</td>
+<td>the same folder as the voice file</td>
+<td>the same folder as the voice file</td>
+</tr>
+<tr>
+<td>Voices (about 64 MB each)</td>
+<td><code>~/Library/Caches/io.github.andgineer.Phrase-Gym-Coach/voices/</code></td>
+<td><code>~/.cache/io.github.andgineer.Phrase-Gym-Coach/voices/</code></td>
+</tr>
+</tbody>
+</table>
+<p>Windows uses its standard per-user application data and cache folders.</p>
+<p>The runtime is a private Python environment with the same Python minor version as Phrase Gym and
+exactly these packages, installed from binary wheels without dependency resolution and then checked
+with <code>pip check</code>: <code>piper-tts==1.8.0</code>, <code>onnxruntime==1.31.0</code>, <code>flatbuffers==25.12.19</code>,
+<code>numpy==2.5.4</code>, <code>packaging==25.0</code>, <code>pathvalidate==3.3.1</code> and <code>protobuf==7.36.2</code>. It is built in a
+temporary folder and moved into place only when complete.</p>
+<p>Voices come from Piper's voice collection at revision <code>v1.0.0</code>. Each file is downloaded to a
+temporary file, limited to its expected size and to ten minutes, and kept only when its SHA-256
+matches:</p>
+<table>
+<thead>
+<tr>
+<th>Language</th>
 <th>File</th>
 <th>SHA-256</th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>English</td>
+<td><code>en_US-ljspeech-medium.onnx</code></td>
+<td><code>6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22</code></td>
+</tr>
+<tr>
+<td>English</td>
+<td><code>en_US-ljspeech-medium.onnx.json</code></td>
+<td><code>141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860</code></td>
+</tr>
+<tr>
+<td>German</td>
 <td><code>de_DE-thorsten-medium.onnx</code></td>
 <td><code>7e64762d8e5118bb578f2eea6207e1a35a8e0c30595010b666f983fc87bb7819</code></td>
 </tr>
 <tr>
+<td>German</td>
 <td><code>de_DE-thorsten-medium.onnx.json</code></td>
 <td><code>974adee790533adb273a1ac88f49027d2a1b8f0f2cf4905954a4791e79264e85</code></td>
 </tr>
 </tbody>
 </table>
-<p>Calculate the SHA-256 values of the English voice you selected in the same way, then create the
-private voice file with one entry per learning language:</p>
+<p>If the system clears the cache folder, Coach downloads the voice again on its next card.</p>
+<h2 id="when-something-goes-wrong">When something goes wrong</h2>
+<p>A failed download or installation leaves no partial file. The card shows the reason in the
+<strong>Coach</strong> page with <strong>Retry</strong>, and the other language keeps working. A file with a different
+SHA-256 is deleted and reported.</p>
+<p>Piper's pronunciation data must stay within a path of 159 characters. With an unusually long home
+folder Coach reports that the runtime folder is too long; use a manual setup in a shorter folder
+as described below.</p>
+<p>Coach never replaces a voice file you already have. A voice file that lacks a learning language
+gets that language's pinned voice added and keeps everything else. A voice file Coach cannot read
+is reported in the <strong>Coach</strong> page and left untouched: correct it, or move it away so Coach creates
+a new one. A voice file written for an earlier Coach that names a single English voice at its top
+level is reported as the old single-voice format: keep <code>executable</code> and <code>runtime_version</code> where
+they are and move the other fields under <code>voices.en</code>.</p>
+<h2 id="manual-setup">Manual setup</h2>
+<p>To use your own Piper environment, other voices or another location, set
+<code>PHRASE_GYM_PIPER_CONFIG</code> to the absolute path of a voice file with one entry per learning
+language:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
 <span class="w">  </span><span class="nt">"executable"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/absolute/path/to/piper/bin/python"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"runtime_version"</span><span class="p">:</span><span class="w"> </span><span class="s2">"1.8.0"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"voices"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">    </span><span class="nt">"en"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <span class="w">      </span><span class="nt">"model"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/absolute/path/to/en_US-ljspeech-medium.onnx"</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"model_sha256"</span><span class="p">:</span><span class="w"> </span><span class="s2">"64-lowercase-hex-digits"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"model_sha256"</span><span class="p">:</span><span class="w"> </span><span class="s2">"6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"config"</span><span class="p">:</span><span class="w"> </span><span class="s2">"/absolute/path/to/en_US-ljspeech-medium.onnx.json"</span><span class="p">,</span>
-<span class="w">      </span><span class="nt">"config_sha256"</span><span class="p">:</span><span class="w"> </span><span class="s2">"64-lowercase-hex-digits"</span><span class="p">,</span>
+<span class="w">      </span><span class="nt">"config_sha256"</span><span class="p">:</span><span class="w"> </span><span class="s2">"141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"voice"</span><span class="p">:</span><span class="w"> </span><span class="s2">"en_US-ljspeech-medium"</span><span class="p">,</span>
 <span class="w">      </span><span class="nt">"locale"</span><span class="p">:</span><span class="w"> </span><span class="s2">"en-US"</span>
 <span class="w">    </span><span class="p">},</span>
@@ -498,17 +687,22 @@ private voice file with one entry per learning language:</p>
 <span class="w">  </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
-<p>A voice file written for an earlier Coach names a single English voice at its top level. Coach
-then reports that it uses the old single-voice format: keep <code>executable</code> and <code>runtime_version</code>
-where they are and move the other fields under <code>voices.en</code>.</p>
+<p>The runtime is any Python environment with the packages listed above, for example:</p>
+<div class="highlight"><pre><span></span><code><span class="nv">PIPER</span><span class="o">=</span>/absolute/path/to/piper
+python3.13<span class="w"> </span>-m<span class="w"> </span>venv<span class="w"> </span><span class="s2">"</span><span class="nv">$PIPER</span><span class="s2">"</span>
+<span class="s2">"</span><span class="nv">$PIPER</span><span class="s2">/bin/python"</span><span class="w"> </span>-I<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>install<span class="w"> </span>--no-deps<span class="w"> </span>--only-binary<span class="o">=</span>:all:<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span>piper-tts<span class="o">==</span><span class="m">1</span>.8.0<span class="w"> </span><span class="nv">onnxruntime</span><span class="o">==</span><span class="m">1</span>.31.0<span class="w"> </span><span class="nv">flatbuffers</span><span class="o">==</span><span class="m">25</span>.12.19<span class="w"> </span><span class="nv">numpy</span><span class="o">==</span><span class="m">2</span>.5.4<span class="w"> </span><span class="se">\</span>
+<span class="w">  </span><span class="nv">packaging</span><span class="o">==</span><span class="m">25</span>.0<span class="w"> </span><span class="nv">pathvalidate</span><span class="o">==</span><span class="m">3</span>.3.1<span class="w"> </span><span class="nv">protobuf</span><span class="o">==</span><span class="m">7</span>.36.2
+<span class="s2">"</span><span class="nv">$PIPER</span><span class="s2">/bin/python"</span><span class="w"> </span>-I<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>check
+</code></pre></div>
+<p>Coach still adds a missing English or German voice to that file, using the voice cache above.</p>
+<h2 id="what-coach-checks-on-every-card">What Coach checks on every card</h2>
 <p>Coach verifies the exact installed <code>piper-tts</code> version against <code>runtime_version</code>, each voice's
 model/config hashes, and that the voice's locale matches its learning language: <code>en-US</code> for
-English and <code>de-DE</code> for German. Without a voice for a card's language, Coach reports in the Coach
-inbox that it has no voice for that language yet, before any model call; <strong>Retry</strong> prepares the
-card once the voice is added, and the other language keeps working. Coach streams the selected
-interpreter's output under hard 8 MiB audio, 64 KiB diagnostic, and 60-second limits, terminates
-a process that exceeds a bound, and sends WAV references to the Phrase Gym API for atomic
-publication. Automated tests use a silent fake child and never invoke real Piper.</p>
+English and <code>de-DE</code> for German. Coach streams the selected interpreter's output under hard 8 MiB
+audio, 64 KiB diagnostic, and 60-second limits, terminates a process that exceeds a bound, and
+sends WAV references to the Phrase Gym API for atomic publication. Automated tests use a silent
+fake child and never invoke real Piper, download voices or install packages.</p>
 
 
 
