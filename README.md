@@ -6,11 +6,11 @@
 |---------------------------------------------------- | -------: | -------: | ------: | --------: |
 | src/phrase\_gym/\_\_about\_\_.py                    |        1 |        0 |    100% |           |
 | src/phrase\_gym/coach/access.py                     |      119 |        4 |     97% |55-56, 66, 139 |
-| src/phrase\_gym/coach/agents/ai\_agent.py           |      130 |        8 |     94% |23-24, 60, 136-137, 146, 246-247 |
+| src/phrase\_gym/coach/agents/ai\_agent.py           |      130 |        8 |     94% |23-24, 60, 136-137, 146, 247-248 |
 | src/phrase\_gym/coach/agents/antigravity.py         |       91 |        8 |     91% |38, 89, 119-120, 144-147 |
 | src/phrase\_gym/coach/agents/antigravity\_errors.py |       68 |       10 |     85% |14-15, 39, 56, 128-129, 132-134, 139 |
 | src/phrase\_gym/coach/agents/command\_template.py   |       72 |       14 |     81% |18, 29, 41-42, 49, 66-67, 86, 88, 92, 95, 106-107, 109 |
-| src/phrase\_gym/coach/agents/config.py              |       11 |        0 |    100% |           |
+| src/phrase\_gym/coach/agents/config.py              |       12 |        0 |    100% |           |
 | src/phrase\_gym/coach/agents/prompt\_delivery.py    |       25 |        0 |    100% |           |
 | src/phrase\_gym/coach/agents/subprocess.py          |       94 |       22 |     77% |119-134, 137-146, 149-151, 157-158, 174, 179-180, 194-195, 198-203 |
 | src/phrase\_gym/coach/basic\_card.py                |       71 |        1 |     99% |       118 |
@@ -92,7 +92,7 @@
 | src/phrase\_gym/server/storage.py                   |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                    |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py             |       53 |        0 |    100% |           |
-| **TOTAL**                                           | **4019** |  **175** | **96%** |           |
+| **TOTAL**                                           | **4020** |  **175** | **96%** |           |
 
 
 ## Setup coverage badge
