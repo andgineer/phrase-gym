@@ -1,4 +1,5 @@
 import asyncio
+import dataclasses
 import hashlib
 import json
 import shutil
@@ -25,9 +26,29 @@ from tests.fake_piper import voice_setup
 APP = "io.github.andgineer.Phrase-Gym-Coach"
 
 
-class FakeSources:
-    """Writes a sparse file of the pinned size, so the provisioner treats it as whole."""
+REAL_PINS = dict(PINNED_VOICES)
+CONTENT = {
+    f"{voice.name}{suffix}": f"{voice.name}{suffix} bytes".encode()
+    for voice in REAL_PINS.values()
+    for suffix in (".onnx", ".onnx.json")
+}
 
+
+@pytest.fixture(autouse=True)
+def small_pins(monkeypatch: pytest.MonkeyPatch) -> None:
+    for language, voice in REAL_PINS.items():
+        model, config = CONTENT[f"{voice.name}.onnx"], CONTENT[f"{voice.name}.onnx.json"]
+        small = dataclasses.replace(
+            voice,
+            model_sha256=hashlib.sha256(model).hexdigest(),
+            model_size=len(model),
+            config_sha256=hashlib.sha256(config).hexdigest(),
+            config_size=len(config),
+        )
+        monkeypatch.setitem(voice_provisioning.PINNED_VOICES, language, small)
+
+
+class FakeSources:
     def __init__(self, failures: int = 0):
         self.fetched: list[str] = []
         self.failures = failures
@@ -38,8 +59,7 @@ class FakeSources:
             self.failures -= 1
             raise DownloadError(f"Could not download {pinned.url}: timed out")
         destination.parent.mkdir(parents=True, exist_ok=True)
-        with destination.open("wb") as file:
-            file.truncate(pinned.size)
+        destination.write_bytes(CONTENT[destination.name])
 
 
 class FakeInstaller:
@@ -110,12 +130,9 @@ def test_a_first_card_installs_the_runtime_and_only_its_own_voice(tmp_path: Path
     assert document["executable"] == str(runtime_python(tmp_path / "data" / "piper-1.8.0"))
     assert document["runtime_version"] == "1.8.0"
     assert document["voices"] == {"en": PINNED_VOICES["en"].entry(tmp_path / "cache")}
-    assert document["voices"]["en"]["model_sha256"] == (
-        "6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22"
-    )
     assert lines == [
         "Coach is installing its Piper speech runtime once; this card takes a few minutes.",
-        "Coach is downloading the English voice en_US-ljspeech-medium (64 MB) once; "
+        "Coach is downloading the English voice en_US-ljspeech-medium (0 MB) once; "
         "this card takes longer.",
     ]
     provide(subject, "en")
@@ -180,6 +197,35 @@ def test_a_cleared_voice_cache_and_runtime_are_restored(tmp_path: Path) -> None:
     assert sources.fetched[-1] == "de_DE-thorsten-medium.onnx"
     assert runtime_python(tmp_path / "data" / "piper-1.8.0").is_file()
     assert voice_file.read_bytes() == before
+
+
+def test_a_corrupted_cached_voice_of_the_pinned_size_is_downloaded_again(tmp_path: Path) -> None:
+    sources = FakeSources()
+    subject = provisioner(tmp_path, tmp_path / "data" / "piper-voice.json", sources)
+    provide(subject, "en")
+    model = tmp_path / "cache" / "ljspeech-medium" / "en_US-ljspeech-medium.onnx"
+    model.write_bytes(b"x" * model.stat().st_size)
+    provide(subject, "en")
+    assert sources.fetched[-1] == "en_US-ljspeech-medium.onnx"
+    assert model.read_bytes() == CONTENT["en_US-ljspeech-medium.onnx"]
+
+
+def test_the_pinned_voices_are_the_published_v1_files() -> None:
+    english, german = REAL_PINS["en"], REAL_PINS["de"]
+    (model, _), (config, _) = english.files(Path("/cache"))
+    assert model.url == (
+        "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/"
+        "en/en_US/ljspeech/medium/en_US-ljspeech-medium.onnx"
+    )
+    assert (model.sha256, model.size, config.sha256, config.size) == (
+        "6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22",
+        63_531_379,
+        "141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860",
+        4_972,
+    )
+    assert german.model_sha256 == (
+        "7e64762d8e5118bb578f2eea6207e1a35a8e0c30595010b666f983fc87bb7819"
+    )
 
 
 def test_an_incomplete_runtime_folder_is_reported_instead_of_replaced(tmp_path: Path) -> None:

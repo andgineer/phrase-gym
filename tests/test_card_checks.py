@@ -457,3 +457,63 @@ def test_a_card_never_quotes_the_typed_misspelling(card: dict[str, Any], path: s
 
 def test_a_capitalisation_fix_still_allows_the_corrected_wording() -> None:
     assert card_problems(corrected("die tür"), "coach-1", "die tür", "de") == []
+
+
+def test_a_capitalised_leak_of_a_misspelling_is_found() -> None:
+    card = {**answer(), "correction": {"original": "stongly", "corrected": "strongly"}}
+    card["card"]["explanation"] = "Stongly is a misspelling of strongly believe."
+    found = card_problems(card, "coach-1", "stongly believe", "en")
+    assert any(item.startswith("explanation: do not mention") for item in found), found
+
+
+def capitalised(card: dict[str, Any]) -> dict[str, Any]:
+    return {
+        **answer(kind="word", target="Hund", **card),
+        "correction": {"original": "hund", "corrected": "Hund"},
+    }
+
+
+def test_a_case_only_fix_flags_only_the_lowercase_form() -> None:
+    fields = {
+        "text": "Der Hund bellt.",
+        "explanation": "**der Hund** — собака.",
+        "cues": GERMAN_CUES,
+        "recall_hints": ["H... / bellen", "H... / Leine"],
+        "usage_contexts": ["Tiere"],
+    }
+    assert not any(
+        "misspelling" in item
+        for item in card_problems(capitalised(fields), "coach-1", "hund", "de")
+    )
+    leaked = capitalised(fields | {"usage_contexts": ["Tiere", "der hund"]})
+    found = card_problems(leaked, "coach-1", "hund", "de")
+    assert any(item.startswith("usage_contexts.1: do not mention") for item in found), found
+
+
+def real_word_typo(**card: Any) -> dict[str, Any]:
+    fields = {
+        "text": "Ich weiß, dass das Haus alt ist.",
+        "explanation": "**dass** — союз «что».",
+        "cues": [
+            {"situation": "Ich glaube, __________ er kommt. (=что)", "partner_line": None},
+            {"situation": "Schön, __________ du da bist. (=что)", "partner_line": None},
+        ],
+        "recall_hints": ["d... / glauben", "d... / hoffen"],
+        "usage_contexts": ["придаточные"],
+    }
+    return {
+        **answer(kind="word", target="dass", **(fields | card)),
+        "correction": {"original": "das", "corrected": "dass"},
+    }
+
+
+def test_a_real_word_typo_allows_its_correct_uses_but_not_a_quoted_mention() -> None:
+    assert not any(
+        "misspelling" in item for item in card_problems(real_word_typo(), "coach-1", "das", "de")
+    )
+    quoted = real_word_typo(explanation="**dass** — союз «что», не путайте с «das».")
+    found = card_problems(quoted, "coach-1", "das", "de")
+    assert any(item.startswith("explanation: do not mention") for item in found), found
+    bold = real_word_typo(detailed_explanation="**dass** und **das** klingen gleich.")
+    found = card_problems(bold, "coach-1", "das", "de")
+    assert any(item.startswith("detailed_explanation: do not mention") for item in found), found

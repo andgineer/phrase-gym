@@ -37,7 +37,6 @@ def strings(decoded: object, required: tuple[str, ...]) -> dict[str, Any]:
 
 
 def read_voice_file(path: Path) -> dict[str, Any]:
-    """The runtime fields and per-language voice table; voice entries are checked on use."""
     if not path.is_file():
         raise RuntimeError(f"The Piper voice file {path} does not exist")
     try:

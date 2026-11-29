@@ -25,6 +25,8 @@ class FakeRunner:
         self.calls: list[tuple[Path, list[str]]] = []
         self.fail_on = fail_on
         self.error = error
+        self.requirements = ""
+        self.during_check: Path | None = None
 
     async def __call__(
         self, program: Path, arguments: list[str], _cwd: Path, _timeout: float
@@ -34,6 +36,12 @@ class FakeRunner:
             if self.error:
                 raise self.error
             return ProcessResult(1, b"", b"ERROR: No matching distribution for onnxruntime")
+        if "--requirement" in arguments:
+            self.requirements = Path(arguments[arguments.index("--requirement") + 1]).read_text()
+        if "check" in arguments and self.during_check:
+            other = runtime_python(self.during_check)
+            other.parent.mkdir(parents=True)
+            other.write_text("other Coach")
         if arguments[2] == "venv":
             python = runtime_python(Path(arguments[3]))
             python.parent.mkdir(parents=True)
@@ -55,13 +63,31 @@ def test_the_pinned_runtime_is_built_aside_and_renamed_into_place(tmp_path: Path
     assert venv == BASE
     assert venv_args[:3] == ["-I", "-m", "venv"]
     assert python == runtime_python(Path(venv_args[3]))
-    assert install_args[-len(PACKAGES) - 3 :] == [
+    assert install_args[:7] == [
+        "-I",
+        "-m",
+        "pip",
+        "--isolated",
+        "--disable-pip-version-check",
+        "--no-input",
         "install",
+    ]
+    assert install_args[7:13] == [
+        "--index-url",
+        "https://pypi.org/simple/",
         "--no-deps",
         "--only-binary=:all:",
-        *PACKAGES,
+        "--require-hashes",
+        "--requirement",
     ]
+    lines = runner.requirements.splitlines()
+    assert [line.split()[0] for line in lines] == list(PACKAGES)
     assert "piper-tts==1.8.0" in PACKAGES
+    assert all(line.count("--hash=sha256:") >= 1 for line in lines)
+    assert (
+        "--hash=sha256:0ba02a44acb6203040354d9a1f160e3f37a43feac7bb05caa3e0ea545efed505"
+        in runner.requirements
+    )
     assert check_args[-1] == "check"
 
 
@@ -90,3 +116,20 @@ def test_a_runtime_folder_too_long_for_espeak_is_refused_before_installing(
     with pytest.raises(RuntimeInstallError, match="too long for Piper's espeak-ng"):
         install(target, runner)
     assert runner.calls == []
+
+
+def test_a_runtime_another_coach_finished_first_is_used(tmp_path: Path) -> None:
+    runner = FakeRunner()
+    target = tmp_path / "piper-1.8.0"
+    runner.during_check = target
+    assert install(target, runner) == runtime_python(target)
+    assert runtime_python(target).read_text() == "other Coach"
+    assert [path.name for path in tmp_path.iterdir()] == ["piper-1.8.0"]
+
+
+def test_a_blocked_rename_without_a_runtime_is_reported(tmp_path: Path) -> None:
+    target = tmp_path / "piper-1.8.0"
+    (target / "unrelated").mkdir(parents=True)
+    with pytest.raises(RuntimeInstallError, match="Could not move the Piper runtime"):
+        install(target, FakeRunner())
+    assert [path.name for path in tmp_path.iterdir()] == ["piper-1.8.0"]

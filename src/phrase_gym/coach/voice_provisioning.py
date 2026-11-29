@@ -1,3 +1,4 @@
+import hashlib
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -82,11 +83,14 @@ PINNED_VOICES: dict[LearningLanguage, PinnedVoice] = {
 
 
 def _missing(files: tuple[tuple[PinnedFile, Path], ...]) -> list[tuple[PinnedFile, Path]]:
-    return [(pinned, path) for pinned, path in files if not _whole(path, pinned.size)]
+    return [(pinned, path) for pinned, path in files if not _intact(path, pinned)]
 
 
-def _whole(path: Path, size: int) -> bool:
-    return path.is_file() and path.stat().st_size == size
+def _intact(path: Path, pinned: PinnedFile) -> bool:
+    if not path.is_file() or path.stat().st_size != pinned.size:
+        return False
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest() == pinned.sha256
 
 
 def announce_line(line: str) -> None:
@@ -95,8 +99,6 @@ def announce_line(line: str) -> None:
 
 @dataclass
 class VoiceProvisioner:
-    """Supplies the pinned runtime and voices that the learner's voice file lacks."""
-
     voice_file: Path
     runtime_dir: Path = field(default_factory=lambda: coach_data_dir() / RUNTIME_DIR)
     cache_dir: Path = field(default_factory=voice_cache_dir)
@@ -152,4 +154,5 @@ class VoiceProvisioner:
             f"({megabytes:.0f} MB) once; this card takes longer.",
         )
         for file, path in missing:
+            path.unlink(missing_ok=True)
             self.downloader(file, path)

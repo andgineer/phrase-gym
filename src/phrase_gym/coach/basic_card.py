@@ -4,6 +4,7 @@ from pydantic import ValidationError
 
 from phrase_gym.coach.hint_checks import contains_words, words
 from phrase_gym.coach.messages import Message, message
+from phrase_gym.coach.misspelling import typed_form
 from phrase_gym.coach.preparation import PreparationError
 from phrase_gym.server.coach_contracts import BasicCard, CoachCorrection
 from phrase_gym.server.sentence_gaps import GAP, realizes, shows_target
@@ -75,6 +76,9 @@ def basic_card(
     span: str = "",
 ) -> BasicCard | None:
     """Wording practice from the confirmed target; None when no cue can conceal the answer."""
+    if source and original != target and typed_form(original, target).search(source):
+        # The card would reveal and speak the misspelling, so the target is practised alone.
+        source = None
     masked = gapped(source, target, span)
     cue = masked or partial_form(target)
     # A partial form shows letters, so its instruction asks for all of the wording; when that

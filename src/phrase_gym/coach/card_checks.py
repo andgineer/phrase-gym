@@ -16,6 +16,7 @@ from phrase_gym.coach.hint_checks import (
     hint_set_problems,
     words,
 )
+from phrase_gym.coach.misspelling import mentions_typo
 from phrase_gym.server.import_contracts import ImportPhrase
 from phrase_gym.server.languages import LearningLanguage
 from phrase_gym.server.sentence_gaps import GAP
@@ -96,19 +97,22 @@ def _shown(value: object, path: str) -> list[tuple[str, str]]:
     return []
 
 
-def misspelling_problems(answer: dict[str, Any], phrase: ImportPhrase) -> list[str]:
-    """The card shows only the studied wording; the typed misspelling stays in `correction`."""
+def misspelling_problems(
+    answer: dict[str, Any],
+    phrase: ImportPhrase,
+    language: LearningLanguage,
+) -> list[str]:
     correction = answer.get("correction")
-    original = correction.get("original") if isinstance(correction, dict) else None
-    if not isinstance(original, str) or not original.strip():
+    if not isinstance(correction, dict):
         return []
-    # Case-sensitive, so a capitalisation fix such as "das auto" still allows "das Auto".
-    typed = re.compile(rf"(?<![\w']){re.escape(original.strip())}(?![\w'])")
+    original, corrected = correction.get("original"), correction.get("corrected")
+    if not isinstance(original, str) or not isinstance(corrected, str) or not original.strip():
+        return []
     return [
         f"{path.lstrip('.')}: do not mention the typed misspelling «{original}»; show only the "
         "corrected wording"
         for path, text in _shown(phrase.model_dump(exclude={"item_id"}), "")
-        if typed.search(text)
+        if mentions_typo(text, original, corrected, language)
     ]
 
 
@@ -132,7 +136,8 @@ def card_problems(
         phrase = phrase_of(card, item_id)
     except ValidationError as error:
         return _validation_problems(error)
-    problems = correction_problems(answer, typed) + misspelling_problems(answer, phrase)
+    problems = correction_problems(answer, typed)
+    problems += misspelling_problems(answer, phrase, language)
     problems += _cue_problems(phrase, kind, target)
     problems += [
         f"recall_hints.{index}: the hint gives the complete target"

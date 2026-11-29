@@ -6,17 +6,11 @@ from collections.abc import Awaitable, Callable
 from pathlib import Path
 
 from phrase_gym.coach.bounded_process import OutputLimitError, ProcessResult, run_bounded
+from phrase_gym.coach.piper_wheels import WHEEL_HASHES
 
 PIPER_VERSION = "1.8.0"
-PACKAGES = (
-    f"piper-tts=={PIPER_VERSION}",
-    "onnxruntime==1.31.0",
-    "flatbuffers==25.12.19",
-    "numpy==2.5.4",
-    "packaging==25.0",
-    "pathvalidate==3.3.1",
-    "protobuf==7.36.2",
-)
+PACKAGES = tuple(WHEEL_HASHES)
+PYPI = "https://pypi.org/simple/"
 VENV_TIMEOUT = 300.0
 INSTALL_TIMEOUT = 900.0
 OUTPUT_LIMIT = 1024 * 1024
@@ -75,7 +69,6 @@ async def install_runtime(
     base_python: Path = Path(sys.executable),
     run: Runner = run_step,
 ) -> Path:
-    """Builds the pinned environment in a sibling folder and renames it into place when whole."""
     if len(os.fsencode(espeak_data(target))) > ESPEAK_PATH_LIMIT:
         raise RuntimeInstallError(
             f"The Piper runtime folder {target} is too long for Piper's espeak-ng; "
@@ -92,17 +85,40 @@ async def install_runtime(
             VENV_TIMEOUT,
         )
         python = runtime_python(staging)
-        pip = [
-            "-I",
-            "-m",
-            "pip",
-            "--disable-pip-version-check",
-            "--no-input",
+        requirements = staging / "pinned-requirements.txt"
+        requirements.write_text(pinned_requirements())
+        # Isolated pip ignores the learner's index settings, so only PyPI's hashed wheels install.
+        pip = ["-I", "-m", "pip", "--isolated", "--disable-pip-version-check", "--no-input"]
+        install = [
+            *pip,
+            "install",
+            "--index-url",
+            PYPI,
+            "--no-deps",
+            "--only-binary=:all:",
+            "--require-hashes",
+            "--requirement",
+            str(requirements),
         ]
-        install = [*pip, "install", "--no-deps", "--only-binary=:all:", *PACKAGES]
         await _step(run, python, install, staging, INSTALL_TIMEOUT)
         await _step(run, python, [*pip, "check"], staging, VENV_TIMEOUT)
-        staging.rename(target)
+        _move_into_place(staging, target)
     finally:
         shutil.rmtree(staging, ignore_errors=True)
     return runtime_python(target)
+
+
+def pinned_requirements() -> str:
+    return "".join(
+        f"{package} {' '.join(f'--hash=sha256:{digest}' for digest in digests)}\n"
+        for package, digests in WHEEL_HASHES.items()
+    )
+
+
+def _move_into_place(staging: Path, target: Path) -> None:
+    try:
+        staging.rename(target)
+    except OSError as error:
+        # Another Coach finished the same install first; its complete runtime serves both.
+        if not runtime_python(target).is_file():
+            raise RuntimeInstallError(f"Could not move the Piper runtime into {target}") from error

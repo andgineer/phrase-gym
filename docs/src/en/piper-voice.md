@@ -28,8 +28,12 @@ Windows uses its standard per-user application data and cache folders.
 The runtime is a private Python environment with the same Python minor version as Phrase Gym and
 exactly these packages, installed from binary wheels without dependency resolution and then checked
 with `pip check`: `piper-tts==1.8.0`, `onnxruntime==1.31.0`, `flatbuffers==25.12.19`,
-`numpy==2.5.4`, `packaging==25.0`, `pathvalidate==3.3.1` and `protobuf==7.36.2`. It is built in a
-temporary folder and moved into place only when complete.
+`numpy==2.5.4`, `packaging==25.0`, `pathvalidate==3.3.1` and `protobuf==7.36.2`. Coach installs
+them only from PyPI, whatever index your pip settings name, and only wheels whose SHA-256 Coach
+already knows: the files PyPI publishes for Python 3.13 on Apple Silicon macOS, x86_64 and arm64
+Linux with glibc, and x86_64 Windows. `onnxruntime` 1.31.0 publishes no Python 3.13 wheel for Intel
+Macs, so automatic setup fails there. Proxy settings in `HTTPS_PROXY` still apply. The runtime is
+built in a temporary folder and moved into place only when complete.
 
 Voices come from Piper's voice collection at revision `v1.0.0`. Each file is downloaded to a
 temporary file, limited to its expected size and to ten minutes, and kept only when its SHA-256
@@ -42,15 +46,18 @@ matches:
 | German | `de_DE-thorsten-medium.onnx` | `7e64762d8e5118bb578f2eea6207e1a35a8e0c30595010b666f983fc87bb7819` |
 | German | `de_DE-thorsten-medium.onnx.json` | `974adee790533adb273a1ac88f49027d2a1b8f0f2cf4905954a4791e79264e85` |
 
-If the system clears the cache folder, Coach downloads the voice again on its next card.
+If the system clears the cache folder, or a cached voice no longer matches its SHA-256, Coach
+downloads that file again on its next card.
 
 ## When something goes wrong
 
-A failed download or installation leaves no partial file. The card shows the reason in the
+A failed download or installation is never used. Coach removes its temporary file or folder; only a
+forced stop can leave a hidden `.download-…` file or `.piper-1.8.0-…` folder behind, which you may
+delete. The card shows the reason in the
 **Coach** page with **Retry**, and the other language keeps working. A file with a different
 SHA-256 is deleted and reported.
 
-Piper's pronunciation data must stay within a path of 159 characters. With an unusually long home
+Piper's pronunciation data must stay within a path of 159 bytes. With an unusually long home
 folder Coach reports that the runtime folder is too long; use a manual setup in a shorter folder
 as described below.
 

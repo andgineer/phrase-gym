@@ -1,6 +1,6 @@
 import pytest
 
-from phrase_gym.coach.basic_card import basic_card, gapped, partial_form
+from phrase_gym.coach.basic_card import basic_card, confirmed_card, gapped, partial_form
 from phrase_gym.coach.messages import message
 from phrase_gym.coach.preparation import PreparationError
 from phrase_gym.coach.recognition import recognition_problem, recognized_card
@@ -251,3 +251,25 @@ def test_a_separable_verb_split_in_its_sentence_falls_back_to_a_partial_form() -
 def test_an_instruction_naming_the_target_falls_back_to_the_plain_one(target: str) -> None:
     card = basic_card(target, target, None, "en")
     assert card and card.instruction == "Say the missing wording."
+
+
+@pytest.mark.parametrize(
+    ("target", "typed", "source", "partial"),
+    [
+        ("Hund", "hund", "Der hund bellt laut.", "H__d"),
+        ("definitely", "definately", "I definately agree.", "def_____ly"),
+        ("definitely", "definately", "I Definately agree.", "def_____ly"),
+    ],
+)
+def test_a_source_with_the_typo_is_neither_shown_nor_spoken(
+    target: str, typed: str, source: str, partial: str
+) -> None:
+    card = confirmed_card(target, typed, source, typed, "ru")
+    assert (card.text, card.cue) == (target, partial)
+    assert card.correction is not None
+    assert typed not in card.model_dump_json(exclude={"correction"})
+
+
+def test_a_corrected_target_keeps_a_source_without_the_typo() -> None:
+    card = confirmed_card("Hund", "hund", "Der Hund bellt laut.", "Hund", "ru")
+    assert (card.text, card.cue) == ("Der Hund bellt laut.", "Der __________ bellt laut.")
