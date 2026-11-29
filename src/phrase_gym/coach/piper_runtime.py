@@ -36,7 +36,7 @@ def espeak_data(root: Path) -> Path:
 
 
 async def run_step(program: Path, arguments: list[str], cwd: Path, timeout: float) -> ProcessResult:
-    # The learner's proxy, certificate and index settings reach venv and pip unchanged.
+    # pip runs isolated against a fixed index, so only the learner's proxy variables still apply.
     return await run_bounded(
         program,
         arguments,

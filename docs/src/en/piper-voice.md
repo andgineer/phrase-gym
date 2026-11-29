@@ -30,10 +30,10 @@ exactly these packages, installed from binary wheels without dependency resoluti
 with `pip check`: `piper-tts==1.8.0`, `onnxruntime==1.31.0`, `flatbuffers==25.12.19`,
 `numpy==2.5.4`, `packaging==25.0`, `pathvalidate==3.3.1` and `protobuf==7.36.2`. Coach installs
 them only from PyPI, whatever index your pip settings name, and only wheels whose SHA-256 Coach
-already knows: the files PyPI publishes for Python 3.13 on Apple Silicon macOS, x86_64 and arm64
-Linux with glibc, and x86_64 Windows. `onnxruntime` 1.31.0 publishes no Python 3.13 wheel for Intel
-Macs, so automatic setup fails there. Proxy settings in `HTTPS_PROXY` still apply. The runtime is
-built in a temporary folder and moved into place only when complete.
+already knows: the files PyPI publishes for Python 3.13 on Apple Silicon macOS 14 or later, x86_64
+and arm64 Linux with glibc, and x86_64 Windows. `onnxruntime` 1.31.0 publishes no Python 3.13 wheel
+for Intel Macs or older macOS, so automatic setup fails there. Proxy settings in `HTTPS_PROXY`
+still apply. The runtime is built in a temporary folder and moved into place only when complete.
 
 Voices come from Piper's voice collection at revision `v1.0.0`. Each file is downloaded to a
 temporary file, limited to its expected size and to ten minutes, and kept only when its SHA-256

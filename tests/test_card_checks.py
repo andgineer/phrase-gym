@@ -4,7 +4,9 @@ import pytest
 
 from phrase_gym.coach.card_checks import card_problems
 from phrase_gym.coach.companion_checks import companion_problems, gloss_frame_problems
+from phrase_gym.coach.misspelling import mentions_typo
 from phrase_gym.server.import_contracts import Cue
+from phrase_gym.server.languages import LearningLanguage
 
 TYPED = "strongly believe"
 GOOD_CUES = [
@@ -517,3 +519,44 @@ def test_a_real_word_typo_allows_its_correct_uses_but_not_a_quoted_mention() -> 
     bold = real_word_typo(detailed_explanation="**dass** und **das** klingen gleich.")
     found = card_problems(bold, "coach-1", "das", "de")
     assert any(item.startswith("detailed_explanation: do not mention") for item in found), found
+
+
+@pytest.mark.parametrize(
+    ("typed", "original", "corrected", "language", "text"),
+    [
+        ("your — I think your right.", "your", "you're", "en", "I think your right."),
+        ("das — Ich weiß, das er kommt.", "das", "dass", "de", "Ich weiß, das er kommt."),
+        ("Ich weiß, das er kommt.", "das", "dass", "de", "Sie sagt: Das er kommt, ist klar."),
+    ],
+)
+def test_a_real_word_typo_copied_with_its_typed_neighbour_is_found(
+    typed: str, original: str, corrected: str, language: LearningLanguage, text: str
+) -> None:
+    assert mentions_typo(text, original, corrected, language, typed)
+
+
+def test_a_real_word_typo_away_from_its_typed_neighbours_is_a_correct_use() -> None:
+    typed = "das — Ich weiß, das er kommt."
+    assert not mentions_typo("Das Haus ist alt.", "das", "dass", "de", typed)
+    card = real_word_typo(text="Ich weiß, dass er kommt. Das Haus ist alt.")
+    assert not any("misspelling" in item for item in card_problems(card, "coach-1", typed, "de"))
+    copied = real_word_typo(text="Ich weiß, das er kommt.")
+    found = card_problems(copied, "coach-1", typed, "de")
+    assert any(item.startswith("text: do not mention") for item in found), found
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "Not 'your' here.",
+        "Not ‘your’ here.",
+        "Nicht ‚your‘ hier.",
+        "Pas ‹your› ici.",
+        "Not *your* here.",
+        "Not **your** here.",
+        "Not «your» here.",
+    ],
+)
+def test_every_quote_style_marks_a_mention_of_a_real_word_typo(text: str) -> None:
+    assert mentions_typo(text, "your", "you're", "en")
+    assert not mentions_typo("It's your turn, isn't it?", "your", "you're", "en")

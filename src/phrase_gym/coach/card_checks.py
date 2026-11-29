@@ -101,6 +101,7 @@ def misspelling_problems(
     answer: dict[str, Any],
     phrase: ImportPhrase,
     language: LearningLanguage,
+    typed: str,
 ) -> list[str]:
     correction = answer.get("correction")
     if not isinstance(correction, dict):
@@ -112,7 +113,7 @@ def misspelling_problems(
         f"{path.lstrip('.')}: do not mention the typed misspelling «{original}»; show only the "
         "corrected wording"
         for path, text in _shown(phrase.model_dump(exclude={"item_id"}), "")
-        if mentions_typo(text, original, corrected, language)
+        if mentions_typo(text, original, corrected, language, typed)
     ]
 
 
@@ -137,7 +138,7 @@ def card_problems(
     except ValidationError as error:
         return _validation_problems(error)
     problems = correction_problems(answer, typed)
-    problems += misspelling_problems(answer, phrase, language)
+    problems += misspelling_problems(answer, phrase, language, typed)
     problems += _cue_problems(phrase, kind, target)
     problems += [
         f"recall_hints.{index}: the hint gives the complete target"
