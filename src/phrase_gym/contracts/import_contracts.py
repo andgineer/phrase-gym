@@ -2,8 +2,8 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
-from phrase_gym.server.languages import LearningLanguage, MeaningLanguage
-from phrase_gym.server.search_terms import search_key
+from phrase_gym.contracts.languages import LearningLanguage, MeaningLanguage
+from phrase_gym.contracts.search_terms import search_key
 
 IDENTITY_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
 MAX_PACKAGE_PHRASES = 50

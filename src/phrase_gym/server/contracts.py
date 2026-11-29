@@ -3,8 +3,9 @@ from typing import Annotated, Literal
 
 from pydantic import Field, field_validator, model_validator
 
-from phrase_gym.server.import_contracts import Cue, StrictModel
-from phrase_gym.server.languages import LearningLanguage, MeaningLanguage, NativeLanguage
+from phrase_gym.contracts.coach_contracts import CoachProvider
+from phrase_gym.contracts.import_contracts import Cue, StrictModel
+from phrase_gym.contracts.languages import LearningLanguage, MeaningLanguage, NativeLanguage
 
 PAGE_LIMIT = 100
 MAX_DAILY_LIMIT = 500
@@ -14,7 +15,6 @@ PracticeMode = Literal["daily", "extra", "practice"]
 ActiveCardKind = Literal["new", "recall"]
 CardKind = Literal["first_study", "new", "recall"]
 ReturnPace = Literal["often", "balanced", "rarely"]
-CoachProvider = Literal["autodetect", "codex", "claude", "gemini-free"]
 # Take identities become file names: no separators or dots, and lowercase so that IDs differing
 # only by case cannot share a file on case-insensitive filesystems.
 STORED_ID_PATTERN = r"^[a-z0-9][a-z0-9_-]{7,99}$"

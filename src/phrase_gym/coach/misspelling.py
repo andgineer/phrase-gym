@@ -2,7 +2,7 @@ import re
 
 from phrase_gym.coach.check_words import FUNCTION_WORDS, LOOKALIKE_WORDS
 from phrase_gym.coach.hint_checks import contains_words, words
-from phrase_gym.server.languages import LearningLanguage
+from phrase_gym.contracts.languages import LearningLanguage
 
 QUOTED = re.compile(
     r"«([^»]*)»|“([^”]*)”|„([^“”]*)[“”]|‚([^‘’]*)[‘’]|‘([^’]*)’|‹([^›]*)›|\"([^\"]*)\""

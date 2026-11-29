@@ -17,9 +17,9 @@ from phrase_gym.coach.hint_checks import (
     words,
 )
 from phrase_gym.coach.misspelling import mentions_typo
-from phrase_gym.server.import_contracts import ImportPhrase
-from phrase_gym.server.languages import LearningLanguage
-from phrase_gym.server.sentence_gaps import GAP
+from phrase_gym.contracts.import_contracts import ImportPhrase
+from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.contracts.sentence_gaps import GAP
 
 GAP_RUN = re.compile(r"_{2,}")
 CUE_COUNTS = {"phrase": (1, 2), "word": (2, 3)}

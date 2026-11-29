@@ -1,6 +1,6 @@
 import json
 
-from phrase_gym.server.coach_contracts import CoachCorrection, CoachInbox, CoachOutcome
+from phrase_gym.contracts.coach_contracts import CoachCorrection, CoachInbox, CoachOutcome
 from phrase_gym.server.coach_requests import coach_row, request_language, requeue
 from phrase_gym.server.import_notices import clear_notice
 from phrase_gym.server.records import ImportRecord, fetch_all

@@ -3,7 +3,7 @@ import binascii
 import io
 import wave
 
-from phrase_gym.server.import_contracts import PhrasePackage
+from phrase_gym.contracts.import_contracts import PhrasePackage
 
 MAX_REFERENCE_BYTES = 8 * 1024 * 1024
 MAX_BATCH_REFERENCE_BYTES = 9 * 1024 * 1024

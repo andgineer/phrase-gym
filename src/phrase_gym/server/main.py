@@ -5,7 +5,6 @@ from pathlib import Path
 import uvicorn
 from platformdirs import user_data_path
 
-from phrase_gym.coach.main import CLI_CHOICES, run_coach
 from phrase_gym.server.boundary import tailscale_host
 from phrase_gym.server.storage import UnsupportedSchemaError, require_compatible
 
@@ -38,21 +37,10 @@ def main() -> None:
     run_parser.add_argument("--port", type=int, default=8000)
     run_parser.add_argument("--data-dir", type=Path)
     run_parser.add_argument("--tailscale-origin", type=str)
-    coach_parser = commands.add_parser("coach", help="Run foreground Coach preparation")
-    coach_parser.add_argument("--url", default="http://127.0.0.1:8000")
-    coach_parser.add_argument("--once", action="store_true")
-    coach_parser.add_argument(
-        "--cli",
-        choices=CLI_CHOICES,
-        help="Pin one CLI for this process instead of the Coach provider chosen in Settings",
-    )
-    for name in ("install-coach", "uninstall-coach", "deploy"):
-        commands.add_parser(name, help="Planned command; not available yet")
+    commands.add_parser("deploy", help="Planned command; not available yet")
     args = parser.parse_args()
     if args.command == "run":
         run(args, run_parser)
-    elif args.command == "coach":
-        run_coach(args.url, once=args.once, cli=args.cli)
     else:
         parser.error(f"{args.command} is not available yet")
 

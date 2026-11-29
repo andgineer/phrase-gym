@@ -3,6 +3,7 @@ from typing import Annotated
 from fastapi import APIRouter, HTTPException, Query
 from fastapi.responses import FileResponse
 
+from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.api.paging import Limit, Offset
 from phrase_gym.server.contracts import (
     LessonPage,
@@ -10,7 +11,6 @@ from phrase_gym.server.contracts import (
     PhrasePage,
     RecordingPage,
 )
-from phrase_gym.server.languages import LearningLanguage
 from phrase_gym.server.lesson_choices import LessonChoices
 from phrase_gym.server.library import LibraryService
 

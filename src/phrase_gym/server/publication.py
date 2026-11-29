@@ -5,10 +5,10 @@ from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
-from phrase_gym.server.import_contracts import ImportPhrase, PhrasePackage
-from phrase_gym.server.languages import LearningLanguage
+from phrase_gym.contracts.import_contracts import ImportPhrase, PhrasePackage
+from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.contracts.search_terms import search_key
 from phrase_gym.server.reference_audio import ImportConflictError
-from phrase_gym.server.search_terms import search_key
 from phrase_gym.server.storage import write_private
 
 

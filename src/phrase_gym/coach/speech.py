@@ -14,7 +14,7 @@ from phrase_gym.coach.voice_file import (
     strings,
 )
 from phrase_gym.coach.voice_provisioning import VoiceProvisioner
-from phrase_gym.server.languages import LEARNING_LANGUAGES, LearningLanguage
+from phrase_gym.contracts.languages import LEARNING_LANGUAGES, LearningLanguage
 
 MAX_REFERENCE_BYTES = 8 * 1024 * 1024
 MAX_STDERR_BYTES = 64 * 1024

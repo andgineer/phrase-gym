@@ -2,6 +2,7 @@ import sqlite3
 from collections.abc import Callable
 from datetime import UTC, date, datetime, time, timedelta
 
+from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.facts_contracts import (
     CumulativeWork,
     LibraryCounts,
@@ -11,7 +12,6 @@ from phrase_gym.server.facts_contracts import (
     StudiedPhrase,
 )
 from phrase_gym.server.import_notices import import_notices
-from phrase_gym.server.languages import LearningLanguage
 from phrase_gym.server.phrase_counts import SCHEDULE_COLUMNS, schedule_summary
 from phrase_gym.server.records import PracticeLogRecord, ScheduleRecord, fetch_all
 from phrase_gym.server.scheduling import learning_day, learning_zone

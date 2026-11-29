@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 
 from phrase_gym.coach.prompt_text import language_values, render, resource
-from phrase_gym.server.coach_contracts import CoachWork
+from phrase_gym.contracts.coach_contracts import CoachWork
 
 GUIDE = Path(__file__).parents[1] / "docs" / "includes" / "agent-add-phrases.md"
 

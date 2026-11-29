@@ -2,9 +2,9 @@ from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
 
+from phrase_gym.contracts.import_contracts import StrictModel
+from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.allowance import daily_progress
-from phrase_gym.server.import_contracts import StrictModel
-from phrase_gym.server.languages import LearningLanguage
 from phrase_gym.server.practice_selection import due_phrases, new_phrases
 from phrase_gym.server.practice_state import finished_message
 from phrase_gym.server.practice_views import load_view, require_lesson

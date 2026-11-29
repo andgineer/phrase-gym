@@ -2,7 +2,7 @@
 
 Coach speaks every card's revealed wording with a local Piper voice for that card's learning
 language: one English voice and one German voice. There is nothing to set up: start Coach with
-`phrase-gym coach` (or `uv run phrase-gym coach` in a source checkout).
+`phrase-gym-coach` (or `uv run phrase-gym-coach` in a source checkout).
 
 ## What Coach sets up by itself
 

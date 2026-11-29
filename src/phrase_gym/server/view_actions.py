@@ -3,7 +3,7 @@ import random
 from collections.abc import Callable
 from datetime import UTC, datetime
 
-from phrase_gym.server.import_contracts import Cue
+from phrase_gym.contracts.import_contracts import Cue
 from phrase_gym.server.practice_contracts import PracticeCard, ViewAction, ViewOperation
 from phrase_gym.server.practice_views import (
     PracticeConflictError,

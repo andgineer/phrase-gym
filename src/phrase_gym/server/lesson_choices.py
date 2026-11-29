@@ -1,11 +1,11 @@
 from collections.abc import Callable
 from datetime import UTC, datetime
 
+from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.contracts.search_terms import query_terms, word_prefix_filter
 from phrase_gym.server.contracts import LessonChoice, LessonPage
-from phrase_gym.server.languages import LearningLanguage
 from phrase_gym.server.phrase_counts import SCHEDULE_COLUMNS, schedule_summary
 from phrase_gym.server.records import LessonRecord, LessonScheduleRecord, fetch_all, fetch_one
-from phrase_gym.server.search_terms import query_terms, word_prefix_filter
 from phrase_gym.server.storage import Database
 
 

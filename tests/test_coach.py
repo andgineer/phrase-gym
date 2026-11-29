@@ -15,9 +15,9 @@ from phrase_gym.coach.claude_cli import ClaudeCli, template_values
 from phrase_gym.coach.cli_steps import CliError, attempts_root
 from phrase_gym.coach.codex_cli import CodexCli
 from phrase_gym.coach.gemini_cli import GeminiCli
-from phrase_gym.coach.main import CoachApi, process_once
 from phrase_gym.coach.preparation import CardPreparer
 from phrase_gym.coach.speech import PiperSpeech
+from phrase_gym.coach.worker import CoachApi, process_once
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
 

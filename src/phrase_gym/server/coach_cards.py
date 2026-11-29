@@ -1,6 +1,6 @@
 import json
 
-from phrase_gym.server.coach_contracts import (
+from phrase_gym.contracts.coach_contracts import (
     COACH_LESSON_ID,
     COACH_SOURCE_ID,
     COACH_SOURCE_LABEL,
@@ -8,14 +8,14 @@ from phrase_gym.server.coach_contracts import (
     CoachResult,
     CoachWork,
 )
-from phrase_gym.server.import_contracts import ImportLesson, ImportPhrase, PhrasePackage
+from phrase_gym.contracts.import_contracts import ImportLesson, ImportPhrase, PhrasePackage
+from phrase_gym.contracts.search_terms import search_key
 from phrase_gym.server.publication import Batch, BatchPhrase, package_batch
 from phrase_gym.server.reference_audio import (
     ImportConflictError,
     decode_reference,
     decode_references,
 )
-from phrase_gym.server.search_terms import search_key
 
 
 def coach_package(work: CoachWork, phrase: ImportPhrase) -> PhrasePackage:

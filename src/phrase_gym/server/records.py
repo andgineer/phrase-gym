@@ -2,8 +2,8 @@ import sqlite3
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.contracts import ActiveCardKind, CardKind, PracticeMode
-from phrase_gym.server.languages import LearningLanguage
 from phrase_gym.server.practice_contracts import Rating
 
 

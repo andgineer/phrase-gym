@@ -8,12 +8,12 @@ from phrase_gym.coach.agents import antigravity
 from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.codex_cli import CodexCli
 from phrase_gym.coach.gemini_cli import GeminiCli
-from phrase_gym.coach.main import Preparer, process_once
 from phrase_gym.coach.preparation import CardPreparer
 from phrase_gym.coach.recognition import Recognizer
 from phrase_gym.coach.speech import PiperSpeech
-from phrase_gym.server.coach_contracts import CoachWork
-from phrase_gym.server.languages import LearningLanguage
+from phrase_gym.coach.worker import Preparer, process_once
+from phrase_gym.contracts.coach_contracts import CoachWork
+from phrase_gym.contracts.languages import LearningLanguage
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
 from tests.practice_client import Practice

@@ -3,8 +3,8 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from phrase_gym.coach.check_words import FUNCTION_WORDS
-from phrase_gym.server.import_contracts import Cue
-from phrase_gym.server.languages import LearningLanguage
+from phrase_gym.contracts.import_contracts import Cue
+from phrase_gym.contracts.languages import LearningLanguage
 
 ELLIPSIS = re.compile(r"\.\.\.|…")
 WORD = re.compile(r"[\w']+")

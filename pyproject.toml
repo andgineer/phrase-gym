@@ -47,6 +47,7 @@ dev = [
 
 [project.scripts]
 phrase-gym = "phrase_gym.server.main:main"
+phrase-gym-coach = "phrase_gym.coach.main:main"
 
 [project.urls]
 Homepage = "https://andgineer.github.io/phrase-gym/"

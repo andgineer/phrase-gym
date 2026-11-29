@@ -8,7 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import phrase_gym.server.publication as publication
-from phrase_gym.server.import_contracts import PhrasePackage
+from phrase_gym.contracts.import_contracts import PhrasePackage
 from phrase_gym.server.importer import Importer
 from phrase_gym.server.storage import Database
 from tests.phrase_packages import (

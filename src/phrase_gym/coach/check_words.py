@@ -1,4 +1,4 @@
-from phrase_gym.server.languages import LearningLanguage
+from phrase_gym.contracts.languages import LearningLanguage
 
 # Words that dangle at a hint's end; prepositions such as "to" or "about" may still end one.
 # German "sein" and "ihr" are left out because they also work as a verb and a pronoun.

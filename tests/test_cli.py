@@ -18,44 +18,20 @@ def test_run_dispatches_loopback_and_data_dir(monkeypatch, tmp_path):
     ]
 
 
-@pytest.mark.parametrize(
-    ("options", "selected"),
-    [
-        ([], None),
-        (["--cli", "claude"], "claude"),
-        (["--cli", "codex"], "codex"),
-        (["--cli", "gemini"], "gemini"),
-    ],
-)
-def test_coach_dispatches_to_separate_api_worker_with_the_chosen_cli(
-    monkeypatch, options, selected
-):
-    called = []
-    monkeypatch.setattr(cli, "run_coach", lambda url, once, cli: called.append((url, once, cli)))
-    monkeypatch.setattr(
-        sys,
-        "argv",
-        ["phrase-gym", "coach", "--url", "http://127.0.0.1:8941", "--once", *options],
-    )
-    cli.main()
-    assert called == [("http://127.0.0.1:8941", True, selected)]
-
-
-def test_coach_refuses_an_unknown_cli(monkeypatch, capsys):
-    monkeypatch.setattr(cli, "run_coach", lambda *args, **kwargs: pytest.fail("Unexpected worker"))
-    monkeypatch.setattr(sys, "argv", ["phrase-gym", "coach", "--cli", "unsupported"])
-    with pytest.raises(SystemExit):
-        cli.main()
-    assert "invalid choice: 'unsupported'" in capsys.readouterr().err
-
-
-@pytest.mark.parametrize("command", ["install-coach", "uninstall-coach", "deploy"])
-def test_future_commands_fail_clearly(monkeypatch, capsys, command):
-    monkeypatch.setattr(sys, "argv", ["phrase-gym", command])
+def test_deploy_fails_clearly(monkeypatch, capsys):
+    monkeypatch.setattr(sys, "argv", ["phrase-gym", "deploy"])
     with pytest.raises(SystemExit) as error:
         cli.main()
     assert error.value.code == 2
-    assert f"{command} is not available yet" in capsys.readouterr().err
+    assert "deploy is not available yet" in capsys.readouterr().err
+
+
+@pytest.mark.parametrize("command", ["coach", "install-coach", "uninstall-coach"])
+def test_coach_commands_belong_to_the_coach_command(monkeypatch, capsys, command):
+    monkeypatch.setattr(sys, "argv", ["phrase-gym", command])
+    with pytest.raises(SystemExit):
+        cli.main()
+    assert f"invalid choice: '{command}'" in capsys.readouterr().err
 
 
 def test_non_loopback_host_is_rejected(monkeypatch, capsys):

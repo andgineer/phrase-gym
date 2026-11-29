@@ -10,11 +10,11 @@ from phrase_gym.coach.agents.config import GEMINI_MODEL
 from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.codex_cli import CodexCli
 from phrase_gym.coach.gemini_cli import GeminiCli
-from phrase_gym.coach.main import process_once, routed_preparer
 from phrase_gym.coach.preparation import PreparedPhrase
 from phrase_gym.coach.routing import Preparer, Route, RoutedPreparer
 from phrase_gym.coach.speech import PiperSpeech
-from phrase_gym.server.coach_contracts import BasicCard, CoachClaim
+from phrase_gym.coach.worker import process_once, routed_preparer
+from phrase_gym.contracts.coach_contracts import BasicCard, CoachClaim
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
 

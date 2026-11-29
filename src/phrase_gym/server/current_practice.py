@@ -1,8 +1,8 @@
 from collections.abc import Callable
 from datetime import UTC, datetime
 
+from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.allowance import daily_progress
-from phrase_gym.server.languages import LearningLanguage
 from phrase_gym.server.practice_contracts import PracticeState
 from phrase_gym.server.practice_views import (
     StaleViewError,

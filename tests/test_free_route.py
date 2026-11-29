@@ -5,9 +5,9 @@ from fastapi.testclient import TestClient
 
 from phrase_gym.coach.agents import antigravity
 from phrase_gym.coach.gemini_cli import GeminiCli
-from phrase_gym.coach.main import configured_preparer, process_once
 from phrase_gym.coach.recognition import Recognizer
 from phrase_gym.coach.speech import PiperSpeech
+from phrase_gym.coach.worker import configured_preparer, process_once
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
 from tests.practice_client import Practice

@@ -4,9 +4,9 @@ import sqlite3
 from datetime import datetime
 from uuid import uuid4
 
+from phrase_gym.contracts.import_contracts import Cue
+from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.contracts import PracticeMode
-from phrase_gym.server.import_contracts import Cue
-from phrase_gym.server.languages import LearningLanguage
 from phrase_gym.server.practice_contracts import (
     CardAnswer,
     PracticeCard,

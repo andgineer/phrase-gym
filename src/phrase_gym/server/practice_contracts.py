@@ -2,9 +2,9 @@ from typing import Annotated, Literal
 
 from pydantic import Field
 
+from phrase_gym.contracts.import_contracts import Cue, StrictModel
+from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.contracts import ActiveCardKind, CardKind, PracticeMode, SavedRecording
-from phrase_gym.server.import_contracts import Cue, StrictModel
-from phrase_gym.server.languages import LearningLanguage
 
 Rating = Literal["not_yet", "effort", "got_it", "easy"]
 

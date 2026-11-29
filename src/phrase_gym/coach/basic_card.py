@@ -6,8 +6,8 @@ from phrase_gym.coach.hint_checks import contains_words, words
 from phrase_gym.coach.messages import Message, message
 from phrase_gym.coach.misspelling import typed_form
 from phrase_gym.coach.preparation import PreparationError
-from phrase_gym.server.coach_contracts import BasicCard, CoachCorrection
-from phrase_gym.server.sentence_gaps import GAP, realizes, shows_target
+from phrase_gym.contracts.coach_contracts import BasicCard, CoachCorrection
+from phrase_gym.contracts.sentence_gaps import GAP, realizes, shows_target
 
 WORD_CHAR = r"[\w'’\-]"
 TARGET_WORD = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*")

@@ -1,7 +1,7 @@
 from typing import Literal
 
+from phrase_gym.contracts.import_contracts import StrictModel
 from phrase_gym.server.contracts import CardKind, PracticeMode
-from phrase_gym.server.import_contracts import StrictModel
 from phrase_gym.server.practice_contracts import Rating
 
 

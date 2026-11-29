@@ -7,8 +7,8 @@ from typing import Any, Protocol
 
 from phrase_gym.coach.card_checks import card_problems, phrase_of
 from phrase_gym.coach.prompt_text import language_values, render, schema
-from phrase_gym.server.coach_contracts import CoachCorrection, CoachWork
-from phrase_gym.server.import_contracts import ImportPhrase
+from phrase_gym.contracts.coach_contracts import CoachCorrection, CoachWork
+from phrase_gym.contracts.import_contracts import ImportPhrase
 
 
 class PreparationError(RuntimeError):

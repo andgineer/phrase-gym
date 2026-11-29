@@ -1,8 +1,8 @@
 import sqlite3
 from datetime import datetime
 
+from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.allowance import daily_progress
-from phrase_gym.server.languages import LearningLanguage
 from phrase_gym.server.phrase_counts import SCHEDULE_COLUMNS, schedule_summary
 from phrase_gym.server.practice_contracts import PracticeProgress, PracticeState
 from phrase_gym.server.practice_views import load_view, practice_card, view_phrase

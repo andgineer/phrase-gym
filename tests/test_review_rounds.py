@@ -6,7 +6,7 @@ import pytest
 from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.codex_cli import CodexCli
 from phrase_gym.coach.preparation import PreparationError, prepare_card
-from phrase_gym.server.coach_contracts import CoachWork
+from phrase_gym.contracts.coach_contracts import CoachWork
 from tests import fake_cli
 
 Cli = ClaudeCli | CodexCli

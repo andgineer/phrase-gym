@@ -9,8 +9,8 @@ from phrase_gym.coach.hint_checks import (
     parse_hint,
     words,
 )
-from phrase_gym.server.import_contracts import Cue
-from phrase_gym.server.languages import LearningLanguage
+from phrase_gym.contracts.import_contracts import Cue
+from phrase_gym.contracts.languages import LearningLanguage
 
 # Words that are also verb particles ("carry on", "get on", "take over") are left out, because a
 # phrasal-verb gloss may legitimately end on one before a prepositional continuation.

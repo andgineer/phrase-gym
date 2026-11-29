@@ -12,7 +12,7 @@ import pytest
 import phrase_gym.coach.speech as speech_module
 from phrase_gym.coach.bounded_process import run_bounded
 from phrase_gym.coach.speech import MissingVoiceError, PiperSpeech
-from phrase_gym.server.languages import LearningLanguage
+from phrase_gym.contracts.languages import LearningLanguage
 from tests.fake_piper import voice_setup
 
 

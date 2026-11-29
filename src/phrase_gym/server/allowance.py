@@ -1,6 +1,6 @@
 import sqlite3
 
-from phrase_gym.server.languages import LearningLanguage
+from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.practice_contracts import PracticeProgress
 from phrase_gym.server.settings_store import read_settings
 

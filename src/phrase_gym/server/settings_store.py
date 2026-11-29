@@ -2,7 +2,8 @@ import json
 import sqlite3
 from typing import get_args
 
-from phrase_gym.server.contracts import CoachProvider, Settings, TranslationChoices
+from phrase_gym.contracts.coach_contracts import CoachProvider
+from phrase_gym.server.contracts import Settings, TranslationChoices
 
 # A stored document lacks settings added after it was saved and may keep retired ones.
 DEFAULTS = {

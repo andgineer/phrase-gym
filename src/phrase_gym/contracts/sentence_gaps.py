@@ -1,6 +1,6 @@
 import re
 
-from phrase_gym.server.search_terms import search_key
+from phrase_gym.contracts.search_terms import search_key
 
 GAP = "__________"
 # A longer underscore run is a partial form of one long word, not a sentence gap.

@@ -3,11 +3,11 @@ from contextlib import contextmanager
 
 from fastapi import APIRouter, HTTPException
 
+from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.completion import PracticeCompletion
 from phrase_gym.server.current_practice import CurrentPractice
 from phrase_gym.server.daily import DailyPractice
 from phrase_gym.server.extra import ExtraPractice
-from phrase_gym.server.languages import LearningLanguage
 from phrase_gym.server.phrase_practice import PhrasePractice, UnknownPhraseError
 from phrase_gym.server.practice_contracts import (
     CompletionRequest,

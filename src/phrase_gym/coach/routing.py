@@ -9,8 +9,7 @@ from phrase_gym.coach.agents.antigravity import agy_model_in_use
 from phrase_gym.coach.agents.config import GEMINI_MODEL, ROUTE_MODELS
 from phrase_gym.coach.cli_steps import AnswerError, CliError
 from phrase_gym.coach.preparation import PreparationError, PreparedPhrase
-from phrase_gym.server.coach_contracts import BasicCard, CoachClaim
-from phrase_gym.server.contracts import CoachProvider
+from phrase_gym.contracts.coach_contracts import BasicCard, CoachClaim, CoachProvider
 
 Route = Literal["codex", "claude", "gemini-free"]
 ROUTE_ORDER: dict[CoachProvider, tuple[Route, ...]] = {

@@ -3,8 +3,8 @@ import re
 from importlib.resources import files
 from typing import Any
 
-from phrase_gym.server.coach_contracts import CoachWork
-from phrase_gym.server.languages import LearningLanguage
+from phrase_gym.contracts.coach_contracts import CoachWork
+from phrase_gym.contracts.languages import LearningLanguage
 
 PROMPTS = files("phrase_gym.coach").joinpath("prompts")
 PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")

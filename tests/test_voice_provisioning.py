@@ -12,13 +12,13 @@ from fastapi.testclient import TestClient
 from phrase_gym.coach import voice_provisioning
 from phrase_gym.coach.agents import antigravity
 from phrase_gym.coach.gemini_cli import GeminiCli
-from phrase_gym.coach.main import process_once
 from phrase_gym.coach.piper_runtime import runtime_python
 from phrase_gym.coach.recognition import Recognizer
 from phrase_gym.coach.speech import PiperSpeech, configured_speech
 from phrase_gym.coach.voice_download import DownloadError, PinnedFile
 from phrase_gym.coach.voice_provisioning import PINNED_VOICES, PinnedVoice, VoiceProvisioner
-from phrase_gym.server.languages import LearningLanguage
+from phrase_gym.coach.worker import process_once
+from phrase_gym.contracts.languages import LearningLanguage
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
 from tests.fake_piper import voice_setup

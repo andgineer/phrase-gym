@@ -5,8 +5,8 @@ import pytest
 from phrase_gym.coach.card_checks import card_problems
 from phrase_gym.coach.companion_checks import companion_problems, gloss_frame_problems
 from phrase_gym.coach.misspelling import mentions_typo
-from phrase_gym.server.import_contracts import Cue
-from phrase_gym.server.languages import LearningLanguage
+from phrase_gym.contracts.import_contracts import Cue
+from phrase_gym.contracts.languages import LearningLanguage
 
 TYPED = "strongly believe"
 GOOD_CUES = [

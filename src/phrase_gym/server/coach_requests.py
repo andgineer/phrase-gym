@@ -2,16 +2,16 @@ import hashlib
 import json
 import sqlite3
 
-from phrase_gym.server.coach_cards import coach_batch
-from phrase_gym.server.coach_contracts import (
+from phrase_gym.contracts.coach_contracts import (
     COACH_SOURCE_ID,
     CoachClaim,
     CoachResult,
     CoachWork,
 )
+from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.server.coach_cards import coach_batch
 from phrase_gym.server.import_notices import clear_notice, record_notice
 from phrase_gym.server.importer import import_row, now, public_status, result_hash
-from phrase_gym.server.languages import LearningLanguage
 from phrase_gym.server.publication import publish_batch, reject_identity_conflicts
 from phrase_gym.server.records import ImportRecord, fetch_one
 from phrase_gym.server.reference_audio import ImportConflictError

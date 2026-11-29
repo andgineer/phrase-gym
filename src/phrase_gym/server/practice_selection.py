@@ -3,8 +3,8 @@ import random
 import sqlite3
 from datetime import datetime
 
+from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.allowance import daily_progress
-from phrase_gym.server.languages import LearningLanguage
 from phrase_gym.server.practice_views import clear_phrase, load_view, show_phrase
 from phrase_gym.server.records import PhraseRecord, ViewRecord, fetch_all
 from phrase_gym.server.scheduling import effective_due

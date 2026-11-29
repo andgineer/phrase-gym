@@ -13,7 +13,7 @@ from phrase_gym.coach.prompt_text import (
     render,
     schema,
 )
-from phrase_gym.server.coach_contracts import BasicCard, CoachWork
+from phrase_gym.contracts.coach_contracts import BasicCard, CoachWork
 
 FIELDS = {
     "outcome": str,

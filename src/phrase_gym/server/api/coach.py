@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 
-from phrase_gym.server.coach_contracts import (
+from phrase_gym.contracts.coach_contracts import (
     CoachClaim,
     CoachFailure,
     CoachInbox,
@@ -8,9 +8,9 @@ from phrase_gym.server.coach_contracts import (
     CoachResult,
     CoachSubmission,
 )
+from phrase_gym.contracts.import_contracts import ImportStatus
 from phrase_gym.server.coach_inbox import CoachResults
 from phrase_gym.server.coach_requests import CoachRequests
-from phrase_gym.server.import_contracts import ImportStatus
 from phrase_gym.server.reference_audio import ImportConflictError
 
 NOT_FOUND = "Coach request not found"

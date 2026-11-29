@@ -40,13 +40,23 @@ It needs two things on the same Mac:
 - Internet access the first time it speaks a language: Coach installs its local Piper voices for
   the reference audio by itself, as described in [Coach’s voices](piper-voice.md).
 
-Run Coach in another terminal:
+Coach is its own command, `phrase-gym-coach`, from the same package. Install the package with the
+`coach` extra, which carries anything Coach needs beyond the server:
 
 ```bash
-phrase-gym coach
+uv tool install 'phrase-gym[coach]' --upgrade --python 3.13
 ```
 
-For a source checkout, use `uv run phrase-gym coach`. Coach receives typed text through Phrase
+`pipx install 'phrase-gym[coach]'` works the same way. Run Coach in another terminal while the
+server is running:
+
+```bash
+phrase-gym-coach
+```
+
+For a source checkout, use `uv run phrase-gym-coach`. `--url` points Coach at a server on another
+local port, for example `phrase-gym-coach --url http://127.0.0.1:8001`, and `--once` prepares at
+most one waiting text and exits. Coach receives typed text through Phrase
 Gym's API, prepares a card, generates its reference audio and publishes it. A card usually takes
 a few minutes. The first card also installs Piper and the first card in each language downloads
 that language's voice; Coach prints a line while it does so. Imports from an external AI agent
@@ -75,7 +85,7 @@ again elsewhere. When every route fails, the **Coach** page shows one service fa
 **Retry**. Coach prints a line for every preparation that fails, and for every card made after a
 switch, with the file that records each route it tried, its model and the reason it moved on.
 
-`phrase-gym coach --cli codex`, `--cli claude` or `--cli gemini` overrides the setting for that
+`phrase-gym-coach --cli codex`, `--cli claude` or `--cli gemini` overrides the setting for that
 Coach process: a subscription still falls back to Gemini free, and `--cli gemini` uses only the
 free tier.
 
@@ -98,9 +108,11 @@ news-recap does: one launch at a time, at least ten seconds apart, with its perm
 skipped, so the model's tools are not limited to the preparation folder. If Antigravity renames the model, Coach switches to the
 cheapest listed Flash model for the rest of its run. Free-tier usage is subject to a quota.
 
-The `install-coach`, `uninstall-coach`, and `deploy` commands report that they are unavailable.
-The optional `coach` and `deploy` extras are reserved for future preparation and provisioning
-features. The core server and help need only the lean installation.
+The planned `phrase-gym-coach install` and `phrase-gym-coach uninstall` background-service
+commands and `phrase-gym deploy` report that they are unavailable. The server never loads Coach:
+`phrase-gym run` and its help need only the lean installation. Today Coach needs no libraries
+beyond the server's, so the `coach` extra adds nothing yet; the `deploy` extra is reserved for
+future provisioning.
 
 For access from another device, see [private Tailscale access](private-access.md).
 Keep a private [backup of your learning data](backup-and-restore.md).

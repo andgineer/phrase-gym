@@ -12,7 +12,7 @@ from phrase_gym.coach.voice_file import (
     voice_cache_dir,
     write_voice_file,
 )
-from phrase_gym.server.languages import LearningLanguage
+from phrase_gym.contracts.languages import LearningLanguage
 
 VOICE_SOURCE = "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0"
 RUNTIME_DIR = f"piper-{PIPER_VERSION}"

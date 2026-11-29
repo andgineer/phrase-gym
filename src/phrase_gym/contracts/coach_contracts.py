@@ -2,16 +2,16 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from phrase_gym.server.contracts import CoachProvider
-from phrase_gym.server.import_contracts import IDENTITY_PATTERN, ImportPhrase, StrictModel
-from phrase_gym.server.languages import LearningLanguage, NativeLanguage
-from phrase_gym.server.search_terms import search_key
-from phrase_gym.server.sentence_gaps import gap_around, realizes, shows_target
+from phrase_gym.contracts.import_contracts import IDENTITY_PATTERN, ImportPhrase, StrictModel
+from phrase_gym.contracts.languages import LearningLanguage, NativeLanguage
+from phrase_gym.contracts.search_terms import search_key
+from phrase_gym.contracts.sentence_gaps import gap_around, realizes, shows_target
 
 MAX_TYPED_LENGTH = 1000
 COACH_SOURCE_ID = "phrase-gym-coach"
 COACH_SOURCE_LABEL = "Added with Coach"
 COACH_LESSON_ID = "added-with-coach"
+CoachProvider = Literal["autodetect", "codex", "claude", "gemini-free"]
 
 
 class CoachRequest(StrictModel):

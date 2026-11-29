@@ -4,7 +4,7 @@ from phrase_gym.coach.basic_card import basic_card, confirmed_card, gapped, part
 from phrase_gym.coach.messages import message
 from phrase_gym.coach.preparation import PreparationError
 from phrase_gym.coach.recognition import recognition_problem, recognized_card
-from phrase_gym.server.coach_contracts import CoachWork
+from phrase_gym.contracts.coach_contracts import CoachWork
 
 
 def work(text: str, native_language: str = "en") -> CoachWork:
