@@ -13,10 +13,10 @@
 | src/phrase\_gym/coach/agents/config.py              |       10 |        0 |    100% |           |
 | src/phrase\_gym/coach/agents/prompt\_delivery.py    |       25 |        0 |    100% |           |
 | src/phrase\_gym/coach/agents/subprocess.py          |       94 |       22 |     77% |119-134, 137-146, 149-151, 157-158, 174, 179-180, 194-195, 198-203 |
-| src/phrase\_gym/coach/basic\_card.py                |       68 |        1 |     99% |       114 |
+| src/phrase\_gym/coach/basic\_card.py                |       71 |        1 |     99% |       118 |
 | src/phrase\_gym/coach/bounded\_process.py           |       46 |        3 |     93% | 28, 79-80 |
-| src/phrase\_gym/coach/card\_checks.py               |       82 |        1 |     99% |       127 |
-| src/phrase\_gym/coach/check\_words.py               |        3 |        0 |    100% |           |
+| src/phrase\_gym/coach/card\_checks.py               |       85 |        1 |     99% |       131 |
+| src/phrase\_gym/coach/check\_words.py               |        4 |        0 |    100% |           |
 | src/phrase\_gym/coach/claude\_cli.py                |       33 |        2 |     94% |     65-66 |
 | src/phrase\_gym/coach/cli\_steps.py                 |       53 |        5 |     91% |76, 85-86, 92, 98 |
 | src/phrase\_gym/coach/codex\_cli.py                 |       28 |        1 |     96% |        67 |
@@ -25,15 +25,17 @@
 | src/phrase\_gym/coach/hint\_checks.py               |      108 |        1 |     99% |        36 |
 | src/phrase\_gym/coach/main.py                       |      102 |       25 |     75% |47-55, 116-126, 143, 155-167 |
 | src/phrase\_gym/coach/messages.py                   |        5 |        0 |    100% |           |
-| src/phrase\_gym/coach/piper\_runtime.py             |       48 |        2 |     96% |    39, 46 |
+| src/phrase\_gym/coach/misspelling.py                |       16 |        0 |    100% |           |
+| src/phrase\_gym/coach/piper\_runtime.py             |       60 |        2 |     97% |    33, 40 |
+| src/phrase\_gym/coach/piper\_wheels.py              |        1 |        0 |    100% |           |
 | src/phrase\_gym/coach/preparation.py                |       69 |        2 |     97% |    44, 51 |
 | src/phrase\_gym/coach/prompt\_text.py               |       29 |        0 |    100% |           |
 | src/phrase\_gym/coach/recognition.py                |       45 |        0 |    100% |           |
 | src/phrase\_gym/coach/routing.py                    |      108 |        1 |     99% |        48 |
 | src/phrase\_gym/coach/speech.py                     |      105 |        5 |     95% |142, 150, 159, 182-183 |
-| src/phrase\_gym/coach/voice\_download.py            |       47 |        1 |     98% |        33 |
-| src/phrase\_gym/coach/voice\_file.py                |       45 |        3 |     93% |     63-65 |
-| src/phrase\_gym/coach/voice\_provisioning.py        |       69 |        2 |     97% |   93, 110 |
+| src/phrase\_gym/coach/voice\_download.py            |       54 |        1 |     98% |        52 |
+| src/phrase\_gym/coach/voice\_file.py                |       45 |        3 |     93% |     62-64 |
+| src/phrase\_gym/coach/voice\_provisioning.py        |       74 |        2 |     97% |   97, 112 |
 | src/phrase\_gym/server/allowance.py                 |       27 |        0 |    100% |           |
 | src/phrase\_gym/server/api/coach.py                 |       55 |        3 |     95% |     54-56 |
 | src/phrase\_gym/server/api/deletion.py              |       18 |        0 |    100% |           |
@@ -87,7 +89,7 @@
 | src/phrase\_gym/server/storage.py                   |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                    |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py             |       53 |        0 |    100% |           |
-| **TOTAL**                                           | **3926** |  **174** | **96%** |           |
+| **TOTAL**                                           | **3974** |  **174** | **96%** |           |
 
 
 ## Setup coverage badge
