@@ -12,6 +12,7 @@ from phrase_gym.coach.agents.config import (
 )
 from phrase_gym.coach.cli_steps import (
     STEP_TIMEOUT,
+    AnswerError,
     CliError,
     attempts_root,
     decode_object,
@@ -65,7 +66,7 @@ class ClaudeCli:
             raise CliError(f"Claude: {detail} (during {step})")
         answer = envelope.get("structured_output")
         if not isinstance(answer, dict):
-            raise CliError(f"Claude returned no structured answer during {step}")
+            raise AnswerError(f"Claude returned no structured answer during {step}")
         content = json.dumps(answer, ensure_ascii=False)
         (attempt / f"{step}-answer.json").write_text(content, encoding="utf-8")
         return decode_object(content, "Claude", step)

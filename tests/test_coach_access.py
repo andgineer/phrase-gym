@@ -75,6 +75,12 @@ def checked(
     return SubscriptionAccess({route: check}, ttl=600, clock=clock), route
 
 
+@pytest.fixture(autouse=True)
+def private_cli_homes(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude-home"))
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex-home"))
+
+
 @pytest.fixture(params=["claude", "codex"])
 def vendor(request: pytest.FixtureRequest) -> str:
     return request.param
@@ -156,8 +162,31 @@ def test_the_cached_answer_expires_and_follows_login_changes_and_access_failures
     os.utime(home / "auth.json", ns=(1, 1))
     assert checks() == 4
     assert checks() == 4
-    access.forget(route)
+    access.unavailable(route, "Codex: usage limit reached")
+    assert asyncio.run(access.check(route)) == Access(False, "Codex: usage limit reached")
+    assert checks() == 4
+    now[0] = 1200
     assert checks() == 5
+
+
+def test_a_claude_relogin_clears_a_remembered_failure_but_ordinary_runs_do_not(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home = tmp_path / "claude-home"
+    home.mkdir()
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home))
+    main = home / ".claude.json"
+    main.write_text(json.dumps({"numStartups": 1, "oauthAccount": {"accountUuid": "a"}}))
+    cli = subscription(tmp_path, "claude")
+    access, route = checked(cli)
+    access.unavailable(route, "Claude: usage limit reached")
+    # Every Claude run rewrites its main config, which says nothing about the login.
+    main.write_text(json.dumps({"numStartups": 2, "oauthAccount": {"accountUuid": "a"}}))
+    assert not asyncio.run(access.check(route)).available
+    assert fake_cli.launches(Path(cli.executable)) == []
+    main.write_text(json.dumps({"numStartups": 3, "oauthAccount": {"accountUuid": "b"}}))
+    assert asyncio.run(access.check(route)).available
+    assert fake_cli.launches(Path(cli.executable)) == ["status"]
 
 
 def test_login_checks_receive_no_api_keys(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:

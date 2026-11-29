@@ -63,8 +63,10 @@ Choose which access Coach uses under **Settings** → **Coach provider**:
 
 Before a subscription's first card, Coach reads the CLI's login status (`codex login status` or
 `claude auth status`); when that is unclear, it sends one short "Reply OK" request on the
-preparation model. Coach remembers the answer for about ten minutes and checks again sooner
-after you log in again, change the CLI's settings or a call fails. A route that fails partway,
+preparation model. Coach remembers the answer for about ten minutes. After a subscription's call
+fails, for example on its usage limit or a timeout, Coach treats that subscription as unavailable
+for the same ten minutes; logging in again or changing the CLI's settings ends the wait early.
+A route that fails partway,
 for example on its quota or a timeout, leaves no card: Coach prepares the text again from the
 start on the next route. A rejected text, for example one in another language, is not tried
 again elsewhere. When every route fails, the **Coach** page shows one service failure with

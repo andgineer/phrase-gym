@@ -7,6 +7,7 @@ from typing import Literal, Protocol
 from phrase_gym.coach.access import SubscriptionAccess
 from phrase_gym.coach.agents.antigravity import agy_model_in_use
 from phrase_gym.coach.agents.config import GEMINI_MODEL, ROUTE_MODELS
+from phrase_gym.coach.cli_steps import AnswerError, CliError
 from phrase_gym.coach.preparation import PreparationError, PreparedPhrase
 from phrase_gym.server.coach_contracts import BasicCard, CoachClaim
 from phrase_gym.server.contracts import CoachProvider
@@ -38,6 +39,16 @@ def model_in_use(route: Route) -> tuple[str, str]:
     return model, effort
 
 
+def stored_routes(path: Path) -> list[dict[str, str]]:
+    try:
+        routes = json.loads(path.read_text()).get("routes")
+    except (OSError, ValueError, AttributeError):
+        return []
+    if not isinstance(routes, list):
+        return []
+    return [item for item in routes if isinstance(item, dict) and "route" in item]
+
+
 class RouteTrail:
     """Routes tried for one request, kept on disk so a reclaimed request skips failed routes."""
 
@@ -45,12 +56,13 @@ class RouteTrail:
         self.root = root
         self.path = root / "active" / f"{claim.package_id}.json"
         self.request = claim.package_id
-        stored = json.loads(self.path.read_text()) if self.path.is_file() else {}
-        self.routes: list[dict[str, str]] = stored.get("routes", [])
+        self.routes: list[dict[str, str]] = stored_routes(self.path)
         self.requested = requested
 
     def failed(self, route: Route) -> bool:
-        return any(item["route"] == route and item["outcome"] == "failed" for item in self.routes)
+        return any(
+            item["route"] == route and item.get("outcome") == "failed" for item in self.routes
+        )
 
     def record(self, route: Route, outcome: str, reason: str = "", attempt: Path | None = None):
         model, effort = model_in_use(route)
@@ -62,7 +74,10 @@ class RouteTrail:
         self.routes.append(entry)
         self.path.parent.mkdir(parents=True, mode=0o700, exist_ok=True)
         document = {"request": self.request, "requested": self.requested, "routes": self.routes}
-        self.path.write_text(json.dumps(document, ensure_ascii=False, indent=2))
+        # Coach can stop mid-write; a reclaimed request must never read half a trail.
+        partial = self.path.with_suffix(".tmp")
+        partial.write_text(json.dumps(document, ensure_ascii=False, indent=2))
+        partial.replace(self.path)
 
     def close(self, *, keep: bool) -> Path | None:
         """Ends the pass: a published card needs no trail; a failure keeps it for diagnosis."""
@@ -78,12 +93,18 @@ class RouteTrail:
     def summary(self) -> str:
         reasons = []
         for item in self.routes:
-            label = ROUTE_LABELS[item["route"]]
-            if item["outcome"] == "unavailable":
+            label = ROUTE_LABELS.get(item["route"], item["route"])
+            if item.get("outcome") == "unavailable":
                 reasons.append(f"{label} unavailable: {item.get('reason', '')}")
-            elif item["outcome"] == "failed":
+            elif item.get("outcome") == "failed":
                 reasons.append(item.get("reason", label))
         return "; ".join(reasons) or "No Coach provider could prepare this text"
+
+
+def service_failure(error: PreparationError) -> bool:
+    """The CLI or its service failed, as opposed to an unusable answer or failed card checks."""
+    cause = error.__cause__
+    return isinstance(cause, CliError) and not isinstance(cause, AnswerError)
 
 
 class RoutedPreparer:
@@ -122,8 +143,8 @@ class RoutedPreparer:
                         trail.close(keep=True),
                         retry_helps=False,
                     ) from error
-                # An actual failure makes the cached access answer stale.
-                self.access.forget(route)
+                if route in self.access.checks and service_failure(error):
+                    self.access.unavailable(route, str(error))
                 trail.record(route, "failed", str(error), error.attempt)
                 continue
             switched = bool(trail.routes)

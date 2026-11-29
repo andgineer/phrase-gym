@@ -11,7 +11,7 @@ from phrase_gym.coach.agents.config import (
 )
 from phrase_gym.coach.cli_steps import (
     STEP_TIMEOUT,
-    CliError,
+    AnswerError,
     attempts_root,
     decode_object,
     run_step,
@@ -64,5 +64,5 @@ class CodexCli:
         )
         content = answer.read_text(errors="replace") if answer.is_file() else ""
         if not content.strip():
-            raise CliError(f"Codex returned no answer (during {step})")
+            raise AnswerError(f"Codex returned no answer (during {step})")
         return decode_object(content, "Codex", step)

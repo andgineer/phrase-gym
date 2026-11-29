@@ -1,4 +1,5 @@
 import asyncio
+import hashlib
 import json
 import os
 import shutil
@@ -116,12 +117,25 @@ def config_home(variable: str, default: str) -> Path:
     return Path(os.environ.get(variable) or Path.home() / default)
 
 
+def modified(*files: Path) -> tuple[int | None, ...]:
+    return tuple(path.stat().st_mtime_ns if path.exists() else None for path in files)
+
+
+def claude_login(main_config: Path) -> str | None:
+    """A digest of the signed-in account entry; the file's other fields change on every run."""
+    try:
+        account = json.loads(main_config.read_text()).get("oauthAccount")
+    except (OSError, ValueError, AttributeError):
+        return None
+    return hashlib.sha256(json.dumps(account, sort_keys=True).encode()).hexdigest()
+
+
 @dataclass(frozen=True)
 class AccessCheck:
     status: Callable[[], Access | None]
     probe: Callable[[], Awaitable[Access]]
-    # Login and configuration files whose change makes a cached answer stale.
-    files: Callable[[], tuple[Path, ...]]
+    # The login and configuration state whose change makes a cached answer stale.
+    state: Callable[[], tuple[object, ...]]
 
     @classmethod
     def claude(cls, cli: SubscriptionCli) -> Self:
@@ -131,11 +145,15 @@ class AccessCheck:
                 Access(False, "Claude CLI not found") if output is None else claude_status(output)
             )
 
-        def files() -> tuple[Path, ...]:
-            home = config_home("CLAUDE_CONFIG_DIR", ".claude")
-            return (home / ".credentials.json", home / "settings.json")
+        def state() -> tuple[object, ...]:
+            configured = os.environ.get("CLAUDE_CONFIG_DIR")
+            home = Path(configured) if configured else Path.home() / ".claude"
+            # On macOS the token lives in the Keychain; the main config still records the login.
+            main = home / ".claude.json" if configured else Path.home() / ".claude.json"
+            files = modified(home / ".credentials.json", home / "settings.json")
+            return (*files, claude_login(main))
 
-        return cls(status, lambda: probe(cli), files)
+        return cls(status, lambda: probe(cli), state)
 
     @classmethod
     def codex(cls, cli: SubscriptionCli) -> Self:
@@ -143,15 +161,11 @@ class AccessCheck:
             output = status_output([cli.executable, "login", "status"], "codex")
             return Access(False, "Codex CLI not found") if output is None else codex_status(output)
 
-        def files() -> tuple[Path, ...]:
+        def state() -> tuple[object, ...]:
             home = config_home("CODEX_HOME", ".codex")
-            return (home / "auth.json", home / "config.toml")
+            return modified(home / "auth.json", home / "config.toml")
 
-        return cls(status, lambda: probe(cli), files)
-
-
-def fingerprint(files: tuple[Path, ...]) -> tuple[tuple[str, int | None], ...]:
-    return tuple((str(path), path.stat().st_mtime_ns if path.exists() else None) for path in files)
+        return cls(status, lambda: probe(cli), state)
 
 
 class SubscriptionAccess:
@@ -170,14 +184,15 @@ class SubscriptionAccess:
 
     async def check(self, route: str) -> Access:
         check = self.checks[route]
-        files = fingerprint(check.files())
+        state = check.state()
         if known := self._known.get(route):
-            checked_at, seen_files, access = known
-            if seen_files == files and self.clock() - checked_at < self.ttl:
+            checked_at, seen_state, access = known
+            if seen_state == state and self.clock() - checked_at < self.ttl:
                 return access
         access = await asyncio.to_thread(check.status) or await check.probe()
-        self._known[route] = (self.clock(), files, access)
+        self._known[route] = (self.clock(), state, access)
         return access
 
-    def forget(self, route: str) -> None:
-        self._known.pop(route, None)
+    def unavailable(self, route: str, reason: str) -> None:
+        """A real call failed, so a login status saying "signed in" is not enough for now."""
+        self._known[route] = (self.clock(), self.checks[route].state(), Access(False, reason))

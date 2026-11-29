@@ -18,6 +18,10 @@ class CliError(RuntimeError):
     pass
 
 
+class AnswerError(CliError):
+    """The CLI ran but its answer was unusable; the route itself is still available."""
+
+
 def attempts_root() -> Path:
     return Path(tempfile.gettempdir()).resolve() / "phrase-gym-coach"
 
@@ -85,11 +89,11 @@ def json_envelope(stdout: str) -> dict[str, Any]:
 
 def decode_object(content: str, label: str, step: str) -> dict[str, Any]:
     if len(content.encode()) > MAX_ANSWER_BYTES:
-        raise CliError(f"{label} answer exceeded {MAX_ANSWER_BYTES} bytes during {step}")
+        raise AnswerError(f"{label} answer exceeded {MAX_ANSWER_BYTES} bytes during {step}")
     try:
         decoded = json.loads(content)
     except ValueError:
-        raise CliError(f"{label} returned malformed JSON during {step}") from None
+        raise AnswerError(f"{label} returned malformed JSON during {step}") from None
     if not isinstance(decoded, dict):
-        raise CliError(f"{label} returned a non-object answer during {step}")
+        raise AnswerError(f"{label} returned a non-object answer during {step}")
     return decoded

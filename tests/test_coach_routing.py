@@ -22,7 +22,9 @@ VENDORS = ("codex", "claude", "gemini")
 
 
 @pytest.fixture(autouse=True)
-def fresh_run(monkeypatch: pytest.MonkeyPatch) -> None:
+def fresh_run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(tmp_path / "claude-home"))
+    monkeypatch.setenv("CODEX_HOME", str(tmp_path / "codex-home"))
     monkeypatch.setattr(antigravity, "_agy_model_switches", {})
     monkeypatch.setattr(antigravity, "_last_launch", [float("-inf")])
 
@@ -128,9 +130,9 @@ def test_a_pinned_subscription_falls_back_to_gemini_free_and_stays_pinned(
     assert run(client, coach.preparer, "by and large")["status"] == "added"
     assert client.get("/api/settings").json()["coach_provider"] == "claude"
     launches = coach.launches()
-    # Each request starts again from the pin; the failure only refreshed its access check.
+    # The pin stays, but the failed subscription is remembered as unavailable for a while.
     assert launches["codex"] == []
-    assert launches["claude"] == ["status", "prepare", "status", "prepare"]
+    assert launches["claude"] == ["status", "prepare"]
     assert launches["gemini"] == ["recognize", "recognize"]
     assert card_kind(client) == ["basic", "basic"]
 
@@ -258,3 +260,26 @@ def test_a_claim_reaches_coach_with_the_provider_and_routes_by_it(tmp_path: Path
     card = asyncio.run(coach.preparer.prepare(claim))
     assert card.target == "reluctant"
     assert coach.launches()["gemini"] == ["recognize"]
+
+
+def test_failed_card_checks_leave_the_subscription_available(
+    client: TestClient, tmp_path: Path
+) -> None:
+    coach = Coach(tmp_path)
+    assert run(client, coach.preparer, "stubborn")["status"] == "added"
+    assert run(client, coach.preparer, "stubborn again")["status"] == "added"
+    codex = coach.launches()["codex"]
+    assert (codex.count("status"), codex.count("prepare")) == (1, 2)
+
+
+def test_an_unreadable_route_trail_reads_as_a_fresh_start(
+    client: TestClient, tmp_path: Path
+) -> None:
+    coach = Coach(tmp_path)
+    request_id = send(client, "reluctant")
+    (coach.attempts / "active").mkdir(parents=True)
+    (coach.attempts / "active" / f"{request_id}.json").write_text('{"routes": [{"route": "co')
+    assert process_once(ClientCoachApi(client), coach.preparer, PiperSpeech(None, fake=True))
+    assert client.get(f"/api/imports/{request_id}").json()["status"] == "added"
+    assert coach.launches()["codex"] == ["status", *PREPARED]
+    assert list(coach.attempts.glob("active/*")) == []

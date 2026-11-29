@@ -17,6 +17,7 @@ from phrase_gym.coach.agents.config import (
 from phrase_gym.coach.agents.subprocess import SubprocessError, SubprocessResult
 from phrase_gym.coach.cli_steps import (
     STEP_TIMEOUT,
+    AnswerError,
     CliError,
     attempts_root,
     decode_object,
@@ -28,7 +29,7 @@ def answer_object(response: str, step: str) -> dict[str, Any]:
     # The free route answers in prose mode, so a fenced or introduced JSON object is accepted.
     start, end = response.find("{"), response.rfind("}")
     if start < 0 or end < start:
-        raise CliError(f"Gemini returned no JSON object during {step}")
+        raise AnswerError(f"Gemini returned no JSON object during {step}")
     return decode_object(response[start : end + 1], "Gemini", step)
 
 
