@@ -6,7 +6,7 @@
 |---------------------------------------------------- | -------: | -------: | ------: | --------: |
 | src/phrase\_gym/\_\_about\_\_.py                    |        1 |        0 |    100% |           |
 | src/phrase\_gym/coach/access.py                     |      123 |        4 |     97% |59-60, 70, 143 |
-| src/phrase\_gym/coach/agents/ai\_agent.py           |      124 |        8 |     94% |22-23, 59, 135-136, 145, 233-234 |
+| src/phrase\_gym/coach/agents/ai\_agent.py           |      131 |        8 |     94% |23-24, 60, 136-137, 146, 241-242 |
 | src/phrase\_gym/coach/agents/antigravity.py         |       91 |        8 |     91% |38, 89, 119-120, 144-147 |
 | src/phrase\_gym/coach/agents/antigravity\_errors.py |       68 |       10 |     85% |14-15, 39, 56, 128-129, 132-134, 139 |
 | src/phrase\_gym/coach/agents/command\_template.py   |       72 |       14 |     81% |18, 29, 41-42, 49, 66-67, 86, 88, 92, 95, 106-107, 109 |
@@ -17,9 +17,9 @@
 | src/phrase\_gym/coach/bounded\_process.py           |       46 |        3 |     93% | 28, 79-80 |
 | src/phrase\_gym/coach/card\_checks.py               |       85 |        1 |     99% |       132 |
 | src/phrase\_gym/coach/check\_words.py               |        4 |        0 |    100% |           |
-| src/phrase\_gym/coach/claude\_cli.py                |       33 |        2 |     94% |     65-66 |
-| src/phrase\_gym/coach/cli\_steps.py                 |       53 |        5 |     91% |76, 85-86, 92, 98 |
-| src/phrase\_gym/coach/codex\_cli.py                 |       28 |        1 |     96% |        67 |
+| src/phrase\_gym/coach/claude\_cli.py                |       33 |        2 |     94% |     64-65 |
+| src/phrase\_gym/coach/cli\_steps.py                 |       61 |        5 |     92% |85, 94-95, 101, 107 |
+| src/phrase\_gym/coach/codex\_cli.py                 |       28 |        1 |     96% |        66 |
 | src/phrase\_gym/coach/companion\_checks.py          |       53 |        0 |    100% |           |
 | src/phrase\_gym/coach/gemini\_cli.py                |       52 |        0 |    100% |           |
 | src/phrase\_gym/coach/hint\_checks.py               |      108 |        1 |     99% |        36 |
@@ -90,7 +90,7 @@
 | src/phrase\_gym/server/storage.py                   |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                    |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py             |       53 |        0 |    100% |           |
-| **TOTAL**                                           | **3986** |  **175** | **96%** |           |
+| **TOTAL**                                           | **4001** |  **175** | **96%** |           |
 
 
 ## Setup coverage badge
