@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Self
 
-from phrase_gym.coach.agents.ai_agent import _child_env
+from phrase_gym.coach.agents.ai_agent import agent_env
 from phrase_gym.coach.agents.config import _DEFAULT_AGENT_API_KEY_VARS
 from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.cli_steps import CliError
@@ -41,9 +41,7 @@ SubscriptionCli = ClaudeCli | CodexCli
 
 def status_output(command: list[str], vendor: str) -> str | None:
     """The CLI's own login report, or None when the CLI is missing."""
-    env = _child_env()
-    for name in _DEFAULT_AGENT_API_KEY_VARS[vendor]:
-        env.pop(name, None)
+    env = agent_env(_DEFAULT_AGENT_API_KEY_VARS[vendor])
     try:
         done = subprocess.run(  # noqa: S603
             command,

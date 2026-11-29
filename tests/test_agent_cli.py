@@ -66,14 +66,14 @@ def test_unset_key_missing_from_env_is_not_an_error(tmp_path):
     assert "ANTHROPIC_API_KEY" not in env
 
 
-def test_only_allowlisted_variables_reach_the_agent(tmp_path, monkeypatch):
-    for name in ("CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "ANTHROPIC_BASE_URL", "UNRELATED"):
+def test_the_learners_environment_reaches_the_agent_without_its_api_keys(tmp_path, monkeypatch):
+    for name in ("SYSTEMROOT", "APPDATA", "UNRELATED"):
         monkeypatch.setenv(name, "set")
-    env = _run_and_capture_env(tmp_path, api_key_vars=[])
-    assert {"HOME", "PATH"} <= set(env)
-    assert not {"CLAUDECODE", "CLAUDE_CODE_ENTRYPOINT", "ANTHROPIC_BASE_URL", "UNRELATED"} & set(
-        env
-    )
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "secret")
+    monkeypatch.setenv("ANTHROPIC_AUTH_TOKEN", "secret")
+    env = _run_and_capture_env(tmp_path, api_key_vars=["ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"])
+    assert {"HOME", "PATH", "SYSTEMROOT", "APPDATA", "UNRELATED"} <= set(env)
+    assert not {"ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN"} & set(env)
 
 
 def test_the_cli_runs_in_a_fresh_folder_that_holds_its_task_and_is_removed_after(tmp_path):
@@ -189,17 +189,6 @@ def test_agent_failure_reports_timeout_and_empty_output(tmp_path: Path) -> None:
     assert agent_failure(empty, "Claude", ERROR_LINE) == "Claude: no output produced"
     empty.stdout_path.write_text("{}")
     assert agent_failure(empty, "Claude", ERROR_LINE) is None
-
-
-def test_custom_cli_homes_reach_the_agent_but_other_claude_state_does_not(tmp_path, monkeypatch):
-    monkeypatch.setenv("CODEX_HOME", "/custom/codex")
-    monkeypatch.setenv("CLAUDE_CONFIG_DIR", "/custom/claude")
-    monkeypatch.setenv("CLAUDE_CODE_SSE_PORT", "1234")
-    monkeypatch.setenv("ANTHROPIC_MODEL", "pinned")
-    env = _run_and_capture_env(tmp_path, api_key_vars=[])
-    assert env["CODEX_HOME"] == "/custom/codex"
-    assert env["CLAUDE_CONFIG_DIR"] == "/custom/claude"
-    assert not {"CLAUDE_CODE_SSE_PORT", "ANTHROPIC_MODEL"} & set(env)
 
 
 def test_codex_given_as_a_full_path_still_skips_the_git_check(tmp_path):

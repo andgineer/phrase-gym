@@ -16,6 +16,7 @@ from phrase_gym.coach.access import (
     codex_status,
     status_output,
 )
+from phrase_gym.coach.agents.config import _DEFAULT_AGENT_API_KEY_VARS
 from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.codex_cli import CodexCli
 from tests import fake_cli
@@ -196,9 +197,10 @@ def test_login_checks_receive_no_api_keys(tmp_path: Path, monkeypatch: pytest.Mo
     script = tmp_path / "env-names"
     script.write_text(f"#!{sys.executable}\nimport os\nprint(sorted(os.environ))\n")
     script.chmod(0o755)
-    monkeypatch.setenv("OPENAI_API_KEY", "secret")
-    monkeypatch.setenv("ANTHROPIC_API_KEY", "secret")
+    monkeypatch.setenv("SYSTEMROOT", "C:\\Windows")
     for vendor in ("codex", "claude"):
+        for name in _DEFAULT_AGENT_API_KEY_VARS[vendor]:
+            monkeypatch.setenv(name, "secret")
         output = status_output([str(script)], vendor)
-        assert output is not None and "PATH" in output
-        assert "API_KEY" not in output
+        assert output is not None and "PATH" in output and "SYSTEMROOT" in output
+        assert not [name for name in _DEFAULT_AGENT_API_KEY_VARS[vendor] if f"'{name}'" in output]

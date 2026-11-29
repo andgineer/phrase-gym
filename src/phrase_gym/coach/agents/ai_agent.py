@@ -4,13 +4,12 @@ import re
 import shlex
 import tempfile
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import datetime, timedelta
 from pathlib import Path
 
 from phrase_gym.coach.agents.antigravity import inject_agy_log_file
 from phrase_gym.coach.agents.command_template import build_run_args
-from phrase_gym.coach.agents.config import INHERITED_ENVIRONMENT
 from phrase_gym.coach.agents.prompt_delivery import with_prompt
 from phrase_gym.coach.agents.subprocess import SubprocessError, SubprocessResult, run_subprocess
 
@@ -166,9 +165,12 @@ def _error_detail(result: SubprocessResult, error_line: re.Pattern[str]) -> str:
     return ""
 
 
-def _child_env() -> dict[str, str]:
-    inherited = {name: os.environ[name] for name in INHERITED_ENVIRONMENT if name in os.environ}
-    return {**inherited, "TERM": "dumb", "NO_COLOR": "1"}
+def agent_env(api_key_vars: list[str] | None) -> dict[str, str]:
+    """news-recap's environment: the learner's own, minus API keys so only the login is used."""
+    env = os.environ.copy()
+    for key in api_key_vars or []:
+        env.pop(key, None)
+    return env
 
 
 def _run_agent_cli(  # noqa: PLR0913
@@ -178,48 +180,50 @@ def _run_agent_cli(  # noqa: PLR0913
     stderr_path: Path,
     timeout_seconds: int,
     command_template: str,
-    values: dict[str, str | Path],
+    values: Mapping[str, str | Path | Callable[[Path], str]],
     api_key_vars: list[str] | None = None,
     log_label: str = "",
     error_line: re.Pattern[str] | None = None,
     stop_event: threading.Event | None = None,
     prompt: str | None = None,
 ) -> SubprocessResult:
-    env = _child_env()
-    for _key in api_key_vars or []:
-        env.pop(_key, None)
-
+    env = agent_env(api_key_vars)
     task = prompt if prompt is not None else prompt_file.read_text("utf-8")
+    command_head = command_template.split(maxsplit=1)[0]
     # As in news-recap: logs stay with the attempt, the CLI runs in a fresh empty folder so no
-    # repository instructions load, and any prompt file it reads lives in that folder.
-    with tempfile.TemporaryDirectory() as tmpdir:
-        tmp = Path(tmpdir).resolve()
-        task_file = tmp / "input" / "task_prompt.txt"
-        task_file.parent.mkdir()
-        task_file.write_text(task, "utf-8")
-        run_args, command_head = build_run_args(
-            command_template,
-            os_name=None,
-            prompt_file=task_file,
-            **{"model": "", **values, "workdir": tmp.as_posix()},
-        )
+    # repository instructions load, and any prompt file it reads lives in that folder. A callable
+    # value is rendered from that folder.
+    try:
+        with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as tmpdir:
+            tmp = Path(tmpdir).resolve()
+            task_file = tmp / "input" / "task_prompt.txt"
+            task_file.parent.mkdir()
+            task_file.write_text(task, "utf-8")
+            rendered = {
+                key: value(tmp) if callable(value) else value for key, value in values.items()
+            }
+            run_args, command_head = build_run_args(
+                command_template,
+                os_name=None,
+                prompt_file=task_file,
+                **{"model": "", **rendered},
+            )
 
-        # Coach may run a CLI from a full path, so its base name decides.
-        command_name = Path(command_head).name
-        if command_name == "codex":
-            run_args = _inject_skip_git_flag(run_args)
-        elif command_name == "agy":
-            run_args = inject_agy_log_file(run_args, stderr_path)
-        delivery = "file"
-        if prompt is not None:
-            run_args, delivery = with_prompt(run_args, command_head, prompt, task_file)
+            # Coach may run a CLI from a full path, so its base name decides.
+            command_name = Path(command_head).name
+            if command_name == "codex":
+                run_args = _inject_skip_git_flag(run_args)
+            elif command_name == "agy":
+                run_args = inject_agy_log_file(run_args, stderr_path)
+            delivery = "file"
+            if prompt is not None:
+                run_args, delivery = with_prompt(run_args, command_head, prompt, task_file)
 
-        cmd_line = run_args if isinstance(run_args, str) else shlex.join(run_args)
-        trail = stdout_path.name.removesuffix("stdout.log")
-        stdout_path.with_name(f"{trail}command.txt").write_text(cmd_line, "utf-8")
-        stdout_path.with_name(f"{trail}delivery.txt").write_text(delivery, "utf-8")
+            cmd_line = run_args if isinstance(run_args, str) else shlex.join(run_args)
+            trail = stdout_path.name.removesuffix("stdout.log")
+            stdout_path.with_name(f"{trail}command.txt").write_text(cmd_line, "utf-8")
+            stdout_path.with_name(f"{trail}delivery.txt").write_text(delivery, "utf-8")
 
-        try:
             return run_subprocess(
                 run_args=run_args,
                 env=env,
@@ -233,16 +237,16 @@ def _run_agent_cli(  # noqa: PLR0913
                 max_output_bytes=MAX_OUTPUT_BYTES,
                 error_line=error_line,
             )
-        except FileNotFoundError as error:
-            raise SubprocessError(
-                f"Agent command not found: {command_head}",
-                transient=False,
-            ) from error
-        except OSError as error:
-            raise SubprocessError(
-                f"Agent failed to start: {error}",
-                transient=True,
-            ) from error
+    except FileNotFoundError as error:
+        raise SubprocessError(
+            f"Agent command not found: {command_head}",
+            transient=False,
+        ) from error
+    except OSError as error:
+        raise SubprocessError(
+            f"Agent failed to start: {error}",
+            transient=True,
+        ) from error
 
 
 def _inject_skip_git_flag(run_args: str | list[str]) -> str | list[str]:

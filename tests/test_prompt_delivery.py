@@ -128,8 +128,7 @@ def windows_claude(tmp_path: Path, name: str) -> tuple[str, str]:
         ClaudeCli(executable.as_posix()).command_template,
         os_name="nt",
         prompt_file=attempt / "prepare-prompt.md",
-        workdir=(tmp_path / "work").as_posix(),
-        **template_values({"type": "object"}),
+        **{**template_values({"type": "object"}), "read_folder": "/c/work"},
     )
     assert isinstance(command, str)
     return command, head

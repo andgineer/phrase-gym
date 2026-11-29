@@ -25,10 +25,12 @@ _DEFAULT_CODEX_CMD = (
     "-c features.goals=false -c features.tool_suggest=false "
     "--output-schema {schema_file} --output-last-message {answer_file}"
 )
+# Dropped when the temporary folder lies in the home folder (Windows): it would block the task.
+CLAUDE_HOME_DENY = '"Read(~/**)" '
 _DEFAULT_CLAUDE_CMD = (
     "claude -p {model} --output-format json --json-schema {schema} --no-session-persistence "
-    '--tools Read --allowed-tools "Read(/{workdir}/**)" '
-    '--disallowed-tools "Read(~/**)" "Read(//**/.env)" "Read(//**/.env.*)" '
+    '--tools Read --allowed-tools "Read(/{read_folder}/**)" '
+    f'--disallowed-tools {CLAUDE_HOME_DENY}"Read(//**/.env)" "Read(//**/.env.*)" '
     "--permission-mode manual --permission-prompts none --strict-mcp-config "
     "--setting-sources user --"
 )
@@ -36,24 +38,4 @@ _DEFAULT_CLAUDE_CMD = (
 _DEFAULT_GEMINI_CMD = (
     "agy {model} --dangerously-skip-permissions --output-format json "
     '-p "Read your task from {prompt_file} and execute it."'
-)
-
-# Coach starts from this allowlist instead of the whole parent environment.
-INHERITED_ENVIRONMENT = (
-    "HOME",
-    "USER",
-    "LOGNAME",
-    "PATH",
-    "SHELL",
-    "TMPDIR",
-    "LANG",
-    "LC_ALL",
-    "LC_CTYPE",
-    "SSL_CERT_FILE",
-    "SSL_CERT_DIR",
-    "HTTP_PROXY",
-    "HTTPS_PROXY",
-    "NO_PROXY",
-    "CODEX_HOME",
-    "CLAUDE_CONFIG_DIR",
 )

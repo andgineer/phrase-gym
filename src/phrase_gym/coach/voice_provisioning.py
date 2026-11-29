@@ -4,10 +4,10 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from phrase_gym.coach.paths import coach_data_dir
 from phrase_gym.coach.piper_runtime import PIPER_VERSION, install_runtime, runtime_python
 from phrase_gym.coach.voice_download import PinnedFile, download
 from phrase_gym.coach.voice_file import (
-    coach_data_dir,
     read_voice_file,
     voice_cache_dir,
     write_voice_file,

@@ -1,13 +1,16 @@
 import json
 import re
 import shlex
+import tempfile
+from collections.abc import Callable
 from dataclasses import dataclass, field
-from pathlib import Path
+from pathlib import Path, PurePath
 from typing import Any
 
 from phrase_gym.coach.agents.config import (
     _DEFAULT_AGENT_API_KEY_VARS,
     _DEFAULT_CLAUDE_CMD,
+    CLAUDE_HOME_DENY,
     CLAUDE_MODEL,
 )
 from phrase_gym.coach.cli_steps import (
@@ -25,8 +28,26 @@ from phrase_gym.coach.cli_steps import (
 ERROR_LINE = re.compile(r'^(?:Error|API Error)\b.*$|^.*"is_error":\s*true.*$', re.M)
 
 
-def template_values(schema: dict[str, Any]) -> dict[str, str | Path]:
-    return {"model": CLAUDE_MODEL, "schema": shlex.quote(json.dumps(schema))}
+def rule_path(folder: PurePath) -> str:
+    """Claude's permission-rule form of a path: C:\\Users becomes /c/Users."""
+    if folder.drive:
+        return "/" + "/".join([folder.drive.rstrip(":").lower(), *folder.parts[1:]])
+    return folder.as_posix()
+
+
+def claude_command(executable: str, temp_root: Path, home: Path) -> str:
+    template = _DEFAULT_CLAUDE_CMD.replace("claude", shlex.quote(executable), 1)
+    if temp_root.is_relative_to(home):
+        return template.replace(CLAUDE_HOME_DENY, "", 1)
+    return template
+
+
+def template_values(schema: dict[str, Any]) -> dict[str, str | Path | Callable[[Path], str]]:
+    return {
+        "model": CLAUDE_MODEL,
+        "schema": shlex.quote(json.dumps(schema)),
+        "read_folder": rule_path,
+    }
 
 
 @dataclass(frozen=True)
@@ -37,7 +58,11 @@ class ClaudeCli:
 
     @property
     def command_template(self) -> str:
-        return _DEFAULT_CLAUDE_CMD.replace("claude", shlex.quote(self.executable), 1)
+        return claude_command(
+            self.executable,
+            Path(tempfile.gettempdir()).resolve(),
+            Path.home().resolve(),
+        )
 
     async def ask(
         self,

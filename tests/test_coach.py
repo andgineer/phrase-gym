@@ -3,16 +3,16 @@ import json
 import os
 import time
 from dataclasses import replace
-from pathlib import Path
+from pathlib import Path, PureWindowsPath
 
 import pytest
 from fastapi.testclient import TestClient
 
-from phrase_gym.coach import cli_steps
+from phrase_gym.coach import cli_steps, paths, voice_file
 from phrase_gym.coach.agents.ai_agent import _inject_skip_git_flag
 from phrase_gym.coach.agents.command_template import build_run_args
-from phrase_gym.coach.agents.config import CLAUDE_MODEL, CODEX_MODEL
-from phrase_gym.coach.claude_cli import ClaudeCli, template_values
+from phrase_gym.coach.agents.config import _DEFAULT_AGENT_API_KEY_VARS, CLAUDE_MODEL, CODEX_MODEL
+from phrase_gym.coach.claude_cli import ClaudeCli, claude_command, rule_path, template_values
 from phrase_gym.coach.cli_steps import CliError, attempts_root
 from phrase_gym.coach.codex_cli import CodexCli
 from phrase_gym.coach.gemini_cli import GeminiCli
@@ -220,52 +220,57 @@ def test_missing_cli_and_timeout_fail_with_concrete_reasons(tmp_path: Path, cli:
     assert (tmp_path / "b" / "prepare-stderr.log").exists()
 
 
-def test_child_receives_no_api_keys_or_session_state(
+def test_child_keeps_the_learners_environment_without_its_api_keys(
     tmp_path: Path, cli: Cli, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    hidden = {
-        "OPENAI_API_KEY",
-        "ANTHROPIC_API_KEY",
-        "ANTHROPIC_AUTH_TOKEN",
-        "ANTHROPIC_BASE_URL",
-        "CLAUDE_CODE_USE_BEDROCK",
-        "CLAUDE_CODE_USE_VERTEX",
-        "CLAUDECODE",
-        "CLAUDE_CODE_ENTRYPOINT",
-        "PHRASE_GYM_DATA_DIR",
-    }
-    for name in hidden:
+    keys = _DEFAULT_AGENT_API_KEY_VARS[
+        {ClaudeCli: "claude", CodexCli: "codex"}.get(type(cli), "gemini")
+    ]
+    for name in keys:
         monkeypatch.setenv(name, "secret")
+    monkeypatch.setenv("SYSTEMROOT", r"C:\Windows")
     answer = asyncio.run(cli.ask(tmp_path / "env", "probe", "ECHO-ENVIRONMENT", {}))
     seen = set(answer["environment"])
-    assert {"HOME", "PATH"} <= seen
-    assert not seen & hidden
+    assert {"HOME", "PATH", "SYSTEMROOT"} <= seen
+    assert not seen & set(keys)
 
 
-def test_claude_runs_with_only_a_read_tool_and_no_servers_or_project_settings() -> None:
+CLAUDE_OPTIONS = [
+    "-p",
+    "--model",
+    "claude-opus-5-5",
+    "--effort",
+    "medium",
+    "--output-format",
+    "json",
+    "--json-schema",
+    '{"type": "object"}',
+    "--no-session-persistence",
+    "--tools",
+    "Read",
+    "--allowed-tools",
+]
+
+
+def claude_arguments(temp_root: Path, home: Path) -> list[str]:
+    values = template_values({"type": "object"})
+    read_folder = values.pop("read_folder")
+    assert callable(read_folder)
     arguments, head = build_run_args(
-        ClaudeCli().command_template,
-        prompt_file=Path("/work/input/task_prompt.txt"),
-        workdir="/work",
-        **template_values({"type": "object"}),
+        claude_command("claude", temp_root, home),
+        prompt_file=temp_root / "work" / "input" / "task_prompt.txt",
+        read_folder=read_folder(temp_root / "work"),
+        **values,
     )
     assert isinstance(arguments, list) and head == "claude"
-    assert arguments == [
+    return arguments
+
+
+def test_claude_reads_only_its_call_folder_and_never_the_home_folder_on_macos_and_linux() -> None:
+    assert claude_arguments(Path("/private/var/folders/T"), Path("/Users/learner")) == [
         "claude",
-        "-p",
-        "--model",
-        "claude-opus-5-5",
-        "--effort",
-        "medium",
-        "--output-format",
-        "json",
-        "--json-schema",
-        '{"type": "object"}',
-        "--no-session-persistence",
-        "--tools",
-        "Read",
-        "--allowed-tools",
-        "Read(//work/**)",
+        *CLAUDE_OPTIONS,
+        "Read(//private/var/folders/T/work/**)",
         "--disallowed-tools",
         "Read(~/**)",
         "Read(//**/.env)",
@@ -282,6 +287,22 @@ def test_claude_runs_with_only_a_read_tool_and_no_servers_or_project_settings() 
     ]
 
 
+def test_a_temporary_folder_inside_home_keeps_only_the_env_file_denies() -> None:
+    home = Path("/home/learner")
+    arguments = claude_arguments(home / "AppData" / "Local" / "Temp", home)
+    denied = arguments[
+        arguments.index("--disallowed-tools") + 1 : arguments.index("--permission-mode")
+    ]
+    assert denied == ["Read(//**/.env)", "Read(//**/.env.*)"]
+
+
+def test_a_windows_folder_is_written_in_claudes_rule_form() -> None:
+    folder = PureWindowsPath(r"C:\Users\learner\AppData\Local\Temp\tmp1")
+    assert rule_path(folder) == "/c/Users/learner/AppData/Local/Temp/tmp1"
+    assert f"Read(/{rule_path(folder)}/**)" == "Read(//c/Users/learner/AppData/Local/Temp/tmp1/**)"
+    assert rule_path(Path("/tmp/tmp1")) == "/tmp/tmp1"
+
+
 def test_attempts_stay_in_the_ignored_coach_folder_of_the_workspace(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -295,8 +316,8 @@ def test_attempts_stay_in_the_ignored_coach_folder_of_the_workspace(
     installed = tmp_path / "lib" / "site-packages" / "phrase_gym" / "coach" / "cli_steps.py"
     installed.parent.mkdir(parents=True)
     monkeypatch.setattr(cli_steps, "__file__", str(installed))
-    monkeypatch.setattr(cli_steps, "user_cache_path", lambda name: tmp_path / "cache" / name)
-    assert cli_steps.coach_workspace() == tmp_path / "cache" / "phrase-gym-coach"
+    assert cli_steps.coach_workspace() == paths.coach_cache_dir()
+    assert voice_file.voice_cache_dir().parent == paths.coach_cache_dir()
 
 
 def test_codex_skips_project_instructions_and_unused_tool_features_on_its_pinned_model(

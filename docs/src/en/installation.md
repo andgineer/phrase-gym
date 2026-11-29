@@ -47,8 +47,8 @@ Coach is its own command, `phrase-gym-coach`, from the same package. Install the
 uv tool install 'phrase-gym[coach]' --upgrade --python 3.13
 ```
 
-`pipx install --python python3.13 'phrase-gym[coach]'` works the same way. Run Coach in another terminal while the
-server is running:
+`pipx install --python python3.13 'phrase-gym[coach]'` works the same way. Run Coach in another
+terminal while the server is running:
 
 ```bash
 phrase-gym-coach
@@ -95,9 +95,10 @@ elsewhere. Each call uses your normal subscription login and runs in its own emp
 folder. Cards need no tools, so Coach keeps each call small: Claude may only read the call's own
 task file and loads no MCP servers or project settings, and Codex skips project instructions,
 plugins, apps and other tools the card does not need. Coach keeps each attempt's prompts, answers
-and logs in a `.phrase-gym-coach/attempts` folder: in the source checkout when you run Coach from
-it, otherwise in your user cache folder, or under the folder named by
-`PHRASE_GYM_COACH_WORKSPACE`. A successful attempt's folder is removed.
+and logs in a `.phrase-gym-coach/attempts` folder under the folder named by
+`PHRASE_GYM_COACH_WORKSPACE` if it is set, otherwise in the source checkout when you run Coach
+from it, otherwise in Coach's user cache folder, which also holds its voices. A successful
+attempt's folder is removed.
 
 On Gemini free, Coach runs Gemini 3.8 Flash at low effort and only checks your text: it confirms
 the word or phrase and fixes an obvious typo. You then get a basic card that asks you to fill the

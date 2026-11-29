@@ -4,9 +4,8 @@ import tempfile
 from pathlib import Path
 from typing import Any, cast
 
-from platformdirs import user_cache_path, user_data_path
+from phrase_gym.coach.paths import coach_cache_dir, coach_data_dir
 
-COACH_APP = "io.github.andgineer.Phrase-Gym-Coach"
 RUNTIME_FIELDS = ("executable", "runtime_version")
 VOICE_FIELDS = ("model", "model_sha256", "config", "config_sha256")
 OLD_FORMAT = (
@@ -15,12 +14,8 @@ OLD_FORMAT = (
 )
 
 
-def coach_data_dir() -> Path:
-    return user_data_path(COACH_APP, appauthor=False)
-
-
 def voice_cache_dir() -> Path:
-    return user_cache_path(COACH_APP, appauthor=False) / "voices"
+    return coach_cache_dir() / "voices"
 
 
 def configured_voice_file() -> Path:

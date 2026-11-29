@@ -3,14 +3,13 @@ import json
 import os
 import re
 import threading
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-from platformdirs import user_cache_path
-
 from phrase_gym.coach.agents.ai_agent import _run_agent_cli, agent_failure
 from phrase_gym.coach.agents.subprocess import SubprocessError, SubprocessResult
+from phrase_gym.coach.paths import coach_cache_dir
 
 STEP_TIMEOUT = 600
 MAX_ANSWER_BYTES = 256 * 1024
@@ -30,7 +29,7 @@ def coach_workspace() -> Path:
     checkout = Path(__file__).resolve().parents[3]
     if (checkout / "pyproject.toml").is_file() and (checkout / "src" / "phrase_gym").is_dir():
         return checkout
-    return user_cache_path("phrase-gym-coach")
+    return coach_cache_dir()
 
 
 def attempts_root() -> Path:
@@ -49,7 +48,7 @@ def write_step_files(attempt: Path, step: str, prompt: str, schema: dict[str, An
 async def run_step(  # noqa: PLR0913
     agent: str,
     command_template: str,
-    values: dict[str, str | Path],
+    values: Mapping[str, str | Path | Callable[[Path], str]],
     prompt: str,
     *,
     attempt: Path,

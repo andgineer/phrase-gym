@@ -260,9 +260,11 @@ practical default; a definition the learner understands is not yet spoken retrie
    two cues that repeat one sentence frame are not different contexts. Do not demand
    memorization of the original sentence's business claim or technical vocabulary.
 6. **Honest support:** identify the chunk or word in the explanation. Teach only the wording
-   being studied: never mention, quote or explain a misspelling the learner typed. When the
-   target has a well-known lookalike or near-synonym that learners confuse, such as **lose** and
-   **loose**, make that the card's one contrast. Check every claim in the contrast on its own,
+   being studied: never mention, quote or explain a misspelling the learner typed. For a
+   corrected word, no field, including `detailed_explanation`, discusses its spelling or the
+   letters that were wrong, in any language. When the target has a well-known lookalike or
+   near-synonym that learners confuse, such as **lose** and **loose**, make that the card's one
+   contrast. Check every claim in the contrast on its own,
    including the stated overlap.
    Do not append repeated disclaimers to learner explanations. Study precedes recall;
    requested help is supported retrieval.
