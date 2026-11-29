@@ -2,13 +2,9 @@ import hashlib
 import json
 import sqlite3
 
-from phrase_gym.contracts.coach_contracts import (
-    COACH_SOURCE_ID,
-    CoachClaim,
-    CoachResult,
-    CoachWork,
-)
+from phrase_gym.contracts.coach_contracts import CoachClaim, CoachResult, CoachWork
 from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.server.coach_api_contracts import COACH_SOURCE_ID
 from phrase_gym.server.coach_cards import coach_batch
 from phrase_gym.server.import_notices import clear_notice, record_notice
 from phrase_gym.server.importer import import_row, now, public_status, result_hash

@@ -3,8 +3,8 @@ import json
 import sqlite3
 from datetime import UTC, datetime
 
-from phrase_gym.contracts.coach_contracts import COACH_SOURCE_ID
 from phrase_gym.contracts.import_contracts import PhrasePackage
+from phrase_gym.server.coach_api_contracts import COACH_SOURCE_ID
 from phrase_gym.server.publication import (
     package_batch,
     publish_batch,

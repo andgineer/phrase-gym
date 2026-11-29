@@ -1,14 +1,8 @@
 from fastapi import APIRouter, HTTPException
 
-from phrase_gym.contracts.coach_contracts import (
-    CoachClaim,
-    CoachFailure,
-    CoachInbox,
-    CoachRequest,
-    CoachResult,
-    CoachSubmission,
-)
+from phrase_gym.contracts.coach_contracts import CoachClaim, CoachFailure, CoachResult
 from phrase_gym.contracts.import_contracts import ImportStatus
+from phrase_gym.server.coach_api_contracts import CoachInbox, CoachRequest, CoachSubmission
 from phrase_gym.server.coach_inbox import CoachResults
 from phrase_gym.server.coach_requests import CoachRequests
 from phrase_gym.server.reference_audio import ImportConflictError

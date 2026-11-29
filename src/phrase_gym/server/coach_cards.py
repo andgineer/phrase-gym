@@ -1,15 +1,13 @@
 import json
 
-from phrase_gym.contracts.coach_contracts import (
+from phrase_gym.contracts.coach_contracts import BasicCard, CoachResult, CoachWork
+from phrase_gym.contracts.import_contracts import ImportLesson, ImportPhrase, PhrasePackage
+from phrase_gym.contracts.search_terms import search_key
+from phrase_gym.server.coach_api_contracts import (
     COACH_LESSON_ID,
     COACH_SOURCE_ID,
     COACH_SOURCE_LABEL,
-    BasicCard,
-    CoachResult,
-    CoachWork,
 )
-from phrase_gym.contracts.import_contracts import ImportLesson, ImportPhrase, PhrasePackage
-from phrase_gym.contracts.search_terms import search_key
 from phrase_gym.server.publication import Batch, BatchPhrase, package_batch
 from phrase_gym.server.reference_audio import (
     ImportConflictError,

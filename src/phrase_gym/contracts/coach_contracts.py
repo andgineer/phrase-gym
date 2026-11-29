@@ -7,21 +7,7 @@ from phrase_gym.contracts.languages import LearningLanguage, NativeLanguage
 from phrase_gym.contracts.search_terms import search_key
 from phrase_gym.contracts.sentence_gaps import gap_around, realizes, shows_target
 
-MAX_TYPED_LENGTH = 1000
-COACH_SOURCE_ID = "phrase-gym-coach"
-COACH_SOURCE_LABEL = "Added with Coach"
-COACH_LESSON_ID = "added-with-coach"
 CoachProvider = Literal["autodetect", "codex", "claude", "gemini-free"]
-
-
-class CoachRequest(StrictModel):
-    text: str = Field(min_length=1, max_length=MAX_TYPED_LENGTH)
-    learning_language: LearningLanguage
-
-
-class CoachSubmission(StrictModel):
-    request_id: str
-    outcome: Literal["saved", "waiting", "in_library", "rejected"]
 
 
 class CoachWork(StrictModel):
@@ -103,16 +89,3 @@ class CoachFailure(StrictModel):
     error: str = Field(min_length=1, max_length=1000)
     # False records a language decision about the input rather than a service failure.
     retry_helps: bool = True
-
-
-class CoachOutcome(StrictModel):
-    request_id: str
-    text: str
-    learning_language: LearningLanguage
-    outcome: Literal["corrected", "rejected", "failed"]
-    reason: str | None
-    correction: CoachCorrection | None
-
-
-class CoachInbox(StrictModel):
-    items: list[CoachOutcome]

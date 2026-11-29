@@ -47,7 +47,7 @@ Coach is its own command, `phrase-gym-coach`, from the same package. Install the
 uv tool install 'phrase-gym[coach]' --upgrade --python 3.13
 ```
 
-`pipx install 'phrase-gym[coach]'` works the same way. Run Coach in another terminal while the
+`pipx install --python python3.13 'phrase-gym[coach]'` works the same way. Run Coach in another terminal while the
 server is running:
 
 ```bash

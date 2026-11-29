@@ -10,8 +10,9 @@ from phrase_gym.coach.codex_cli import CodexCli
 from phrase_gym.coach.gemini_cli import GeminiCli
 from phrase_gym.coach.preparation import CardPreparer
 from phrase_gym.coach.recognition import Recognizer
+from phrase_gym.coach.routing import Preparer
 from phrase_gym.coach.speech import PiperSpeech
-from phrase_gym.coach.worker import Preparer, process_once
+from phrase_gym.coach.worker import process_once
 from phrase_gym.contracts.coach_contracts import CoachWork
 from phrase_gym.contracts.languages import LearningLanguage
 from tests import fake_cli
