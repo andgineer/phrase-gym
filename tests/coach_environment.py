@@ -20,7 +20,8 @@ FORBIDDEN = (
     "CLAUDE_CODE_ENTRYPOINT",
     "CLAUDE_CODE_SESSION_ID",
 )
-KEPT = ("HOME", "PATH", "SYSTEMROOT", "CLAUDE_CONFIG_DIR", "CODEX_HOME")
+# CLAUDE_CODE_OAUTH_TOKEN is a subscription login, so it reaches Claude like the stored login.
+KEPT = ("HOME", "PATH", "SYSTEMROOT", "CLAUDE_CONFIG_DIR", "CODEX_HOME", "CLAUDE_CODE_OAUTH_TOKEN")
 
 
 def set_learner_environment(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -29,6 +30,7 @@ def set_learner_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("SYSTEMROOT", r"C:\Windows")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", "/custom/claude")
     monkeypatch.setenv("CODEX_HOME", "/custom/codex")
+    monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "subscription-login")
 
 
 def assert_only_the_login_is_used(names: set[str]) -> None:

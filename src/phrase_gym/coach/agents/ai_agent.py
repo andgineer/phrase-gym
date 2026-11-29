@@ -10,7 +10,7 @@ from pathlib import Path
 
 from phrase_gym.coach.agents.antigravity import inject_agy_log_file
 from phrase_gym.coach.agents.command_template import build_run_args
-from phrase_gym.coach.agents.config import STRIPPED_PREFIXES, STRIPPED_VARIABLES
+from phrase_gym.coach.agents.config import KEPT_VARIABLES, STRIPPED_PREFIXES, STRIPPED_VARIABLES
 from phrase_gym.coach.agents.prompt_delivery import with_prompt
 from phrase_gym.coach.agents.subprocess import SubprocessError, SubprocessResult, run_subprocess
 
@@ -171,7 +171,8 @@ def agent_env() -> dict[str, str]:
     return {
         name: value
         for name, value in os.environ.items()
-        if name not in STRIPPED_VARIABLES and not name.startswith(STRIPPED_PREFIXES)
+        if name in KEPT_VARIABLES
+        or (name not in STRIPPED_VARIABLES and not name.startswith(STRIPPED_PREFIXES))
     }
 
 

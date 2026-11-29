@@ -18,6 +18,8 @@ STRIPPED_VARIABLES = frozenset(
 )
 # Includes the CLAUDE_CODE_USE_BEDROCK, _VERTEX and _FOUNDRY billing switches.
 STRIPPED_PREFIXES = ("CLAUDE_CODE_",)
+# A subscription login from `claude setup-token`, not an API key, so it stays.
+KEPT_VARIABLES = frozenset({"CLAUDE_CODE_OAUTH_TOKEN"})
 
 # Pinned so card quality does not follow the model the learner last chose for everyday work.
 # Antigravity's free tier serves only Gemini Flash; the effort is part of its model name.
