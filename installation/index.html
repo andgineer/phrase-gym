@@ -566,10 +566,17 @@ It needs two things on the same Mac:</p>
 <li>Internet access the first time it speaks a language: Coach installs its local Piper voices for
   the reference audio by itself, as described in <a href="../piper-voice/">Coach’s voices</a>.</li>
 </ul>
-<p>Run Coach in another terminal:</p>
-<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>coach
+<p>Coach is its own command, <code>phrase-gym-coach</code>, from the same package. Install the package with the
+<code>coach</code> extra, which carries anything Coach needs beyond the server:</p>
+<div class="highlight"><pre><span></span><code>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span><span class="s1">'phrase-gym[coach]'</span><span class="w"> </span>--upgrade<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.13
 </code></pre></div>
-<p>For a source checkout, use <code>uv run phrase-gym coach</code>. Coach receives typed text through Phrase
+<p><code>pipx install 'phrase-gym[coach]'</code> works the same way. Run Coach in another terminal while the
+server is running:</p>
+<div class="highlight"><pre><span></span><code>phrase-gym-coach
+</code></pre></div>
+<p>For a source checkout, use <code>uv run phrase-gym-coach</code>. <code>--url</code> points Coach at a server on another
+local port, for example <code>phrase-gym-coach --url http://127.0.0.1:8001</code>, and <code>--once</code> prepares at
+most one waiting text and exits. Coach receives typed text through Phrase
 Gym's API, prepares a card, generates its reference audio and publishes it. A card usually takes
 a few minutes. The first card also installs Piper and the first card in each language downloads
 that language's voice; Coach prints a line while it does so. Imports from an external AI agent
@@ -595,7 +602,7 @@ the text again from the start on the next route. A rejected text, for example on
 again elsewhere. When every route fails, the <strong>Coach</strong> page shows one service failure with
 <strong>Retry</strong>. Coach prints a line for every preparation that fails, and for every card made after a
 switch, with the file that records each route it tried, its model and the reason it moved on.</p>
-<p><code>phrase-gym coach --cli codex</code>, <code>--cli claude</code> or <code>--cli gemini</code> overrides the setting for that
+<p><code>phrase-gym-coach --cli codex</code>, <code>--cli claude</code> or <code>--cli gemini</code> overrides the setting for that
 Coach process: a subscription still falls back to Gemini free, and <code>--cli gemini</code> uses only the
 free tier.</p>
 <p>Both subscriptions use the same card rules in separate preparation and review calls: Codex runs
@@ -615,9 +622,11 @@ corrected typo appears only in the <strong>Coach</strong> page, never on the car
 news-recap does: one launch at a time, at least ten seconds apart, with its permission prompts
 skipped, so the model's tools are not limited to the preparation folder. If Antigravity renames the model, Coach switches to the
 cheapest listed Flash model for the rest of its run. Free-tier usage is subject to a quota.</p>
-<p>The <code>install-coach</code>, <code>uninstall-coach</code>, and <code>deploy</code> commands report that they are unavailable.
-The optional <code>coach</code> and <code>deploy</code> extras are reserved for future preparation and provisioning
-features. The core server and help need only the lean installation.</p>
+<p>The planned <code>phrase-gym-coach install</code> and <code>phrase-gym-coach uninstall</code> background-service
+commands and <code>phrase-gym deploy</code> report that they are unavailable. The server never loads Coach:
+<code>phrase-gym run</code> and its help need only the lean installation. Today Coach needs no libraries
+beyond the server's, so the <code>coach</code> extra adds nothing yet; the <code>deploy</code> extra is reserved for
+future provisioning.</p>
 <p>For access from another device, see <a href="../private-access/">private Tailscale access</a>.
 Keep a private <a href="../backup-and-restore/">backup of your learning data</a>.</p>
 
