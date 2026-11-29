@@ -169,7 +169,7 @@ def test_the_cached_answer_expires_and_follows_login_changes_and_access_failures
     assert checks() == 5
 
 
-def test_a_claude_relogin_clears_a_remembered_failure_but_ordinary_runs_do_not(
+def test_a_claude_relogin_clears_a_remembered_failure_but_routine_rewrites_do_not(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     home = tmp_path / "claude-home"
@@ -181,10 +181,13 @@ def test_a_claude_relogin_clears_a_remembered_failure_but_ordinary_runs_do_not(
     access, route = checked(cli)
     access.unavailable(route, "Claude: usage limit reached")
     # Every Claude run rewrites its main config, which says nothing about the login.
-    main.write_text(json.dumps({"numStartups": 2, "oauthAccount": {"accountUuid": "a"}}))
+    account = {"accountUuid": "a", "profileFetchedAt": 2, "ccOnboardingFlags": {"seen": True}}
+    main.write_text(json.dumps({"numStartups": 2, "oauthAccount": account}))
+    assert not asyncio.run(access.check(route)).available
+    main.write_text('{"numStartups": 3, "oauthAccount": {"accountU')
     assert not asyncio.run(access.check(route)).available
     assert fake_cli.launches(Path(cli.executable)) == []
-    main.write_text(json.dumps({"numStartups": 3, "oauthAccount": {"accountUuid": "b"}}))
+    main.write_text(json.dumps({"numStartups": 4, "oauthAccount": {"accountUuid": "b"}}))
     assert asyncio.run(access.check(route)).available
     assert fake_cli.launches(Path(cli.executable)) == ["status"]
 

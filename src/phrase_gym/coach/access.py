@@ -1,4 +1,5 @@
 import asyncio
+import contextlib
 import hashlib
 import json
 import os
@@ -121,13 +122,27 @@ def modified(*files: Path) -> tuple[int | None, ...]:
     return tuple(path.stat().st_mtime_ns if path.exists() else None for path in files)
 
 
+# Identity and plan only: other account fields, such as fetch times, change without a re-login.
+LOGIN_FIELDS = (
+    "accountUuid",
+    "organizationUuid",
+    "billingType",
+    "userRateLimitTier",
+    "hasExtraUsageEnabled",
+)
+
+
 def claude_login(main_config: Path) -> str | None:
-    """A digest of the signed-in account entry; the file's other fields change on every run."""
+    """A digest of the signed-in account; ValueError when the file is caught mid-write."""
     try:
-        account = json.loads(main_config.read_text()).get("oauthAccount")
-    except (OSError, ValueError, AttributeError):
+        document = json.loads(main_config.read_text())
+    except OSError:
         return None
-    return hashlib.sha256(json.dumps(account, sort_keys=True).encode()).hexdigest()
+    account = document.get("oauthAccount") if isinstance(document, dict) else None
+    if not isinstance(account, dict):
+        return None
+    login = {field: account.get(field) for field in LOGIN_FIELDS}
+    return hashlib.sha256(json.dumps(login, sort_keys=True).encode()).hexdigest()
 
 
 @dataclass(frozen=True)
@@ -145,13 +160,18 @@ class AccessCheck:
                 Access(False, "Claude CLI not found") if output is None else claude_status(output)
             )
 
+        seen: list[str | None] = [None]
+
         def state() -> tuple[object, ...]:
             configured = os.environ.get("CLAUDE_CONFIG_DIR")
             home = Path(configured) if configured else Path.home() / ".claude"
             # On macOS the token lives in the Keychain; the main config still records the login.
             main = home / ".claude.json" if configured else Path.home() / ".claude.json"
             files = modified(home / ".credentials.json", home / "settings.json")
-            return (*files, claude_login(main))
+            # A file caught mid-write keeps the login it showed last.
+            with contextlib.suppress(ValueError):
+                seen[0] = claude_login(main)
+            return (*files, seen[0])
 
         return cls(status, lambda: probe(cli), state)
 

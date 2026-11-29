@@ -6,11 +6,20 @@ The [preparation decision](../decision-external-preparation-agent.md#preparation
 
 ## 1. Decide the Claude token rise from the global CLI environment
 
-Running Claude preparation on the learner's global CLI environment raised the 12 English inputs from 652,522 to 1,262,790 tokens (about 54k to 105k per card) with the same 10 cards; Codex fell from 603,986 to 524,546. Single-call checks put most of the rise on Claude's full built-in tool set. The learner chooses one:
+Running Claude preparation on the learner's global CLI environment raised the 12 English inputs from 652,522 to 1,262,790 tokens (about 54k to 105k per card) with the same 10 cards; Codex fell from 603,986 to 524,546. Single-call checks put most of the rise on Claude's full built-in tool set.
 
-- **Leave as is:** about 105k tokens per card on Claude.
-- **File-reading tool only on Claude:** an estimated ~75k per card; re-measure the 12 inputs before adopting it.
-- **Restore the former Claude restrictions:** about 54k per card, with Coach-only containment back.
+- **Leave as is.** Claude preparation keeps every tool the learner's Claude settings allow. Each card costs about twice the tokens it did, so the shared Claude usage limit runs out about twice as fast.
+- **File-reading tool only on Claude.** Claude preparation sees only its file-reading tool, which it needs only for a prompt too long to pass directly. Login, settings, instructions and connected servers stay global. Single calls suggest about 75k tokens per card; the 12 inputs must be re-measured to confirm it.
+- **Restore the former Claude restrictions.** Claude preparation returns to the earlier contained setup and its token cost, and the learner's own Claude settings and servers apply only partly.
+
+| | Leave as is | File-reading tool only | Former restrictions |
+|---|---|---|---|
+| Claude tokens per card | about 105k, measured | about 75k, estimated | about 54k, measured on 2026-11-28 |
+| How fast the Claude limit is used | about 2× | about 1.4× | 1× |
+| Learner's own Claude settings and servers apply | yes | yes | partly |
+| Extra effort | none | re-measure the 12 inputs | none |
+
+**Recommendation:** file-reading tool only on Claude, after re-measuring the 12 inputs. Cards need no tools now that the prompt is passed directly, and the global login, settings and instructions still apply.
 
 The run, its blind set and the single-call checks are in `.phrase-gym-coach/provider-select-20261128`.
 

@@ -58,7 +58,8 @@ Choose which access Coach uses under **Settings** → **Coach provider**:
   Gemini free.
 - **Codex subscription** or **Claude subscription** uses that subscription and falls back to
   Gemini free while it is unavailable, for example after its usage limit. Your choice stays
-  saved, so the next text starts with your subscription again.
+  saved; Coach returns to your subscription once it is available again, at most about ten
+  minutes after a failure.
 - **Gemini free** uses only the free tier.
 
 Before a subscription's first card, Coach reads the CLI's login status (`codex login status` or
@@ -66,9 +67,8 @@ Before a subscription's first card, Coach reads the CLI's login status (`codex l
 preparation model. Coach remembers the answer for about ten minutes. After a subscription's call
 fails, for example on its usage limit or a timeout, Coach treats that subscription as unavailable
 for the same ten minutes; logging in again or changing the CLI's settings ends the wait early.
-A route that fails partway,
-for example on its quota or a timeout, leaves no card: Coach prepares the text again from the
-start on the next route. A rejected text, for example one in another language, is not tried
+A route that fails partway, for example on its quota or a timeout, leaves no card: Coach prepares
+the text again from the start on the next route. A rejected text, for example one in another language, is not tried
 again elsewhere. When every route fails, the **Coach** page shows one service failure with
 **Retry**. Coach prints a line for every preparation that fails, and for every card made after a
 switch, with the file that records each route it tried, its model and the reason it moved on.
