@@ -131,24 +131,24 @@ def test_a_missing_german_voice_is_a_retryable_failure_while_english_keeps_worki
 
 
 @pytest.mark.parametrize(
-    ("vendor", "language", "typed", "corrected", "note"),
+    ("vendor", "language", "typed", "corrected"),
     [
-        ("claude", "de", "die tür", "die Tür", "Исправлено, было: «die tür»."),
-        ("codex", "en", "definately", "definitely", "Исправлено, было: «definately»."),
+        ("claude", "de", "die tür", "die Tür"),
+        ("codex", "en", "definately", "definitely"),
     ],
 )
-def test_a_paid_correction_is_noted_on_the_card_and_in_the_coach_inbox(  # noqa: PLR0913
+def test_a_paid_correction_stays_off_the_card_and_shows_in_the_coach_inbox(
     client: TestClient,
     tmp_path: Path,
     vendor: str,
     language: str,
     typed: str,
     corrected: str,
-    note: str,
 ) -> None:
     assert send(client, paid_preparer(vendor, tmp_path), typed, language)["status"] == "added"
-    _, answer = revealed(client, language)
-    assert answer["explanation"].endswith(f": {corrected}. {note}")
+    card, answer = revealed(client, language)
+    assert answer["explanation"].endswith(f": {corrected}.")
+    assert typed not in str(card) + str(answer)
     [item] = client.get("/api/coach/inbox").json()["items"]
     assert (item["outcome"], item["text"], item["correction"]) == (
         "corrected",

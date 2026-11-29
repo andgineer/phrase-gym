@@ -58,7 +58,7 @@ Submissions from both Coach and Library capture the learning language of the pag
 | Submitted text | Coach outcome |
 |---|---|
 | Valid word or expression, including a regional spelling or inflected form | Preserve the wording. Use the source to identify the intended expression and any sense it establishes. A valid word alone can be practised for its form. |
-| Obvious typo with only one plausible correction in the available context | Use the corrected form automatically. Keep the original and show the learner the change, for example **definately → definitely**, in the Coach result. |
+| Obvious typo with only one plausible correction in the available context | Use the corrected form automatically. Keep the original and show the learner the change, for example **definately → definitely**, in the Coach result only. The card shows only the corrected wording: no card text, explanation or help mentions the misspelling, so practice never rehearses the error. |
 | Wrong language, unintelligible text or several plausible corrections | Reject the input and keep it out of practice. A plausible guess is insufficient to change what the learner studies. |
 
 A valid form with several meanings can support wording practice. Claim a particular meaning only when the available evidence supports it. A valid variant needs no correction to a preferred dialect. Coach never asks the learner to select a meaning, approve a correction or review a card before publication.

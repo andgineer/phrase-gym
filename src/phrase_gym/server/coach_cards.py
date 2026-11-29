@@ -1,18 +1,14 @@
 import json
 
-from pydantic import ValidationError
-
 from phrase_gym.server.coach_contracts import (
     COACH_LESSON_ID,
     COACH_SOURCE_ID,
     COACH_SOURCE_LABEL,
     BasicCard,
-    CoachCorrection,
     CoachResult,
     CoachWork,
 )
 from phrase_gym.server.import_contracts import ImportLesson, ImportPhrase, PhrasePackage
-from phrase_gym.server.languages import NativeLanguage
 from phrase_gym.server.publication import Batch, BatchPhrase, package_batch
 from phrase_gym.server.reference_audio import (
     ImportConflictError,
@@ -37,44 +33,19 @@ def coach_package(work: CoachWork, phrase: ImportPhrase) -> PhrasePackage:
     )
 
 
-# Like the card's instruction, the note speaks the native language captured with the request.
-CORRECTION_NOTES: dict[NativeLanguage, str] = {
-    "en": "Corrected from “{}”.",
-    "ru": "Исправлено, было: «{}».",
-}
-
-
-def correction_note(correction: CoachCorrection | None, language: NativeLanguage) -> str:
-    return CORRECTION_NOTES[language].format(correction.original) if correction else ""
-
-
-def _noted(phrase: ImportPhrase, note: str) -> ImportPhrase:
-    if not note:
-        return phrase
-    try:
-        return ImportPhrase.model_validate(
-            {**phrase.model_dump(), "explanation": f"{phrase.explanation} {note}"},
-        )
-    except ValidationError as error:
-        raise ImportConflictError(
-            "The explanation leaves no room for the correction note.",
-        ) from error
-
-
-def _basic_content(card: BasicCard, language: NativeLanguage) -> dict[str, object]:
-    note = correction_note(card.correction, language)
+def _basic_content(card: BasicCard) -> dict[str, object]:
     return {
         "source_label": COACH_SOURCE_LABEL,
         "source_link": None,
         "text": card.text,
-        "explanation": note,
+        "explanation": "",
         "detailed_explanation": None,
         "cues_json": json.dumps([{"situation": card.cue}]),
         "hints_json": "[]",
         "contexts_json": "[]",
         "variants_json": "[]",
         "search_primary": search_key(card.text),
-        "search_text": search_key(card.text, card.target, note, card.cue),
+        "search_text": search_key(card.text, card.target, card.cue),
         "instruction": card.instruction,
     }
 
@@ -89,8 +60,7 @@ def coach_batch(work: CoachWork, result: CoachResult) -> Batch:
     if result.phrase is not None:
         if result.phrase.item_id != package_id:
             raise ImportConflictError(f"phrases.item_id must be {package_id}.")
-        note = correction_note(result.correction, work.native_language)
-        package = coach_package(work, _noted(result.phrase, note))
+        package = coach_package(work, result.phrase)
         return package_batch(package, decode_references(package, {package_id: result.reference}))
     if result.basic is None:
         raise ImportConflictError("A Coach result needs a card.")
@@ -104,7 +74,7 @@ def coach_batch(work: CoachWork, result: CoachResult) -> Batch:
             BatchPhrase(
                 COACH_LESSON_ID,
                 package_id,
-                _basic_content(result.basic, work.native_language),
+                _basic_content(result.basic),
                 decode_reference(package_id, result.reference),
             ),
         ],

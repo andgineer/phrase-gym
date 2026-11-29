@@ -92,10 +92,10 @@ plan** for **come up with**), or to recall the words from a partial form that sh
 letters, the last letter of longer words and one `_` per hidden letter, such as **def_____ly** or
 **o_ t__ f___e**; a partial-form card asks you to say the whole word or phrase. It has no
 explanation or extra examples, and a German noun stays as you typed it, without an added
-article. The card's instruction, the note on a corrected word and Coach's reasons use your native
-language from Settings. Coach runs `agy` the way news-recap does: one launch at a time, at
-least ten seconds apart, with its permission prompts skipped, so the model's tools are not
-limited to the preparation folder. If Antigravity renames the model, Coach switches to the
+article. The card's instruction and Coach's reasons use your native language from Settings; a
+corrected typo appears only in the **Coach** page, never on the card. Coach runs `agy` the way
+news-recap does: one launch at a time, at least ten seconds apart, with its permission prompts
+skipped, so the model's tools are not limited to the preparation folder. If Antigravity renames the model, Coach switches to the
 cheapest listed Flash model for the rest of its run. Free-tier usage is subject to a quota.
 
 The `install-coach`, `uninstall-coach`, and `deploy` commands report that they are unavailable.

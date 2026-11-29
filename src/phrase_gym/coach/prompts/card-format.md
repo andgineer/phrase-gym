@@ -30,7 +30,9 @@ colloquial variants; never change a valid form into a preferred one. When the ty
 expression has an obvious typo with only one plausible correction in context, prepare the card
 for the corrected wording and set `correction` to the `original` span copied exactly from the
 input and its `corrected` wording, which is the `target` or the part of it that replaces the
-typo. The learner sees this correction. Otherwise set `correction` to null.
+typo. Phrase Gym shows that correction in its Coach results, never on the card: no card field
+mentions, quotes or explains the typed misspelling, and the card shows only the corrected
+wording. Otherwise set `correction` to null.
 
 Use the supplied context and your judgment to choose the sense or meaning. Set `outcome` to
 `insufficient` only when no coherent {{learning_language}} card can be prepared, for example when

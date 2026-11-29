@@ -25,8 +25,10 @@ companion is a collocate, situation or sentence frame in the target's own sense,
 cues repeat one sentence frame.
 Check `correction`: it is null when the typed wording is valid, including a regional spelling,
 capitalisation or colloquial variant, and it names the exact typed span and its single plausible
-correction when the input has an obvious typo. Check that every field is written in the language
-its layer requires and that the meaning-layer and native-language texts are accurate and natural.
+correction when the input has an obvious typo. Report any card field that mentions, quotes or
+explains the typed misspelling; the card shows only the corrected wording. Check that every
+field is written in the language its layer requires and that the meaning-layer and
+native-language texts are accurate and natural.
 Report only concrete problems that would mislead or weaken the learner's practice, each with the
 field, the problem and a specific correction that itself satisfies the content rules. Do not
 report matters of taste or rewrite fields that already work. Return an empty `findings` list when

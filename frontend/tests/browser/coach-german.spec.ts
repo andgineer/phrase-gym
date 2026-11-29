@@ -93,13 +93,18 @@ test.describe('on the free route', () => {
     await expectGermanReference(page)
   })
 
-  test('a corrected German card names the correction in Russian', async ({ page }) => {
+  test('a corrected German card shows only the corrected wording', async ({ page }) => {
     await settled(page, await send(page, '/#de/coach', 'die tür'), 'added')
+    await page.reload()
+    const correction = results(page).filter({ hasText: 'die Tür' })
+    await expect(correction).toContainText('die tür → die Tür')
+    await expect(correction).toContainText('German · Corrected and added with Coach')
     const card = await startGerman(page)
     await expect(card.locator('.practice-prompt')).toHaveText('d__ T__')
     await revealAnswer(page)
     await expect(page.getByTestId('practice-phrase')).toHaveText('die Tür')
-    await expect(card).toContainText('Исправлено, было: «die tür».')
+    await expect(card).not.toContainText('Исправлено')
+    await expect(card).not.toContainText('die tür')
   })
 })
 

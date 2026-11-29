@@ -216,12 +216,9 @@ def test_a_result_carries_exactly_one_card(client: TestClient) -> None:
     assert coach_phrases(client) == []
 
 
-@pytest.mark.parametrize(
-    ("native_language", "note"),
-    [("ru", "Исправлено, было: «definately»."), ("en", "Corrected from “definately”.")],
-)
-def test_a_corrected_wording_is_identified_on_the_card_and_in_the_coach_inbox(
-    client: TestClient, native_language: str, note: str
+@pytest.mark.parametrize("native_language", ["ru", "en"])
+def test_a_corrected_wording_is_shown_in_the_coach_inbox_and_never_on_the_card(
+    client: TestClient, native_language: str
 ) -> None:
     settings = client.get("/api/settings").json()
     changed = settings | {"native_language": native_language}
@@ -234,7 +231,8 @@ def test_a_corrected_wording_is_identified_on_the_card_and_in_the_coach_inbox(
     shown = practice.card()
     assert shown["cue"] == {"situation": "def…ly", "partner_line": None}
     answer = practice.reveal(shown)["answer"]
-    assert (answer["text"], answer["explanation"]) == ("definitely", note)
+    assert (answer["text"], answer["explanation"]) == ("definitely", "")
+    assert "definately" not in str(shown) + str(answer)
     [item] = client.get("/api/coach/inbox").json()["items"]
     assert item == {
         "request_id": request_id,
@@ -315,7 +313,7 @@ def test_a_correction_describes_the_target_even_when_the_example_inflects_it(
     assert (item["outcome"], item["correction"]) == ("corrected", correction)
 
 
-def test_a_phrase_correction_is_noted_on_the_card_and_kept_for_the_coach_inbox(
+def test_a_phrase_correction_stays_off_the_card_and_is_kept_for_the_coach_inbox(
     client: TestClient,
 ) -> None:
     request_id = claimed(client, "stongly believe")
@@ -325,7 +323,9 @@ def test_a_phrase_correction_is_noted_on_the_card_and_kept_for_the_coach_inbox(
     assert response.status_code == 200, response.text
     again = client.post(f"/api/imports/{request_id}/result", json=result)
     assert again.status_code == 200, again.text
-    answer = Practice(client).reveal(Practice(client).card())["answer"]
-    assert answer["explanation"].endswith("Исправлено, было: «stongly believe».")
+    shown = Practice(client).card()
+    answer = Practice(client).reveal(shown)["answer"]
+    assert answer["explanation"] == result["phrase"]["explanation"]
+    assert "stongly" not in str(shown) + str(answer)
     [item] = client.get("/api/coach/inbox").json()["items"]
     assert (item["outcome"], item["correction"]) == ("corrected", correction)

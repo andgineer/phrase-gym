@@ -22,7 +22,8 @@ Typing the same text again never adds a second card. The field tells you when th
 prepared again.
 
 When Coach fixes an obvious typo, such as **definately → definitely**, the **Coach** page lists
-the change and the card says what it corrected. A valid variant, such as **colour**, keeps its form.
+the change. The card itself shows only the corrected wording, never your misspelling. A valid
+variant, such as **colour**, keeps its form.
 
 If Coach cannot use the text, for example because it is not in the language you are learning on
 that page, cannot be read, could be several different words or is too long for one card, the

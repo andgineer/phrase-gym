@@ -429,3 +429,31 @@ def test_a_correction_names_the_typed_span_and_the_target(
     )
     corrections = [item for item in found if item.startswith("correction")]
     assert corrections == [] if problem is None else any(problem in item for item in corrections)
+
+
+def corrected(original: str, **card: Any) -> dict[str, Any]:
+    return {**german(**card), "correction": {"original": original, "corrected": "die Tür"}}
+
+
+@pytest.mark.parametrize(
+    ("card", "path"),
+    [
+        ({"explanation": "**die Tür** — дверь. Исправлено, было: «die tür»."}, "explanation"),
+        ({"detailed_explanation": "Не путайте с «die tür»."}, "detailed_explanation"),
+        ({"usage_contexts": ["дом", "die tür"]}, "usage_contexts.1"),
+        (
+            {"cues": [GERMAN_CUES[0], {"situation": "Not die tür: __________ zu. (=дверь)"}]},
+            "cues.1.situation",
+        ),
+    ],
+)
+def test_a_card_never_quotes_the_typed_misspelling(card: dict[str, Any], path: str) -> None:
+    found = card_problems(corrected("die tür", **card), "coach-1", "die tür", "de")
+    assert (
+        f"{path}: do not mention the typed misspelling «die tür»; show only the corrected wording"
+        in found
+    )
+
+
+def test_a_capitalisation_fix_still_allows_the_corrected_wording() -> None:
+    assert card_problems(corrected("die tür"), "coach-1", "die tür", "de") == []

@@ -105,15 +105,13 @@ def test_a_valid_variant_keeps_its_form(client: TestClient, recognizer: Recogniz
     assert inbox(client) == []
 
 
-def test_an_obvious_typo_is_corrected_and_shown_in_coach(
+def test_an_obvious_typo_is_corrected_and_shown_only_in_coach(
     client: TestClient, recognizer: Recognizer
 ) -> None:
     send(client, recognizer, "definately")
-    _, answer = practised(client)
-    assert (answer["text"], answer["explanation"]) == (
-        "definitely",
-        "Исправлено, было: «definately».",
-    )
+    card, answer = practised(client)
+    assert (answer["text"], answer["explanation"]) == ("definitely", "")
+    assert "definately" not in str(card) + str(answer)
     [item] = inbox(client)
     assert (item["outcome"], item["text"], item["correction"]) == (
         "corrected",
