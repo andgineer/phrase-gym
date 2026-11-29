@@ -10,15 +10,49 @@ from pathlib import Path
 SOURCE_SEPARATOR = " — "
 
 
-def executable(directory: Path, vendor: str = "codex") -> Path:
+def executable(
+    directory: Path, vendor: str = "codex", *, status: str = "subscription", failure: str = ""
+) -> Path:
+    """A fake CLI; *failure* such as "usage-limit" or "usage-limit@review" fails every match."""
     # The runner recognizes Antigravity by its command name.
     wrapper = directory / ("agy" if vendor == "gemini" else f"fake-{vendor}")
+    settings = {"VENDOR": vendor, "STATUS": status, "FAILURE": failure, "LOG": f"{wrapper}.log"}
     wrapper.write_text(
         f"#!{sys.executable}\nimport runpy\nrunpy.run_path({str(Path(__file__))!r}, "
-        f"init_globals={{'VENDOR': {vendor!r}}}, run_name='__main__')\n"
+        f"init_globals={settings!r}, run_name='__main__')\n"
     )
     wrapper.chmod(0o755)
     return wrapper
+
+
+def launches(wrapper: Path) -> list[str]:
+    log = Path(f"{wrapper}.log")
+    return log.read_text().split() if log.exists() else []
+
+
+# Login reports as the CLIs print them; "unknown" stands for output Coach cannot interpret.
+STATUS_OUTPUT = {
+    "claude": {
+        "subscription": json.dumps(
+            {
+                "loggedIn": True,
+                "authMethod": "claude.ai",
+                "apiProvider": "firstParty",
+                "email": "learner@example.com",
+                "subscriptionType": "pro",
+            }
+        ),
+        "api-key": json.dumps({"loggedIn": True, "authMethod": "api_key"}),
+        "logged-out": json.dumps({"loggedIn": False}),
+        "unknown": "error: unknown command 'auth'",
+    },
+    "codex": {
+        "subscription": "Logged in using ChatGPT",
+        "api-key": "Logged in using an API key - sk-proj-***",
+        "logged-out": "Not logged in",
+        "unknown": "error: unrecognized subcommand 'login'",
+    },
+}
 
 
 # The fake writes each layer in the language the prompt names, as a model would.
@@ -190,8 +224,11 @@ def typed_input(prompt: str) -> str | dict[str, str]:
     return json.loads(re.search(r"<learner_input>\n(.*?)\n</learner_input>", prompt, re.S)[1])
 
 
-def fail(vendor: str, typed: str, prompt: str) -> None:
+def fail(vendor: str, typed: str, prompt: str, step: str) -> None:
     failures = {"codex": CODEX_FAILURES, "gemini": GEMINI_FAILURES}.get(vendor, CLAUDE_FAILURES)
+    forced, _, only_step = globals().get("FAILURE", "").partition("@")
+    if forced and step.startswith(only_step):
+        typed = forced
     for key, message in failures.items():
         if key not in typed:
             continue
@@ -249,13 +286,28 @@ def main() -> None:
     # runpy replaces argv[0], so the wrapper passes the vendor it imitates as a global.
     vendor = globals().get("VENDOR", "codex")
     arguments = sys.argv[1:]
+    log = Path(globals().get("LOG", os.devnull))
+    if arguments[:2] in (["auth", "status"], ["login", "status"]):
+        with log.open("a") as launched:
+            launched.write("status\n")
+        print(STATUS_OUTPUT[vendor][globals().get("STATUS", "subscription")])
+        return
     prompt, step = task(vendor, arguments)
+    with log.open("a") as launched:
+        launched.write(f"{step}\n")
     if prompt == "ECHO-ENVIRONMENT":
         respond(vendor, arguments, {"environment": sorted(os.environ)}, step)
         return
+    if prompt == "ECHO-CWD":
+        respond(vendor, arguments, {"cwd": os.getcwd()}, step)
+        return
+    if prompt == "Reply OK":
+        fail(vendor, "", prompt, step)
+        respond(vendor, arguments, {"reply": "OK"}, step)
+        return
     typed = typed_input(prompt)
     text = typed["text"] if isinstance(typed, dict) else typed
-    fail(vendor, text, prompt)
+    fail(vendor, text, prompt, step)
     if "slow" in text:
         print(os.getpid(), file=sys.stderr, flush=True)
         time.sleep(30)

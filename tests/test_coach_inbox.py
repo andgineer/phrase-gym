@@ -137,7 +137,21 @@ def test_submissions_capture_the_page_language_and_the_native_language(
         "package_id": package_id,
         "text": "by and large",
         **snapshot,
+        "provider": "autodetect",
     }
+
+
+def test_coach_reads_the_provider_chosen_in_settings_when_it_claims_work(
+    client: TestClient,
+) -> None:
+    client.post("/api/coach/requests", json={"text": "on the fence", "learning_language": "en"})
+    settings = client.get("/api/settings").json()
+    assert settings["coach_provider"] == "autodetect"
+    saved = client.put("/api/settings", json=settings | {"coach_provider": "claude"})
+    assert saved.json()["coach_provider"] == "claude"
+    assert client.post("/api/imports/coach/next").json()["provider"] == "claude"
+    refused = client.put("/api/settings", json=settings | {"coach_provider": "paid-api"})
+    assert refused.status_code == 422
 
 
 def test_a_submission_must_name_a_supported_learning_language(client: TestClient) -> None:
@@ -161,4 +175,5 @@ def test_a_request_saved_before_languages_were_recorded_is_english(client: TestC
         "learning_language": "en",
         "native_language": "en",
         "translation": False,
+        "provider": "autodetect",
     }

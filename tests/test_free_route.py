@@ -42,7 +42,9 @@ def inbox(client: TestClient) -> list[dict[str, object]]:
 
 
 def test_the_free_route_runs_one_low_flash_recognition_call() -> None:
-    preparer = configured_preparer("gemini")
+    routed = configured_preparer("gemini")
+    assert routed.override == "gemini-free"
+    preparer = routed.preparers["gemini-free"]
     assert isinstance(preparer, Recognizer)
     assert isinstance(preparer.cli, GeminiCli)
     assert preparer.cli.model == "--model gemini-3.8-flash-low"

@@ -32,3 +32,19 @@ def test_saving_keeps_newer_settings_and_drops_retired_ones(tmp_path: Path) -> N
         assert read_settings(connection) == changed
         stored = json.loads(connection.execute("SELECT document FROM settings").fetchone()[0])
     assert stored["return_pace"] == "rarely" and "retired" not in stored
+
+
+def test_the_coach_provider_defaults_to_autodetect_and_an_unknown_one_reads_as_default(
+    tmp_path: Path,
+) -> None:
+    database = Database(tmp_path / "data")
+    with database.write() as connection:
+        assert read_settings(connection).coach_provider == "autodetect"
+        write_settings(
+            connection, read_settings(connection).model_copy(update={"coach_provider": "codex"})
+        )
+        assert read_settings(connection).coach_provider == "codex"
+        connection.execute(
+            "UPDATE settings SET document=json_set(document, '$.coach_provider', 'later-route')"
+        )
+        assert read_settings(connection).coach_provider == "autodetect"

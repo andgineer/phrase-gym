@@ -82,6 +82,7 @@ def test_schema_5_database_is_upgraded_in_place_after_a_backup(
             return_pace="balanced",
             weekly_target=None,
             weekly_target_paused=False,
+            coach_provider="autodetect",
         )
     [backup] = directory.glob("phrase-gym-schema-5-*.sqlite3")
     assert capsys.readouterr().out == (

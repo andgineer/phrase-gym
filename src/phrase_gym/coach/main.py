@@ -5,17 +5,19 @@ import os
 import time
 import urllib.error
 import urllib.request
-from typing import Any, Protocol
+from typing import Any
 from urllib.parse import urlsplit
 
+from phrase_gym.coach.access import AccessCheck, SubscriptionAccess
 from phrase_gym.coach.claude_cli import ClaudeCli
-from phrase_gym.coach.codex_cli import CodexCli, coach_workspace
+from phrase_gym.coach.codex_cli import CodexCli
 from phrase_gym.coach.gemini_cli import GeminiCli
 from phrase_gym.coach.messages import message
 from phrase_gym.coach.preparation import CardPreparer, PreparationError, PreparedPhrase
 from phrase_gym.coach.recognition import Recognizer
+from phrase_gym.coach.routing import CLI_PINS, Preparer, Route, RoutedPreparer
 from phrase_gym.coach.speech import MissingVoiceError, PiperSpeech, configured_speech
-from phrase_gym.server.coach_contracts import BasicCard, CoachWork
+from phrase_gym.server.coach_contracts import BasicCard, CoachClaim
 
 MAX_TCP_PORT = 65_535
 
@@ -53,26 +55,38 @@ class CoachApi:
             return json.load(response)
 
 
-CLI_CHOICES = ("claude", "codex", "gemini")
+CLI_CHOICES = tuple(CLI_PINS)
 
 
-class Preparer(Protocol):
-    async def prepare(self, work: CoachWork) -> PreparedPhrase | BasicCard: ...
+def routed_preparer(
+    codex: CodexCli,
+    claude: ClaudeCli,
+    gemini: GeminiCli,
+    cli: str | None = None,
+) -> RoutedPreparer:
+    """Every route Coach may use; an explicit --cli pins one for this process over Settings."""
+    preparers: dict[Route, Preparer] = {
+        "codex": CardPreparer(codex, codex.attempts),
+        "claude": CardPreparer(claude, claude.attempts),
+        "gemini-free": Recognizer(gemini, gemini.attempts),
+    }
+    access = SubscriptionAccess(
+        {"codex": AccessCheck.codex(codex), "claude": AccessCheck.claude(claude)},
+    )
+    return RoutedPreparer(preparers, access, claude.attempts, CLI_PINS[cli] if cli else None)
 
 
-def configured_preparer(choice: str) -> Preparer:
-    if choice == "codex":
-        codex = CodexCli(coach_workspace(), os.environ.get("PHRASE_GYM_CODEX", "codex"))
-        return CardPreparer(codex, codex.attempts)
-    if choice == "gemini":
-        gemini = GeminiCli(os.environ.get("PHRASE_GYM_AGY", "agy"))
-        return Recognizer(gemini, gemini.attempts)
-    claude = ClaudeCli(os.environ.get("PHRASE_GYM_CLAUDE", "claude"))
-    return CardPreparer(claude, claude.attempts)
+def configured_preparer(cli: str | None = None) -> RoutedPreparer:
+    return routed_preparer(
+        CodexCli(os.environ.get("PHRASE_GYM_CODEX", "codex")),
+        ClaudeCli(os.environ.get("PHRASE_GYM_CLAUDE", "claude")),
+        GeminiCli(os.environ.get("PHRASE_GYM_AGY", "agy")),
+        cli,
+    )
 
 
 async def prepare(work: dict[str, object], preparer: Preparer, speech: PiperSpeech) -> dict:
-    claimed = CoachWork.model_validate(work)
+    claimed = CoachClaim.model_validate(work)
     package_id = claimed.package_id
     try:
         speech.check_voice(claimed.learning_language)
@@ -137,7 +151,7 @@ def process_once(api: CoachApi, preparer: Preparer, speech: PiperSpeech) -> bool
     return True
 
 
-def run_coach(url: str, *, once: bool = False, cli: str = "claude") -> None:
+def run_coach(url: str, *, once: bool = False, cli: str | None = None) -> None:
     api = CoachApi(url)
     preparer = configured_preparer(cli)
     speech = configured_speech()

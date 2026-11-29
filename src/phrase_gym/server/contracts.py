@@ -14,6 +14,7 @@ PracticeMode = Literal["daily", "extra", "practice"]
 ActiveCardKind = Literal["new", "recall"]
 CardKind = Literal["first_study", "new", "recall"]
 ReturnPace = Literal["often", "balanced", "rarely"]
+CoachProvider = Literal["autodetect", "codex", "claude", "gemini-free"]
 # Take identities become file names: no separators or dots, and lowercase so that IDs differing
 # only by case cannot share a file on case-insensitive filesystems.
 STORED_ID_PATTERN = r"^[a-z0-9][a-z0-9_-]{7,99}$"
@@ -58,6 +59,7 @@ class Settings(StrictModel):
     return_pace: ReturnPace
     weekly_target: Annotated[int, Field(ge=1, le=MAX_WEEKLY_TARGET)] | None
     weekly_target_paused: bool
+    coach_provider: CoachProvider
 
     @model_validator(mode="after")
     def some_practice_is_allowed(self) -> "Settings":

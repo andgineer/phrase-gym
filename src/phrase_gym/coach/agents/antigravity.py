@@ -55,6 +55,10 @@ _agy_model_switches: dict[str, str] = {}
 _agy_switch_lock = threading.Lock()
 
 
+def agy_model_in_use(model: str) -> str:
+    return _agy_model_switches.get(model, model)
+
+
 def launch_agy(
     launch: Callable[[str], SubprocessResult],
     model: str,

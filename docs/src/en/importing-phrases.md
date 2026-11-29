@@ -30,9 +30,10 @@ that page, cannot be read, could be several different words or is too long for o
 Close it with **Dismiss**. Typing the same text again shows that result instead of preparing it
 again, so change the text to try something else.
 
-If a service problem stops Coach, for example because the CLI is not logged in or ran out of
-quota, Coach prints the reason in its terminal, the **Coach** page offers **Retry**, and the
-Practice page shows a notice below **Total**. Close the notice with **×** once you have read it.
+If a service problem stops Coach on every route your
+[Coach provider](installation.md#coach-provider) allows, for example because no CLI is logged in
+or each ran out of quota, Coach prints the reasons in its terminal, the **Coach** page offers
+**Retry**, and the Practice page shows a notice below **Total**. Close the notice with **×** once you have read it.
 Retrying from Coach or typing the same text again prepares it again.
 
 German cards follow your German choices in **Settings**. With **Translation in native language**

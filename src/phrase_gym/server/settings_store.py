@@ -1,10 +1,16 @@
 import json
 import sqlite3
+from typing import get_args
 
-from phrase_gym.server.contracts import Settings, TranslationChoices
+from phrase_gym.server.contracts import CoachProvider, Settings, TranslationChoices
 
 # A stored document lacks settings added after it was saved and may keep retired ones.
-DEFAULTS = {"return_pace": "balanced", "weekly_target": None, "weekly_target_paused": False}
+DEFAULTS = {
+    "return_pace": "balanced",
+    "weekly_target": None,
+    "weekly_target_paused": False,
+    "coach_provider": "autodetect",
+}
 # The learner's choices: English stays inside the language, German starts with native help.
 TRANSLATION_DEFAULTS = {"en": False, "de": True}
 
@@ -19,6 +25,9 @@ def read_settings(connection: sqlite3.Connection) -> Settings:
         if language in TranslationChoices.model_fields
     }
     known["translation"] = TRANSLATION_DEFAULTS | translation
+    # A provider saved by a later version, such as a newly qualified route, reads as the default.
+    if known.get("coach_provider") not in get_args(CoachProvider):
+        known.pop("coach_provider", None)
     return Settings.model_validate(DEFAULTS | known)
 
 

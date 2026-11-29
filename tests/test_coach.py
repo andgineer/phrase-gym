@@ -1,7 +1,6 @@
 import asyncio
 import json
 import os
-import tempfile
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -9,7 +8,6 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from phrase_gym.coach import codex_cli
 from phrase_gym.coach.agents.ai_agent import _inject_skip_git_flag
 from phrase_gym.coach.agents.command_template import build_run_args
 from phrase_gym.coach.agents.config import CLAUDE_MODEL, CODEX_MODEL
@@ -61,9 +59,7 @@ def fake_cli_for(vendor: str, tmp_path: Path) -> Cli:
         return ClaudeCli(fake, timeout=10, attempts=tmp_path / "attempts")
     if vendor == "gemini":
         return GeminiCli(fake, timeout=10, attempts=tmp_path / "attempts", launch_delay=0)
-    workspace = tmp_path / "workspace"
-    workspace.mkdir()
-    return CodexCli(workspace, fake, timeout=10)
+    return CodexCli(fake, timeout=10, attempts=tmp_path / "attempts")
 
 
 @pytest.fixture(params=["claude", "codex", "gemini"])
@@ -245,15 +241,14 @@ def test_child_receives_no_api_keys_or_session_state(
     assert not seen & hidden
 
 
-def test_claude_reads_only_the_attempt_with_home_and_env_files_denied(tmp_path: Path) -> None:
-    attempt = tmp_path / "attempt"
+def test_claude_runs_on_the_global_environment_with_its_pinned_model() -> None:
     arguments, head = build_run_args(
         ClaudeCli().command_template,
-        prompt_file=attempt / "review-prompt.md",
-        **template_values(attempt, {"type": "object"}),
+        prompt_file=Path("attempt/review-prompt.md"),
+        **template_values({"type": "object"}),
     )
     assert isinstance(arguments, list) and head == "claude"
-    assert arguments[:10] == [
+    assert arguments == [
         "claude",
         "-p",
         "--model",
@@ -264,48 +259,31 @@ def test_claude_reads_only_the_attempt_with_home_and_env_files_denied(tmp_path: 
         "json",
         "--json-schema",
         '{"type": "object"}',
+        "--no-session-persistence",
+        # The runner appends the prompt after the end of options.
+        "--",
     ]
-    for flag, value in [
-        ("--tools", "Read"),
-        ("--allowed-tools", f"Read(/{attempt}/**)"),
-        ("--permission-mode", "manual"),
-        ("--permission-prompts", "none"),
-        ("--setting-sources", "user"),
-    ]:
-        assert arguments[arguments.index(flag) + 1] == value
-    denied = arguments[
-        arguments.index("--disallowed-tools") + 1 : arguments.index("--permission-mode")
-    ]
-    assert denied == ["Read(~/**)", "Read(//**/.env)", "Read(//**/.env.*)"]
-    assert {"--strict-mcp-config", "--no-session-persistence"} <= set(arguments)
-    unwanted = {"--bare", "--dangerously-skip-permissions", "dontAsk", "auto"}
-    assert not unwanted & set(arguments)
-    # The runner appends the prompt after the end of options.
-    assert arguments[-1] == "--"
 
 
-def test_claude_attempts_live_outside_the_checkout_so_no_repository_instructions_load() -> None:
+def test_attempts_live_outside_the_checkout_so_no_repository_instructions_load() -> None:
     checkout = Path(__file__).resolve().parents[1]
     assert not attempts_root().is_relative_to(checkout)
     assert not attempts_root().is_relative_to(Path.home())
+    assert CodexCli().attempts == ClaudeCli().attempts == attempts_root()
 
 
-def test_codex_runs_with_reads_limited_to_the_attempt_and_env_files_denied(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+def test_codex_runs_from_its_attempt_on_the_global_environment_with_its_pinned_model(
+    tmp_path: Path,
 ) -> None:
-    system_temp = tmp_path.resolve() / "system-temp"
-    monkeypatch.setattr(tempfile, "tempdir", str(system_temp))
-    workspace = tmp_path / "workspace"
     attempt = tmp_path / "attempt"
-    codex = CodexCli(workspace)
+    codex = CodexCli()
     arguments, _ = build_run_args(
         codex.command_template,
         prompt_file=attempt / "review-prompt.md",
         **codex.template_values(attempt, "review"),
     )
     assert isinstance(arguments, list)
-    arguments = _inject_skip_git_flag(arguments)
-    assert arguments[:8] == [
+    assert _inject_skip_git_flag(arguments) == [
         "codex",
         "exec",
         "--skip-git-repo-check",
@@ -314,33 +292,25 @@ def test_codex_runs_with_reads_limited_to_the_attempt_and_env_files_denied(
         "-c",
         "model_reasoning_effort=medium",
         "--ephemeral",
+        "--color",
+        "never",
+        "--output-schema",
+        str(attempt / "review-schema.json"),
+        "--output-last-message",
+        str(attempt / "review-answer.json"),
     ]
     assert (CLAUDE_MODEL, CODEX_MODEL) == (
         "--model claude-opus-5-5 --effort medium",
         "--model gpt-6.1-sol -c model_reasoning_effort=medium",
     )
-    profile = arguments[arguments.index('default_permissions="phrase-gym-coach"') + 2]
-    assert profile == (
-        "permissions.phrase-gym-coach.filesystem={"
-        f'":minimal"="read", "/tmp"="none", "{system_temp}"="none", "{attempt}"="read", '
-        f'"{workspace}/.env"="none", "{workspace}/**/.env"="none"}}'
-    )
-    assert "danger" not in " ".join(arguments)
-    assert arguments[-2:] == ["--cd", str(workspace)]
 
 
-def test_workspace_is_the_override_then_the_source_checkout_then_a_private_cache(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setenv("PHRASE_GYM_COACH_WORKSPACE", str(tmp_path / "chosen"))
-    assert codex_cli.coach_workspace() == tmp_path / "chosen"
-    monkeypatch.delenv("PHRASE_GYM_COACH_WORKSPACE")
-    assert codex_cli.coach_workspace() == Path(__file__).resolve().parents[1]
-    installed = tmp_path / "lib" / "site-packages" / "phrase_gym" / "coach" / "codex_cli.py"
-    installed.parent.mkdir(parents=True)
-    monkeypatch.setattr(codex_cli, "__file__", str(installed))
-    monkeypatch.setattr(codex_cli, "user_cache_path", lambda name: tmp_path / "cache" / name)
-    assert codex_cli.coach_workspace() == tmp_path / "cache" / "phrase-gym-coach"
+@pytest.mark.parametrize("vendor", ["claude", "codex"])
+def test_a_paid_cli_runs_inside_its_attempt_directory(tmp_path: Path, vendor: str) -> None:
+    cli = fake_cli_for(vendor, tmp_path)
+    attempt = tmp_path / "attempts" / "one"
+    answer = asyncio.run(cli.ask(attempt, "probe", "ECHO-CWD", {}))
+    assert answer == {"cwd": str(attempt.resolve())}
 
 
 def test_cancelling_a_step_stops_the_cli_child_promptly(tmp_path: Path, cli: Cli) -> None:

@@ -24,13 +24,8 @@ from phrase_gym.coach.cli_steps import (
 ERROR_LINE = re.compile(r'^(?:Error|API Error)\b.*$|^.*"is_error":\s*true.*$', re.M)
 
 
-def template_values(attempt: Path, schema: dict[str, Any]) -> dict[str, str | Path]:
-    """Only Read exists: allowed inside this attempt; home and .env files are denied by rule."""
-    return {
-        "model": CLAUDE_MODEL,
-        "schema": shlex.quote(json.dumps(schema)),
-        "read_scope": shlex.quote(f"Read(/{attempt}/**)"),
-    }
+def template_values(schema: dict[str, Any]) -> dict[str, str | Path]:
+    return {"model": CLAUDE_MODEL, "schema": shlex.quote(json.dumps(schema))}
 
 
 @dataclass(frozen=True)
@@ -55,7 +50,7 @@ class ClaudeCli:
         result = await run_step(
             "Claude",
             self.command_template,
-            template_values(attempt, schema),
+            template_values(schema),
             prompt,
             attempt=attempt,
             step=step,

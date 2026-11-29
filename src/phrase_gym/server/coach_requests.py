@@ -3,7 +3,12 @@ import json
 import sqlite3
 
 from phrase_gym.server.coach_cards import coach_batch
-from phrase_gym.server.coach_contracts import COACH_SOURCE_ID, CoachResult, CoachWork
+from phrase_gym.server.coach_contracts import (
+    COACH_SOURCE_ID,
+    CoachClaim,
+    CoachResult,
+    CoachWork,
+)
 from phrase_gym.server.import_notices import clear_notice, record_notice
 from phrase_gym.server.importer import import_row, now, public_status, result_hash
 from phrase_gym.server.languages import LearningLanguage
@@ -131,7 +136,8 @@ class CoachRequests:
                 "UPDATE imports SET status='preparing' WHERE package_id=?",
                 (row.package_id,),
             )
-            return request_work(row).model_dump()
+            provider = read_settings(connection).coach_provider
+            return CoachClaim(**request_work(row).model_dump(), provider=provider).model_dump()
 
     def fail(self, package_id: str, message: str, retry_helps: bool = True) -> dict[str, object]:
         with self.database.write() as connection:

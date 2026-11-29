@@ -47,23 +47,19 @@ def test_paid_cli_receives_the_exact_prompt_as_its_last_argument(
 ) -> None:
     executable = dumping_cli(tmp_path / "bin", vendor)
     attempt = tmp_path / "attempt"
-    workspace = tmp_path / "workspace"
-    workspace.mkdir()
-    cli = (
-        ClaudeCli(executable, timeout=10) if vendor == "claude" else CodexCli(workspace, executable)
-    )
+    cli = ClaudeCli(executable, timeout=10) if vendor == "claude" else CodexCli(executable)
     seen = asyncio.run(cli.ask(attempt, "prepare", PROMPT, {"type": "object"}))
     assert seen["argv"][-1] == PROMPT
-    assert seen["argv"][-2] == ("--" if vendor == "claude" else str(workspace))
+    assert seen["argv"][-2] == (
+        "--" if vendor == "claude" else str(attempt.resolve() / "prepare-answer.json")
+    )
     assert seen["stdin"] == ""
     assert (attempt / "prepare-delivery.txt").read_text() == "argument"
     assert (attempt / "prepare-prompt.md").read_text() == PROMPT
 
 
 def test_prompt_over_the_argument_limit_is_read_from_its_file(tmp_path: Path) -> None:
-    workspace = tmp_path / "workspace"
-    workspace.mkdir()
-    codex = CodexCli(workspace, str(fake_cli.executable(tmp_path, "codex")), timeout=10)
+    codex = CodexCli(str(fake_cli.executable(tmp_path, "codex")), timeout=10)
     attempt = tmp_path / "attempt"
     padding = "я" * (POSIX_PROMPT_BYTES // 2)
     prompt = f'<learner_input>\n"reluctant"\n</learner_input>\n{padding}'
@@ -128,7 +124,7 @@ def windows_claude(tmp_path: Path, name: str) -> tuple[str, str]:
         ClaudeCli(executable.as_posix()).command_template,
         os_name="nt",
         prompt_file=attempt / "prepare-prompt.md",
-        **template_values(attempt, {"type": "object"}),
+        **template_values({"type": "object"}),
     )
     assert isinstance(command, str)
     return command, head

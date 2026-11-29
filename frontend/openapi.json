@@ -119,6 +119,60 @@
         "title": "CleanupStatus",
         "type": "object"
       },
+      "CoachClaim": {
+        "additionalProperties": false,
+        "description": "Claimed work with the provider chosen in Settings when Coach claimed it.",
+        "properties": {
+          "learning_language": {
+            "enum": [
+              "en",
+              "de"
+            ],
+            "title": "Learning Language",
+            "type": "string"
+          },
+          "native_language": {
+            "enum": [
+              "ru",
+              "en"
+            ],
+            "title": "Native Language",
+            "type": "string"
+          },
+          "package_id": {
+            "title": "Package Id",
+            "type": "string"
+          },
+          "provider": {
+            "enum": [
+              "autodetect",
+              "codex",
+              "claude",
+              "gemini-free"
+            ],
+            "title": "Provider",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          },
+          "translation": {
+            "title": "Translation",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "package_id",
+          "text",
+          "learning_language",
+          "native_language",
+          "translation",
+          "provider"
+        ],
+        "title": "CoachClaim",
+        "type": "object"
+      },
       "CoachCorrection": {
         "additionalProperties": false,
         "properties": {
@@ -352,48 +406,6 @@
           "outcome"
         ],
         "title": "CoachSubmission",
-        "type": "object"
-      },
-      "CoachWork": {
-        "additionalProperties": false,
-        "properties": {
-          "learning_language": {
-            "enum": [
-              "en",
-              "de"
-            ],
-            "title": "Learning Language",
-            "type": "string"
-          },
-          "native_language": {
-            "enum": [
-              "ru",
-              "en"
-            ],
-            "title": "Native Language",
-            "type": "string"
-          },
-          "package_id": {
-            "title": "Package Id",
-            "type": "string"
-          },
-          "text": {
-            "title": "Text",
-            "type": "string"
-          },
-          "translation": {
-            "title": "Translation",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "package_id",
-          "text",
-          "learning_language",
-          "native_language",
-          "translation"
-        ],
-        "title": "CoachWork",
         "type": "object"
       },
       "CompletionReceipt": {
@@ -2249,6 +2261,16 @@
       "Settings": {
         "additionalProperties": false,
         "properties": {
+          "coach_provider": {
+            "enum": [
+              "autodetect",
+              "codex",
+              "claude",
+              "gemini-free"
+            ],
+            "title": "Coach Provider",
+            "type": "string"
+          },
           "daily_due_limit": {
             "maximum": 500.0,
             "minimum": 0.0,
@@ -2313,7 +2335,8 @@
           "daily_new_limit",
           "return_pace",
           "weekly_target",
-          "weekly_target_paused"
+          "weekly_target_paused",
+          "coach_provider"
         ],
         "title": "Settings",
         "type": "object"
@@ -2775,7 +2798,7 @@
                 "schema": {
                   "anyOf": [
                     {
-                      "$ref": "#/components/schemas/CoachWork"
+                      "$ref": "#/components/schemas/CoachClaim"
                     },
                     {
                       "type": "null"

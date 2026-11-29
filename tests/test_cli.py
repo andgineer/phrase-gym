@@ -20,7 +20,12 @@ def test_run_dispatches_loopback_and_data_dir(monkeypatch, tmp_path):
 
 @pytest.mark.parametrize(
     ("options", "selected"),
-    [([], "claude"), (["--cli", "codex"], "codex"), (["--cli", "gemini"], "gemini")],
+    [
+        ([], None),
+        (["--cli", "claude"], "claude"),
+        (["--cli", "codex"], "codex"),
+        (["--cli", "gemini"], "gemini"),
+    ],
 )
 def test_coach_dispatches_to_separate_api_worker_with_the_chosen_cli(
     monkeypatch, options, selected

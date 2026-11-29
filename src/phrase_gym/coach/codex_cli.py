@@ -1,13 +1,8 @@
-import json
-import os
 import re
 import shlex
-import tempfile
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
-
-from platformdirs import user_cache_path
 
 from phrase_gym.coach.agents.config import (
     _DEFAULT_AGENT_API_KEY_VARS,
@@ -17,53 +12,21 @@ from phrase_gym.coach.agents.config import (
 from phrase_gym.coach.cli_steps import (
     STEP_TIMEOUT,
     CliError,
+    attempts_root,
     decode_object,
     run_step,
     write_step_files,
 )
 
-PROFILE = "phrase-gym-coach"
 # The transcript echoes the prompt and learner text, so only Codex's own error lines count.
 ERROR_LINE = re.compile(r"^ERROR:.*$", re.M)
 
 
-def coach_workspace() -> Path:
-    if configured := os.environ.get("PHRASE_GYM_COACH_WORKSPACE"):
-        return Path(configured)
-    checkout = Path(__file__).resolve().parents[3]
-    if (checkout / "pyproject.toml").is_file() and (checkout / "src" / "phrase_gym").is_dir():
-        return checkout
-    return user_cache_path("phrase-gym-coach")
-
-
-def _toml(value: str) -> str:
-    return json.dumps(value)
-
-
-def permission_profile(workspace: Path, attempt: Path) -> str:
-    """Reads stay inside the system minimum and this attempt; .env files are denied outright."""
-    entries = {
-        ":minimal": "read",
-        # The minimal set opens /tmp, where other attempts may be kept; a nested attempt still wins.
-        "/tmp": "none",  # noqa: S108 - a restriction, not a temporary file
-        str(Path(tempfile.gettempdir()).resolve()): "none",
-        str(attempt): "read",
-        str(workspace / ".env"): "none",
-        str(workspace / "**" / ".env"): "none",
-    }
-    body = ", ".join(f"{_toml(path)}={_toml(access)}" for path, access in entries.items())
-    return f"permissions.{PROFILE}.filesystem={{{body}}}"
-
-
 @dataclass(frozen=True)
 class CodexCli:
-    workspace: Path
     executable: str = "codex"
     timeout: float = STEP_TIMEOUT
-
-    @property
-    def attempts(self) -> Path:
-        return self.workspace / ".phrase-gym-coach" / "attempts"
+    attempts: Path = field(default_factory=attempts_root)
 
     @property
     def command_template(self) -> str:
@@ -72,11 +35,8 @@ class CodexCli:
     def template_values(self, attempt: Path, step: str) -> dict[str, str | Path]:
         return {
             "model": CODEX_MODEL,
-            "default_permissions": shlex.quote(f'default_permissions="{PROFILE}"'),
-            "permission_profile": shlex.quote(permission_profile(self.workspace, attempt)),
             "schema_file": attempt / f"{step}-schema.json",
             "answer_file": attempt / f"{step}-answer.json",
-            "workspace": self.workspace,
         }
 
     async def ask(
@@ -86,6 +46,7 @@ class CodexCli:
         prompt: str,
         schema: dict[str, Any],
     ) -> dict[str, Any]:
+        attempt = attempt.resolve()
         write_step_files(attempt, step, prompt, schema)
         answer = attempt / f"{step}-answer.json"
         answer.unlink(missing_ok=True)
@@ -96,7 +57,7 @@ class CodexCli:
             prompt,
             attempt=attempt,
             step=step,
-            cwd=self.workspace,
+            cwd=attempt,
             timeout=self.timeout,
             api_key_vars=_DEFAULT_AGENT_API_KEY_VARS["codex"],
             error_line=ERROR_LINE,

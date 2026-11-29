@@ -44,8 +44,7 @@ def main() -> None:
     coach_parser.add_argument(
         "--cli",
         choices=CLI_CHOICES,
-        default="claude",
-        help="Preparation CLI (default: claude)",
+        help="Pin one CLI for this process instead of the Coach provider chosen in Settings",
     )
     for name in ("install-coach", "uninstall-coach", "deploy"):
         commands.add_parser(name, help="Planned command; not available yet")

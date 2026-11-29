@@ -271,6 +271,7 @@ def test_a_german_submission_snapshots_its_translation_choice_and_keeps_capitals
         "learning_language": "de",
         "native_language": "ru",
         "translation": True,
+        "provider": "autodetect",
     }
 
 

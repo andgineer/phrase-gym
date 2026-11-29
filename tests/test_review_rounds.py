@@ -17,9 +17,7 @@ def cli(request: pytest.FixtureRequest, tmp_path: Path) -> Cli:
     fake = str(fake_cli.executable(tmp_path, request.param))
     if request.param == "claude":
         return ClaudeCli(fake, timeout=10, attempts=tmp_path / "attempts")
-    workspace = tmp_path / "workspace"
-    workspace.mkdir()
-    return CodexCli(workspace, fake, timeout=10)
+    return CodexCli(fake, timeout=10, attempts=tmp_path / "attempts")
 
 
 def typed(text: str) -> CoachWork:

@@ -102,6 +102,7 @@ def prepare_typed(client: TestClient, typed: str, **changes: object) -> dict[str
         "learning_language": "en",
         "native_language": "ru",
         "translation": False,
+        "provider": "autodetect",
     }
     response = client.post(
         f"/api/imports/{work['package_id']}/result",

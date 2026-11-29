@@ -26,9 +26,7 @@ def paid_preparer(vendor: str, tmp_path: Path) -> CardPreparer:
     if vendor == "claude":
         claude = ClaudeCli(fake, timeout=10, attempts=tmp_path / "attempts")
         return CardPreparer(claude, claude.attempts)
-    workspace = tmp_path / "workspace"
-    workspace.mkdir()
-    codex = CodexCli(workspace, fake, timeout=10)
+    codex = CodexCli(fake, timeout=10, attempts=tmp_path / "attempts")
     return CardPreparer(codex, codex.attempts)
 
 

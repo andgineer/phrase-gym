@@ -69,6 +69,28 @@ test('return pace choices show their return counts and set the rating forecasts'
   await expect(card(page).locator('.rating-return')).toHaveText(['1d', '1d', '2d', '8d'])
 })
 
+test('the Coach provider starts at Autodetect and a chosen one persists', async ({ page }) => {
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  const provider = page.getByLabel('Coach provider')
+  await expect(provider).toHaveValue('autodetect')
+  await expect(provider.locator('option')).toHaveText([
+    'Autodetect',
+    'Codex subscription',
+    'Claude subscription',
+    'Gemini free',
+  ])
+  await provider.selectOption({ label: 'Claude subscription' })
+  await page.getByRole('button', { name: 'Save settings' }).click()
+  await expect(status(page, 'Settings saved.')).toBeVisible()
+
+  await page.reload()
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await expect(provider).toHaveValue('claude')
+  const stored = await (await page.request.get('/api/settings')).json()
+  expect(stored.coach_provider).toBe('claude')
+})
+
 test.describe('mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 

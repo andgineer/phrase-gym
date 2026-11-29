@@ -1,12 +1,12 @@
 from fastapi import APIRouter, HTTPException
 
 from phrase_gym.server.coach_contracts import (
+    CoachClaim,
     CoachFailure,
     CoachInbox,
     CoachRequest,
     CoachResult,
     CoachSubmission,
-    CoachWork,
 )
 from phrase_gym.server.coach_inbox import CoachResults
 from phrase_gym.server.coach_requests import CoachRequests
@@ -56,9 +56,9 @@ def coach_routes(requests: CoachRequests) -> APIRouter:
             raise HTTPException(status, str(error)) from error
 
     @router.post("/imports/coach/next")
-    def next_work() -> CoachWork | None:
+    def next_work() -> CoachClaim | None:
         work = requests.next_work()
-        return CoachWork.model_validate(work) if work else None
+        return CoachClaim.model_validate(work) if work else None
 
     @router.post("/imports/{package_id}/result")
     def publish_result(package_id: str, result: CoachResult) -> ImportStatus:

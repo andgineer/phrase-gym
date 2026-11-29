@@ -11,6 +11,12 @@ const paceNames: Record<Settings['return_pace'], string> = {
   balanced: 'Balanced',
   rarely: 'Rarely',
 }
+const providerNames: Record<Settings['coach_provider'], string> = {
+  autodetect: 'Autodetect',
+  codex: 'Codex subscription',
+  claude: 'Claude subscription',
+  'gemini-free': 'Gemini free',
+}
 const paceCosts: Partial<Record<Settings['return_pace'], string>> = {
   often: 'fewer slip',
   rarely: 'more slip',
@@ -119,6 +125,18 @@ async function save() {
         <p class="muted">
           On: cue glosses and short help use your native language. Off: they stay in the language
           you learn. Longer explanations always use your native language.
+        </p>
+      </fieldset>
+      <fieldset class="settings-group">
+        <legend>Coach provider</legend>
+        <select v-model="settings.coach_provider" aria-label="Coach provider">
+          <option v-for="(name, provider) in providerNames" :key="provider" :value="provider">
+            {{ name }}
+          </option>
+        </select>
+        <p class="muted">
+          Autodetect tries your Codex subscription, then Claude, then Gemini free. A chosen
+          subscription falls back to Gemini free while it is unavailable and stays chosen.
         </p>
       </fieldset>
       <button @click="save">Save settings</button>

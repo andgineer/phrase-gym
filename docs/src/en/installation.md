@@ -31,13 +31,12 @@ attended testing on the learner's MacBook.
 Coach is the application's separate preparation process for text typed into the **Coach** field.
 It needs two things on the same Mac:
 
-- The [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code), installed and logged in
-  once with your Claude subscription (run `claude` and log in). Coach uses your normal Claude
-  login and settings, always runs Claude Opus 5.5 at medium effort whatever model you use
-  elsewhere, and never uses an API key. The model gets only a file-reading
-  tool that works inside the current preparation's folder; reading `.env` files, your home
-  directory and your learning data is refused. Read-allow rules, tools and servers you add in
-  your own Claude settings can widen that restriction; Coach does not isolate them.
+- At least one logged-in preparation CLI: the [Codex CLI](https://developers.openai.com/codex/cli)
+  with your ChatGPT subscription (`codex login`), the
+  [Claude Code CLI](https://docs.anthropic.com/en/docs/claude-code) with your Claude subscription
+  (run `claude` and log in), or the free tier of the [Antigravity CLI](https://antigravity.google/)
+  (`agy`, logged in once with a Google account). Coach uses your normal login and never an API
+  key or paid API access.
 - Local English and German [Piper voices](piper-voice.md) for the reference audio.
 
 Run Coach in another terminal:
@@ -47,24 +46,44 @@ PHRASE_GYM_PIPER_CONFIG=/absolute/path/to/piper-voice.json phrase-gym coach
 ```
 
 For a source checkout, use `uv run phrase-gym coach`. Coach receives typed text through Phrase
-Gym's API, prepares a card with Claude in separate preparation and review sessions, generates its
-reference audio and publishes it. A card usually takes a few minutes. Coach prints a line for
-every preparation that fails, with the folder that keeps that attempt's prompts and answers.
-Imports from an external AI agent arrive with complete audio and do not need Coach. Piper uses
-the separately pinned private environment described in the voice setup guide.
+Gym's API, prepares a card, generates its reference audio and publishes it. A card usually takes
+a few minutes. Imports from an external AI agent arrive with complete audio and do not need
+Coach. Piper uses the separately pinned private environment described in the voice setup guide.
 
-To prepare with the [Codex CLI](https://developers.openai.com/codex/cli) instead, log in to it
-with `codex login` and start Coach with `phrase-gym coach --cli codex`. Coach uses the same card rules for each CLI and keeps the CLI you select. Commands from the
-Codex model run in a restricted sandbox that can read only the current preparation's files and
-cannot read `.env` files, your home directory or your learning data, write files or reach the
-network; tools and servers from your own Codex settings are not covered. Coach runs Codex on
-GPT-6.1 Sol at medium effort.
+### Coach provider
 
-Without a Claude or Codex subscription, `phrase-gym coach --cli gemini` uses the free tier of
-the [Antigravity CLI](https://antigravity.google/) (`agy`, logged in once with a Google account)
-on Gemini 3.8 Flash at low effort. On this route Coach only checks your text: it confirms the
-word or phrase and fixes an obvious typo. You then get a basic card that asks you to fill the gap
-in your own sentence, even where the sentence changes the phrase's form (**She came up with a
+Choose which access Coach uses under **Settings** → **Coach provider**:
+
+- **Autodetect**, the default, tries your Codex subscription, then your Claude subscription, then
+  Gemini free.
+- **Codex subscription** or **Claude subscription** uses that subscription and falls back to
+  Gemini free while it is unavailable, for example after its usage limit. Your choice stays
+  saved, so the next text starts with your subscription again.
+- **Gemini free** uses only the free tier.
+
+Before a subscription's first card, Coach reads the CLI's login status (`codex login status` or
+`claude auth status`); when that is unclear, it sends one short "Reply OK" request on the
+preparation model. Coach remembers the answer for about ten minutes and checks again sooner
+after you log in again, change the CLI's settings or a call fails. A route that fails partway,
+for example on its quota or a timeout, leaves no card: Coach prepares the text again from the
+start on the next route. A rejected text, for example one in another language, is not tried
+again elsewhere. When every route fails, the **Coach** page shows one service failure with
+**Retry**. Coach prints a line for every preparation that fails, and for every card made after a
+switch, with the file that records each route it tried, its model and the reason it moved on.
+
+`phrase-gym coach --cli codex`, `--cli claude` or `--cli gemini` overrides the setting for that
+Coach process: a subscription still falls back to Gemini free, and `--cli gemini` uses only the
+free tier.
+
+Both subscriptions use the same card rules in separate preparation and review calls: Codex runs
+GPT-6.1 Sol and Claude runs Claude Opus 5.5, both at medium effort, whatever model you use
+elsewhere. Each call runs in a private preparation folder outside the source checkout with your
+normal CLI login, settings, instructions, tools and servers. Coach adds no restrictions of its
+own, so the model may use whatever your CLI settings allow.
+
+On Gemini free, Coach runs Gemini 3.8 Flash at low effort and only checks your text: it confirms
+the word or phrase and fixes an obvious typo. You then get a basic card that asks you to fill the
+gap in your own sentence, even where the sentence changes the phrase's form (**She came up with a
 plan** for **come up with**), or to recall the words from a partial form that shows their first
 letters, the last letter of longer words and one `_` per hidden letter, such as **def_____ly** or
 **o_ t__ f___e**; a partial-form card asks you to say the whole word or phrase. It has no

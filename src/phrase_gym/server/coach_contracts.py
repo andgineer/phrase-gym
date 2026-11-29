@@ -2,6 +2,7 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
+from phrase_gym.server.contracts import CoachProvider
 from phrase_gym.server.import_contracts import IDENTITY_PATTERN, ImportPhrase, StrictModel
 from phrase_gym.server.languages import LearningLanguage, NativeLanguage
 from phrase_gym.server.search_terms import search_key
@@ -29,6 +30,12 @@ class CoachWork(StrictModel):
     learning_language: LearningLanguage
     native_language: NativeLanguage
     translation: bool
+
+
+class CoachClaim(CoachWork):
+    """Claimed work with the provider chosen in Settings when Coach claimed it."""
+
+    provider: CoachProvider
 
 
 class CoachCorrection(StrictModel):

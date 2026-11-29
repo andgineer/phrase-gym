@@ -70,7 +70,7 @@ External course extraction happens outside the app. Imported source links are at
 
 ## Coach provider selection
 
-The planned **Coach provider** setting defaults to **Autodetect**. Coach tries the learner’s available access routes in the following order. A Gemini subscription and Gemini free are distinct access routes even if they expose the same model.
+The **Coach provider** setting defaults to **Autodetect**. Coach tries the learner’s available access routes in the following order. A Gemini subscription and Gemini free are distinct access routes even if they expose the same model.
 
 | Setting | Routes, in order |
 |---|---|
@@ -90,7 +90,7 @@ Advance only when the service cannot complete the required work, for example bec
 
 Every tier follows the same language and publication rules. Free access may supply fewer examples or a verified basic exercise. It must complete the checks required for that exercise, including the independent verifier on a route selected for enrichment. Limited quota cannot justify publishing a partial or unchecked card.
 
-Every model call, including development review and retry, specifies an exact available model ID and supported effort. Record the requested and actual route, tier, model, effort and reason for any switch without account identifiers or secrets. Keep a small adapter interface, bounded execution, JSON results and output caps. Subscription CLI calls carry the prompt directly in the command, so the model does not spend extra rounds fetching its task; where the platform's command-line length limit would be exceeded, they fall back to a prompt file. Standard input is never used for prompts because both subscription CLIs fail with it. Gemini free keeps news-recap’s file-based prompt. Reuse news-recap’s runner behavior without building a shared package. The [implementation plan](plan/coach-implementation.md#1-choose-the-coach-provider-in-settings) covers the provider setting and removal of existing Coach-specific tool restrictions.
+Every model call, including development review and retry, specifies an exact available model ID and supported effort. Record the requested and actual route, tier, model, effort and reason for any switch without account identifiers or secrets. Keep a small adapter interface, bounded execution, JSON results and output caps. Subscription CLI calls carry the prompt directly in the command, so the model does not spend extra rounds fetching its task; where the platform's command-line length limit would be exceeded, they fall back to a prompt file. Standard input is never used for prompts because both subscription CLIs fail with it. Gemini free keeps news-recap’s file-based prompt. Reuse news-recap’s runner behavior without building a shared package. Each subscription call runs from a private attempt directory outside the repository, so no project instructions load, on the learner's global CLI environment without Coach-specific tool or permission restrictions.
 
 ## Backup and restore
 

@@ -5,24 +5,24 @@ _DEFAULT_AGENT_API_KEY_VARS: dict[str, list[str]] = {
 }
 
 # Pinned so card quality does not follow the model the learner last chose for everyday work.
-CLAUDE_MODEL = "--model claude-opus-5-5 --effort medium"
-CODEX_MODEL = "--model gpt-6.1-sol -c model_reasoning_effort=medium"
-# Antigravity's free tier serves only Gemini Flash; the effort is part of the model name.
-GEMINI_MODEL = "--model gemini-3.8-flash-low"
+# Antigravity's free tier serves only Gemini Flash; the effort is part of its model name.
+ROUTE_MODELS = {
+    "codex": ("gpt-6.1-sol", "medium"),
+    "claude": ("claude-opus-5-5", "medium"),
+    "gemini-free": ("gemini-3.8-flash-low", "low"),
+}
+CLAUDE_MODEL = "--model {} --effort {}".format(*ROUTE_MODELS["claude"])
+CODEX_MODEL = "--model {} -c model_reasoning_effort={}".format(*ROUTE_MODELS["codex"])
+GEMINI_MODEL = f"--model {ROUTE_MODELS['gemini-free'][0]}"
 AGENT_LAUNCH_DELAY = {"gemini": 10.0}
 
 # The runner appends the prompt after these paid-route templates, or a prompt-file task if too long.
 _DEFAULT_CODEX_CMD = (
     "codex exec {model} --ephemeral --color never "
-    "-c {default_permissions} -c {permission_profile} -c project_doc_max_bytes=0 "
-    "--output-schema {schema_file} --output-last-message {answer_file} --cd {workspace}"
+    "--output-schema {schema_file} --output-last-message {answer_file}"
 )
 _DEFAULT_CLAUDE_CMD = (
-    "claude -p {model} --output-format json --json-schema {schema} --no-session-persistence "
-    "--tools Read --allowed-tools {read_scope} "
-    '--disallowed-tools "Read(~/**)" "Read(//**/.env)" "Read(//**/.env.*)" '
-    "--permission-mode manual --permission-prompts none --strict-mcp-config "
-    "--setting-sources user --"
+    "claude -p {model} --output-format json --json-schema {schema} --no-session-persistence --"
 )
 # news-recap's Antigravity template; the runner adds --log-file. -p must come last.
 _DEFAULT_GEMINI_CMD = (

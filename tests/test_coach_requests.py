@@ -52,6 +52,7 @@ def test_typed_text_waits_offline_and_survives_restart(
             "learning_language": "en",
             "native_language": "ru",
             "translation": False,
+            "provider": "autodetect",
         }
         first = client.post(
             f"/api/imports/{work['package_id']}/result", json=result(saved["request_id"])

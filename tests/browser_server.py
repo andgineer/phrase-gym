@@ -15,9 +15,10 @@ from starlette.types import Receive, Scope, Send
 
 from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.gemini_cli import GeminiCli
-from phrase_gym.coach.main import CoachApi, Preparer, process_once
+from phrase_gym.coach.main import CoachApi, process_once
 from phrase_gym.coach.preparation import CardPreparer
 from phrase_gym.coach.recognition import Recognizer
+from phrase_gym.coach.routing import Preparer
 from phrase_gym.coach.speech import PiperSpeech
 from phrase_gym.server.app import create_app
 from phrase_gym.server.languages import LEARNING_LANGUAGES

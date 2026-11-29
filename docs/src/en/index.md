@@ -94,7 +94,8 @@ best streak and practice history stay visible.
 Set a weekly target of one to six days in **Settings** and pause or change it any time. Each
 Monday starts a fresh week. The target affects only the progress display.
 
-**Settings** also holds your native language, learning timezone, daily limits, and return pace.
+**Settings** also holds your native language, learning timezone, daily limits, return pace and
+[Coach provider](installation.md#coach-provider).
 **Translation in native language** is chosen for each language you learn. On, cue glosses and
 short help come in your native language; off, they stay in the language you learn. Longer
 explanations always use your native language. It starts off for English and on for German, and

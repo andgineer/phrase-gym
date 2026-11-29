@@ -623,6 +623,33 @@ export interface components {
             /** Pending */
             pending: number;
         };
+        /**
+         * CoachClaim
+         * @description Claimed work with the provider chosen in Settings when Coach claimed it.
+         */
+        CoachClaim: {
+            /**
+             * Learning Language
+             * @enum {string}
+             */
+            learning_language: "en" | "de";
+            /**
+             * Native Language
+             * @enum {string}
+             */
+            native_language: "ru" | "en";
+            /** Package Id */
+            package_id: string;
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "autodetect" | "codex" | "claude" | "gemini-free";
+            /** Text */
+            text: string;
+            /** Translation */
+            translation: boolean;
+        };
         /** CoachCorrection */
         CoachCorrection: {
             /** Corrected */
@@ -696,25 +723,6 @@ export interface components {
             outcome: "saved" | "waiting" | "in_library" | "rejected";
             /** Request Id */
             request_id: string;
-        };
-        /** CoachWork */
-        CoachWork: {
-            /**
-             * Learning Language
-             * @enum {string}
-             */
-            learning_language: "en" | "de";
-            /**
-             * Native Language
-             * @enum {string}
-             */
-            native_language: "ru" | "en";
-            /** Package Id */
-            package_id: string;
-            /** Text */
-            text: string;
-            /** Translation */
-            translation: boolean;
         };
         /** CompletionReceipt */
         CompletionReceipt: {
@@ -1305,6 +1313,11 @@ export interface components {
         };
         /** Settings */
         Settings: {
+            /**
+             * Coach Provider
+             * @enum {string}
+             */
+            coach_provider: "autodetect" | "codex" | "claude" | "gemini-free";
             /** Daily Due Limit */
             daily_due_limit: number;
             /** Daily New Limit */
@@ -1626,7 +1639,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["CoachWork"] | null;
+                    "application/json": components["schemas"]["CoachClaim"] | null;
                 };
             };
         };
