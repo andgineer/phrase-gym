@@ -18,7 +18,7 @@
 | src/phrase\_gym/coach/card\_checks.py               |       85 |        1 |     99% |       132 |
 | src/phrase\_gym/coach/check\_words.py               |        4 |        0 |    100% |           |
 | src/phrase\_gym/coach/claude\_cli.py                |       44 |        2 |     95% |     89-90 |
-| src/phrase\_gym/coach/cli\_steps.py                 |       61 |        5 |     92% |84, 93-94, 100, 106 |
+| src/phrase\_gym/coach/cli\_steps.py                 |       58 |        5 |     91% |81, 90-91, 97, 103 |
 | src/phrase\_gym/coach/codex\_cli.py                 |       28 |        1 |     96% |        66 |
 | src/phrase\_gym/coach/companion\_checks.py          |       53 |        0 |    100% |           |
 | src/phrase\_gym/coach/gemini\_cli.py                |       52 |        0 |    100% |           |
@@ -92,7 +92,7 @@
 | src/phrase\_gym/server/storage.py                   |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                    |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py             |       53 |        0 |    100% |           |
-| **TOTAL**                                           | **4025** |  **175** | **96%** |           |
+| **TOTAL**                                           | **4022** |  **175** | **96%** |           |
 
 
 ## Setup coverage badge
