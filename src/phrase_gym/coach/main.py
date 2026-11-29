@@ -89,7 +89,7 @@ async def prepare(work: dict[str, object], preparer: Preparer, speech: PiperSpee
     claimed = CoachClaim.model_validate(work)
     package_id = claimed.package_id
     try:
-        speech.check_voice(claimed.learning_language)
+        await speech.provide_voice(claimed.learning_language)
     except MissingVoiceError as error:
         # A setup gap, not a language decision: the same text is prepared once a voice exists.
         raise PreparationError(message("no_voice", claimed.native_language)) from error

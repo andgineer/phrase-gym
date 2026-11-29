@@ -22,9 +22,9 @@ phrase-gym run
 ```
 
 For a source checkout, use `uv run phrase-gym run` instead. Open <http://127.0.0.1:8000>.
-Use `phrase-gym run --help` for the port and data-directory options. Keep voice files and learner
-recordings outside the source checkout. Actual microphone and headset acceptance requires
-attended testing on the learner's MacBook.
+Use `phrase-gym run --help` for the port and data-directory options. Keep learner recordings
+outside the source checkout. Actual microphone and headset acceptance requires attended testing on
+the learner's MacBook.
 
 ## Preparation with Coach
 
@@ -37,18 +37,20 @@ It needs two things on the same Mac:
   (run `claude` and log in), or the free tier of the [Antigravity CLI](https://antigravity.google/)
   (`agy`, logged in once with a Google account). Coach uses your normal login and never an API
   key or paid API access.
-- Local English and German [Piper voices](piper-voice.md) for the reference audio.
+- Internet access the first time it speaks a language: Coach installs its local Piper voices for
+  the reference audio by itself, as described in [Coach’s voices](piper-voice.md).
 
 Run Coach in another terminal:
 
 ```bash
-PHRASE_GYM_PIPER_CONFIG=/absolute/path/to/piper-voice.json phrase-gym coach
+phrase-gym coach
 ```
 
 For a source checkout, use `uv run phrase-gym coach`. Coach receives typed text through Phrase
 Gym's API, prepares a card, generates its reference audio and publishes it. A card usually takes
-a few minutes. Imports from an external AI agent arrive with complete audio and do not need
-Coach. Piper uses the separately pinned private environment described in the voice setup guide.
+a few minutes. The first card also installs Piper and the first card in each language downloads
+that language's voice; Coach prints a line while it does so. Imports from an external AI agent
+arrive with complete audio and do not need Coach.
 
 ### Coach provider
 

@@ -7,6 +7,13 @@ from pathlib import Path
 from typing import Any, cast
 
 from phrase_gym.coach.bounded_process import OutputLimitError, run_bounded
+from phrase_gym.coach.voice_file import (
+    VOICE_FIELDS,
+    configured_voice_file,
+    read_voice_file,
+    strings,
+)
+from phrase_gym.coach.voice_provisioning import VoiceProvisioner
 from phrase_gym.server.languages import LEARNING_LANGUAGES, LearningLanguage
 
 MAX_REFERENCE_BYTES = 8 * 1024 * 1024
@@ -14,12 +21,6 @@ MAX_STDERR_BYTES = 64 * 1024
 MIN_SAMPLE_RATE = 8_000
 MAX_SAMPLE_RATE = 48_000
 LOCALES: dict[LearningLanguage, str] = {"en": "en-US", "de": "de-DE"}
-RUNTIME_FIELDS = ("executable", "runtime_version")
-VOICE_FIELDS = ("model", "model_sha256", "config", "config_sha256")
-OLD_FORMAT = (
-    "The voice file uses the old single-voice format; move its voice fields under voices.en "
-    "(see the voice setup guide)"
-)
 
 
 class MissingVoiceError(RuntimeError):
@@ -41,14 +42,6 @@ def _wav(pcm: bytes, sample_rate: int) -> bytes:
     )
 
 
-def _strings(decoded: object, required: tuple[str, ...]) -> dict[str, Any]:
-    if not isinstance(decoded, dict) or any(
-        not isinstance(decoded.get(key), str) for key in required
-    ):
-        raise TypeError
-    return cast(dict[str, Any], decoded)
-
-
 def _verified_settings(voice: dict[str, Any]) -> dict[str, Any]:
     model = Path(voice["model"])
     config = Path(voice["config"])
@@ -59,19 +52,28 @@ def _verified_settings(voice: dict[str, Any]) -> dict[str, Any]:
 
 
 class PiperSpeech:
-    def __init__(
+    # Test-only fake controls share this constructor with the real voice source.
+    def __init__(  # noqa: PLR0913
         self,
         config_path: Path | None,
         fake: bool = False,
         fake_failures: int = 0,
         timeout: float = 60,
         fake_voices: tuple[LearningLanguage, ...] = LEARNING_LANGUAGES,
+        provisioner: VoiceProvisioner | None = None,
     ):
         self.config_path = config_path
+        self.provisioner = provisioner
         self.fake = fake
         self.fake_failures = fake_failures
         self.timeout = timeout
         self.fake_voices = fake_voices
+
+    async def provide_voice(self, language: LearningLanguage) -> None:
+        """Supplies a missing pinned runtime or voice, then fails before any model call."""
+        if self.provisioner and not self.fake:
+            await self.provisioner.provide(language)
+        self.check_voice(language)
 
     def check_voice(self, language: LearningLanguage) -> None:
         """Fails before any preparation work when the language has no usable voice."""
@@ -137,27 +139,19 @@ class PiperSpeech:
         language: LearningLanguage,
     ) -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
         if not self.config_path:
-            raise RuntimeError(
-                "Piper is not configured. Set PHRASE_GYM_PIPER_CONFIG to the voice JSON path.",
-            )
-        if not self.config_path.is_file():
-            raise RuntimeError(f"The Piper voice file {self.config_path} does not exist")
+            raise RuntimeError("Piper has no voice file")
+        runtime = read_voice_file(self.config_path)
+        voices = runtime["voices"]
         try:
-            runtime = _strings(json.loads(self.config_path.read_text()), RUNTIME_FIELDS)
-            voices = runtime.get("voices")
-            if voices is None and "model" in runtime:
-                raise RuntimeError(OLD_FORMAT)
-            if not isinstance(voices, dict):
-                raise TypeError
             if language not in voices:
                 raise MissingVoiceError(f"Piper has no voice for {LOCALES[language]}")
-            voice = _strings(voices[language], VOICE_FIELDS)
+            voice = strings(voices[language], VOICE_FIELDS)
             if not Path(runtime["executable"]).is_file():
                 raise RuntimeError("Piper executable does not exist")
             settings = _verified_settings(voice)
             locale = settings.get("language", {}).get("code", "").replace("_", "-")
             sample_rate = int(settings.get("audio", {}).get("sample_rate", 0))
-        except (KeyError, TypeError, ValueError, json.JSONDecodeError) as error:
+        except (KeyError, TypeError, ValueError) as error:
             raise RuntimeError("Piper voice configuration is malformed") from error
         if locale != LOCALES[language]:
             raise RuntimeError(f"Piper's {language} voice must be {LOCALES[language]}")
@@ -192,8 +186,9 @@ class PiperSpeech:
 
 
 def configured_speech() -> PiperSpeech:
-    config = os.environ.get("PHRASE_GYM_PIPER_CONFIG")
+    voice_file = configured_voice_file()
     return PiperSpeech(
-        Path(config) if config else None,
+        voice_file,
         os.environ.get("PHRASE_GYM_FAKE_TTS") == "1",
+        provisioner=VoiceProvisioner(voice_file),
     )

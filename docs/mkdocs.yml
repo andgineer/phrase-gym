@@ -32,7 +32,7 @@ nav:
   - Overview: index.md
   - Installation: installation.md
   - Add phrases: importing-phrases.md
-  - Coach voice setup: piper-voice.md
+  - Coach voices: piper-voice.md
   - Private access: private-access.md
   - Backup and restore: backup-and-restore.md
   - API reference: reference.md

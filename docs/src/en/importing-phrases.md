@@ -43,9 +43,9 @@ the answer, the example sentence and the reference audio stay German. A noun is 
 **die Tür**, and the help mentions gender and plural where useful. Capital letters count:
 **essen** (to eat) and **das Essen** (food) are different words, and Coach keeps the one you typed.
 English cards keep their English cues and short help; the longer explanation behind **More
-explanation** is in your native language for every language. The German reference voice is set
-up as described in the [voice setup guide](piper-voice.md); without it, German text waits in the
-**Coach** page with **Retry** and the reason that Coach has no voice for the language yet.
+explanation** is in your native language for every language. Coach downloads the German
+reference voice with the first German card, as described in [Coach’s voices](piper-voice.md); if
+that download fails, German text waits in the **Coach** page with **Retry** and the reason.
 
 ## Ask your personal AI agent
 
