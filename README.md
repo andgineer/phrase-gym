@@ -5,7 +5,7 @@
 | Name                                                |    Stmts |     Miss |   Cover |   Missing |
 |---------------------------------------------------- | -------: | -------: | ------: | --------: |
 | src/phrase\_gym/\_\_about\_\_.py                    |        1 |        0 |    100% |           |
-| src/phrase\_gym/coach/access.py                     |      114 |        3 |     97% | 58-59, 69 |
+| src/phrase\_gym/coach/access.py                     |      123 |        4 |     97% |59-60, 70, 143 |
 | src/phrase\_gym/coach/agents/ai\_agent.py           |      124 |        8 |     94% |22-23, 59, 135-136, 145, 233-234 |
 | src/phrase\_gym/coach/agents/antigravity.py         |       91 |        8 |     91% |38, 89, 119-120, 144-147 |
 | src/phrase\_gym/coach/agents/antigravity\_errors.py |       68 |       10 |     85% |14-15, 39, 56, 128-129, 132-134, 139 |
@@ -83,7 +83,7 @@
 | src/phrase\_gym/server/storage.py                   |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                    |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py             |       53 |        0 |    100% |           |
-| **TOTAL**                                           | **3712** |  **170** | **95%** |           |
+| **TOTAL**                                           | **3721** |  **171** | **95%** |           |
 
 
 ## Setup coverage badge
