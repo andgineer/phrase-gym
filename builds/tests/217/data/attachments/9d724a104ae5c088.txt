@@ -1,0 +1,1 @@
+Coach prepared “reluctant” with Claude subscription (claude-opus-5-5, medium) after: Codex: rate limit hit; submit the text again later (during prepare) (details: /tmp/pytest-of-runner/pytest-0/test_a_reclaimed_request_skips0/attempts/20261129-091708-552738-coach-f2de1346d707ccb43785ed88bdc07d69-routes.json)
