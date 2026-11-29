@@ -570,8 +570,8 @@ It needs two things on the same Mac:</p>
 <code>coach</code> extra, which carries anything Coach needs beyond the server:</p>
 <div class="highlight"><pre><span></span><code>uv<span class="w"> </span>tool<span class="w"> </span>install<span class="w"> </span><span class="s1">'phrase-gym[coach]'</span><span class="w"> </span>--upgrade<span class="w"> </span>--python<span class="w"> </span><span class="m">3</span>.13
 </code></pre></div>
-<p><code>pipx install --python python3.13 'phrase-gym[coach]'</code> works the same way. Run Coach in another terminal while the
-server is running:</p>
+<p><code>pipx install --python python3.13 'phrase-gym[coach]'</code> works the same way. Run Coach in another
+terminal while the server is running:</p>
 <div class="highlight"><pre><span></span><code>phrase-gym-coach
 </code></pre></div>
 <p>For a source checkout, use <code>uv run phrase-gym-coach</code>. <code>--url</code> points Coach at a server on another
@@ -611,9 +611,10 @@ elsewhere. Each call uses your normal subscription login and runs in its own emp
 folder. Cards need no tools, so Coach keeps each call small: Claude may only read the call's own
 task file and loads no MCP servers or project settings, and Codex skips project instructions,
 plugins, apps and other tools the card does not need. Coach keeps each attempt's prompts, answers
-and logs in a <code>.phrase-gym-coach/attempts</code> folder: in the source checkout when you run Coach from
-it, otherwise in your user cache folder, or under the folder named by
-<code>PHRASE_GYM_COACH_WORKSPACE</code>. A successful attempt's folder is removed.</p>
+and logs in a <code>.phrase-gym-coach/attempts</code> folder under the folder named by
+<code>PHRASE_GYM_COACH_WORKSPACE</code> if it is set, otherwise in the source checkout when you run Coach
+from it, otherwise in Coach's user cache folder, which also holds its voices. A successful
+attempt's folder is removed.</p>
 <p>On Gemini free, Coach runs Gemini 3.8 Flash at low effort and only checks your text: it confirms
 the word or phrase and fixes an obvious typo. You then get a basic card that asks you to fill the
 gap in your own sentence, even where the sentence changes the phrase's form (<strong>She came up with a
