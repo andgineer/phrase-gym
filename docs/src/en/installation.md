@@ -15,7 +15,7 @@ npm --prefix frontend ci
 npm --prefix frontend run build
 ```
 
-Start the server; Piper is not required to launch it:
+Start the server with:
 
 ```bash
 phrase-gym run
@@ -37,8 +37,9 @@ It needs two things on the same Mac:
   (run `claude` and log in), or the free tier of the [Antigravity CLI](https://antigravity.google/)
   (`agy`, logged in once with a Google account). Coach uses your normal login and never an API
   key or paid API access.
-- Internet access the first time it speaks a language: Coach installs its local Piper voices for
-  the reference audio by itself, as described in [Coach’s voices](piper-voice.md).
+- Internet access for the first use of a new voice. Coach installs the speech runtime and voice
+  automatically. Choose Qwen or Piper for English in **Settings**. German uses Piper.
+  See [Coach’s voices](piper-voice.md) for requirements and download sizes.
 
 Coach is its own command, `phrase-gym-coach`, from the same package. Install the package with the
 `coach` extra, which carries anything Coach needs beyond the server:
@@ -58,9 +59,8 @@ For a source checkout, use `uv run phrase-gym-coach`. `--url` points Coach at a 
 local port, for example `phrase-gym-coach --url http://127.0.0.1:8001`, and `--once` prepares at
 most one waiting text and exits. Coach receives typed text through Phrase
 Gym's API, prepares a card, generates its reference audio and publishes it. A card usually takes
-a few minutes. The first card also installs Piper and the first card in each language downloads
-that language's voice; Coach prints a line while it does so. Imports from an external AI agent
-arrive with complete audio and do not need Coach.
+a few minutes. First-use downloads take longer and Coach prints their progress. Imports from
+an external AI agent arrive with complete audio and do not need Coach.
 
 ### Coach provider
 

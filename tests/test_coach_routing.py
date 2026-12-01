@@ -10,9 +10,10 @@ from phrase_gym.coach.agents.config import GEMINI_MODEL
 from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.codex_cli import CodexCli
 from phrase_gym.coach.gemini_cli import GeminiCli
+from phrase_gym.coach.piper_speech import PiperSpeech
 from phrase_gym.coach.preparation import PreparedPhrase
 from phrase_gym.coach.routing import Preparer, Route, RoutedPreparer
-from phrase_gym.coach.speech import PiperSpeech
+from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.worker import process_once, routed_preparer
 from phrase_gym.contracts.coach_contracts import BasicCard, CoachClaim
 from tests import fake_cli
@@ -68,7 +69,9 @@ def choose(client: TestClient, provider: str) -> None:
 
 def run(client: TestClient, preparer: object, text: str) -> dict[str, object]:
     request_id = send(client, text)
-    assert process_once(ClientCoachApi(client), preparer, PiperSpeech(None, fake=True))
+    assert process_once(
+        ClientCoachApi(client), preparer, SpeechRouter(PiperSpeech(None, fake=True))
+    )
     return client.get(f"/api/imports/{request_id}").json()
 
 
@@ -236,14 +239,14 @@ def test_a_reclaimed_request_skips_failed_routes_and_publishes_once(
     request_id = send(client, "reluctant")
     api = ClientCoachApi(client)
     with pytest.raises(KeyboardInterrupt):
-        process_once(api, preparer, PiperSpeech(None, fake=True))
+        process_once(api, preparer, SpeechRouter(PiperSpeech(None, fake=True)))
     assert client.get(f"/api/imports/{request_id}").json()["status"] == "preparing"
-    assert process_once(api, preparer, PiperSpeech(None, fake=True))
+    assert process_once(api, preparer, SpeechRouter(PiperSpeech(None, fake=True)))
     status = client.get(f"/api/imports/{request_id}").json()
     assert (status["status"], status["added_count"]) == ("added", 1)
     # The second pass skipped the route that had already failed for this request.
     assert coach.launches()["codex"] == ["status", "prepare"]
-    assert not process_once(api, preparer, PiperSpeech(None, fake=True))
+    assert not process_once(api, preparer, SpeechRouter(PiperSpeech(None, fake=True)))
     assert card_kind(client) == ["enriched"]
 
 
@@ -279,7 +282,9 @@ def test_an_unreadable_route_trail_reads_as_a_fresh_start(
     request_id = send(client, "reluctant")
     (coach.attempts / "active").mkdir(parents=True)
     (coach.attempts / "active" / f"{request_id}.json").write_text('{"routes": [{"route": "co')
-    assert process_once(ClientCoachApi(client), coach.preparer, PiperSpeech(None, fake=True))
+    assert process_once(
+        ClientCoachApi(client), coach.preparer, SpeechRouter(PiperSpeech(None, fake=True))
+    )
     assert client.get(f"/api/imports/{request_id}").json()["status"] == "added"
     assert coach.launches()["codex"] == ["status", *PREPARED]
     assert list(coach.attempts.glob("active/*")) == []

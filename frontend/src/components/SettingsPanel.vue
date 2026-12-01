@@ -22,6 +22,12 @@ const paceCosts: Partial<Record<Settings['return_pace'], string>> = {
   rarely: 'more slip',
 }
 const settings = ref<Settings | null>(null)
+const englishVoice = computed({
+  get: () => (settings.value?.coach_speech_backend === 'piper' ? 'piper' : 'auto'),
+  set: (backend: 'auto' | 'piper') => {
+    if (settings.value) settings.value.coach_speech_backend = backend
+  },
+})
 const targetChoices = [1, 2, 3, 4, 5, 6]
 // Removing the target also lifts a pause, so a later choice starts active.
 const weeklyTarget = computed({
@@ -137,6 +143,22 @@ async function save() {
         <p class="muted">
           Autodetect tries your Codex subscription, then Claude, then Gemini free. A chosen
           subscription falls back to Gemini free while it is unavailable and stays chosen.
+        </p>
+      </fieldset>
+      <fieldset class="settings-group">
+        <legend>Coach speech</legend>
+        <label>
+          English reference voice
+          <select v-model="englishVoice">
+            <option value="auto">Qwen</option>
+            <option value="piper">Piper</option>
+          </select>
+        </label>
+        <p v-if="settings.coach_speech_backend === 'qwen'" class="muted">
+          Qwen is required for English. German uses Piper.
+        </p>
+        <p v-else class="muted">
+          Qwen uses Aiden on supported Macs and switches to Piper if needed. German uses Piper.
         </p>
       </fieldset>
       <button @click="save">Save settings</button>

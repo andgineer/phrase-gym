@@ -28,6 +28,13 @@ class PinnedFile:
     size: int
 
 
+def verified_file(path: Path, pinned: PinnedFile) -> bool:
+    if not path.is_file() or path.stat().st_size != pinned.size:
+        return False
+    with path.open("rb") as file:
+        return hashlib.file_digest(file, "sha256").hexdigest() == pinned.sha256
+
+
 class HttpsRedirects(urllib.request.HTTPRedirectHandler):
     def redirect_request(  # noqa: PLR0913 - urllib's signature
         self,
@@ -70,6 +77,8 @@ def _copy(
             raise DownloadError(f"{pinned.url} took longer than {DEADLINE_SECONDS:.0f} s")
         digest.update(chunk)
         output.write(chunk)
+    if received != pinned.size:
+        raise DownloadError(f"{pinned.url} is smaller than its pinned {pinned.size} bytes")
     return digest.hexdigest()
 
 

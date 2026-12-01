@@ -16,8 +16,9 @@ from phrase_gym.coach.claude_cli import ClaudeCli, claude_command, rule_path, te
 from phrase_gym.coach.cli_steps import CliError, attempts_root
 from phrase_gym.coach.codex_cli import CodexCli
 from phrase_gym.coach.gemini_cli import GeminiCli
+from phrase_gym.coach.piper_speech import PiperSpeech
 from phrase_gym.coach.preparation import CardPreparer
-from phrase_gym.coach.speech import PiperSpeech
+from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.worker import CoachApi, process_once
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
@@ -85,7 +86,9 @@ def run_coach_once(
         "/api/coach/requests", json={"text": text, "learning_language": "en"}
     ).json()["request_id"]
     preparer = CardPreparer(cli, cli.attempts)
-    assert process_once(ClientCoachApi(client), preparer, speech or PiperSpeech(None, fake=True))
+    assert process_once(
+        ClientCoachApi(client), preparer, SpeechRouter(speech or PiperSpeech(None, fake=True))
+    )
     return client.get(f"/api/imports/{package_id}").json()
 
 

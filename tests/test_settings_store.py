@@ -18,6 +18,7 @@ def test_missing_settings_read_as_defaults_and_retired_ones_are_ignored(tmp_path
         settings = read_settings(connection)
     assert settings.return_pace == "balanced"
     assert settings.daily_due_limit == 20
+    assert settings.coach_speech_backend == "auto"
 
 
 def test_saving_keeps_newer_settings_and_drops_retired_ones(tmp_path: Path) -> None:

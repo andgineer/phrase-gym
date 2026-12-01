@@ -1,14 +1,40 @@
 # Coach’s voices
 
-Coach speaks every card's revealed wording with a local Piper voice for that card's learning
-language: one English voice and one German voice. There is nothing to set up: start Coach with
-`phrase-gym-coach` (or `uv run phrase-gym-coach` in a source checkout).
+Coach generates reference audio for the complete revealed wording of new cards. Start it with
+`phrase-gym-coach` (or `uv run phrase-gym-coach` in a source checkout). In **Settings** under
+**Coach speech**, choose the **English reference voice** and save your settings.
 
-## What Coach sets up by itself
+- **Qwen** is the default. It uses the conversational American English voice Aiden on Apple
+  silicon with macOS 14 or later and native Python 3.13. If Qwen is unsupported or fails to
+  set up or synthesize, Coach uses Piper for the same card.
+- **Piper** uses its installed English voice. German uses Piper with either setting.
 
-The first card that needs speech installs Piper's runtime, and the first card in each learning
-language downloads that language's voice. Coach prints one line while it does so, because that card
-takes longer:
+Coach uses the setting when it claims a request. Cards already in your library keep their
+saved references. Each backend runs locally, and cached voices can synthesize offline.
+
+## Qwen setup
+
+The first English card that uses Qwen downloads about 3.08 GB of model files from Hugging Face
+and about 104 MB of runtime wheels from PyPI. Coach prints a message during each step. MLX and
+its dependencies install in the private `qwen-mlx-audio-0.5.9` runtime in the same per-user
+application data folder as the Piper voice file below. The model is cached in
+`~/Library/Caches/io.github.andgineer.Phrase-Gym-Coach/qwen-41d3337e8b7f2843a75841595fc14e4b9a7a4b96/`.
+Coach limits download size and time, checks the pinned SHA-256 values, and activates the runtime
+and model only after verification. Qwen produces a mono 16-bit PCM WAV at its native 24 kHz.
+
+Coach logs why it falls back to Piper. If the log names a corrupt Qwen runtime or model folder,
+remove that folder so Coach can fetch it again. If neither voice works, the **Coach** page shows
+a service failure with **Retry**.
+
+To require Qwen for English, use the [Settings API](reference.md). Read `GET /api/settings`,
+set `coach_speech_backend` to `qwen`, and `PUT` the updated settings document to
+`/api/settings`. Qwen errors then appear as retryable failures. Set `coach_speech_backend` to
+`auto` to use Qwen with Piper fallback, or to `piper` to select Piper for English.
+
+## Piper setup
+
+The first card that uses Piper installs its runtime. The first card that uses it in each
+learning language downloads Piper's voice for that language. Coach prints its progress:
 
 ```text
 Coach is installing its Piper speech runtime once; this card takes a few minutes.
@@ -49,7 +75,7 @@ matches:
 If the system clears the cache folder, or a cached voice no longer matches its SHA-256, Coach
 downloads that file again on its next card.
 
-## When something goes wrong
+## Piper troubleshooting
 
 A failed download or installation is never used. Coach removes its temporary file or folder; only a
 forced stop can leave a hidden `.download-…` file or `.piper-1.8.0-…` folder behind, which you may
@@ -68,7 +94,7 @@ a new one. A voice file written for an earlier Coach that names a single English
 level is reported as the old single-voice format: keep `executable` and `runtime_version` where
 they are and move the other fields under `voices.en`.
 
-## Manual setup
+## Manual Piper setup
 
 To use your own Piper environment, other voices or another location, set
 `PHRASE_GYM_PIPER_CONFIG` to the absolute path of a voice file with one entry per learning
@@ -112,11 +138,10 @@ python3.13 -m venv "$PIPER"
 
 Coach still adds a missing English or German voice to that file, using the voice cache above.
 
-## What Coach checks on every card
+## Piper synthesis checks
 
 Coach verifies the exact installed `piper-tts` version against `runtime_version`, each voice's
 model/config hashes, and that the voice's locale matches its learning language: `en-US` for
 English and `de-DE` for German. Coach streams the selected interpreter's output under hard 8 MiB
 audio, 64 KiB diagnostic, and 60-second limits, terminates a process that exceeds a bound, and
-sends WAV references to the Phrase Gym API for atomic publication. Automated tests use a silent
-fake child and never invoke real Piper, download voices or install packages.
+sends WAV references to the Phrase Gym API for atomic publication.

@@ -8,10 +8,11 @@ from phrase_gym.coach.agents import antigravity
 from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.codex_cli import CodexCli
 from phrase_gym.coach.gemini_cli import GeminiCli
+from phrase_gym.coach.piper_speech import PiperSpeech
 from phrase_gym.coach.preparation import CardPreparer
 from phrase_gym.coach.recognition import Recognizer
 from phrase_gym.coach.routing import Preparer
-from phrase_gym.coach.speech import PiperSpeech
+from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.worker import process_once
 from phrase_gym.contracts.coach_contracts import CoachWork
 from phrase_gym.contracts.languages import LearningLanguage
@@ -48,7 +49,9 @@ def send(
 ) -> dict[str, object]:
     sent = client.post("/api/coach/requests", json={"text": text, "learning_language": language})
     request_id = sent.json()["request_id"]
-    assert process_once(ClientCoachApi(client), preparer, speech or PiperSpeech(None, fake=True))
+    assert process_once(
+        ClientCoachApi(client), preparer, SpeechRouter(speech or PiperSpeech(None, fake=True))
+    )
     return client.get(f"/api/imports/{request_id}").json()
 
 
@@ -127,7 +130,9 @@ def test_a_missing_german_voice_is_a_retryable_failure_while_english_keeps_worki
     assert preparer.languages == ["en"]
     retried = client.post(f"/api/coach/requests/{notice['package_id']}/retry").json()
     assert retried["outcome"] == "saved"
-    assert process_once(ClientCoachApi(client), preparer, PiperSpeech(None, fake=True))
+    assert process_once(
+        ClientCoachApi(client), preparer, SpeechRouter(PiperSpeech(None, fake=True))
+    )
     assert revealed(client)[1]["text"] == "Tisch"
 
 

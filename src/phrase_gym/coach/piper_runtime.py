@@ -6,6 +6,7 @@ from collections.abc import Awaitable, Callable
 from pathlib import Path
 
 from phrase_gym.coach.bounded_process import OutputLimitError, ProcessResult, run_bounded
+from phrase_gym.coach.paths import runtime_python
 from phrase_gym.coach.piper_wheels import WHEEL_HASHES
 
 PIPER_VERSION = "1.8.0"
@@ -22,10 +23,6 @@ Runner = Callable[[Path, list[str], Path, float], Awaitable[ProcessResult]]
 
 class RuntimeInstallError(RuntimeError):
     pass
-
-
-def runtime_python(root: Path) -> Path:
-    return root / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
 
 
 def espeak_data(root: Path) -> Path:

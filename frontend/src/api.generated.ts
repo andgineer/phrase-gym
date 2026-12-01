@@ -625,7 +625,7 @@ export interface components {
         };
         /**
          * CoachClaim
-         * @description Claimed work with the provider chosen in Settings when Coach claimed it.
+         * @description Claimed work with the preparation choices in effect when Coach claimed it.
          */
         CoachClaim: {
             /**
@@ -645,6 +645,12 @@ export interface components {
              * @enum {string}
              */
             provider: "autodetect" | "codex" | "claude" | "gemini-free";
+            /**
+             * Speech Backend
+             * @default auto
+             * @enum {string}
+             */
+            speech_backend: "auto" | "qwen" | "piper";
             /** Text */
             text: string;
             /** Translation */
@@ -1318,6 +1324,12 @@ export interface components {
              * @enum {string}
              */
             coach_provider: "autodetect" | "codex" | "claude" | "gemini-free";
+            /**
+             * Coach Speech Backend
+             * @default auto
+             * @enum {string}
+             */
+            coach_speech_backend: "auto" | "qwen" | "piper";
             /** Daily Due Limit */
             daily_due_limit: number;
             /** Daily New Limit */

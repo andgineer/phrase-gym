@@ -1,16 +1,10 @@
 import base64
 import binascii
-import io
-import wave
 
 from phrase_gym.contracts.import_contracts import PhrasePackage
+from phrase_gym.contracts.reference_wav import validate_wav
 
-MAX_REFERENCE_BYTES = 8 * 1024 * 1024
 MAX_BATCH_REFERENCE_BYTES = 9 * 1024 * 1024
-MIN_WAV_BYTES = 44
-PCM_SAMPLE_WIDTH = 2
-MIN_SAMPLE_RATE = 8_000
-MAX_SAMPLE_RATE = 48_000
 
 
 class ImportConflictError(ValueError):
@@ -41,19 +35,7 @@ def decode_references(package: PhrasePackage, audio: dict[str, str]) -> dict[str
 def decode_reference(item: str, value: str) -> bytes:
     try:
         raw = base64.b64decode(value, validate=True)
-        if not MIN_WAV_BYTES < len(raw) <= MAX_REFERENCE_BYTES:
-            raise ValueError("reference size is invalid")
-        with wave.open(io.BytesIO(raw)) as wav:
-            if (
-                wav.getnchannels() != 1
-                or wav.getsampwidth() != PCM_SAMPLE_WIDTH
-                or wav.getnframes() == 0
-            ):
-                raise ValueError("reference must be nonempty mono 16-bit WAV")
-            if not MIN_SAMPLE_RATE <= wav.getframerate() <= MAX_SAMPLE_RATE:
-                raise ValueError("reference sample rate is invalid")
-            if len(wav.readframes(wav.getnframes())) != wav.getnframes() * PCM_SAMPLE_WIDTH:
-                raise ValueError("reference audio is incomplete")
+        validate_wav(raw)
         return raw
-    except (ValueError, wave.Error, binascii.Error, EOFError) as error:
+    except (ValueError, binascii.Error) as error:
         raise ImportConflictError(f"phrases.{item}: invalid reference audio: {error}") from error

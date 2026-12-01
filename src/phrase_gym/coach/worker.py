@@ -16,7 +16,8 @@ from phrase_gym.coach.messages import message
 from phrase_gym.coach.preparation import CardPreparer, PreparationError, PreparedPhrase
 from phrase_gym.coach.recognition import Recognizer
 from phrase_gym.coach.routing import CLI_PINS, Preparer, Route, RoutedPreparer
-from phrase_gym.coach.speech import MissingVoiceError, PiperSpeech, configured_speech
+from phrase_gym.coach.speech_backend import MissingVoiceError
+from phrase_gym.coach.speech_routing import SpeechRouter, configured_speech
 from phrase_gym.contracts.coach_contracts import BasicCard, CoachClaim
 
 MAX_TCP_PORT = 65_535
@@ -82,19 +83,16 @@ def configured_preparer(cli: str | None = None) -> RoutedPreparer:
     )
 
 
-async def prepare(work: dict[str, object], preparer: Preparer, speech: PiperSpeech) -> dict:
+async def prepare(work: dict[str, object], preparer: Preparer, speech: SpeechRouter) -> dict:
     claimed = CoachClaim.model_validate(work)
     package_id = claimed.package_id
     try:
-        await speech.provide_voice(claimed.learning_language)
+        speak = await speech.provide_voice(claimed.learning_language, claimed.speech_backend)
     except MissingVoiceError as error:
         # A setup gap, not a language decision: the same text is prepared once a voice exists.
         raise PreparationError(message("no_voice", claimed.native_language)) from error
     card = await preparer.prepare(claimed)
-    audio = await speech.synthesize(
-        card.phrase.text if isinstance(card, PreparedPhrase) else card.text,
-        claimed.learning_language,
-    )
+    audio = await speak(card.phrase.text if isinstance(card, PreparedPhrase) else card.text)
     result: dict[str, object] = {
         "result_id": package_id,
         "reference": base64.b64encode(audio).decode(),
@@ -123,7 +121,7 @@ def refusal(error: urllib.error.HTTPError) -> str:
     return detail if isinstance(detail, str) and detail else str(error)
 
 
-def process_once(api: CoachApi, preparer: Preparer, speech: PiperSpeech) -> bool:
+def process_once(api: CoachApi, preparer: Preparer, speech: SpeechRouter) -> bool:
     work = api.post("coach/next")
     if work is None:
         return False

@@ -56,6 +56,12 @@ def test_an_oversized_download_stops_at_the_pinned_size(
     assert leftovers(tmp_path) == []
 
 
+def test_a_truncated_download_is_deleted(tmp_path: Path) -> None:
+    with pytest.raises(DownloadError, match="smaller than its pinned 17 bytes"):
+        download(PINNED, tmp_path / "voice.onnx", serving(CONTENT[:-1]))
+    assert leftovers(tmp_path) == []
+
+
 def test_a_download_past_its_deadline_is_abandoned(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

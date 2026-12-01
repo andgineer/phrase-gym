@@ -132,8 +132,12 @@ class CoachRequests:
                 "UPDATE imports SET status='preparing' WHERE package_id=?",
                 (row.package_id,),
             )
-            provider = read_settings(connection).coach_provider
-            return CoachClaim(**request_work(row).model_dump(), provider=provider).model_dump()
+            settings = read_settings(connection)
+            return CoachClaim(
+                **request_work(row).model_dump(),
+                provider=settings.coach_provider,
+                speech_backend=settings.coach_speech_backend,
+            ).model_dump()
 
     def fail(self, package_id: str, message: str, retry_helps: bool = True) -> dict[str, object]:
         with self.database.write() as connection:

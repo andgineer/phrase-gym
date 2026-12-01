@@ -91,6 +91,29 @@ test('the Coach provider starts at Autodetect and a chosen one persists', async 
   expect(stored.coach_provider).toBe('claude')
 })
 
+test('the English reference voice defaults to Qwen and persists both choices', async ({ page }) => {
+  await page.goto('/')
+  const openSettings = () => page.getByRole('button', { name: 'Settings', exact: true }).click()
+  const saveSettings = () => page.getByRole('button', { name: 'Save settings' }).click()
+  await openSettings()
+  const voice = page.getByLabel('English reference voice')
+  await expect(voice).toHaveValue('auto')
+  await expect(voice.locator('option')).toHaveText(['Qwen', 'Piper'])
+  await voice.selectOption({ label: 'Piper' })
+  await saveSettings()
+  await expect(status(page, 'Settings saved.')).toBeVisible()
+
+  await page.reload()
+  await openSettings()
+  await expect(voice).toHaveValue('piper')
+  await voice.selectOption({ label: 'Qwen' })
+  await saveSettings()
+  await expect(status(page, 'Settings saved.')).toBeVisible()
+  await page.reload()
+  await openSettings()
+  await expect(voice).toHaveValue('auto')
+})
+
 test.describe('mobile', () => {
   test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 

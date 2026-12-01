@@ -53,6 +53,7 @@ def test_typed_text_waits_offline_and_survives_restart(
             "native_language": "ru",
             "translation": False,
             "provider": "autodetect",
+            "speech_backend": "auto",
         }
         first = client.post(
             f"/api/imports/{work['package_id']}/result", json=result(saved["request_id"])

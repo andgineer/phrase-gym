@@ -9,9 +9,10 @@ from pathlib import Path
 
 import pytest
 
-import phrase_gym.coach.speech as speech_module
+import phrase_gym.coach.piper_speech as speech_module
 from phrase_gym.coach.bounded_process import run_bounded
-from phrase_gym.coach.speech import MissingVoiceError, PiperSpeech
+from phrase_gym.coach.piper_speech import PiperSpeech
+from phrase_gym.coach.speech_backend import MissingVoiceError
 from phrase_gym.contracts.languages import LearningLanguage
 from tests.fake_piper import voice_setup
 

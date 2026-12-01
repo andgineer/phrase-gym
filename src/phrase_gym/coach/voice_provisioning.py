@@ -1,12 +1,11 @@
-import hashlib
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
-from phrase_gym.coach.paths import coach_data_dir
-from phrase_gym.coach.piper_runtime import PIPER_VERSION, install_runtime, runtime_python
-from phrase_gym.coach.voice_download import PinnedFile, download
+from phrase_gym.coach.paths import coach_data_dir, runtime_python
+from phrase_gym.coach.piper_runtime import PIPER_VERSION, install_runtime
+from phrase_gym.coach.voice_download import PinnedFile, download, verified_file
 from phrase_gym.coach.voice_file import (
     read_voice_file,
     voice_cache_dir,
@@ -83,14 +82,7 @@ PINNED_VOICES: dict[LearningLanguage, PinnedVoice] = {
 
 
 def _missing(files: tuple[tuple[PinnedFile, Path], ...]) -> list[tuple[PinnedFile, Path]]:
-    return [(pinned, path) for pinned, path in files if not _intact(path, pinned)]
-
-
-def _intact(path: Path, pinned: PinnedFile) -> bool:
-    if not path.is_file() or path.stat().st_size != pinned.size:
-        return False
-    with path.open("rb") as file:
-        return hashlib.file_digest(file, "sha256").hexdigest() == pinned.sha256
+    return [(pinned, path) for pinned, path in files if not verified_file(path, pinned)]
 
 
 def announce_line(line: str) -> None:

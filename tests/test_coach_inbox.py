@@ -138,6 +138,7 @@ def test_submissions_capture_the_page_language_and_the_native_language(
         "text": "by and large",
         **snapshot,
         "provider": "autodetect",
+        "speech_backend": "auto",
     }
 
 
@@ -176,4 +177,5 @@ def test_a_request_saved_before_languages_were_recorded_is_english(client: TestC
         "native_language": "en",
         "translation": False,
         "provider": "autodetect",
+        "speech_backend": "auto",
     }

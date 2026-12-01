@@ -15,10 +15,11 @@ from starlette.types import Receive, Scope, Send
 
 from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.gemini_cli import GeminiCli
+from phrase_gym.coach.piper_speech import PiperSpeech
 from phrase_gym.coach.preparation import CardPreparer
 from phrase_gym.coach.recognition import Recognizer
 from phrase_gym.coach.routing import Preparer
-from phrase_gym.coach.speech import PiperSpeech
+from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.worker import CoachApi, process_once
 from phrase_gym.contracts.languages import LEARNING_LANGUAGES
 from phrase_gym.server.app import create_app
@@ -76,7 +77,7 @@ class BrowserServer:
         else:
             cli = ClaudeCli(fake, attempts=directory / "attempts")
             self.preparer = CardPreparer(cli, cli.attempts)
-        self.speech = PiperSpeech(None, fake=True, fake_voices=voices)
+        self.speech = SpeechRouter(PiperSpeech(None, fake=True, fake_voices=voices))
 
     async def reset(self, request: Request) -> JSONResponse:
         # A preparation must finish against its original app before the next test replaces it.

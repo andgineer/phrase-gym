@@ -170,7 +170,9 @@ rush, and check that the recording contains the complete example.
 phrases that need generated audio, send the raw phrases to Coach before writing their cards
 or preparing an import package. Submit each complete source phrase through
 `POST /api/coach/requests` with its `text` and `learning_language`. Coach prepares the cards
-and synthesizes their audio with its configured Piper voice. Record the returned request ID.
+and synthesizes their audio locally. New English references default to Qwen's Aiden on supported
+Apple silicon Macs, with Piper fallback. The learner can select Piper in Settings, and German
+uses Piper. Record the returned request ID.
 A `saved` or `waiting` outcome confirms the handoff, and `in_library` means the card already
 exists. Check the Coach inbox for results and report any rejection or failure. Use
 `POST /api/imports` only for complete packages with references.

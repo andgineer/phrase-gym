@@ -66,3 +66,4 @@ def test_coach_command_loads_no_server_stack():
     loaded = loaded_modules("phrase_gym.coach.main")
     assert "phrase_gym.coach.worker" in loaded
     assert not [name for name in loaded if within(name, SERVER_STACK)]
+    assert not [name for name in loaded if within(name, ("mlx", "mlx_audio"))]

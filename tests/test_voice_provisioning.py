@@ -12,9 +12,10 @@ from fastapi.testclient import TestClient
 from phrase_gym.coach import voice_provisioning
 from phrase_gym.coach.agents import antigravity
 from phrase_gym.coach.gemini_cli import GeminiCli
-from phrase_gym.coach.piper_runtime import runtime_python
+from phrase_gym.coach.paths import runtime_python
+from phrase_gym.coach.piper_speech import PiperSpeech, configured_piper
 from phrase_gym.coach.recognition import Recognizer
-from phrase_gym.coach.speech import PiperSpeech, configured_speech
+from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.voice_download import DownloadError, PinnedFile
 from phrase_gym.coach.voice_provisioning import PINNED_VOICES, PinnedVoice, VoiceProvisioner
 from phrase_gym.coach.worker import process_once
@@ -100,7 +101,7 @@ def test_coach_defaults_to_the_per_user_data_and_cache_folders(
         "darwin": (tmp_path / "Library/Application Support", tmp_path / "Library/Caches"),
         "linux": (tmp_path / "share", tmp_path / "cached"),
     }[sys.platform]
-    speech = configured_speech()
+    speech = configured_piper()
     assert speech.provisioner is not None
     assert speech.config_path == data / APP / "piper-voice.json"
     assert speech.provisioner.voice_file == speech.config_path
@@ -113,7 +114,7 @@ def test_the_environment_names_another_voice_file(
 ) -> None:
     override = tmp_path / "elsewhere.json"
     monkeypatch.setenv("PHRASE_GYM_PIPER_CONFIG", str(override))
-    speech = configured_speech()
+    speech = configured_piper()
     assert speech.provisioner is not None
     assert (speech.config_path, speech.provisioner.voice_file) == (override, override)
 
@@ -286,7 +287,7 @@ def test_a_failed_download_is_retryable_while_the_other_language_keeps_working(
         sent = client.post(
             "/api/coach/requests", json={"text": text, "learning_language": language}
         )
-        assert process_once(api, recognizer, speech)
+        assert process_once(api, recognizer, SpeechRouter(speech))
         return client.get(f"/api/imports/{sent.json()['request_id']}").json()["status"]
 
     assert send("Tisch", "de") == "error"
@@ -297,7 +298,7 @@ def test_a_failed_download_is_retryable_while_the_other_language_keeps_working(
     assert notice["retry_helps"]
     assert send("colour", "en") == "added"
     client.post(f"/api/coach/requests/{notice['package_id']}/retry")
-    assert process_once(api, recognizer, speech)
+    assert process_once(api, recognizer, SpeechRouter(speech))
     assert client.get(f"/api/imports/{notice['package_id']}").json()["status"] == "added"
     assert client.get("/api/coach/inbox").json()["items"] == []
     assert json.loads(voice_file.read_text())["voices"]["de"]["voice"] == "de_DE-test"

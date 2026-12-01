@@ -68,7 +68,8 @@ a card shows and when it offers help.
 - **Making AI card quality testable.** A model can return valid JSON and still teach the wrong
   sense or give away the answer. I use the same card rules across model CLIs, check structure
   in code, and review actual model outputs in separate sessions. Coach uses a durable SQLite
-  handoff, so the practice app stays usable while the model and local Piper voice prepare audio.
+  handoff, so the practice app stays usable while Coach prepares cards and generates reference
+  audio locally with Qwen or Piper.
   [Preparation and evaluation](specs/decision-external-preparation-agent.md)
 - **Keeping the database layer small by measuring it.** I prototyped SQLAlchemy against the
   real review and search paths. The first version let concurrent writes overwrite each other,

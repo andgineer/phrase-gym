@@ -5,11 +5,11 @@ import pytest
 
 from phrase_gym.coach import piper_runtime
 from phrase_gym.coach.bounded_process import ProcessResult
+from phrase_gym.coach.paths import runtime_python
 from phrase_gym.coach.piper_runtime import (
     PACKAGES,
     RuntimeInstallError,
     install_runtime,
-    runtime_python,
 )
 
 BASE = Path("/opt/python3.13")

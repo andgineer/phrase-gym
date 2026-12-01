@@ -8,6 +8,7 @@ from phrase_gym.contracts.search_terms import search_key
 from phrase_gym.contracts.sentence_gaps import gap_around, realizes, shows_target
 
 CoachProvider = Literal["autodetect", "codex", "claude", "gemini-free"]
+CoachSpeechBackend = Literal["auto", "qwen", "piper"]
 
 
 class CoachWork(StrictModel):
@@ -19,9 +20,10 @@ class CoachWork(StrictModel):
 
 
 class CoachClaim(CoachWork):
-    """Claimed work with the provider chosen in Settings when Coach claimed it."""
+    """Claimed work with the preparation choices in effect when Coach claimed it."""
 
     provider: CoachProvider
+    speech_backend: CoachSpeechBackend = "auto"
 
 
 class CoachCorrection(StrictModel):

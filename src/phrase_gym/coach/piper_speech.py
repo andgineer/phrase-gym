@@ -1,12 +1,13 @@
 import hashlib
 import json
 import os
-import struct
 import tempfile
+from functools import partial
 from pathlib import Path
 from typing import Any, cast
 
 from phrase_gym.coach.bounded_process import OutputLimitError, run_bounded
+from phrase_gym.coach.speech_backend import MissingVoiceError, Speak
 from phrase_gym.coach.voice_file import (
     VOICE_FIELDS,
     configured_voice_file,
@@ -15,31 +16,16 @@ from phrase_gym.coach.voice_file import (
 )
 from phrase_gym.coach.voice_provisioning import VoiceProvisioner
 from phrase_gym.contracts.languages import LEARNING_LANGUAGES, LearningLanguage
+from phrase_gym.contracts.reference_wav import (
+    MAX_REFERENCE_BYTES,
+    MAX_SAMPLE_RATE,
+    MIN_SAMPLE_RATE,
+    MIN_WAV_BYTES,
+    pcm_wav,
+)
 
-MAX_REFERENCE_BYTES = 8 * 1024 * 1024
 MAX_STDERR_BYTES = 64 * 1024
-MIN_SAMPLE_RATE = 8_000
-MAX_SAMPLE_RATE = 48_000
 LOCALES: dict[LearningLanguage, str] = {"en": "en-US", "de": "de-DE"}
-
-
-class MissingVoiceError(RuntimeError):
-    """The voice file names no voice for this learning language."""
-
-
-def _wav(pcm: bytes, sample_rate: int) -> bytes:
-    size = len(pcm)
-    return b"".join(
-        [
-            b"RIFF",
-            struct.pack("<I", 36 + size),
-            b"WAVEfmt ",
-            struct.pack("<IHHIIHH", 16, 1, 1, sample_rate, sample_rate * 2, 2, 16),
-            b"data",
-            struct.pack("<I", size),
-            pcm,
-        ],
-    )
 
 
 def _verified_settings(voice: dict[str, Any]) -> dict[str, Any]:
@@ -69,11 +55,12 @@ class PiperSpeech:
         self.timeout = timeout
         self.fake_voices = fake_voices
 
-    async def provide_voice(self, language: LearningLanguage) -> None:
-        """Supplies a missing pinned runtime or voice, then fails before any model call."""
+    async def provide_voice(self, language: LearningLanguage) -> Speak:
+        """Provision and check the voice before making any preparation calls."""
         if self.provisioner and not self.fake:
             await self.provisioner.provide(language)
         self.check_voice(language)
+        return partial(self.synthesize, language=language)
 
     def check_voice(self, language: LearningLanguage) -> None:
         """Fails before any preparation work when the language has no usable voice."""
@@ -89,7 +76,7 @@ class PiperSpeech:
             raise RuntimeError("Synthetic preparation failure; correct the setup and retry")
         if self.fake:
             self.check_voice(language)
-            return _wav(b"\x00\x00" * 2_205, 22_050)
+            return pcm_wav(b"\x00\x00" * 2_205, 22_050)
         runtime, voice, settings = self._configuration(language)
         executable = Path(runtime["executable"])
         model = Path(voice["model"])
@@ -121,7 +108,7 @@ class PiperSpeech:
                     cwd=root,
                     environment=environment,
                     timeout=self.timeout,
-                    stdout_limit=MAX_REFERENCE_BYTES - 44,
+                    stdout_limit=MAX_REFERENCE_BYTES - MIN_WAV_BYTES,
                     stderr_limit=MAX_STDERR_BYTES,
                 )
             except TimeoutError:
@@ -132,7 +119,7 @@ class PiperSpeech:
                 raise RuntimeError("Piper failed; no reference audio was accepted")
             if not result.stdout:
                 raise RuntimeError("Piper produced no audio")
-            return _wav(result.stdout, sample_rate)
+            return pcm_wav(result.stdout, sample_rate)
 
     def _configuration(
         self,
@@ -185,7 +172,7 @@ class PiperSpeech:
             raise RuntimeError("Piper runtime version does not match its configuration")
 
 
-def configured_speech() -> PiperSpeech:
+def configured_piper() -> PiperSpeech:
     voice_file = configured_voice_file()
     return PiperSpeech(
         voice_file,

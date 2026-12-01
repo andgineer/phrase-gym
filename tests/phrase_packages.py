@@ -4,7 +4,7 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from phrase_gym.coach.speech import PiperSpeech
+from phrase_gym.coach.piper_speech import PiperSpeech
 
 Package = dict[str, Any]
 
@@ -103,6 +103,7 @@ def prepare_typed(client: TestClient, typed: str, **changes: object) -> dict[str
         "native_language": "ru",
         "translation": False,
         "provider": "autodetect",
+        "speech_backend": "auto",
     }
     response = client.post(
         f"/api/imports/{work['package_id']}/result",
