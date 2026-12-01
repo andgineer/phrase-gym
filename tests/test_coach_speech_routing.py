@@ -1,8 +1,13 @@
 from dataclasses import dataclass
+from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
+from phrase_gym.coach import qwen_runtime
+from phrase_gym.coach.bounded_process import OutputLimitError, ProcessResult
+from phrase_gym.coach.qwen_runtime import QwenRuntime
+from phrase_gym.coach.qwen_speech import QwenSpeech
 from phrase_gym.coach.speech_backend import Speak
 from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.worker import process_once
@@ -100,8 +105,21 @@ def test_worker_routes_only_new_audio_and_publishes_once(
     assert calls == [(f"{chosen} setup", language), ("prepare", request), (chosen, card.text)]
     assert client.get(f"/api/imports/{request}").json()["added_count"] == 1
     [item] = client.get(f"/api/phrases?language={language}").json()["items"]
-    raw = client.get(f"/api/phrases/{item['id']}/reference").content
+    reference = f"/api/phrases/{item['id']}/reference"
+    raw = client.get(reference).content
     assert raw == (QWEN_AUDIO if chosen == "Qwen" else PIPER_AUDIO)
+
+    settings = client.get("/api/settings").json()
+    opposite = "auto" if choice == "piper" else "piper"
+    changed = client.put("/api/settings", json=settings | {"coach_speech_backend": opposite})
+    assert changed.json()["coach_speech_backend"] == opposite
+    resubmitted = client.post(
+        "/api/coach/requests",
+        json={"text": card.target, "learning_language": language},
+    )
+    assert resubmitted.json() == {"request_id": request, "outcome": "in_library"}
+    assert not process_once(api, prep, speech)
+    assert client.get(reference).content == raw
 
 
 @pytest.mark.parametrize("failure", ["setup", "synthesis", "truncated"])
@@ -161,3 +179,56 @@ def test_unavailable_speech_is_retryable_without_publishing(
     assert notice["outcome"] == "failed"
     assert not client.get("/api/phrases?language=en").json()["items"]
     assert client.post(f"/api/coach/requests/{request}/retry").json()["outcome"] == "saved"
+
+
+@pytest.mark.parametrize(
+    ("failure", "reason"),
+    [
+        (TimeoutError(), "Qwen runtime installation timed out"),
+        (OutputLimitError(), "Qwen runtime installation exceeded its diagnostic output limit"),
+        (PermissionError("permission denied"), "Qwen could not run its runtime installer"),
+    ],
+)
+def test_qwen_installer_failure_is_acknowledged_before_a_deliberate_retry(
+    client: TestClient,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    failure: OSError | OutputLimitError,
+    reason: str,
+) -> None:
+    manifest = tmp_path / "runtime.json"
+    manifest.write_text("{}")
+    runtime = QwenRuntime(tmp_path / "runtime", manifest)
+    attempts = []
+
+    async def fail_install(
+        _program: Path,
+        args: list[str],
+        _cwd: Path,
+        _timeout: float,
+    ) -> ProcessResult:
+        attempts.append(args)
+        raise failure
+
+    monkeypatch.setattr(qwen_runtime, "_run", fail_install)
+    calls: list[tuple[str, str]] = []
+    request = submit(client, "en", "qwen")
+    api, prep = ClientCoachApi(client), FakePreparer(calls)
+    speech = SpeechRouter(FakeVoice("Piper", calls), QwenSpeech(runtime=runtime))
+
+    assert process_once(api, prep, speech)
+    assert client.get(f"/api/imports/{request}").json()["status"] == "error"
+    [notice] = client.get("/api/coach/inbox").json()["items"]
+    assert notice["outcome"] == "failed" and reason in notice["reason"]
+    assert not process_once(api, prep, speech)
+    assert len(attempts) == 1 and not calls
+    assert not client.get("/api/phrases?language=en").json()["items"]
+    assert not runtime.directory.exists()
+
+    settings = client.get("/api/settings").json()
+    assert client.put("/api/settings", json=settings | {"coach_speech_backend": "piper"}).is_success
+    retry = client.post(f"/api/coach/requests/{request}/retry")
+    assert retry.json() == {"request_id": request, "outcome": "saved"}
+    assert process_once(api, prep, speech)
+    assert calls == [("Piper setup", "en"), ("prepare", request), ("Piper", ENGLISH_CARD.text)]
+    assert client.get(f"/api/imports/{request}").json()["added_count"] == 1

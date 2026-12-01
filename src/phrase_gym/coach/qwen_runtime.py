@@ -8,7 +8,7 @@ from contextlib import suppress
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from phrase_gym.coach.bounded_process import ProcessResult, run_bounded
+from phrase_gym.coach.bounded_process import OutputLimitError, ProcessResult, run_bounded
 from phrase_gym.coach.paths import coach_data_dir, runtime_python
 from phrase_gym.coach.voice_download import PinnedFile, download
 
@@ -47,10 +47,21 @@ async def _run(program: Path, args: list[str], cwd: Path, timeout: float) -> Pro
 
 
 async def _step(program: Path, args: list[str], cwd: Path) -> None:
-    result = await _run(program, args, cwd, INSTALL_TIMEOUT)
+    try:
+        result = await _run(program, args, cwd, INSTALL_TIMEOUT)
+    except TimeoutError as error:
+        raise RuntimeError("Qwen runtime installation timed out. Retry the card.") from error
+    except OutputLimitError as error:
+        raise RuntimeError(
+            "Qwen runtime installation exceeded its diagnostic output limit.",
+        ) from error
+    except OSError as error:
+        detail = error.strerror or str(error) or type(error).__name__
+        raise RuntimeError(f"Qwen could not run its runtime installer. {detail}") from error
     if result.returncode:
         detail = (result.stderr or result.stdout).decode(errors="replace").strip()[-400:]
-        raise RuntimeError(f"Installing the Qwen speech runtime failed: {detail}")
+        detail = detail or f"Installer exited with status {result.returncode}."
+        raise RuntimeError(f"Installing the Qwen speech runtime failed. {detail}")
 
 
 async def _verify(directory: Path, versions: dict[str, str]) -> Path:
