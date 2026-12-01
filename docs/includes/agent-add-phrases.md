@@ -2,7 +2,8 @@ Prepare complete, ready-to-study material from the learner's authorized sources 
 through the Phrase Gym HTTP API. The learner supplies source locations and the server address
 (default `http://127.0.0.1:8000`). Read the complete instructions before starting.
 Work autonomously: prepare the best material you can, review and improve it, and submit it.
-Do not request learner feedback or approval, or produce learner-facing preparation reports.
+Do not request learner feedback or approval, or produce learner-facing preparation reports,
+unless the learner asks to audition or approve the voice.
 
 ## Task
 
@@ -11,13 +12,16 @@ Do not request learner feedback or approval, or produce learner-facing preparati
    is unavailable, fail the affected batch with a concrete error.
 2. Read the running server's `/openapi.json`. Prepare small batches using the rules below,
    preserving source wording, attribution, and stable source, lesson and phrase identities.
+   Check audio availability before authoring cards. For phrases without source audio or suitable
+   external TTS, follow the [Coach inbox fallback](#coach-inbox-fallback).
 3. Identify the reusable chunk in each source example, then author its gap cues and wording
    hints using the rules below. Keep authored contexts distinct from source quotations.
 4. **Review the prepared material in a fresh AI session against these instructions.**
    Assess the findings, address those you find useful, and check your changes before submission.
 5. Prepare one audio reference for every phrase as described below. Reuse supplied source
    recordings; when no audio is supplied, choose an available, authorized TTS tool and natural voice.
-   Finish both text and audio before submission. Do not submit text-only requests.
+   Finish both text and audio before submitting a package. The Coach inbox accepts raw text
+   through its separate request endpoint.
 6. Submit `package` and `references` together with `POST /api/imports`. Verify `status: added`
    and `added_count`. The complete batch is then immediately available for learning.
 7. Inspect concrete validation errors and correct the affected material before resubmitting.
@@ -25,7 +29,7 @@ Do not request learner feedback or approval, or produce learner-facing preparati
    If the response is lost, check `GET /api/imports/{package_id}` before retrying the identical
    request. Investigate an unexpected `pending`, `preparing`, or `error` instead of treating it
    as success or polling indefinitely. If it cannot be resolved, leave the batch failed with
-   the concrete error. Stop once all batches are confirmed added.
+   the concrete error. For complete packages, stop once all batches are confirmed added.
 
 ## Content preparation rules
 
@@ -120,14 +124,61 @@ Preserve the entire recording and its sample rate when accepted. Do not resample
 22,050 Hz by default. Check only file readability, decoding, required format and request size
 limits for submission. Split batches to meet the aggregate budget; do not shorten recordings.
 
-When the source provides no audio, synthesize the complete `text` with the most natural suitable
-voice available through an authorized tool. The agent chooses the TTS tool and voice; Piper is
-one local option, not a requirement or a preferred fallback that must override a better available
-voice. Choose for the language, pronunciation and natural delivery.
-No listening, transcription or separate audio-analysis stage is required for routine preparation.
-Use existing authorized access. If no authorized speech tool is available, fail with that error.
-Do not automate login or play audio aloud on the learner's device without attended listening being
-explicitly arranged. Prepare all references before submitting the package.
+When the source provides no audio, use an authorized, natural-sounding external TTS tool that
+suits the learning language. Coach is optional for a complete package. For conversational
+material, prefer a voice that can follow delivery instructions. Give the tool the complete
+example as the transcript and put context, attitude, speaking pace and emphasis in a separate
+style instruction where supported. For example, a colleague gently questioning a plan needs
+a different delivery from a presenter thanking someone for a useful question. Preserve the
+example wording and use natural sentence stress at a normal conversational pace.
+
+Before committing to a new voice or tool for a large import, generate a few representative
+samples, such as a question and a statement. Compare pronunciation, rhythm, intonation and
+fidelity to the transcript. When the learner requests an audition, give them those clips
+before the full run. This applies to generated speech. Preserve supplied recordings under
+the rules above. Use existing authorized access and avoid automating login or playing audio
+aloud on the learner's device without attended listening.
+
+### Recommended local voice for conversational English
+
+On Apple silicon, use **Aiden conversational** with Qwen3-TTS. Use
+`mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit` at revision
+`41d3337e8b7f2843a75841595fc14e4b9a7a4b96` with `mlx-audio==0.5.9`. Download the weights
+once and run synthesis locally. Select `speaker="Aiden"` and `language="english"`.
+
+Start with `temperature=0.55` and `max_tokens=65` for examples short enough to fit in one
+speaking turn. Increase the token budget for longer examples so the model can finish.
+Keep the complete example in the transcript and put pacing in `instruct`. Use connected
+American English at a casual conversational pace. Tailor the second sentence of the
+instruction to the speaker's intent, such as asking with genuine interest or raising a
+concern tactfully. Keep the generated tempo at its native rate.
+
+For example, the auditioned release check-in used this delivery instruction:
+
+> Natural connected American English at casual conversation speed. A colleague checking in
+> with genuine interest in a project meeting. Ask the question in one smooth turn.
+
+“How are things shaping up for the release?” took 2.24 seconds with that instruction.
+“I don't think we'll meet the deadline with this approach.” took 2.32 seconds with a tactful,
+matter-of-fact delivery. Both takes used MLX seed `53`. Use these as listening references
+for the chosen style. Compare representative longer lines too, regenerate takes that drag or
+rush, and check that the recording contains the complete example.
+
+### Coach inbox fallback
+
+**Never use macOS Samantha as a fallback.** If suitable advanced TTS is unavailable for
+phrases that need generated audio, send the raw phrases to Coach before writing their cards
+or preparing an import package. Submit each complete source phrase through
+`POST /api/coach/requests` with its `text` and `learning_language`. Coach prepares the cards
+and synthesizes their audio with its configured Piper voice. Record the returned request ID.
+A `saved` or `waiting` outcome confirms the handoff, and `in_library` means the card already
+exists. Check the Coach inbox for results and report any rejection or failure. Use
+`POST /api/imports` only for complete packages with references.
+
+Coach publishes through its own **Added with Coach** lesson. The request endpoint accepts
+one phrase at a time and provides no field for a custom lesson or source attribution. If
+the learner requires a particular lesson or attribution, surface that limitation before
+routing their phrases to Coach.
 
 ## API handoff
 
