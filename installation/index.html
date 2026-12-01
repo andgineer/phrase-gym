@@ -546,7 +546,7 @@ Published packages include the built browser client:</p>
 npm<span class="w"> </span>--prefix<span class="w"> </span>frontend<span class="w"> </span>ci
 npm<span class="w"> </span>--prefix<span class="w"> </span>frontend<span class="w"> </span>run<span class="w"> </span>build
 </code></pre></div>
-<p>Start the server; Piper is not required to launch it:</p>
+<p>Start the server with:</p>
 <div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>run
 </code></pre></div>
 <p>For a source checkout, use <code>uv run phrase-gym run</code> instead. Open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>.
@@ -563,8 +563,9 @@ It needs two things on the same Mac:</p>
   (run <code>claude</code> and log in), or the free tier of the <a href="https://antigravity.google/">Antigravity CLI</a>
   (<code>agy</code>, logged in once with a Google account). Coach uses your normal login and never an API
   key or paid API access.</li>
-<li>Internet access the first time it speaks a language: Coach installs its local Piper voices for
-  the reference audio by itself, as described in <a href="../piper-voice/">Coach’s voices</a>.</li>
+<li>Internet access for the first use of a new voice. Coach installs the speech runtime and voice
+  automatically. Choose Qwen or Piper for English in <strong>Settings</strong>. German uses Piper.
+  See <a href="../piper-voice/">Coach’s voices</a> for requirements and download sizes.</li>
 </ul>
 <p>Coach is its own command, <code>phrase-gym-coach</code>, from the same package. Install the package with the
 <code>coach</code> extra, which carries anything Coach needs beyond the server:</p>
@@ -578,9 +579,8 @@ terminal while the server is running:</p>
 local port, for example <code>phrase-gym-coach --url http://127.0.0.1:8001</code>, and <code>--once</code> prepares at
 most one waiting text and exits. Coach receives typed text through Phrase
 Gym's API, prepares a card, generates its reference audio and publishes it. A card usually takes
-a few minutes. The first card also installs Piper and the first card in each language downloads
-that language's voice; Coach prints a line while it does so. Imports from an external AI agent
-arrive with complete audio and do not need Coach.</p>
+a few minutes. First-use downloads take longer and Coach prints their progress. Imports from
+an external AI agent arrive with complete audio and do not need Coach.</p>
 <h3 id="coach-provider">Coach provider</h3>
 <p>Choose which access Coach uses under <strong>Settings</strong> → <strong>Coach provider</strong>:</p>
 <ul>

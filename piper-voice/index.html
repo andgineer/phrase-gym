@@ -337,10 +337,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-coach-sets-up-by-itself" class="md-nav__link">
+  <a href="#qwen-setup" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What Coach sets up by itself
+        Qwen setup
       </span>
     </span>
   </a>
@@ -348,10 +348,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#when-something-goes-wrong" class="md-nav__link">
+  <a href="#piper-setup" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        When something goes wrong
+        Piper setup
       </span>
     </span>
   </a>
@@ -359,10 +359,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#manual-setup" class="md-nav__link">
+  <a href="#piper-troubleshooting" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Manual setup
+        Piper troubleshooting
       </span>
     </span>
   </a>
@@ -370,10 +370,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-coach-checks-on-every-card" class="md-nav__link">
+  <a href="#manual-piper-setup" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What Coach checks on every card
+        Manual Piper setup
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#piper-synthesis-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Piper synthesis checks
       </span>
     </span>
   </a>
@@ -507,10 +518,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
-  <a href="#what-coach-sets-up-by-itself" class="md-nav__link">
+  <a href="#qwen-setup" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What Coach sets up by itself
+        Qwen setup
       </span>
     </span>
   </a>
@@ -518,10 +529,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#when-something-goes-wrong" class="md-nav__link">
+  <a href="#piper-setup" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        When something goes wrong
+        Piper setup
       </span>
     </span>
   </a>
@@ -529,10 +540,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#manual-setup" class="md-nav__link">
+  <a href="#piper-troubleshooting" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Manual setup
+        Piper troubleshooting
       </span>
     </span>
   </a>
@@ -540,10 +551,21 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#what-coach-checks-on-every-card" class="md-nav__link">
+  <a href="#manual-piper-setup" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        What Coach checks on every card
+        Manual Piper setup
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#piper-synthesis-checks" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Piper synthesis checks
       </span>
     </span>
   </a>
@@ -569,13 +591,35 @@
 
 
 <h1 id="coachs-voices">Coach’s voices</h1>
-<p>Coach speaks every card's revealed wording with a local Piper voice for that card's learning
-language: one English voice and one German voice. There is nothing to set up: start Coach with
-<code>phrase-gym-coach</code> (or <code>uv run phrase-gym-coach</code> in a source checkout).</p>
-<h2 id="what-coach-sets-up-by-itself">What Coach sets up by itself</h2>
-<p>The first card that needs speech installs Piper's runtime, and the first card in each learning
-language downloads that language's voice. Coach prints one line while it does so, because that card
-takes longer:</p>
+<p>Coach generates reference audio for the complete revealed wording of new cards. Start it with
+<code>phrase-gym-coach</code> (or <code>uv run phrase-gym-coach</code> in a source checkout). In <strong>Settings</strong> under
+<strong>Coach speech</strong>, choose the <strong>English reference voice</strong> and save your settings.</p>
+<ul>
+<li><strong>Qwen</strong> is the default. It uses the conversational American English voice Aiden on Apple
+  silicon with macOS 14 or later and native Python 3.13. If Qwen is unsupported or fails to
+  set up or synthesize, Coach uses Piper for the same card.</li>
+<li><strong>Piper</strong> uses its installed English voice. German uses Piper with either setting.</li>
+</ul>
+<p>Coach uses the setting when it claims a request. Cards already in your library keep their
+saved references. Each backend runs locally, and cached voices can synthesize offline.</p>
+<h2 id="qwen-setup">Qwen setup</h2>
+<p>The first English card that uses Qwen downloads about 3.08 GB of model files from Hugging Face
+and about 104 MB of runtime wheels from PyPI. Coach prints a message during each step. MLX and
+its dependencies install in the private <code>qwen-mlx-audio-0.5.9</code> runtime in the same per-user
+application data folder as the Piper voice file below. The model is cached in
+<code>~/Library/Caches/io.github.andgineer.Phrase-Gym-Coach/qwen-41d3337e8b7f2843a75841595fc14e4b9a7a4b96/</code>.
+Coach limits download size and time, checks the pinned SHA-256 values, and activates the runtime
+and model only after verification. Qwen produces a mono 16-bit PCM WAV at its native 24 kHz.</p>
+<p>Coach logs why it falls back to Piper. If the log names a corrupt Qwen runtime or model folder,
+remove that folder so Coach can fetch it again. If neither voice works, the <strong>Coach</strong> page shows
+a service failure with <strong>Retry</strong>.</p>
+<p>To require Qwen for English, use the <a href="../reference/">Settings API</a>. Read <code>GET /api/settings</code>,
+set <code>coach_speech_backend</code> to <code>qwen</code>, and <code>PUT</code> the updated settings document to
+<code>/api/settings</code>. Qwen errors then appear as retryable failures. Set <code>coach_speech_backend</code> to
+<code>auto</code> to use Qwen with Piper fallback, or to <code>piper</code> to select Piper for English.</p>
+<h2 id="piper-setup">Piper setup</h2>
+<p>The first card that uses Piper installs its runtime. The first card that uses it in each
+learning language downloads Piper's voice for that language. Coach prints its progress:</p>
 <div class="highlight"><pre><span></span><code>Coach is installing its Piper speech runtime once; this card takes a few minutes.
 Coach is downloading the German voice de_DE-thorsten-medium (63 MB) once; this card takes longer.
 </code></pre></div>
@@ -652,7 +696,7 @@ matches:</p>
 </table>
 <p>If the system clears the cache folder, or a cached voice no longer matches its SHA-256, Coach
 downloads that file again on its next card.</p>
-<h2 id="when-something-goes-wrong">When something goes wrong</h2>
+<h2 id="piper-troubleshooting">Piper troubleshooting</h2>
 <p>A failed download or installation is never used. Coach removes its temporary file or folder; only a
 forced stop can leave a hidden <code>.download-…</code> file or <code>.piper-1.8.0-…</code> folder behind, which you may
 delete. The card shows the reason in the
@@ -667,7 +711,7 @@ is reported in the <strong>Coach</strong> page and left untouched: correct it, o
 a new one. A voice file written for an earlier Coach that names a single English voice at its top
 level is reported as the old single-voice format: keep <code>executable</code> and <code>runtime_version</code> where
 they are and move the other fields under <code>voices.en</code>.</p>
-<h2 id="manual-setup">Manual setup</h2>
+<h2 id="manual-piper-setup">Manual Piper setup</h2>
 <p>To use your own Piper environment, other voices or another location, set
 <code>PHRASE_GYM_PIPER_CONFIG</code> to the absolute path of a voice file with one entry per learning
 language:</p>
@@ -703,13 +747,12 @@ python3.13<span class="w"> </span>-m<span class="w"> </span>venv<span class="w">
 <span class="s2">"</span><span class="nv">$PIPER</span><span class="s2">/bin/python"</span><span class="w"> </span>-I<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>check
 </code></pre></div>
 <p>Coach still adds a missing English or German voice to that file, using the voice cache above.</p>
-<h2 id="what-coach-checks-on-every-card">What Coach checks on every card</h2>
+<h2 id="piper-synthesis-checks">Piper synthesis checks</h2>
 <p>Coach verifies the exact installed <code>piper-tts</code> version against <code>runtime_version</code>, each voice's
 model/config hashes, and that the voice's locale matches its learning language: <code>en-US</code> for
 English and <code>de-DE</code> for German. Coach streams the selected interpreter's output under hard 8 MiB
 audio, 64 KiB diagnostic, and 60-second limits, terminates a process that exceeds a bound, and
-sends WAV references to the Phrase Gym API for atomic publication. Automated tests use a silent
-fake child and never invoke real Piper, download voices or install packages.</p>
+sends WAV references to the Phrase Gym API for atomic publication.</p>
 
 
 
