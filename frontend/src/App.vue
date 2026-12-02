@@ -24,6 +24,7 @@ const initialized = ref(false)
 const startupError = ref('')
 const lessonId = ref('')
 const entryKey = ref(0)
+const coachDraft = ref('')
 const pendingDelete = ref<DeletionTarget | null>(null)
 // Owned here so the library, remounted after a finished Practice card, reopens its details.
 const detailsPhrase = ref<string | null>(null)
@@ -57,6 +58,7 @@ async function navigate(next: Page, nextLanguage: LearningLanguage) {
   await session.leave()
   void takeTransfers.flush()
   detailsPhrase.value = null
+  coachDraft.value = ''
   // A lesson choice, a failed Extra and every mounted page belong to their language.
   if (nextLanguage !== language.value) {
     lessonId.value = ''
@@ -68,6 +70,11 @@ async function navigate(next: Page, nextLanguage: LearningLanguage) {
   show(next)
   // The entry never holds a card, so a failed open cannot fall back to a stale one.
   practice.closeCard()
+}
+
+async function openCoach(text: string, nextLanguage = language.value) {
+  await select('coach', nextLanguage)
+  coachDraft.value = text
 }
 
 async function deletedCard() {
@@ -107,7 +114,13 @@ onMounted(initialize)
       {{ startupError }} <button @click="initialize">Retry connection</button>
     </p>
     <p v-else-if="!initialized" role="status">Loading…</p>
-    <CoachPage v-else-if="screen === 'coach'" :key="entryKey" :language="language" />
+    <CoachPage
+      v-else-if="screen === 'coach'"
+      :key="entryKey"
+      :language="language"
+      :draft="coachDraft"
+      @choose-lesson="openCoach"
+    />
     <SettingsPanel v-else-if="screen === 'settings'" />
     <LibraryPanel
       v-else-if="screen === 'library'"
@@ -119,6 +132,8 @@ onMounted(initialize)
       :play="playback.play"
       :stop-playback="playback.stop"
       @practice="practisePhrase"
+      @coach="openCoach"
+      @deleted="($event) => $event.forEach(session.forgetDeletedPhrase)"
     />
     <template v-else-if="screen === 'card' && card">
       <StudyCard

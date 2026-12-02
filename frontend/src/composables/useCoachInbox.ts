@@ -1,5 +1,6 @@
 import { onMounted, ref } from 'vue'
-import { api } from '../api'
+import { ApiError, api } from '../api'
+import { useDeletionRefresh } from '../libraryDeletion'
 import type { components } from '../api.generated'
 import { usePageReturn } from './usePageReturn'
 
@@ -29,6 +30,7 @@ export function useCoachInbox() {
   async function act(requestId: string, action: 'dismiss' | 'retry') {
     if (busy.value) return
     busy.value = requestId
+    sequence++
     try {
       await api<CoachSubmission | null>(
         `/coach/requests/${encodeURIComponent(requestId)}/${action}`,
@@ -37,6 +39,7 @@ export function useCoachInbox() {
       items.value = items.value.filter((item) => item.request_id !== requestId)
       error.value = ''
     } catch (cause) {
+      if (action === 'retry' && cause instanceof ApiError && cause.status === 409) await load()
       error.value = cause instanceof Error ? cause.message : String(cause)
     } finally {
       busy.value = null
@@ -44,6 +47,7 @@ export function useCoachInbox() {
   }
 
   usePageReturn(() => void load())
+  useDeletionRefresh(() => void load())
   onMounted(() => void load())
   return {
     items,

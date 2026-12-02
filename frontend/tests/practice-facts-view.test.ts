@@ -107,12 +107,11 @@ it('renders pending device uploads separately from saved recording totals', asyn
   expect(html).not.toContain('data-testid="today-ratings"')
 })
 
-it('renders studied history, deleted snapshots and pagination only while expanded', async () => {
+it('renders studied history and pagination only while expanded', async () => {
   model.studied.items.value = [
     item({}),
     item({
-      completion_id: 'deleted-completion',
-      phrase_id: null,
+      completion_id: 'other-completion',
       mode: 'extra',
       rating: 'not_yet',
     }),
@@ -123,7 +122,7 @@ it('renders studied history, deleted snapshots and pagination only while expande
   const html = await render()
   expect(html).toContain('aria-label="Today’s phrases"')
   expect(html).toContain('Hard · Daily · Small talk')
-  expect(html).toContain('Again · Extra · Small talk · deleted')
+  expect(html).toContain('Again · Extra · Small talk')
   expect(html).toContain('>More</button>')
   model.studied.nextOffset.value = null
   expect(await render()).not.toContain('>More</button>')

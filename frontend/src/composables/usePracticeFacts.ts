@@ -1,5 +1,6 @@
 import { onMounted, ref, shallowRef, watch } from 'vue'
 import { api } from '../api'
+import { useDeletionRefresh } from '../libraryDeletion'
 import { takeTransfers } from '../takeTransfers'
 import type { PracticeFacts, StudiedPage, StudiedPhrase } from '../factsTypes'
 import { observeLearningDay } from '../learningDay'
@@ -29,7 +30,8 @@ export function usePracticeFacts(language: LearningLanguage) {
       observeLearningDay(next.learning_date)
       facts.value = next
       error.value = ''
-      if (listing.value && (list || newDay)) await studied.reload()
+      if (listing.value && newDay) await studied.reload()
+      else if (listing.value && list) await studied.refresh()
     } catch (cause) {
       if (request === sequence) error.value = String(cause)
     }
@@ -57,7 +59,8 @@ export function usePracticeFacts(language: LearningLanguage) {
 
   // A finished background upload turns a pending take into an available recording.
   watch(takeTransfers.savedRevision, () => void reload())
-  usePageReturn(() => void reload())
+  usePageReturn(() => void reload(true))
+  useDeletionRefresh(() => void reload(true))
   onMounted(() => void reload())
 
   return {

@@ -49,7 +49,9 @@ learner preference. Attended listening can be requested separately; automated te
 
 ## Coach page: typed phrases and words
 
-The learner pastes a word, phrase or source sentence into **Phrase or word** and presses **Send** or Enter. A word or phrase can include an optional source sentence. The four-row box disables the full-width **Send** button while empty. Pasted line breaks become spaces for submission. Phrase Gym saves the request, clears the box and confirms it. A note explains that published cards appear in Library under **Added with Coach**, separate from course lessons. Opening Coach retains the open card's media as usual. Returning to Practice and opening Daily resumes its server view.
+The learner pastes a word, phrase or source sentence into **Phrase or word**, chooses a **Lesson**, and presses **Send** or Enter. Library’s **Send to Coach** opens this form with the search text filled in. Pasted line breaks become spaces. The selector remembers the last available choice per browser and learning language, falling back to the newest eligible lesson. **Create new lesson…** takes a nonblank name. If there are no lessons in the language, the form shows **Lesson name** directly. Sending a new lesson creates it and queues the request together. An empty lesson remains selectable while preparation runs or after a rejection.
+
+Phrase Gym saves the destination with the request. Both complete and basic cards publish to that lesson, independent of subsequent choices in the browser. If the lesson is deleted before publication, Coach offers **Choose another lesson…** to prefill the same material for resubmission. Opening Coach retains the open card's media as usual. Returning to Practice and opening Daily resumes its server view.
 
 A Library search with no match says **Not in your Library yet.** and offers **Send “…” to Coach**. Matching results end with **Not it? Send “…” to Coach**. Both submit the trimmed search through the same route and show confirmation or an error. An empty library links to Coach. Words from echo-words can be submitted this way or in an external agent's package. Its storage and code stay read-only.
 

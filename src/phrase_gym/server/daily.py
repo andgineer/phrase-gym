@@ -3,12 +3,12 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 
 from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.server.lesson_membership import require_lesson
 from phrase_gym.server.practice_contracts import PracticeState
 from phrase_gym.server.practice_selection import advance
 from phrase_gym.server.practice_state import practice_state
 from phrase_gym.server.practice_views import (
     load_view,
-    require_lesson,
     start_traversal,
 )
 from phrase_gym.server.scheduling import learning_day
@@ -28,7 +28,7 @@ class DailyPractice:
 
     def open(self, language: LearningLanguage, lesson_id: str | None) -> PracticeState:
         with self.database.write() as connection:
-            require_lesson(connection, lesson_id)
+            require_lesson(connection, lesson_id, language)
             now = self.clock()
             day = learning_day(connection, now)
             view = load_view(connection, language)

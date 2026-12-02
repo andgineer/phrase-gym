@@ -6,7 +6,7 @@ import type { PhrasePage, PhraseSummary } from '../libraryTypes'
 import type { LearningLanguage } from '../languages'
 
 const props = defineProps<{ language: LearningLanguage; lessonId: string; disabled: boolean }>()
-const emit = defineEmits<{ open: [phraseId: string] }>()
+const emit = defineEmits<{ open: [phraseId: string]; coach: [text: string] }>()
 const query = defineModel<string>('query', { default: '' })
 const searching = computed(() => query.value.trim() !== '')
 const phrases = usePagedList<PhraseSummary, PhrasePage>(() => {
@@ -94,7 +94,7 @@ defineExpose({ reload: phrases.reload })
         !phrases.error.value
       "
       :text="query.trim()"
-      :language="language"
+      @coach="emit('coach', $event)"
       :has-results="phrases.items.value.length > 0"
     />
     <button v-if="!queryPending && phrases.nextOffset.value !== null" @click="phrases.more">

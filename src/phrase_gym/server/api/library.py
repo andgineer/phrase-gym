@@ -12,12 +12,18 @@ from phrase_gym.server.contracts import (
     RecordingPage,
 )
 from phrase_gym.server.lesson_choices import LessonChoices
+from phrase_gym.server.lesson_contracts import LessonOption, PhraseMove
+from phrase_gym.server.lesson_membership import UnknownLessonError
 from phrase_gym.server.library import LibraryService
+from phrase_gym.server.phrase_membership import PhraseMembership
 
 SearchText = Annotated[str, Query(max_length=200)]
 
 
-def library_routes(library: LibraryService, lessons: LessonChoices) -> APIRouter:
+def library_routes(
+    library: LibraryService,
+    lessons: LessonChoices,
+) -> APIRouter:
     router = APIRouter(prefix="/api")
 
     @router.get("/lessons")
@@ -29,6 +35,10 @@ def library_routes(library: LibraryService, lessons: LessonChoices) -> APIRouter
         limit: Limit = 20,
     ) -> LessonPage:
         return lessons.page(language, query, lesson_id, offset, limit)
+
+    @router.get("/lessons/destinations")
+    def lesson_destinations(language: LearningLanguage) -> list[LessonOption]:
+        return lessons.destinations(language)
 
     @router.get("/phrases")
     def find_phrases(
@@ -60,5 +70,19 @@ def library_routes(library: LibraryService, lessons: LessonChoices) -> APIRouter
         if not path:
             raise HTTPException(404, "Phrase not found")
         return FileResponse(path, media_type="audio/wav")
+
+    return router
+
+
+def move_routes(membership: PhraseMembership) -> APIRouter:
+    router = APIRouter(prefix="/api")
+
+    @router.patch("/phrases/{phrase_id}/lesson")
+    def move_phrase(phrase_id: str, request: PhraseMove) -> None:
+        try:
+            if not membership.move(phrase_id, request.lesson_id):
+                raise HTTPException(404, "Phrase not found")
+        except UnknownLessonError as error:
+            raise HTTPException(404, "This lesson is no longer available.") from error
 
     return router

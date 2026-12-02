@@ -1,14 +1,14 @@
 import hashlib
 import json
 import sqlite3
+from typing import Literal
 
-from phrase_gym.contracts.coach_contracts import CoachClaim, CoachResult, CoachWork
+from phrase_gym.contracts.coach_contracts import CoachClaim, CoachWork
 from phrase_gym.contracts.languages import LearningLanguage
-from phrase_gym.server.coach_api_contracts import COACH_SOURCE_ID
-from phrase_gym.server.coach_cards import coach_batch
+from phrase_gym.server.coach_api_contracts import CoachRequest, CoachSubmission
 from phrase_gym.server.import_notices import clear_notice, record_notice
 from phrase_gym.server.importer import import_row, now, public_status, result_hash
-from phrase_gym.server.publication import publish_batch, reject_identity_conflicts
+from phrase_gym.server.lesson_membership import COACH_SOURCE_ID, eligible, resolve_destination
 from phrase_gym.server.records import ImportRecord, fetch_one
 from phrase_gym.server.reference_audio import ImportConflictError
 from phrase_gym.server.settings_store import read_settings
@@ -53,12 +53,12 @@ def coach_row(connection: sqlite3.Connection, package_id: str) -> ImportRecord:
     return row
 
 
-def requeue(connection: sqlite3.Connection, package_id: str) -> None:
+def requeue(connection: sqlite3.Connection, package_id: str, lesson_id: str) -> None:
     connection.execute(
         "UPDATE imports SET status='pending', error=NULL, added_count=NULL, result_id=NULL, "
-        "result_hash=NULL, retry_helps=1, dismissed=0, correction_json=NULL "
+        "result_hash=NULL, retry_helps=1, dismissed=0, correction_json=NULL, destination_id=? "
         "WHERE package_id=?",
-        (package_id,),
+        (lesson_id, package_id),
     )
     clear_notice(connection, package_id)
 
@@ -72,7 +72,35 @@ def _in_library(connection: sqlite3.Connection, package_id: str) -> bool:
     )
 
 
-def _outcome(connection: sqlite3.Connection, row: ImportRecord) -> str:
+def destination_exists(connection: sqlite3.Connection, row: ImportRecord) -> bool:
+    return eligible(connection, row.destination_id, request_language(row))
+
+
+def missing_destination(row: ImportRecord) -> str:
+    if json.loads(row.payload).get("native_language") == "ru":
+        return "Выбранный урок удалён. Выберите другой урок, чтобы повторить попытку."
+    return "The destination lesson was deleted. Choose another lesson to try again."
+
+
+def record_failure(
+    connection: sqlite3.Connection,
+    package_id: str,
+    message: str,
+    retry_helps: bool = True,
+) -> None:
+    connection.execute(
+        "UPDATE imports SET status='error', error=?, retry_helps=?, dismissed=0 WHERE package_id=?",
+        (message, int(retry_helps), package_id),
+    )
+    # Practice announces retryable failures; a language decision stays in Coach.
+    if retry_helps:
+        record_notice(connection, package_id, now())
+
+
+def _outcome(
+    connection: sqlite3.Connection,
+    row: ImportRecord,
+) -> Literal["saved", "waiting", "in_library", "rejected"]:
     if row.status in PENDING:
         return "waiting"
     if row.status == "added" and _in_library(connection, row.package_id):
@@ -81,7 +109,6 @@ def _outcome(connection: sqlite3.Connection, row: ImportRecord) -> str:
         # Unchanged text gets the same language decision, so the inbox shows it again.
         connection.execute("UPDATE imports SET dismissed=0 WHERE package_id=?", (row.package_id,))
         return "rejected"
-    requeue(connection, row.package_id)
     return "saved"
 
 
@@ -91,98 +118,80 @@ class CoachRequests:
     def __init__(self, database: Database):
         self.database = database
 
-    def submit(self, text: str, language: LearningLanguage) -> dict[str, str]:
-        text = text.strip()
-        if not text:
-            raise ValueError("Type a phrase or word for Coach.")
+    def submit(self, request: CoachRequest) -> CoachSubmission:
+        text, language = request.text, request.learning_language
+        package_id = request_id(text, language)
         with self.database.write() as connection:
-            package_id = request_id(text, language)
             row = import_row(connection, package_id)
             if row is not None and row.kind != "coach":
                 raise ImportConflictError(f"{package_id} already names an external package.")
-            if row is None:
-                settings = read_settings(connection)
-                payload = {
-                    "text": text,
-                    "learning_language": language,
-                    "native_language": settings.native_language,
-                    "translation": settings.translates(language),
-                }
-                connection.execute(
-                    "INSERT INTO imports (package_id, content_hash, payload, status, created_at, "
-                    "kind) VALUES (?, ?, ?, 'pending', ?, 'coach')",
-                    (package_id, result_hash(normalized(text)), json.dumps(payload), now()),
+            outcome = _outcome(connection, row) if row else "saved"
+            lesson_id = row.destination_id if row else None
+            if outcome == "saved":
+                created_at = now()
+                lesson_id = resolve_destination(
+                    connection,
+                    request.destination,
+                    language,
+                    created_at,
                 )
-                outcome = "saved"
-            else:
-                outcome = _outcome(connection, row)
-        return {"request_id": package_id, "outcome": outcome}
+                if row is None:
+                    self._enqueue(connection, package_id, request, lesson_id, created_at)
+                else:
+                    requeue(connection, package_id, lesson_id)
+            return CoachSubmission(request_id=package_id, outcome=outcome, lesson_id=lesson_id)
 
-    def next_work(self) -> dict[str, object] | None:
+    @staticmethod
+    def _enqueue(
+        connection: sqlite3.Connection,
+        package_id: str,
+        request: CoachRequest,
+        lesson_id: str,
+        created_at: str,
+    ) -> None:
+        text, language = request.text, request.learning_language
+        settings = read_settings(connection)
+        payload = {
+            "text": text,
+            "learning_language": language,
+            "native_language": settings.native_language,
+            "translation": settings.translates(language),
+        }
+        connection.execute(
+            "INSERT INTO imports (package_id, content_hash, payload, status, created_at, "
+            "kind, destination_id) VALUES (?, ?, ?, 'pending', ?, 'coach', ?)",
+            (package_id, result_hash(normalized(text)), json.dumps(payload), created_at, lesson_id),
+        )
+
+    def next_work(self) -> CoachClaim | None:
         with self.database.write() as connection:
-            row = fetch_one(
+            while row := fetch_one(
                 connection,
                 ImportRecord,
                 "SELECT * FROM imports WHERE kind='coach' AND status IN ('pending', 'preparing') "
                 "ORDER BY created_at LIMIT 1",
-            )
-            if row is None:
-                return None
-            connection.execute(
-                "UPDATE imports SET status='preparing' WHERE package_id=?",
-                (row.package_id,),
-            )
-            settings = read_settings(connection)
-            return CoachClaim(
-                **request_work(row).model_dump(),
-                provider=settings.coach_provider,
-                speech_backend=settings.coach_speech_backend,
-            ).model_dump()
+            ):
+                if not destination_exists(connection, row):
+                    record_failure(connection, row.package_id, missing_destination(row))
+                    continue
+                connection.execute(
+                    "UPDATE imports SET status='preparing' WHERE package_id=?",
+                    (row.package_id,),
+                )
+                settings = read_settings(connection)
+                return CoachClaim(
+                    **request_work(row).model_dump(),
+                    provider=settings.coach_provider,
+                    speech_backend=settings.coach_speech_backend,
+                )
+        return None
 
     def fail(self, package_id: str, message: str, retry_helps: bool = True) -> dict[str, object]:
         with self.database.write() as connection:
             row = coach_row(connection, package_id)
             if row.status in PENDING:
-                connection.execute(
-                    "UPDATE imports SET status='error', error=?, retry_helps=?, dismissed=0 "
-                    "WHERE package_id=?",
-                    (message, int(retry_helps), package_id),
-                )
-                # Practice announces service failures; a language decision stays in Coach.
-                if retry_helps:
-                    record_notice(connection, package_id, now())
-            return public_status(coach_row(connection, package_id))
-
-    def publish(self, package_id: str, result: CoachResult) -> dict[str, object]:
-        kind, card = ("phrase", result.phrase) if result.phrase else ("basic", result.basic)
-        hashed = {
-            kind: card.model_dump(mode="json") if card else None,
-            "reference": result.reference,
-        }
-        if result.correction:
-            # Only added when present, so results published before corrections keep their hash.
-            hashed["correction"] = result.correction.model_dump(mode="json")
-            hashed["target"] = result.target
-        digest = result_hash(hashed)
-        with self.database.read() as connection:
-            work = request_work(coach_row(connection, package_id))
-        # The audio is decoded before the write lock; a request's languages never change.
-        batch = coach_batch(work, result)
-        correction = result.corrected()
-        with self.database.write() as connection:
-            row = coach_row(connection, package_id)
-            if row.status == "added":
-                if row.result_id != result.result_id or row.result_hash != digest:
-                    raise ImportConflictError(
-                        "A different result was already published for this request.",
-                    )
-                return public_status(row)
-            if row.status not in PENDING:
-                raise ImportConflictError("This request is not waiting for preparation.")
-            reject_identity_conflicts(connection, batch)
-            publish_batch(connection, self.database.data_dir, batch, (result.result_id, digest))
-            connection.execute(
-                "UPDATE imports SET correction_json=?, dismissed=0 WHERE package_id=?",
-                (correction.model_dump_json() if correction else None, package_id),
-            )
+                if destination_exists(connection, row):
+                    record_failure(connection, package_id, message, retry_helps)
+                else:
+                    record_failure(connection, package_id, missing_destination(row))
             return public_status(coach_row(connection, package_id))

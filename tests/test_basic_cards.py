@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from phrase_gym.server import publication
-from tests.phrase_packages import coach_card, silent_reference
+from tests.phrase_packages import coach_card, silent_reference, submit_coach
 from tests.practice_client import Practice
 
 SENTENCE = "We strongly believe this will work"
@@ -26,9 +26,7 @@ def basic(**changes: object) -> dict[str, object]:
 
 
 def claimed(client: TestClient, text: str = SENTENCE) -> str:
-    request_id = client.post(
-        "/api/coach/requests", json={"text": text, "learning_language": "en"}
-    ).json()["request_id"]
+    request_id = submit_coach(client, text).json()["request_id"]
     assert client.post("/api/imports/coach/next").json()["package_id"] == request_id
     return request_id
 
@@ -47,7 +45,7 @@ def coach_phrases(client: TestClient) -> list[dict[str, object]]:
     return [
         phrase
         for lesson in lessons
-        if lesson["title"] == "Added with Coach"
+        if lesson["title"] == "Coach practice"
         for phrase in client.get(
             "/api/phrases", params={"language": "en", "lesson_id": lesson["id"]}
         ).json()["items"]
@@ -104,10 +102,11 @@ def test_replaying_a_completed_result_creates_no_duplicate(client: TestClient) -
     other = post_result(client, request_id, basic(cue="st____ly be___ve"), reference)
     assert other.status_code == 409
     assert len(coach_phrases(client)) == 1
-    resubmitted = client.post(
-        "/api/coach/requests", json={"text": SENTENCE, "learning_language": "en"}
-    ).json()
-    assert resubmitted == {"request_id": request_id, "outcome": "in_library"}
+    resubmitted = submit_coach(client, SENTENCE).json()
+    assert {key: value for key, value in resubmitted.items() if key != "lesson_id"} == {
+        "request_id": request_id,
+        "outcome": "in_library",
+    }
 
 
 def test_failed_audio_publishes_no_card(client: TestClient, tmp_path: Path) -> None:
@@ -241,6 +240,7 @@ def test_a_corrected_wording_is_shown_in_the_coach_inbox_and_never_on_the_card(
         "outcome": "corrected",
         "reason": None,
         "correction": correction,
+        "needs_lesson": False,
     }
     assert client.post(f"/api/coach/requests/{request_id}/dismiss").status_code == 200
     assert client.get("/api/coach/inbox").json()["items"] == []
@@ -302,7 +302,7 @@ def test_a_correction_whose_original_was_not_typed_is_refused(client: TestClient
 def test_a_correction_describes_the_target_even_when_the_example_inflects_it(
     client: TestClient, language: str, typed: str, target: str, text: str
 ) -> None:
-    sent = client.post("/api/coach/requests", json={"text": typed, "learning_language": language})
+    sent = submit_coach(client, typed, language)
     request_id = sent.json()["request_id"]
     client.post("/api/imports/coach/next")
     correction = {"original": typed, "corrected": target}

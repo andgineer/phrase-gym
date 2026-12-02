@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue'
+import { useDeletionRefresh } from '../libraryDeletion'
+import { usePageReturn } from '../composables/usePageReturn'
 import { usePagedList } from '../composables/usePagedList'
 import { onLearningDayChange } from '../learningDay'
 import type { LessonChoice, LessonPage } from '../libraryTypes'
@@ -21,7 +23,8 @@ const lessons = usePagedList<LessonChoice, LessonPage>(() => {
   if (selected.value) params.set('lesson_id', selected.value)
   return `/lessons?${params}`
 })
-const label = (lesson: LessonChoice) => `${lesson.title} · ${lesson.source_label}`
+const label = (lesson: LessonChoice) =>
+  lesson.source_label ? `${lesson.title} · ${lesson.source_label}` : lesson.title
 const choices = computed(() => [
   { id: '', title: 'All lessons', source: '' },
   ...lessons.items.value.map((lesson) => ({
@@ -38,7 +41,14 @@ const current = computed(() => {
 })
 const shown = computed(() => (current.value ? label(current.value) : ''))
 const counts = computed(() => (selected.value ? current.value : lessons.page.value?.all_lessons))
-const empty = computed(() => lessons.page.value?.all_lessons.phrase_count === 0)
+const empty = computed(
+  () =>
+    lessons.page.value?.all_lessons.phrase_count === 0 &&
+    !lessons.items.value.length &&
+    !selected.value &&
+    !open.value &&
+    !query.value.trim(),
+)
 const noMatches = computed(
   () => query.value.trim() && lessons.loaded.value && !lessons.items.value.length,
 )
@@ -121,6 +131,20 @@ function pressOutside(event: PointerEvent) {
   field.value?.blur()
 }
 
+async function reload(refresh = false) {
+  const previous = selected.value
+  await (refresh ? lessons.refresh() : lessons.reload())
+  if (
+    previous &&
+    selected.value === previous &&
+    lessons.page.value?.selected?.id !== previous &&
+    !lessons.loading.value &&
+    !lessons.error.value
+  ) {
+    selected.value = ''
+  }
+}
+
 watch(shown, (value) => {
   if (!open.value) text.value = value
 })
@@ -128,21 +152,23 @@ watch(query, () => {
   window.clearTimeout(debounce)
   debounce = window.setTimeout(async () => {
     const wanted = query.value
-    await lessons.reload()
+    await reload()
     if (open.value && wanted.trim() && wanted === query.value)
       active.value = lessons.items.value.length ? 1 : -1
   }, 200)
 })
 onMounted(() => {
   document.addEventListener('pointerdown', pressOutside)
-  void lessons.reload()
+  void reload()
 })
-onLearningDayChange(() => void lessons.refresh())
+onLearningDayChange(() => void reload(true))
+usePageReturn(() => void reload(true))
+useDeletionRefresh(() => void reload(true))
 onUnmounted(() => {
   document.removeEventListener('pointerdown', pressOutside)
   window.clearTimeout(debounce)
 })
-defineExpose({ reload: lessons.reload })
+defineExpose({ reload })
 </script>
 
 <template>

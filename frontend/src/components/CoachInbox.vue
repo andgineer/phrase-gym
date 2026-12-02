@@ -3,7 +3,11 @@ import type { CoachOutcome } from '../composables/useCoachInbox'
 import { languageName } from '../languages'
 
 defineProps<{ items: CoachOutcome[]; busy: string | null; error: string }>()
-const emit = defineEmits<{ dismiss: [requestId: string]; retry: [requestId: string] }>()
+const emit = defineEmits<{
+  dismiss: [requestId: string]
+  retry: [requestId: string]
+  chooseLesson: [item: CoachOutcome]
+}>()
 </script>
 
 <template>
@@ -19,14 +23,21 @@ const emit = defineEmits<{ dismiss: [requestId: string]; retry: [requestId: stri
         </p>
         <p class="muted">
           {{ languageName(item.learning_language) }} ·
-          <template v-if="item.outcome === 'corrected'">Corrected and added with Coach</template>
+          <template v-if="item.outcome === 'corrected'">Corrected and added to Library</template>
           <template v-else-if="item.outcome === 'rejected'">Not added</template>
           <template v-else>Coach could not finish</template>
         </p>
         <p v-if="item.reason" class="coach-reason">{{ item.reason }}</p>
         <div class="coach-result-actions">
           <button
-            v-if="item.outcome === 'failed'"
+            v-if="item.needs_lesson"
+            :disabled="busy !== null"
+            @click="emit('chooseLesson', item)"
+          >
+            Choose another lesson…
+          </button>
+          <button
+            v-else-if="item.outcome === 'failed'"
             :disabled="busy !== null"
             @click="emit('retry', item.request_id)"
           >

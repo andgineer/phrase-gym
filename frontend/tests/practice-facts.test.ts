@@ -59,14 +59,12 @@ it('states this week’s practice days against a chosen, unpaused target without
   expect(weekLine({ practice_days: 4, target: null })).toBe('')
 })
 
-it('labels each studied phrase with its outcome, mode, lesson and deletion', () => {
+it('labels each studied phrase with its outcome, mode and lesson', () => {
   expect(studiedLine(item({ kind: 'first_study', rating: null }))).toBe(
     'historical first meeting · Daily · Small talk',
   )
   expect(studiedLine(item({ mode: 'extra' }))).toBe('Hard · Extra · Small talk')
-  expect(studiedLine(item({ skipped: true, rating: null, phrase_id: null }))).toBe(
-    'Skip · Daily · Small talk · deleted',
-  )
+  expect(studiedLine(item({ skipped: true, rating: null }))).toBe('Skip · Daily · Small talk')
   expect(studiedLine(item({ mode: 'practice', rating: 'got_it' }))).toBe(
     'Good · Practice · Small talk',
   )

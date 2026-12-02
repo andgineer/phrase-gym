@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.search_terms import query_terms, word_prefix_filter
 from phrase_gym.server.contracts import LessonChoice, LessonPage
+from phrase_gym.server.lesson_contracts import LessonOption
 from phrase_gym.server.phrase_counts import SCHEDULE_COLUMNS, schedule_summary
 from phrase_gym.server.records import LessonRecord, LessonScheduleRecord, fetch_all, fetch_one
 from phrase_gym.server.storage import Database
@@ -13,6 +14,18 @@ class LessonChoices:
     def __init__(self, database: Database, clock: Callable[[], datetime] | None = None):
         self.database = database
         self.clock = clock or (lambda: datetime.now(UTC))
+
+    def destinations(self, language: LearningLanguage) -> list[LessonOption]:
+        with self.database.read() as connection:
+            return [
+                LessonOption(**dict(row))
+                for row in connection.execute(
+                    "SELECT id, title, source_label FROM lessons "
+                    "JOIN lesson_languages ON lesson_id=id WHERE language=? "
+                    "ORDER BY created_at DESC, lessons.rowid DESC",
+                    (language,),
+                )
+            ]
 
     def page(
         self,
@@ -24,14 +37,12 @@ class LessonChoices:
     ) -> LessonPage:
         clause, parameters = word_prefix_filter("search_text", query_terms(query))
         now = self.clock()
-        with self.database.read() as connection:
-            # A lesson belongs to the languages of its phrases; one left empty shows in each.
+        with self.database.snapshot() as connection:
             lessons = fetch_all(
                 connection,
                 LessonRecord,
-                f"SELECT * FROM lessons WHERE {clause} AND ("  # noqa: S608
-                "EXISTS (SELECT 1 FROM phrases WHERE lesson_id=lessons.id AND language=?) "
-                "OR NOT EXISTS (SELECT 1 FROM phrases WHERE lesson_id=lessons.id)) "
+                f"SELECT lessons.* FROM lessons JOIN lesson_languages ON lesson_id=id "  # noqa: S608
+                f"WHERE {clause} AND language=? "
                 "ORDER BY created_at, position, title, id LIMIT ? OFFSET ?",
                 (*parameters, language, limit + 1, offset),
             )
@@ -39,8 +50,9 @@ class LessonChoices:
                 fetch_one(
                     connection,
                     LessonRecord,
-                    "SELECT * FROM lessons WHERE id=?",
-                    (lesson_id,),
+                    "SELECT lessons.* FROM lessons JOIN lesson_languages ON lesson_id=id "
+                    "WHERE id=? AND language=?",
+                    (lesson_id, language),
                 )
                 if lesson_id
                 else None

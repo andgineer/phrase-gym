@@ -23,6 +23,7 @@ from phrase_gym.coach.worker import CoachApi, process_once
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
 from tests.coach_environment import assert_only_the_login_is_used, set_learner_environment
+from tests.phrase_packages import submit_coach
 
 
 @pytest.mark.parametrize(
@@ -82,9 +83,7 @@ def run_coach_once(
     text: str,
     speech: PiperSpeech | None = None,
 ) -> dict[str, object]:
-    package_id = client.post(
-        "/api/coach/requests", json={"text": text, "learning_language": "en"}
-    ).json()["request_id"]
+    package_id = submit_coach(client, text).json()["request_id"]
     preparer = CardPreparer(cli, cli.attempts)
     assert process_once(
         ClientCoachApi(client), preparer, SpeechRouter(speech or PiperSpeech(None, fake=True))
@@ -98,7 +97,7 @@ def attempts(cli: Cli) -> list[Path]:
 
 def coach_phrases(client: TestClient) -> list[dict[str, object]]:
     lessons = client.get("/api/lessons?language=en").json()["items"]
-    coach = [lesson["id"] for lesson in lessons if lesson["title"] == "Added with Coach"]
+    coach = [lesson["id"] for lesson in lessons if lesson["title"] == "Coach practice"]
     if not coach:
         return []
     return client.get("/api/phrases", params={"language": "en", "lesson_id": coach[0]}).json()[

@@ -11,6 +11,7 @@ from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.worker import configured_preparer, process_once
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
+from tests.phrase_packages import submit_coach
 from tests.practice_client import Practice
 
 
@@ -23,9 +24,7 @@ def recognizer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Recognizer:
 
 
 def send(client: TestClient, recognizer: Recognizer, text: str) -> dict[str, object]:
-    request = client.post(
-        "/api/coach/requests", json={"text": text, "learning_language": "en"}
-    ).json()
+    request = submit_coach(client, text).json()
     assert request["outcome"] == "saved"
     api = ClientCoachApi(client)
     assert process_once(api, recognizer, SpeechRouter(PiperSpeech(None, fake=True)))
@@ -142,12 +141,11 @@ def test_rejected_input_explains_itself_in_coach_and_is_not_restarted(
             "outcome": "rejected",
             "reason": reason,
             "correction": None,
+            "needs_lesson": False,
         }
     ]
     assert client.get("/api/practice/facts?language=en").json()["notices"] == []
-    again = client.post(
-        "/api/coach/requests", json={"text": typed, "learning_language": "en"}
-    ).json()
+    again = submit_coach(client, typed).json()
     assert again["outcome"] == "rejected"
     assert not process_once(
         ClientCoachApi(client), recognizer, SpeechRouter(PiperSpeech(None, fake=True))
@@ -180,7 +178,7 @@ def test_a_service_failure_is_a_separate_retryable_result_with_a_practice_notice
 def test_failed_speech_publishes_nothing_and_stays_retryable(
     client: TestClient, recognizer: Recognizer
 ) -> None:
-    client.post("/api/coach/requests", json={"text": "definitely", "learning_language": "en"})
+    submit_coach(client, "definitely")
     speech = PiperSpeech(None, fake=True, fake_failures=1)
     assert process_once(ClientCoachApi(client), recognizer, SpeechRouter(speech))
     assert client.get("/api/lessons?language=en").json()["all_lessons"]["phrase_count"] == 0

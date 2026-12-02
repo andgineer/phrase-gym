@@ -18,6 +18,7 @@ from phrase_gym.contracts.coach_contracts import CoachWork
 from phrase_gym.contracts.languages import LearningLanguage
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
+from tests.phrase_packages import submit_coach
 from tests.practice_client import Practice
 
 NO_VOICE = "У Coach пока нет голоса для этого языка. Повторите, когда он появится."
@@ -47,7 +48,7 @@ def send(
     language: str = "de",
     speech: PiperSpeech | None = None,
 ) -> dict[str, object]:
-    sent = client.post("/api/coach/requests", json={"text": text, "learning_language": language})
+    sent = submit_coach(client, text, language)
     request_id = sent.json()["request_id"]
     assert process_once(
         ClientCoachApi(client), preparer, SpeechRouter(speech or PiperSpeech(None, fake=True))

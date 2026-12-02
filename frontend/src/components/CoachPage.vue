@@ -1,20 +1,59 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { nextTick, ref, watch } from 'vue'
 import CoachInbox from './CoachInbox.vue'
-import { useCoachInbox } from '../composables/useCoachInbox'
+import { useCoachInbox, type CoachOutcome } from '../composables/useCoachInbox'
 import { coachText, useCoachSubmission } from '../composables/useCoachSubmission'
+import { newLesson, useCoachDestination } from '../composables/useCoachDestination'
 import type { LearningLanguage } from '../languages'
 
-const props = defineProps<{ language: LearningLanguage }>()
-const text = ref('')
-const { sending, confirmation, error, submit } = useCoachSubmission(props.language)
+const props = defineProps<{ language: LearningLanguage; draft: string }>()
+const emit = defineEmits<{ chooseLesson: [text: string, language: LearningLanguage] }>()
+const text = ref(props.draft)
+const {
+  selected,
+  name,
+  destination,
+  creating,
+  items: lessons,
+  error: lessonsError,
+  reload,
+  accepted,
+} = useCoachDestination(props.language)
+const lessonSelect = ref<HTMLSelectElement | null>(null)
+const lessonName = ref<HTMLInputElement | null>(null)
+const { sending, confirmation, error, unavailable, submit } = useCoachSubmission(props.language)
 const inbox = useCoachInbox()
+watch(
+  () => props.draft,
+  (draft) => {
+    text.value = draft
+  },
+)
+
 async function send() {
-  const outcome = await submit(text.value)
-  if (!outcome) return
+  if (!destination.value) return
+  const choosingNew = destination.value.kind === 'new'
+  const saved = await submit(text.value, destination.value)
+  if (!saved) {
+    if (unavailable.value) await reload()
+    return
+  }
   text.value = ''
+  if (choosingNew && saved.outcome === 'saved' && saved.lesson_id) accepted(saved.lesson_id)
   // A repeated rejection or a resubmitted failure changes what the inbox shows.
-  if (outcome === 'rejected' || outcome === 'saved') void inbox.load()
+  if (saved.outcome === 'rejected' || saved.outcome === 'saved') void inbox.load()
+}
+
+async function chooseLesson(item: CoachOutcome) {
+  if (item.learning_language !== props.language) {
+    emit('chooseLesson', item.text, item.learning_language)
+    return
+  }
+  text.value = item.text
+  await reload()
+  await nextTick()
+  if (lessonSelect.value) lessonSelect.value.focus()
+  else lessonName.value?.focus()
 }
 function enter(event: KeyboardEvent) {
   if (event.isComposing) return
@@ -37,16 +76,47 @@ function enter(event: KeyboardEvent) {
       @keydown.enter="enter"
     />
     <p class="muted">Add the sentence you met it in after the phrase, if you have it.</p>
-    <button class="primary" type="submit" :disabled="!coachText(text) || sending">Send</button>
+    <template v-if="lessons">
+      <label v-if="lessons.length" for="coach-lesson">Lesson</label>
+      <select
+        v-if="lessons.length"
+        id="coach-lesson"
+        ref="lessonSelect"
+        v-model="selected"
+        :disabled="sending"
+      >
+        <option v-for="lesson in lessons" :key="lesson.id" :value="lesson.id">
+          {{ lesson.title }}{{ lesson.source_label ? ` · ${lesson.source_label}` : '' }}
+        </option>
+        <option :value="newLesson">Create new lesson…</option>
+      </select>
+      <template v-if="creating">
+        <label for="coach-lesson-name">Lesson name</label>
+        <input
+          id="coach-lesson-name"
+          ref="lessonName"
+          v-model="name"
+          maxlength="200"
+          :disabled="sending"
+        />
+      </template>
+    </template>
+    <p v-if="lessonsError" role="alert" class="error">
+      {{ lessonsError }} <button type="button" @click="reload">Retry loading lessons</button>
+    </p>
+    <button class="primary" type="submit" :disabled="!coachText(text) || !destination || sending">
+      Send
+    </button>
     <p v-if="confirmation" role="status" class="muted">{{ confirmation }}</p>
     <p v-if="error" role="alert" class="error">{{ error }}</p>
   </form>
-  <p class="muted">Coach prepares a card later. It appears in Library under Added with Coach.</p>
+  <p class="muted">Coach prepares a card later and adds it to the selected lesson.</p>
   <CoachInbox
     :items="inbox.items.value"
     :busy="inbox.busy.value"
     :error="inbox.error.value"
     @dismiss="inbox.dismiss"
     @retry="inbox.retry"
+    @choose-lesson="chooseLesson"
   />
 </template>

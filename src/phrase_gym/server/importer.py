@@ -4,10 +4,12 @@ import sqlite3
 from datetime import UTC, datetime
 
 from phrase_gym.contracts.import_contracts import PhrasePackage
-from phrase_gym.server.coach_api_contracts import COACH_SOURCE_ID
+from phrase_gym.server.lesson_membership import COACH_SOURCE_ID
 from phrase_gym.server.publication import (
     package_batch,
+    publication_files,
     publish_batch,
+    ready_external_batch,
     reject_identity_conflicts,
 )
 from phrase_gym.server.records import ImportRecord, fetch_one
@@ -73,7 +75,7 @@ class Importer:
         payload = package.model_dump_json(exclude_none=True)
         batch = package_batch(package, decode_references(package, references))
         digest = result_hash({"package": payload, "references": references})
-        with self.database.write() as connection:
+        with publication_files() as created, self.database.write() as connection:
             previous = import_row(connection, package.package_id)
             if previous and previous.content_hash != digest:
                 raise ImportConflictError(
@@ -90,8 +92,9 @@ class Importer:
                 publish_batch(
                     connection,
                     self.database.data_dir,
-                    batch,
+                    ready_external_batch(connection, batch, now()),
                     (package.package_id, result_hash(references)),
+                    created,
                 )
         return self.status(package.package_id)
 

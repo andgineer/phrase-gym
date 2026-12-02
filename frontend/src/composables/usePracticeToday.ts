@@ -1,5 +1,6 @@
 import { onMounted, ref, watch, type Ref } from 'vue'
-import { api } from '../api'
+import { useDeletionRefresh } from '../libraryDeletion'
+import { ApiError, api } from '../api'
 import type { components } from '../api.generated'
 import { observeLearningDay, onLearningDayChange } from '../learningDay'
 import type { LearningLanguage } from '../languages'
@@ -22,12 +23,17 @@ export function usePracticeToday(lessonId: Ref<string>, language: LearningLangua
       error.value = ''
       observeLearningDay(result.learning_date)
     } catch (cause) {
-      if (request === sequence) error.value = String(cause)
+      if (request !== sequence) return
+      if (cause instanceof ApiError && cause.status === 404 && lessonId.value) {
+        lessonId.value = ''
+        error.value = ''
+      } else error.value = String(cause)
     }
   }
   watch(lessonId, refresh)
   onMounted(refresh)
   onLearningDayChange(() => void refresh())
   usePageReturn(() => void refresh())
+  useDeletionRefresh(() => void refresh())
   return { today, error, refresh }
 }

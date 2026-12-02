@@ -68,22 +68,30 @@ In Library phrase details, the history icon opens the saved takes inline. Choose
 The **Library** lists phrases by lesson. Search across lessons by wording, meaning, situation, or
 use. Open a phrase to see its meaning, lesson, source, reference audio, next due date, and saved
 takes. Looking up a phrase leaves its schedule alone. If you are looking for new material, use
-**Send “…” to Coach** or **Not it?** from the search results.
+**Send “…” to Coach** or **Not it?** from the search results. Coach opens with the text filled in
+so you can choose a destination before sending.
 
 Choose **Practice** in phrase details to open the same hidden-answer card, then rate or skip to
 return to the details. This practice is available outside the daily allowance. The first rating
 of the phrase on a learning day can reschedule it even before its due date.
 
-**Delete** removes the phrase, reference audio, and saved recordings after confirmation.
-Practice history keeps the wording of completed phrases. A take still waiting to upload stays
-on the device until you discard it. If deleting files fails, use **Retry cleanup**.
+Open **More actions** in phrase details to move the phrase to another lesson in the same
+language. Its schedule, reference audio and saved takes move with it. **Delete phrase…**
+removes the phrase and its audio after confirmation.
+
+To remove a lesson, select it in Library and choose **Delete lesson**. An empty lesson is
+removed immediately. If it holds phrases, review how many phrases will be deleted along
+with their saved takes. If a phrase arrives while the confirmation is open, review the
+updated counts before confirming again. A take still waiting to upload stays on the device
+until you discard it. If deleting files fails, use **Retry cleanup**.
 
 ## Track practice and adjust settings
 
 Below the Practice controls, **Today** shows completed recalls, new phrases, ratings, and
-recordings, with pending takes counted separately. **See today’s phrases** includes wording
-from cards you completed and later deleted. **Progress** adds up your practice days, ratings,
-and recordings. **Total** shows how many phrases are due now, due later, or new. It also shows
+recordings, with pending takes counted separately. **See today’s phrases** lists completed
+phrases still in Library. Completed work for deleted phrases still counts toward totals,
+streaks and your weekly target. **Progress** adds up your practice days, ratings and
+recordings still saved. **Total** shows how many phrases are due now, due later, or new. It also shows
 a long-term memory count based on the scheduler's estimate of each phrase's stability.
 **Today** and **Total** describe the selected language; **Progress**, the streak, and the weekly
 target count practice in every language.

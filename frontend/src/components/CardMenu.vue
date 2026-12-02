@@ -1,17 +1,16 @@
 <script setup lang="ts">
 import { onMounted, onUnmounted, ref } from 'vue'
-defineProps<{ disabled: boolean; showHistory: boolean }>()
-const emit = defineEmits<{ remove: []; history: [] }>()
+defineProps<{ disabled: boolean; showHistory: boolean; allowMove?: boolean }>()
+const emit = defineEmits<{ remove: []; history: []; move: [] }>()
 const open = ref(false)
 const root = ref<HTMLElement | null>(null)
 const toggle = ref<HTMLButtonElement | null>(null)
 const focusToggle = () => toggle.value?.focus()
 defineExpose({ focusToggle })
-function choose(action: 'history' | 'remove') {
+function choose(action: () => void) {
   open.value = false
   focusToggle()
-  if (action === 'history') emit('history')
-  else emit('remove')
+  action()
 }
 function outside(event: PointerEvent) {
   if (!root.value?.contains(event.target as Node)) open.value = false
@@ -43,8 +42,9 @@ onUnmounted(() => {
       ⋯
     </button>
     <div v-if="open" class="card-menu-panel">
-      <button v-if="showHistory" @click="choose('history')">Recording history</button>
-      <button class="danger" @click="choose('remove')">Delete phrase…</button>
+      <button v-if="showHistory" @click="choose(() => emit('history'))">Recording history</button>
+      <button v-if="allowMove" @click="choose(() => emit('move'))">Move to another lesson…</button>
+      <button class="danger" @click="choose(() => emit('remove'))">Delete phrase…</button>
     </div>
   </div>
 </template>

@@ -13,6 +13,7 @@ from tests.phrase_packages import (
     publish,
     references,
     silent_reference,
+    submit_coach,
 )
 from tests.practice_client import Practice
 
@@ -252,9 +253,7 @@ def test_a_german_submission_snapshots_its_translation_choice_and_keeps_capitals
     client: TestClient,
 ) -> None:
     def send(text: str, language: str) -> dict[str, str]:
-        response = client.post(
-            "/api/coach/requests", json={"text": text, "learning_language": language}
-        )
+        response = submit_coach(client, text, language)
         assert response.status_code == 200, response.text
         return response.json()
 
@@ -277,7 +276,7 @@ def test_a_german_submission_snapshots_its_translation_choice_and_keeps_capitals
 
 
 def test_a_published_german_coach_card_is_german(client: TestClient) -> None:
-    sent = client.post("/api/coach/requests", json={"text": "Tisch", "learning_language": "de"})
+    sent = submit_coach(client, "Tisch", "de")
     package_id = sent.json()["request_id"]
     client.post("/api/imports/coach/next")
     card = {"target": "Tisch", "text": "Tisch", "cue": "T__h", "instruction": "Скажите слово."}
@@ -288,7 +287,7 @@ def test_a_published_german_coach_card_is_german(client: TestClient) -> None:
     assert response.status_code == 200, response.text
     assert texts(client, "/api/phrases", language="de") == ["Tisch"]
     assert texts(client, "/api/phrases", language="en") == []
-    assert texts(client, "/api/lessons", language="de") == ["Added with Coach"]
+    assert texts(client, "/api/lessons", language="de") == ["Coach practice"]
 
 
 def test_a_german_session_keeps_an_english_skip_gradable(practice: Practice) -> None:

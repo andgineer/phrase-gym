@@ -6,16 +6,19 @@ filling in individual phrase cards or handling any file.
 ## Type a phrase or word for Coach
 
 Open the **Coach** tab and type a phrase or word, optionally followed by the sentence it came
-from. Coach reads it in the language whose pages you are on, such as German at `#de/coach`. Press **Send** or Enter. Pasted line breaks become spaces. For example, try
+from. Coach reads it in the language whose pages you are on, such as German at `#de/coach`. Pasted line breaks become spaces. For example, try
 `take it with a grain of salt — I'd take his estimate with a grain of salt`. The sentence helps
 Coach choose the right meaning; without it, Coach uses the most common useful one.
 
-Phrase Gym saves the text at once, even if [Coach is offline](installation.md#preparation-with-coach).
-It clears the field and briefly confirms. Your practice continues meanwhile. Coach later prepares a complete
-card: a phrase becomes a card for its reusable chunk, and a single word becomes a card for one of
-its meanings with two or three example contexts. Each card gets reference audio and appears in
-the **Added with Coach** lesson, apart from your course lessons. Phrase Gym does not show
-preparation progress.
+Choose a **Lesson**, then press **Send** or Enter. Coach remembers your lesson for each learning
+language in this browser and chooses the newest available lesson when it cannot restore your choice.
+To start a lesson, choose **Create new lesson…** and enter a **Lesson name**. If you have no lessons
+in this language, enter the name directly.
+
+Phrase Gym saves the text and its destination at once, even if [Coach is offline](installation.md#preparation-with-coach).
+It clears the field and confirms the request. Coach later adds the card and its reference audio
+to the lesson you chose when you sent it. A phrase becomes a card for its reusable chunk. A single
+word becomes a card for one of its meanings. Your existing practice stays available while Coach works.
 
 Typing the same text again never adds a second card. The field tells you when the text is
 **Already waiting for Coach** or **Already in your Library**. Text whose card you deleted is
@@ -35,7 +38,9 @@ If a service problem stops Coach on every route your
 [Coach provider](installation.md#coach-provider) allows, for example because no CLI is logged in
 or each ran out of quota, Coach prints the reasons in its terminal, the **Coach** page offers
 **Retry**, and the Practice page shows a notice below **Total**. Close the notice with **×** once you have read it.
-Retrying from Coach or typing the same text again prepares it again.
+Retrying from Coach or typing the same text again prepares it again. When the destination
+lesson was deleted, **Choose another lesson…** fills in the original text so you can choose
+where to send it.
 
 German cards follow your German choices in **Settings**. With **Translation in native language**
 on, which is where German starts, a card asks in your native language for the German word or

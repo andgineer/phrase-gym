@@ -194,7 +194,7 @@ test('an open entry recomputes facts and counts when it returns on a new learnin
   await expect(counts).toHaveText('1 due · 5 new')
 })
 
-test('returning on the same day keeps loaded pages and a later lesson; a new day resets them', async ({
+test('returning refreshes loaded pages and the selected lesson; a new day resets the studied list', async ({
   page,
 }) => {
   const requests: string[] = []
@@ -226,9 +226,16 @@ test('returning on the same day keeps loaded pages and a later lesson; a new day
   await expect(counts).toHaveText('0 due · 1 new')
 
   const loads = count('/api/practice/facts')
-  const lists = count('/api/practice/studied')
-  const lessons = count('/api/lessons')
+  const sameDayPhrases = page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return url.pathname === '/api/practice/studied' && url.searchParams.get('limit') === '6'
+  })
+  const sameDayLessons = page.waitForResponse((response) => {
+    const url = new URL(response.url())
+    return url.pathname === '/api/lessons' && url.searchParams.get('limit') === '21'
+  })
   await returnToPage(page)
+  await Promise.all([sameDayPhrases, sameDayLessons])
   await expect.poll(() => count('/api/practice/facts')).toBe(loads + 2)
   await expect(lesson).toHaveValue('Unit 21 · Facts course')
   await expect(counts).toHaveText('0 due · 1 new')
@@ -238,7 +245,6 @@ test('returning on the same day keeps loaded pages and a later lesson; a new day
   await lesson.press('Escape')
   await expect(lesson).toHaveValue('Unit 21 · Facts course')
   await expect(studied).toHaveCount(6)
-  expect([count('/api/practice/studied'), count('/api/lessons')]).toEqual([lists, lessons])
 
   await setClock(page, 24)
   const newList = page.waitForRequest((request) =>

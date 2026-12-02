@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures'
 import { extraPackage, card } from './extra-package'
-import { importPackage, phraseSearch, revealAnswer } from './helpers'
+import { nameFirstCoachLesson, importPackage, phraseSearch, revealAnswer } from './helpers'
 
 test.use({ viewport: { width: 390, height: 844 }, coachEnabled: false })
 
@@ -49,11 +49,13 @@ test('Coach normalizes pasted lines, Enter sends, and errors preserve the draft'
   const send = page.getByRole('button', { name: 'Send', exact: true })
   await expect(send).toBeDisabled()
   await field.fill('  by and large\nThe plan worked.  ')
+  await nameFirstCoachLesson(page)
   const request = page.waitForRequest('**/api/coach/requests')
   await field.press('Enter')
   expect((await request).postDataJSON()).toEqual({
     text: 'by and large The plan worked.',
     learning_language: 'en',
+    destination: { kind: 'new', name: 'Coach practice' },
   })
   await expect(page.getByRole('status')).toContainText('Saved for Coach.')
   await expect(field).toHaveValue('')
@@ -76,17 +78,17 @@ test('Library offers Coach after an empty search and after matching results', as
   await phraseSearch(page).fill('  a new expression  ')
   await expect(page.getByText('Not in your Library yet.', { exact: true })).toBeVisible()
   const button = page.getByRole('button', { name: /Send “a new expression” to Coach/ })
-  const request = page.waitForRequest('**/api/coach/requests')
   await button.click()
-  expect((await request).postDataJSON()).toEqual({
-    text: 'a new expression',
-    learning_language: 'en',
-  })
-  await expect(page.locator('.library-coach')).toHaveText('Saved for Coach.')
+  const draft = page.getByRole('textbox', { name: 'Phrase or word for Coach' })
+  await expect(draft).toHaveValue('a new expression')
+  await expect(page.getByRole('combobox', { name: 'Lesson' })).toBeVisible()
+  expect(await (await page.request.post('/api/imports/coach/next')).json()).toBeNull()
+
+  await tab(page, 'Library').click()
   await phraseSearch(page).fill('good')
   await expect(page.getByRole('list', { name: 'Phrases' })).toBeVisible()
   const quiet = page.getByRole('button', { name: 'Not it? Send “good” to Coach' })
   await quiet.click()
-  await expect(page.locator('.library-coach')).toHaveText('Saved for Coach.')
+  await expect(draft).toHaveValue('good')
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
 })

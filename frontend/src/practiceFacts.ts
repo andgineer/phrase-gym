@@ -83,6 +83,5 @@ export function studiedLine(item: StudiedPhrase) {
         ? 'Skip'
         : ratings[item.rating ?? 'not_yet']
   const parts = [outcome, modes[item.mode], item.lesson_title]
-  if (!item.phrase_id) parts.push('deleted')
   return parts.join(' · ')
 }

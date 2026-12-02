@@ -69,7 +69,7 @@ class PracticeFacts(StrictModel):
 
 class StudiedPhrase(StrictModel):
     completion_id: str
-    phrase_id: str | None
+    phrase_id: str
     text: str
     lesson_title: str
     mode: PracticeMode

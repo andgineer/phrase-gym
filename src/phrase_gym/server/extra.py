@@ -3,12 +3,12 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 
 from phrase_gym.server.allowance import extend_targets
+from phrase_gym.server.lesson_membership import require_lesson
 from phrase_gym.server.practice_contracts import ExtraReceipt, ExtraResult, OpenExtra
 from phrase_gym.server.practice_selection import advance
 from phrase_gym.server.practice_state import practice_state
 from phrase_gym.server.practice_views import (
     PracticeConflictError,
-    require_lesson,
     start_traversal,
 )
 from phrase_gym.server.scheduling import learning_day
@@ -39,7 +39,7 @@ class ExtraPractice:
                     raise PracticeConflictError("This operation ID was used for another action")
                 receipt = ExtraReceipt.model_validate_json(previous["result_json"])
                 return ExtraResult(receipt=receipt, replayed=True, state=None)
-            require_lesson(connection, request.lesson_id)
+            require_lesson(connection, request.lesson_id, request.language)
             now = self.clock()
             day = learning_day(connection, now)
             language = request.language

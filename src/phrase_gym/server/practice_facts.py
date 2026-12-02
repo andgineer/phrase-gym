@@ -1,6 +1,7 @@
 import sqlite3
 from collections.abc import Callable
 from datetime import UTC, date, datetime, time, timedelta
+from typing import cast
 
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.facts_contracts import (
@@ -138,6 +139,7 @@ class PracticeFactsService:
                 connection,
                 PracticeLogRecord,
                 "SELECT * FROM practice_log WHERE language=? AND learning_date=? AND skipped=0 "
+                "AND phrase_id IS NOT NULL "
                 "ORDER BY completed_at, rowid LIMIT ? OFFSET ?",
                 (language, learning_date, limit + 1, offset),
             )
@@ -145,7 +147,7 @@ class PracticeFactsService:
             items=[
                 StudiedPhrase(
                     completion_id=row.id,
-                    phrase_id=row.phrase_id,
+                    phrase_id=cast("str", row.phrase_id),
                     text=row.phrase_text,
                     lesson_title=row.lesson_title,
                     mode=row.mode,

@@ -265,6 +265,10 @@
             "title": "Learning Language",
             "type": "string"
           },
+          "needs_lesson": {
+            "title": "Needs Lesson",
+            "type": "boolean"
+          },
           "outcome": {
             "enum": [
               "corrected",
@@ -300,6 +304,7 @@
           "learning_language",
           "outcome",
           "reason",
+          "needs_lesson",
           "correction"
         ],
         "title": "CoachOutcome",
@@ -308,6 +313,24 @@
       "CoachRequest": {
         "additionalProperties": false,
         "properties": {
+          "destination": {
+            "discriminator": {
+              "mapping": {
+                "existing": "#/components/schemas/ExistingLesson",
+                "new": "#/components/schemas/NewLesson"
+              },
+              "propertyName": "kind"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExistingLesson"
+              },
+              {
+                "$ref": "#/components/schemas/NewLesson"
+              }
+            ],
+            "title": "Destination"
+          },
           "learning_language": {
             "enum": [
               "en",
@@ -325,7 +348,8 @@
         },
         "required": [
           "text",
-          "learning_language"
+          "learning_language",
+          "destination"
         ],
         "title": "CoachRequest",
         "type": "object"
@@ -396,6 +420,17 @@
       "CoachSubmission": {
         "additionalProperties": false,
         "properties": {
+          "lesson_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lesson Id"
+          },
           "outcome": {
             "enum": [
               "saved",
@@ -413,7 +448,8 @@
         },
         "required": [
           "request_id",
-          "outcome"
+          "outcome",
+          "lesson_id"
         ],
         "title": "CoachSubmission",
         "type": "object"
@@ -672,6 +708,28 @@
           "cleanup"
         ],
         "title": "DeletionResult",
+        "type": "object"
+      },
+      "ExistingLesson": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "existing",
+            "title": "Kind",
+            "type": "string"
+          },
+          "lesson_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Lesson Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "lesson_id"
+        ],
+        "title": "ExistingLesson",
         "type": "object"
       },
       "ExtraReceipt": {
@@ -1097,6 +1155,114 @@
         "title": "LessonChoice",
         "type": "object"
       },
+      "LessonDeletion": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmation": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Confirmation"
+          }
+        },
+        "title": "LessonDeletion",
+        "type": "object"
+      },
+      "LessonDeletionPreview": {
+        "additionalProperties": false,
+        "properties": {
+          "confirmation": {
+            "title": "Confirmation",
+            "type": "string"
+          },
+          "counts": {
+            "items": {
+              "$ref": "#/components/schemas/LessonPhraseCount"
+            },
+            "title": "Counts",
+            "type": "array"
+          },
+          "outcome": {
+            "const": "confirm",
+            "default": "confirm",
+            "title": "Outcome",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "counts",
+          "confirmation"
+        ],
+        "title": "LessonDeletionPreview",
+        "type": "object"
+      },
+      "LessonDeletionResult": {
+        "additionalProperties": false,
+        "properties": {
+          "cleanup": {
+            "$ref": "#/components/schemas/CleanupStatus"
+          },
+          "outcome": {
+            "const": "deleted",
+            "default": "deleted",
+            "title": "Outcome",
+            "type": "string"
+          },
+          "phrase_ids": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Phrase Ids",
+            "type": "array"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "phrase_ids",
+          "cleanup"
+        ],
+        "title": "LessonDeletionResult",
+        "type": "object"
+      },
+      "LessonOption": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "source_label": {
+            "title": "Source Label",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "source_label"
+        ],
+        "title": "LessonOption",
+        "type": "object"
+      },
       "LessonPage": {
         "additionalProperties": false,
         "properties": {
@@ -1141,6 +1307,29 @@
         "title": "LessonPage",
         "type": "object"
       },
+      "LessonPhraseCount": {
+        "additionalProperties": false,
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "language": {
+            "enum": [
+              "en",
+              "de"
+            ],
+            "title": "Language",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "count"
+        ],
+        "title": "LessonPhraseCount",
+        "type": "object"
+      },
       "LibraryCounts": {
         "additionalProperties": false,
         "properties": {
@@ -1173,6 +1362,28 @@
           "long_term_count"
         ],
         "title": "LibraryCounts",
+        "type": "object"
+      },
+      "NewLesson": {
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "const": "new",
+            "title": "Kind",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "name"
+        ],
+        "title": "NewLesson",
         "type": "object"
       },
       "OpenDaily": {
@@ -1305,8 +1516,15 @@
             "type": "string"
           },
           "source_label": {
-            "title": "Source Label",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Label"
           },
           "source_link": {
             "anyOf": [
@@ -1350,6 +1568,22 @@
           "due_date"
         ],
         "title": "PhraseDetails",
+        "type": "object"
+      },
+      "PhraseMove": {
+        "additionalProperties": false,
+        "properties": {
+          "lesson_id": {
+            "maxLength": 80,
+            "minLength": 1,
+            "title": "Lesson Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lesson_id"
+        ],
+        "title": "PhraseMove",
         "type": "object"
       },
       "PhrasePackage": {
@@ -2420,15 +2654,8 @@
             "type": "string"
           },
           "phrase_id": {
-            "anyOf": [
-              {
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Phrase Id"
+            "title": "Phrase Id",
+            "type": "string"
           },
           "rating": {
             "anyOf": [
@@ -3101,6 +3328,117 @@
         "summary": "Lesson Choices"
       }
     },
+    "/api/lessons/destinations": {
+      "get": {
+        "operationId": "lesson_destinations_api_lessons_destinations_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "required": true,
+            "schema": {
+              "enum": [
+                "en",
+                "de"
+              ],
+              "title": "Language",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LessonOption"
+                  },
+                  "title": "Response Lesson Destinations Api Lessons Destinations Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Lesson Destinations"
+      }
+    },
+    "/api/lessons/{lesson_id}": {
+      "delete": {
+        "operationId": "delete_lesson_api_lessons__lesson_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "title": "Lesson Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/LessonDeletion"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Request"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/LessonDeletionPreview"
+                    },
+                    {
+                      "$ref": "#/components/schemas/LessonDeletionResult"
+                    }
+                  ],
+                  "title": "Response Delete Lesson Api Lessons  Lesson Id  Delete"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Lesson"
+      }
+    },
     "/api/phrases": {
       "get": {
         "operationId": "find_phrases_api_phrases_get",
@@ -3268,6 +3606,53 @@
           }
         },
         "summary": "Phrase Details"
+      }
+    },
+    "/api/phrases/{phrase_id}/lesson": {
+      "patch": {
+        "operationId": "move_phrase_api_phrases__phrase_id__lesson_patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "phrase_id",
+            "required": true,
+            "schema": {
+              "title": "Phrase Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PhraseMove"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Move Phrase"
       }
     },
     "/api/phrases/{phrase_id}/recordings": {

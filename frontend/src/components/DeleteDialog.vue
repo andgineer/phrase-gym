@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref, watch } from 'vue'
 import { ApiError, api } from '../api'
+import { announceDeletion } from '../libraryDeletion'
 import { fileCleanup } from '../cleanupStatus'
 import type { DeletionResult, DeletionTarget } from '../libraryTypes'
 
@@ -47,6 +48,7 @@ async function confirm() {
 
 function finish(result: DeletionResult) {
   completed = true
+  announceDeletion()
   dialog.value?.close()
   emit('deleted', result)
 }

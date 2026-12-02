@@ -23,6 +23,7 @@ from phrase_gym.contracts.languages import LearningLanguage
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
 from tests.fake_piper import voice_setup
+from tests.phrase_packages import submit_coach
 
 APP = "io.github.andgineer.Phrase-Gym-Coach"
 
@@ -284,9 +285,7 @@ def test_a_failed_download_is_retryable_while_the_other_language_keeps_working(
     api = ClientCoachApi(client)
 
     def send(text: str, language: str) -> str:
-        sent = client.post(
-            "/api/coach/requests", json={"text": text, "learning_language": language}
-        )
+        sent = submit_coach(client, text, language)
         assert process_once(api, recognizer, SpeechRouter(speech))
         return client.get(f"/api/imports/{sent.json()['request_id']}").json()["status"]
 

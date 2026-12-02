@@ -26,21 +26,6 @@ class StaleViewError(PracticeConflictError):
     pass
 
 
-class UnknownLessonError(KeyError):
-    pass
-
-
-def require_lesson(connection: sqlite3.Connection, lesson_id: str | None) -> None:
-    if (
-        lesson_id
-        and not connection.execute(
-            "SELECT 1 FROM lessons WHERE id=?",
-            (lesson_id,),
-        ).fetchone()
-    ):
-        raise UnknownLessonError(lesson_id)
-
-
 def load_view(connection: sqlite3.Connection, language: LearningLanguage) -> ViewRecord | None:
     return fetch_one(
         connection,

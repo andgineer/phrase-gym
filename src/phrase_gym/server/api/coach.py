@@ -4,7 +4,9 @@ from phrase_gym.contracts.coach_contracts import CoachClaim, CoachFailure, Coach
 from phrase_gym.contracts.import_contracts import ImportStatus
 from phrase_gym.server.coach_api_contracts import CoachInbox, CoachRequest, CoachSubmission
 from phrase_gym.server.coach_inbox import CoachResults
+from phrase_gym.server.coach_publication import CoachPublication
 from phrase_gym.server.coach_requests import CoachRequests
+from phrase_gym.server.lesson_membership import UnknownLessonError
 from phrase_gym.server.reference_audio import ImportConflictError
 
 NOT_FOUND = "Coach request not found"
@@ -27,7 +29,7 @@ def coach_inbox_routes(results: CoachResults) -> APIRouter:
     @router.post("/coach/requests/{request_id}/retry")
     def retry(request_id: str) -> CoachSubmission:
         try:
-            return CoachSubmission.model_validate(results.retry(request_id))
+            return results.retry(request_id)
         except KeyError as error:
             raise HTTPException(404, NOT_FOUND) from error
         except ValueError as error:
@@ -36,28 +38,30 @@ def coach_inbox_routes(results: CoachResults) -> APIRouter:
     return router
 
 
-def coach_routes(requests: CoachRequests) -> APIRouter:
+def coach_routes(requests: CoachRequests, publication: CoachPublication) -> APIRouter:
     router = APIRouter(prefix="/api")
 
     @router.post("/coach/requests")
     def submit_text(request: CoachRequest) -> CoachSubmission:
         try:
-            return CoachSubmission.model_validate(
-                requests.submit(request.text, request.learning_language),
-            )
+            return requests.submit(request)
+        except UnknownLessonError as error:
+            raise HTTPException(
+                404,
+                "This lesson is no longer available. Choose another lesson.",
+            ) from error
         except ValueError as error:
             status = 409 if isinstance(error, ImportConflictError) else 422
             raise HTTPException(status, str(error)) from error
 
     @router.post("/imports/coach/next")
     def next_work() -> CoachClaim | None:
-        work = requests.next_work()
-        return CoachClaim.model_validate(work) if work else None
+        return requests.next_work()
 
     @router.post("/imports/{package_id}/result")
     def publish_result(package_id: str, result: CoachResult) -> ImportStatus:
         try:
-            return ImportStatus.model_validate(requests.publish(package_id, result))
+            return ImportStatus.model_validate(publication.publish(package_id, result))
         except KeyError as error:
             raise HTTPException(404, NOT_FOUND) from error
         except ImportConflictError as error:

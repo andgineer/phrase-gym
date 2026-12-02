@@ -18,6 +18,7 @@ from phrase_gym.coach.worker import process_once, routed_preparer
 from phrase_gym.contracts.coach_contracts import BasicCard, CoachClaim
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
+from tests.phrase_packages import submit_coach
 
 VENDORS = ("codex", "claude", "gemini")
 
@@ -58,7 +59,7 @@ class Coach:
 
 
 def send(client: TestClient, text: str) -> str:
-    response = client.post("/api/coach/requests", json={"text": text, "learning_language": "en"})
+    response = submit_coach(client, text)
     return response.json()["request_id"]
 
 

@@ -242,6 +242,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/lessons/destinations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lesson Destinations */
+        get: operations["lesson_destinations_api_lessons_destinations_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lessons/{lesson_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete Lesson */
+        delete: operations["delete_lesson_api_lessons__lesson_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/phrases": {
         parameters: {
             query?: never;
@@ -275,6 +309,23 @@ export interface paths {
         options?: never;
         head?: never;
         patch?: never;
+        trace?: never;
+    };
+    "/api/phrases/{phrase_id}/lesson": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Move Phrase */
+        patch: operations["move_phrase_api_phrases__phrase_id__lesson_patch"];
         trace?: never;
     };
     "/api/phrases/{phrase_id}/recordings": {
@@ -686,6 +737,8 @@ export interface components {
              * @enum {string}
              */
             learning_language: "en" | "de";
+            /** Needs Lesson */
+            needs_lesson: boolean;
             /**
              * Outcome
              * @enum {string}
@@ -700,6 +753,8 @@ export interface components {
         };
         /** CoachRequest */
         CoachRequest: {
+            /** Destination */
+            destination: components["schemas"]["ExistingLesson"] | components["schemas"]["NewLesson"];
             /**
              * Learning Language
              * @enum {string}
@@ -722,6 +777,8 @@ export interface components {
         };
         /** CoachSubmission */
         CoachSubmission: {
+            /** Lesson Id */
+            lesson_id: string | null;
             /**
              * Outcome
              * @enum {string}
@@ -813,6 +870,16 @@ export interface components {
             cleanup: components["schemas"]["CleanupStatus"];
             /** Deleted Text */
             deleted_text: string;
+        };
+        /** ExistingLesson */
+        ExistingLesson: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "existing";
+            /** Lesson Id */
+            lesson_id: string;
         };
         /** ExtraReceipt */
         ExtraReceipt: {
@@ -947,6 +1014,49 @@ export interface components {
             /** Title */
             title: string;
         };
+        /** LessonDeletion */
+        LessonDeletion: {
+            /** Confirmation */
+            confirmation?: string | null;
+        };
+        /** LessonDeletionPreview */
+        LessonDeletionPreview: {
+            /** Confirmation */
+            confirmation: string;
+            /** Counts */
+            counts: components["schemas"]["LessonPhraseCount"][];
+            /**
+             * Outcome
+             * @default confirm
+             * @constant
+             */
+            outcome: "confirm";
+            /** Title */
+            title: string;
+        };
+        /** LessonDeletionResult */
+        LessonDeletionResult: {
+            cleanup: components["schemas"]["CleanupStatus"];
+            /**
+             * Outcome
+             * @default deleted
+             * @constant
+             */
+            outcome: "deleted";
+            /** Phrase Ids */
+            phrase_ids: string[];
+            /** Title */
+            title: string;
+        };
+        /** LessonOption */
+        LessonOption: {
+            /** Id */
+            id: string;
+            /** Source Label */
+            source_label: string;
+            /** Title */
+            title: string;
+        };
         /** LessonPage */
         LessonPage: {
             all_lessons: components["schemas"]["PracticeCounts"];
@@ -955,6 +1065,16 @@ export interface components {
             /** Next Offset */
             next_offset: number | null;
             selected: components["schemas"]["LessonChoice"] | null;
+        };
+        /** LessonPhraseCount */
+        LessonPhraseCount: {
+            /** Count */
+            count: number;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "de";
         };
         /** LibraryCounts */
         LibraryCounts: {
@@ -968,6 +1088,16 @@ export interface components {
             new_count: number;
             /** Phrase Count */
             phrase_count: number;
+        };
+        /** NewLesson */
+        NewLesson: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "new";
+            /** Name */
+            name: string;
         };
         /** OpenDaily */
         OpenDaily: {
@@ -1013,7 +1143,7 @@ export interface components {
             /** Reference Url */
             reference_url: string;
             /** Source Label */
-            source_label: string;
+            source_label: string | null;
             /** Source Link */
             source_link: string | null;
             /** Studied */
@@ -1022,6 +1152,11 @@ export interface components {
             text: string;
             /** Usage Contexts */
             usage_contexts: string[];
+        };
+        /** PhraseMove */
+        PhraseMove: {
+            /** Lesson Id */
+            lesson_id: string;
         };
         /** PhrasePackage */
         PhrasePackage: {
@@ -1376,7 +1511,7 @@ export interface components {
              */
             mode: "daily" | "extra" | "practice";
             /** Phrase Id */
-            phrase_id: string | null;
+            phrase_id: string;
             /** Rating */
             rating: ("not_yet" | "effort" | "got_it" | "easy") | null;
             /** Skipped */
@@ -1823,6 +1958,72 @@ export interface operations {
             };
         };
     };
+    lesson_destinations_api_lessons_destinations_get: {
+        parameters: {
+            query: {
+                language: "en" | "de";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonOption"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_lesson_api_lessons__lesson_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["LessonDeletion"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonDeletionPreview"] | components["schemas"]["LessonDeletionResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     find_phrases_api_phrases_get: {
         parameters: {
             query: {
@@ -1907,6 +2108,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["DeletionResult"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    move_phrase_api_phrases__phrase_id__lesson_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                phrase_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PhraseMove"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
                 };
             };
             /** @description Validation Error */

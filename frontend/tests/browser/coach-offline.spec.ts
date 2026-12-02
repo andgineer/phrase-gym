@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures'
-import { importStatus, silentReference } from './helpers'
+import { nameFirstCoachLesson, importStatus, silentReference } from './helpers'
 
 test.use({ coachEnabled: false, viewport: { width: 390, height: 844 } })
 
@@ -34,6 +34,7 @@ test('typed text waits for offline Coach; failures arrive with the facts and can
   const field = page.getByRole('textbox', { name: 'Phrase or word for Coach' })
   const coach = page.getByRole('button', { name: 'Send', exact: true })
   await field.fill(typed)
+  await nameFirstCoachLesson(page)
   const response = page.waitForResponse('**/api/coach/requests')
   await field.press('Enter')
   const { request_id: requestId } = await (await response).json()
@@ -92,6 +93,7 @@ test('a content rejection stays in Coach and bold help renders without asterisks
   await page.goto('/#coach')
   const field = page.getByRole('textbox', { name: 'Phrase or word for Coach' })
   const coach = page.getByRole('button', { name: 'Send', exact: true })
+  await nameFirstCoachLesson(page)
   for (const text of ['https://example.com/lesson', typed]) {
     await field.fill(text)
     await coach.click()

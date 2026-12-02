@@ -5,21 +5,21 @@ from pydantic import Field
 from phrase_gym.contracts.coach_contracts import CoachCorrection
 from phrase_gym.contracts.import_contracts import StrictModel
 from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.server.lesson_contracts import LessonDestination
 
 MAX_TYPED_LENGTH = 1000
-COACH_SOURCE_ID = "phrase-gym-coach"
-COACH_SOURCE_LABEL = "Added with Coach"
-COACH_LESSON_ID = "added-with-coach"
 
 
 class CoachRequest(StrictModel):
     text: str = Field(min_length=1, max_length=MAX_TYPED_LENGTH)
     learning_language: LearningLanguage
+    destination: LessonDestination
 
 
 class CoachSubmission(StrictModel):
     request_id: str
     outcome: Literal["saved", "waiting", "in_library", "rejected"]
+    lesson_id: str | None
 
 
 class CoachOutcome(StrictModel):
@@ -28,6 +28,7 @@ class CoachOutcome(StrictModel):
     learning_language: LearningLanguage
     outcome: Literal["corrected", "rejected", "failed"]
     reason: str | None
+    needs_lesson: bool
     correction: CoachCorrection | None
 
 

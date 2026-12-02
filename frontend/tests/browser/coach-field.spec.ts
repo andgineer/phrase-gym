@@ -2,6 +2,7 @@ import type { Page } from '@playwright/test'
 import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
 import {
+  nameFirstCoachLesson,
   importStatus,
   libraryPhrase,
   playedMedia,
@@ -23,6 +24,7 @@ const confirmation = (page: Page, text: string) =>
 async function submitToCoach(page: Page, typed: string): Promise<string> {
   await page.getByRole('navigation').getByRole('button', { name: 'Coach', exact: true }).click()
   await field(page).fill(typed)
+  await nameFirstCoachLesson(page)
   const response = page.waitForResponse('**/api/coach/requests')
   await coachButton(page).click()
   const { request_id: requestId } = await (await response).json()
@@ -39,9 +41,7 @@ async function awaitPublished(page: Page, requestId: string) {
 
 test.beforeEach(async ({ page }) => installFakeMedia(page))
 
-test('a typed phrase and word reach Added with Coach while practice continues', async ({
-  page,
-}) => {
+test('a typed phrase and word reach Coach practice while practice continues', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('navigation').getByRole('button', { name: 'Coach', exact: true }).click()
   await expect(coachButton(page)).toBeDisabled()
@@ -77,7 +77,7 @@ test('a typed phrase and word reach Added with Coach while practice continues', 
   await rateNew(page)
   const lessons = await (await page.request.get('/api/lessons?language=en')).json()
   expect(lessons.items).toEqual([
-    expect.objectContaining({ title: 'Added with Coach', phrase_count: 2 }),
+    expect.objectContaining({ title: 'Coach practice', phrase_count: 2 }),
   ])
 
   const tomorrow = new Date(Date.now() + 26 * 3600 * 1000).toISOString()

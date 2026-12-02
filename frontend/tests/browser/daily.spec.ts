@@ -295,11 +295,12 @@ test('deleting a reviewed graded phrase keeps its history and the current card',
   await expect(answer).toHaveCount(0)
   await expect(previous).toHaveCount(0)
   expect(await current()).toEqual(before)
-  const { learning_date } = await (await page.request.get('/api/practice/facts?language=en')).json()
+  const facts = await (await page.request.get('/api/practice/facts?language=en')).json()
+  expect(facts.today).toMatchObject({ completions: 1, got_it: 1 })
+  expect(facts.work).toMatchObject({ completions: 1, got_it: 1 })
+  expect(facts.streak).toMatchObject({ current: 1, best: 1 })
   const history = await page.request.get(
-    `/api/practice/studied?language=en&learning_date=${learning_date}`,
+    `/api/practice/studied?language=en&learning_date=${facts.learning_date}`,
   )
-  expect((await history.json()).items).toMatchObject([
-    { text: 'So far, so good.', phrase_id: null, rating: 'got_it' },
-  ])
+  expect((await history.json()).items).toEqual([])
 })

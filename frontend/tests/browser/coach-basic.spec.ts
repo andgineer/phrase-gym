@@ -1,7 +1,14 @@
 import type { Page } from '@playwright/test'
 import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
-import { importStatus, libraryPhrase, phraseSearch, playedMedia, revealAnswer } from './helpers'
+import {
+  nameFirstCoachLesson,
+  importStatus,
+  libraryPhrase,
+  phraseSearch,
+  playedMedia,
+  revealAnswer,
+} from './helpers'
 
 test.use({ coachRoute: 'gemini' })
 
@@ -15,6 +22,7 @@ const results = (page: Page) =>
 async function sendFromCoach(page: Page, typed: string, confirmation = 'Saved for Coach.') {
   await tab(page, 'Coach').click()
   await field(page).fill(typed)
+  await nameFirstCoachLesson(page)
   const response = page.waitForResponse('**/api/coach/requests')
   await page.getByRole('button', { name: 'Send', exact: true }).click()
   const { request_id: requestId } = await (await response).json()
@@ -39,7 +47,7 @@ test('a sent sentence becomes one basic card with its gap and matching reference
   await expect(libraryPhrase(page, sentence)).toBeVisible()
   const lessons = await (await page.request.get('/api/lessons?language=en')).json()
   expect(lessons.items).toEqual([
-    expect.objectContaining({ title: 'Added with Coach', phrase_count: 1 }),
+    expect.objectContaining({ title: 'Coach practice', phrase_count: 1 }),
   ])
 
   await tab(page, 'Practice').click()
@@ -92,15 +100,17 @@ test('Coach and Library sends show corrections and rejections in the Coach inbox
   await page.reload()
   await expect(results(page)).toHaveCount(1)
   await expect(results(page)).toContainText('definately → definitely')
-  await expect(results(page)).toContainText('English · Corrected and added with Coach')
+  await expect(results(page)).toContainText('English · Corrected and added to Library')
 
   await tab(page, 'Library').click()
   await phraseSearch(page).fill('Guten Morgen')
   const request = page.waitForResponse('**/api/coach/requests')
   await page.getByRole('button', { name: /Send “Guten Morgen” to Coach/ }).click()
+  await expect(field(page)).toHaveValue('Guten Morgen')
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
   const { request_id: rejected } = await (await request).json()
   await settled(page, rejected, 'error')
-  await tab(page, 'Coach').click()
+  await page.reload()
   const rejection = results(page).filter({ hasText: 'Guten Morgen' })
   await expect(rejection).toContainText('English · Not added')
   await expect(rejection).toContainText('Это немецкий текст, а не английский.')

@@ -1,5 +1,5 @@
 import { onUnmounted, ref } from 'vue'
-import { api } from '../api'
+import { ApiError, api } from '../api'
 import type { components } from '../api.generated'
 import type { LearningLanguage } from '../languages'
 
@@ -19,15 +19,20 @@ export function useCoachSubmission(pageLanguage: LearningLanguage) {
   const sending = ref(false)
   const confirmation = ref('')
   const error = ref('')
+  const unavailable = ref(false)
   let hideConfirmation: number | undefined
 
   function reset() {
     window.clearTimeout(hideConfirmation)
     confirmation.value = ''
     error.value = ''
+    unavailable.value = false
   }
 
-  async function submit(text: string): Promise<CoachSubmission['outcome'] | null> {
+  async function submit(
+    text: string,
+    destination: CoachRequest['destination'],
+  ): Promise<CoachSubmission | null> {
     const typed = coachText(text)
     if (!typed || sending.value) return null
     sending.value = true
@@ -38,12 +43,14 @@ export function useCoachSubmission(pageLanguage: LearningLanguage) {
         body: JSON.stringify({
           text: typed,
           learning_language: pageLanguage,
+          destination,
         } satisfies CoachRequest),
       })
       confirmation.value = confirmations[saved.outcome]
       hideConfirmation = window.setTimeout(() => (confirmation.value = ''), 4000)
-      return saved.outcome
+      return saved
     } catch (cause) {
+      unavailable.value = cause instanceof ApiError && cause.status === 404
       error.value = cause instanceof Error ? cause.message : String(cause)
       return null
     } finally {
@@ -52,5 +59,5 @@ export function useCoachSubmission(pageLanguage: LearningLanguage) {
   }
 
   onUnmounted(reset)
-  return { sending, confirmation, error, submit, reset }
+  return { sending, confirmation, error, unavailable, submit, reset }
 }

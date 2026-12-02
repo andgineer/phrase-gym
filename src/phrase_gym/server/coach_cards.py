@@ -1,39 +1,14 @@
 import json
 
 from phrase_gym.contracts.coach_contracts import BasicCard, CoachResult, CoachWork
-from phrase_gym.contracts.import_contracts import ImportLesson, ImportPhrase, PhrasePackage
 from phrase_gym.contracts.search_terms import search_key
-from phrase_gym.server.coach_api_contracts import (
-    COACH_LESSON_ID,
-    COACH_SOURCE_ID,
-    COACH_SOURCE_LABEL,
-)
-from phrase_gym.server.publication import Batch, BatchPhrase, package_batch
-from phrase_gym.server.reference_audio import (
-    ImportConflictError,
-    decode_reference,
-    decode_references,
-)
-
-
-def coach_package(work: CoachWork, phrase: ImportPhrase) -> PhrasePackage:
-    return PhrasePackage(
-        format="phrase-gym.package",
-        version=3,
-        package_id=work.package_id,
-        source_id=COACH_SOURCE_ID,
-        source_label=COACH_SOURCE_LABEL,
-        learning_language=work.learning_language,
-        meaning_language=work.native_language if work.translation else work.learning_language,
-        lessons=[
-            ImportLesson(lesson_id=COACH_LESSON_ID, title=COACH_SOURCE_LABEL, phrases=[phrase]),
-        ],
-    )
+from phrase_gym.server.publication import PreparedCard, phrase_content
+from phrase_gym.server.reference_audio import ImportConflictError, decode_reference
 
 
 def _basic_content(card: BasicCard) -> dict[str, object]:
     return {
-        "source_label": COACH_SOURCE_LABEL,
+        "source_label": "",
         "source_link": None,
         "text": card.text,
         "explanation": "",
@@ -48,7 +23,7 @@ def _basic_content(card: BasicCard) -> dict[str, object]:
     }
 
 
-def coach_batch(work: CoachWork, result: CoachResult) -> Batch:
+def coach_card(work: CoachWork, result: CoachResult) -> PreparedCard:
     package_id = work.package_id
     correction = result.corrected()
     if correction and search_key(correction.original) not in search_key(work.text):
@@ -58,22 +33,9 @@ def coach_batch(work: CoachWork, result: CoachResult) -> Batch:
     if result.phrase is not None:
         if result.phrase.item_id != package_id:
             raise ImportConflictError(f"phrases.item_id must be {package_id}.")
-        package = coach_package(work, result.phrase)
-        return package_batch(package, decode_references(package, {package_id: result.reference}))
-    if result.basic is None:
+        content = phrase_content(result.phrase)
+    elif result.basic is not None:
+        content = _basic_content(result.basic)
+    else:
         raise ImportConflictError("A Coach result needs a card.")
-    return Batch(
-        package_id=package_id,
-        source_id=COACH_SOURCE_ID,
-        source_label=COACH_SOURCE_LABEL,
-        language=work.learning_language,
-        lessons=[(COACH_LESSON_ID, COACH_SOURCE_LABEL)],
-        phrases=[
-            BatchPhrase(
-                COACH_LESSON_ID,
-                package_id,
-                _basic_content(result.basic),
-                decode_reference(package_id, result.reference),
-            ),
-        ],
-    )
+    return PreparedCard(package_id, content, decode_reference(package_id, result.reference))

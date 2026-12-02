@@ -9,6 +9,7 @@ from phrase_gym.server.contracts import (
     PhraseSummary,
     RecordingPage,
 )
+from phrase_gym.server.lesson_membership import COACH_SOURCE_ID
 from phrase_gym.server.recording_views import saved_recording
 from phrase_gym.server.records import RecordingRecord, ShownPhraseRecord, fetch_all, fetch_one
 from phrase_gym.server.scheduling import effective_due, learning_day
@@ -79,7 +80,7 @@ class LibraryService:
             usage_contexts=json.loads(row.contexts_json),
             lesson_id=row.lesson_id,
             lesson_title=row.lesson_title,
-            source_label=row.source_label,
+            source_label=None if row.source_id == COACH_SOURCE_ID else row.source_label,
             source_link=row.source_link,
             reference_url=f"/api/phrases/{row.id}/reference",
             studied=bool(row.studied_at),

@@ -90,3 +90,13 @@ export function middayTomorrow() {
   instant.setUTCHours(11, 0, 0, 0)
   return instant.toISOString()
 }
+
+export const coachField = (page: Page) =>
+  page.getByRole('textbox', { name: 'Phrase or word for Coach' })
+
+export async function nameFirstCoachLesson(page: Page, name = 'Coach practice') {
+  const lessonName = page.getByRole('textbox', { name: 'Lesson name', exact: true })
+  const lessons = page.getByRole('combobox', { name: 'Lesson', exact: true })
+  await expect(lessonName.or(lessons)).toBeVisible()
+  if (await lessonName.isVisible()) await lessonName.fill(name)
+}

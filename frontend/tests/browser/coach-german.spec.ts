@@ -1,7 +1,14 @@
 import type { Page } from '@playwright/test'
 import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
-import { importStatus, libraryPhrase, phraseSearch, playedMedia, revealAnswer } from './helpers'
+import {
+  nameFirstCoachLesson,
+  importStatus,
+  libraryPhrase,
+  phraseSearch,
+  playedMedia,
+  revealAnswer,
+} from './helpers'
 
 const field = (page: Page) => page.getByRole('textbox', { name: 'Phrase or word for Coach' })
 const languageButton = (page: Page, name: string) =>
@@ -14,6 +21,7 @@ test.beforeEach(async ({ page }) => installFakeMedia(page))
 async function send(page: Page, address: string, typed: string) {
   await page.goto(address)
   await field(page).fill(typed)
+  await nameFirstCoachLesson(page)
   const response = page.waitForResponse('**/api/coach/requests')
   await page.getByRole('button', { name: 'Send', exact: true }).click()
   const { request_id: requestId } = await (await response).json()
@@ -78,9 +86,12 @@ test.describe('on the free route', () => {
     await phraseSearch(page).fill('Tisch')
     const response = page.waitForResponse('**/api/coach/requests')
     await page.getByRole('button', { name: 'Send “Tisch” to Coach' }).click()
+    await expect(field(page)).toHaveValue('Tisch')
+    await nameFirstCoachLesson(page, 'Deutsch')
+    await page.getByRole('button', { name: 'Send', exact: true }).click()
     const { request_id: requestId } = await (await response).json()
     await settled(page, requestId, 'added')
-    await page.reload()
+    await page.goto('/#de/library')
     await expect(libraryPhrase(page, 'Tisch')).toBeVisible()
 
     const card = await startGerman(page)
@@ -98,7 +109,7 @@ test.describe('on the free route', () => {
     await page.reload()
     const correction = results(page).filter({ hasText: 'die Tür' })
     await expect(correction).toContainText('die tür → die Tür')
-    await expect(correction).toContainText('German · Corrected and added with Coach')
+    await expect(correction).toContainText('German · Corrected and added to Library')
     const card = await startGerman(page)
     await expect(card.locator('.practice-prompt')).toHaveText('d__ T__')
     await revealAnswer(page)

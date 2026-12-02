@@ -151,7 +151,7 @@ class PhraseDetails(StrictModel):
     usage_contexts: list[str]
     lesson_id: str
     lesson_title: str
-    source_label: str
+    source_label: str | None
     source_link: str | None
     reference_url: str
     studied: bool

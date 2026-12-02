@@ -178,9 +178,10 @@ def test_deleted_phrase_keeps_its_completed_facts(practice: Practice) -> None:
         "practice_days": 1,
     }
     assert found["streak"]["current"] == 1
-    [item] = studied(practice, "2026-10-28")["items"]
-    assert item["phrase_id"] is None and item["text"] == text
-    assert item["lesson_title"] == "Meetings"
+    assert studied(practice, "2026-10-28")["items"] == []
+    assert practice.log()[0]["phrase_text"] == text
+    assert found["streak"]["best"] == 1
+    assert practice.log()[0]["lesson_title"] == "Meetings"
 
 
 def test_extra_and_completion_retries_do_not_duplicate_counts(practice: Practice) -> None:

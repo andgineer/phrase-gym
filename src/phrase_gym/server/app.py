@@ -12,12 +12,13 @@ from phrase_gym.server.api.coach import coach_inbox_routes, coach_routes
 from phrase_gym.server.api.deletion import deletion_routes
 from phrase_gym.server.api.facts import practice_facts_routes
 from phrase_gym.server.api.imports import import_routes
-from phrase_gym.server.api.library import library_routes
+from phrase_gym.server.api.library import library_routes, move_routes
 from phrase_gym.server.api.practice import practice_card_routes, practice_entry_routes
 from phrase_gym.server.api.recordings import recording_routes
 from phrase_gym.server.api.settings import settings_routes
 from phrase_gym.server.boundary import LocalBoundary, trusted_hosts
 from phrase_gym.server.coach_inbox import CoachResults
+from phrase_gym.server.coach_publication import CoachPublication
 from phrase_gym.server.coach_requests import CoachRequests
 from phrase_gym.server.completion import PracticeCompletion
 from phrase_gym.server.current_practice import CurrentPractice
@@ -28,7 +29,9 @@ from phrase_gym.server.file_cleanup import FileCleanup
 from phrase_gym.server.import_notices import ImportNotices
 from phrase_gym.server.importer import Importer
 from phrase_gym.server.lesson_choices import LessonChoices
+from phrase_gym.server.lesson_deletion import LessonDeletion
 from phrase_gym.server.library import LibraryService
+from phrase_gym.server.phrase_membership import PhraseMembership
 from phrase_gym.server.phrase_practice import PhrasePractice
 from phrase_gym.server.practice_facts import PracticeFactsService
 from phrase_gym.server.practice_today import TodayPractice
@@ -54,7 +57,7 @@ def create_app() -> FastAPI:
     importer = Importer(database)
     app.state.importer = importer
     app.include_router(import_routes(importer, ImportNotices(database)))
-    app.include_router(coach_routes(CoachRequests(database)))
+    app.include_router(coach_routes(CoachRequests(database), CoachPublication(database)))
     app.include_router(coach_inbox_routes(CoachResults(database)))
     app.include_router(recording_routes(RecordingStore(database)))
     app.state.current = CurrentPractice(database)
@@ -80,7 +83,10 @@ def create_app() -> FastAPI:
     lessons = LessonChoices(database)
     app.state.lessons = lessons
     app.include_router(library_routes(library, lessons))
-    app.include_router(deletion_routes(PhraseDeletion(database, cleanup)))
+    app.include_router(move_routes(PhraseMembership(database)))
+    app.include_router(
+        deletion_routes(PhraseDeletion(database, cleanup), LessonDeletion(database, cleanup)),
+    )
     app.include_router(settings_routes(SettingsService(database)))
     app.add_middleware(LocalBoundary, tailscale_origin=remote_origin)
     app.add_middleware(

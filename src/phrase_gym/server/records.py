@@ -133,6 +133,7 @@ class ImportRecord:
     retry_helps: int
     dismissed: int
     correction_json: str | None
+    destination_id: str | None
 
 
 # The record's fields must equal the query's columns; a mismatch raises instead of dropping data.

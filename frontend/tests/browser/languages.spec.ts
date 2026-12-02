@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { extraPackage, texts as englishTexts } from './extra-package'
-import { publishPackage, rateNew, revealAnswer } from './helpers'
+import { nameFirstCoachLesson, publishPackage, rateNew, revealAnswer } from './helpers'
 import { finishDaily, setSettings } from './practice-api'
 
 test.use({ coachEnabled: false })
@@ -147,16 +147,21 @@ test('Coach and Library sends take the language of the page', async ({ page }) =
   const field = page.getByRole('textbox', { name: 'Phrase or word for Coach' })
   const saved = page.getByRole('status').filter({ hasText: 'Saved for Coach.' })
   await field.fill('Tisch')
+  await nameFirstCoachLesson(page, 'Deutsch')
   await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(saved).toBeVisible()
 
   await page.goto('/#de/library')
   await page.getByRole('searchbox', { name: 'Search phrases or concepts' }).fill('Stuhl')
   await page.getByRole('button', { name: 'Send “Stuhl” to Coach' }).click()
+  await expect(page.getByRole('textbox', { name: 'Phrase or word for Coach' })).toHaveValue('Stuhl')
+  expect(await hash(page)).toBe('#de/coach')
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(saved).toBeVisible()
 
   await page.goto('/#en/coach')
   await field.fill('Morgen')
+  await nameFirstCoachLesson(page, 'English practice')
   await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(saved).toBeVisible()
 
@@ -226,6 +231,9 @@ test('an address changed while the Library is open shows the new language', asyn
   await expect(libraryTexts(page)).toHaveText(germanTexts)
   await page.getByRole('searchbox', { name: 'Search phrases or concepts' }).fill('Stuhl')
   await page.getByRole('button', { name: 'Send “Stuhl” to Coach' }).click()
+  await expect(page.getByRole('textbox', { name: 'Phrase or word for Coach' })).toHaveValue('Stuhl')
+  expect(await hash(page)).toBe('#de/coach')
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Saved for Coach.' })).toBeVisible()
   const work = await (await page.request.post('/api/imports/coach/next')).json()
   expect(work).toMatchObject({ text: 'Stuhl', learning_language: 'de' })
@@ -239,6 +247,7 @@ test('an address changed while Coach is open sends in the new language', async (
   // The remounted page starts empty, which shows it now belongs to German.
   await expect(field).toHaveValue('')
   await field.fill('Tisch')
+  await nameFirstCoachLesson(page, 'Deutsch')
   await page.getByRole('button', { name: 'Send', exact: true }).click()
   await expect(page.getByRole('status').filter({ hasText: 'Saved for Coach.' })).toBeVisible()
   const work = await (await page.request.post('/api/imports/coach/next')).json()

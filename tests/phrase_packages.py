@@ -91,10 +91,29 @@ def coach_card(item_id: str, **changes: object) -> dict[str, object]:
     }
 
 
+COACH_TEST_LESSON = "Coach practice"
+
+
+def coach_payload(text: str, language: str = "en") -> dict[str, object]:
+    return {
+        "text": text,
+        "learning_language": language,
+        "destination": {"kind": "new", "name": COACH_TEST_LESSON},
+    }
+
+
+def submit_coach(client: TestClient, text: str, language: str = "en"):
+    payload = coach_payload(text, language)
+    choices = client.get("/api/lessons/destinations", params={"language": language})
+    for lesson_choice in choices.json():
+        if lesson_choice["title"] == COACH_TEST_LESSON:
+            payload["destination"] = {"kind": "existing", "lesson_id": lesson_choice["id"]}
+            break
+    return client.post("/api/coach/requests", json=payload)
+
+
 def prepare_typed(client: TestClient, typed: str, **changes: object) -> dict[str, Any]:
-    submitted = client.post(
-        "/api/coach/requests", json={"text": typed, "learning_language": "en"}
-    ).json()
+    submitted = submit_coach(client, typed).json()
     work = client.post("/api/imports/coach/next").json()
     assert work == {
         "package_id": submitted["request_id"],

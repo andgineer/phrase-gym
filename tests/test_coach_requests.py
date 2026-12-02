@@ -6,14 +6,14 @@ from fastapi.testclient import TestClient
 
 from phrase_gym.server.app import create_app
 from phrase_gym.server.coach_requests import request_id
-from tests.phrase_packages import coach_card, prepare_typed, publish, silent_reference
+from tests.phrase_packages import coach_card, prepare_typed, publish, silent_reference, submit_coach
 from tests.practice_client import Practice
 
 TYPED = "strongly believe — We strongly believe this will help."
 
 
 def submit(client: TestClient, text: str = TYPED) -> dict[str, str]:
-    response = client.post("/api/coach/requests", json={"text": text, "learning_language": "en"})
+    response = submit_coach(client, text)
     assert response.status_code == 200, response.text
     return response.json()
 
@@ -30,7 +30,7 @@ def coach_lesson(client: TestClient) -> dict[str, object]:
     [item] = [
         lesson
         for lesson in client.get("/api/lessons?language=en").json()["items"]
-        if lesson["title"] == "Added with Coach"
+        if lesson["title"] == "Coach practice"
     ]
     return item
 
@@ -41,7 +41,10 @@ def test_typed_text_waits_offline_and_survives_restart(
     monkeypatch.setenv("PHRASE_GYM_DATA_DIR", str(tmp_path))
     with TestClient(create_app()) as client:
         saved = submit(client, f"  {TYPED}  ")
-        assert saved == {"request_id": request_id(TYPED, "en"), "outcome": "saved"}
+        assert {key: value for key, value in saved.items() if key != "lesson_id"} == {
+            "request_id": request_id(TYPED, "en"),
+            "outcome": "saved",
+        }
         assert client.get(f"/api/imports/{saved['request_id']}").json()["status"] == "pending"
         assert client.post("/api/imports/coach/next").json()["text"] == TYPED
     with TestClient(create_app()) as client:
@@ -85,7 +88,10 @@ def test_resubmitting_the_same_text_reports_its_state_without_duplicates(
     client.post("/api/imports/coach/next")
     assert submit(client)["outcome"] == "waiting"
     client.post(f"/api/imports/{package_id}/result", json=result(package_id))
-    assert submit(client) == {"request_id": package_id, "outcome": "in_library"}
+    assert {key: value for key, value in submit(client).items() if key != "lesson_id"} == {
+        "request_id": package_id,
+        "outcome": "in_library",
+    }
     assert client.post("/api/imports/coach/next").json() is None
     assert coach_lesson(client)["phrase_count"] == 1
 
@@ -120,13 +126,13 @@ def test_typed_phrase_and_word_share_one_coach_lesson_apart_from_courses(
         recall_hints=["relu... / to", "re... / -ant"],
     )
     titles = [lesson["title"] for lesson in client.get("/api/lessons?language=en").json()["items"]]
-    assert titles == ["Meetings", "Added with Coach"]
+    assert titles == ["Meetings", "Coach practice"]
     assert coach_lesson(client)["phrase_count"] == 2
     found = client.get("/api/phrases", params={"language": "en", "query": "reluctant"}).json()[
         "items"
     ]
     details = client.get(f"/api/phrases/{found[0]['id']}").json()
-    assert details["source_label"] == "Added with Coach"
+    assert details["source_label"] is None
     practice = Practice(client)
     card = practice.card()
     assert card["cue"]
@@ -153,18 +159,8 @@ def test_invalid_results_never_become_phrases(client: TestClient) -> None:
 
 
 def test_blank_or_oversized_text_is_rejected(client: TestClient) -> None:
-    assert (
-        client.post(
-            "/api/coach/requests", json={"text": "   ", "learning_language": "en"}
-        ).status_code
-        == 422
-    )
-    assert (
-        client.post(
-            "/api/coach/requests", json={"text": "x" * 1001, "learning_language": "en"}
-        ).status_code
-        == 422
-    )
+    assert submit_coach(client, "   ").status_code == 422
+    assert submit_coach(client, "x" * 1001).status_code == 422
     assert client.post("/api/imports/coach/next").json() is None
 
 

@@ -3,14 +3,13 @@ import json
 from fastapi.testclient import TestClient
 
 from phrase_gym.server.coach_requests import request_id
+from tests.phrase_packages import coach_payload, submit_coach
 
 TYPED = "fom"
 
 
 def claimed(client: TestClient, text: str = TYPED) -> str:
-    package_id = client.post(
-        "/api/coach/requests", json={"text": text, "learning_language": "en"}
-    ).json()["request_id"]
+    package_id = submit_coach(client, text).json()["request_id"]
     assert client.post("/api/imports/coach/next").json()["package_id"] == package_id
     return package_id
 
@@ -49,6 +48,7 @@ def test_a_rejection_shows_original_language_reason_and_stays_out_of_practice(
             "outcome": "rejected",
             "reason": REASON,
             "correction": None,
+            "needs_lesson": False,
         }
     ]
     assert notices(client) == []
@@ -62,10 +62,11 @@ def test_repeating_rejected_text_returns_its_result_without_restarting_work(
     fail(client, package_id, REASON, retry_helps=False)
     assert client.post(f"/api/coach/requests/{package_id}/dismiss").status_code == 200
     assert inbox(client) == []
-    again = client.post(
-        "/api/coach/requests", json={"text": f"  {TYPED.upper()} ", "learning_language": "en"}
-    ).json()
-    assert again == {"request_id": package_id, "outcome": "rejected"}
+    again = submit_coach(client, f"  {TYPED.upper()} ").json()
+    assert {key: value for key, value in again.items() if key != "lesson_id"} == {
+        "request_id": package_id,
+        "outcome": "rejected",
+    }
     assert client.post("/api/imports/coach/next").json() is None
     assert [item["reason"] for item in inbox(client)] == [REASON]
     retry = client.post(f"/api/coach/requests/{package_id}/retry")
@@ -93,7 +94,10 @@ def test_a_service_failure_is_retryable_and_announced_in_practice(client: TestCl
     )
     assert notices(client) == ["by and large"]
     retried = client.post(f"/api/coach/requests/{package_id}/retry").json()
-    assert retried == {"request_id": package_id, "outcome": "saved"}
+    assert {key: value for key, value in retried.items() if key != "lesson_id"} == {
+        "request_id": package_id,
+        "outcome": "saved",
+    }
     assert (inbox(client), notices(client)) == ([], [])
     assert client.post("/api/imports/coach/next").json()["package_id"] == package_id
     assert client.post("/api/coach/requests/unknown/retry").status_code == 404
@@ -104,10 +108,11 @@ def test_resubmitting_after_a_service_failure_retries_it_and_clears_the_notice(
 ) -> None:
     package_id = claimed(client, "by and large")
     fail(client, package_id, "Gemini: agent timed out", True)
-    again = client.post(
-        "/api/coach/requests", json={"text": "by and large", "learning_language": "en"}
-    ).json()
-    assert again == {"request_id": package_id, "outcome": "saved"}
+    again = submit_coach(client, "by and large").json()
+    assert {key: value for key, value in again.items() if key != "lesson_id"} == {
+        "request_id": package_id,
+        "outcome": "saved",
+    }
     assert (inbox(client), notices(client)) == ([], [])
 
 
@@ -122,7 +127,7 @@ def test_submissions_capture_the_page_language_and_the_native_language(
     client: TestClient,
 ) -> None:
     assert "learning_language" not in client.get("/api/settings").json()
-    submitted = {"text": "by and large", "learning_language": "en"}
+    submitted = coach_payload("by and large")
     package_id = client.post("/api/coach/requests", json=submitted).json()["request_id"]
     # English requests keep the identity they had before the language was recorded.
     assert package_id == request_id("by and large", "en")
@@ -145,7 +150,7 @@ def test_submissions_capture_the_page_language_and_the_native_language(
 def test_coach_reads_the_provider_chosen_in_settings_when_it_claims_work(
     client: TestClient,
 ) -> None:
-    client.post("/api/coach/requests", json={"text": "on the fence", "learning_language": "en"})
+    submit_coach(client, "on the fence")
     settings = client.get("/api/settings").json()
     assert settings["coach_provider"] == "autodetect"
     saved = client.put("/api/settings", json=settings | {"coach_provider": "claude"})
@@ -156,26 +161,9 @@ def test_coach_reads_the_provider_chosen_in_settings_when_it_claims_work(
 
 
 def test_a_submission_must_name_a_supported_learning_language(client: TestClient) -> None:
-    for language in ({}, {"learning_language": "fr"}):
-        response = client.post("/api/coach/requests", json={"text": "Tisch", **language})
+    payload = coach_payload("Tisch")
+    payload.pop("learning_language")
+    for request in (payload, payload | {"learning_language": "fr"}):
+        response = client.post("/api/coach/requests", json=request)
         assert response.status_code == 422
     assert client.post("/api/imports/coach/next").json() is None
-
-
-def test_a_request_saved_before_languages_were_recorded_is_english(client: TestClient) -> None:
-    with client.app.state.database.write() as connection:
-        connection.execute(
-            "INSERT INTO imports (package_id, content_hash, payload, status, created_at, kind) "
-            "VALUES ('coach-old', 'h', '{\"text\": \"by and large\"}', 'pending', "
-            "'2026-11-01T10:00:00+00:00', 'coach')"
-        )
-    work = client.post("/api/imports/coach/next").json()
-    assert work == {
-        "package_id": "coach-old",
-        "text": "by and large",
-        "learning_language": "en",
-        "native_language": "en",
-        "translation": False,
-        "provider": "autodetect",
-        "speech_backend": "auto",
-    }

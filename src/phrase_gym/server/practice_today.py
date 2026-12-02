@@ -5,9 +5,10 @@ from datetime import UTC, datetime
 from phrase_gym.contracts.import_contracts import StrictModel
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.allowance import daily_progress
+from phrase_gym.server.lesson_membership import require_lesson
 from phrase_gym.server.practice_selection import due_phrases, new_phrases
 from phrase_gym.server.practice_state import finished_message
-from phrase_gym.server.practice_views import load_view, require_lesson
+from phrase_gym.server.practice_views import load_view
 from phrase_gym.server.records import ViewRecord
 from phrase_gym.server.scheduling import learning_day
 from phrase_gym.server.settings_store import read_settings
@@ -30,7 +31,7 @@ class TodayPractice:
     def read(self, language: LearningLanguage, lesson_id: str | None) -> PracticeToday:
         now = self.clock()
         with self.database.snapshot() as connection:
-            require_lesson(connection, lesson_id)
+            require_lesson(connection, lesson_id, language)
             day = learning_day(connection, now)
             current = load_view(connection, language)
             view = ViewRecord(
