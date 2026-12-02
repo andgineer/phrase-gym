@@ -1,0 +1,2 @@
+Coach is installing its Qwen speech runtime once.
+Coach could not prepare “sign off”: Qwen could not run its runtime installer. permission denied
