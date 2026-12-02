@@ -61,3 +61,25 @@ test('a slower earlier refresh cannot replace a newer reload', async () => {
   expect(list.items.value[0]).toBe('newer-0')
   expect(list.items.value).toHaveLength(20)
 })
+
+test('pagination waits for an authoritative first page after its old offset is invalidated', async () => {
+  const list = usePagedList<string>(() => '/lessons')
+  await list.reload()
+  let release!: () => void
+  const held = new Promise<void>((resolve) => (release = resolve))
+  vi.mocked(api).mockClear()
+  vi.mocked(api).mockImplementationOnce(async (path) => {
+    await held
+    return serve(path)
+  })
+  version = 'new'
+  const replacement = list.refresh()
+  expect(list.canLoadMore.value).toBe(false)
+  await list.more()
+  expect(requested()).toEqual(['/lessons?offset=0&limit=20'])
+  release()
+  await replacement
+  await list.more()
+  expect(list.items.value).toHaveLength(40)
+  expect(list.items.value[20]).toBe('new-20')
+})

@@ -9,16 +9,24 @@ export function useLessonOptions(language: LearningLanguage) {
   const items = shallowRef<LessonOption[] | null>(null)
   const error = ref('')
   let sequence = 0
+  let latest: Promise<LessonOption[] | undefined>
 
-  async function reload() {
+  function reload() {
+    latest = load()
+    return latest
+  }
+
+  async function load(): Promise<LessonOption[] | undefined> {
     const request = ++sequence
     try {
       const lessons = await api<LessonOption[]>(`/lessons/destinations?language=${language}`)
-      if (request !== sequence) return
+      if (request !== sequence) return latest
       items.value = lessons
       error.value = ''
+      return lessons
     } catch (cause) {
-      if (request === sequence) error.value = String(cause)
+      if (request !== sequence) return latest
+      error.value = String(cause)
     }
   }
 

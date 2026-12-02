@@ -80,7 +80,7 @@ function close() {
 
 function choose(index: number, keepFocus: boolean) {
   const choice = choices.value[index]
-  if (!choice) return
+  if (!choice || lessons.loading.value) return
   selected.value = choice.id
   close()
   if (!keepFocus) field.value?.blur()
@@ -133,14 +133,8 @@ function pressOutside(event: PointerEvent) {
 
 async function reload(refresh = false) {
   const previous = selected.value
-  await (refresh ? lessons.refresh() : lessons.reload())
-  if (
-    previous &&
-    selected.value === previous &&
-    lessons.page.value?.selected?.id !== previous &&
-    !lessons.loading.value &&
-    !lessons.error.value
-  ) {
+  const page = await (refresh ? lessons.refresh() : lessons.reload())
+  if (page && previous && selected.value === previous && page.selected?.id !== previous) {
     selected.value = ''
   }
 }
@@ -168,7 +162,7 @@ onUnmounted(() => {
   document.removeEventListener('pointerdown', pressOutside)
   window.clearTimeout(debounce)
 })
-defineExpose({ reload })
+defineExpose({ reload, loading: lessons.loading })
 </script>
 
 <template>
@@ -204,6 +198,7 @@ defineExpose({ reload })
             :key="choice.id"
             role="option"
             :aria-selected="choice.id === selected"
+            :aria-disabled="lessons.loading.value || undefined"
             :class="{ active: index === active }"
             @click="choose(index, false)"
             @mousemove="active = index"
@@ -217,6 +212,7 @@ defineExpose({ reload })
           v-if="lessons.nextOffset.value !== null"
           type="button"
           class="quiet"
+          :disabled="!lessons.canLoadMore.value"
           @click="lessons.more"
         >
           More lessons

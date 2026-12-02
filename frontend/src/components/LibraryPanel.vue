@@ -60,7 +60,7 @@ function deleted(result: DeletionResult) {
 
 async function deleteLesson(confirmation?: string) {
   const id = confirmation ? deletionLesson.value : lessonId.value
-  if (!id || deletingLesson.value) return
+  if (!id || deletingLesson.value || (!confirmation && picker.value?.loading)) return
   deletingLesson.value = true
   deletionLesson.value = id
   lessonError.value = ''
@@ -124,7 +124,7 @@ useDeletionRefresh(() => void finder.value?.reload())
         <button
           v-if="lessonId"
           class="quiet danger"
-          :disabled="deletingLesson"
+          :disabled="deletingLesson || picker?.loading"
           @click="deleteLesson()"
         >
           Delete lesson

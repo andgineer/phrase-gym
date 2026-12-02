@@ -1,4 +1,4 @@
-import { onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { api } from '../api'
 import { useDeletionRefresh } from '../libraryDeletion'
 import { takeTransfers } from '../takeTransfers'
@@ -18,20 +18,29 @@ export function usePracticeFacts(language: LearningLanguage) {
       `/practice/studied?language=${language}&learning_date=${facts.value?.learning_date ?? ''}`,
     5,
   )
+  const rebasePending = ref(false)
+  const canLoadMore = computed(() => !rebasePending.value && studied.canLoadMore.value)
   let sequence = 0
+  let studiedDay: string | undefined
 
-  // Counts are cheap to refresh; the paged list restarts only when asked or on a new day.
+  // A background counts refresh can supersede the request that queued a list refresh.
   async function reload(list = false) {
+    if (list && listing.value) rebasePending.value = true
     const request = ++sequence
     try {
       const next = await api<PracticeFacts>(`/practice/facts?language=${language}`)
       if (request !== sequence) return
-      const newDay = facts.value !== null && facts.value.learning_date !== next.learning_date
       observeLearningDay(next.learning_date)
       facts.value = next
       error.value = ''
-      if (listing.value && newDay) await studied.reload()
-      else if (listing.value && list) await studied.refresh()
+      const newDay = studiedDay !== next.learning_date
+      if (!listing.value || !(newDay || rebasePending.value)) return
+      rebasePending.value = true
+      const page = await (newDay ? studied.reload() : studied.refresh())
+      if (request === sequence && page) {
+        studiedDay = next.learning_date
+        rebasePending.value = false
+      }
     } catch (cause) {
       if (request === sequence) error.value = String(cause)
     }
@@ -68,6 +77,10 @@ export function usePracticeFacts(language: LearningLanguage) {
     error,
     listing,
     studied,
+    canLoadMore,
+    async moreStudied() {
+      if (canLoadMore.value) await studied.more()
+    },
     pendingUploads: takeTransfers.pendingUploads,
     refresh: () => reload(true),
     toggleList,

@@ -21,7 +21,10 @@ const {
 } = useCoachDestination(props.language)
 const lessonSelect = ref<HTMLSelectElement | null>(null)
 const lessonName = ref<HTMLInputElement | null>(null)
-const { sending, confirmation, error, unavailable, submit } = useCoachSubmission(props.language)
+const { sending, confirmation, error, unavailable, submit } = useCoachSubmission(
+  props.language,
+  accepted,
+)
 const inbox = useCoachInbox()
 watch(
   () => props.draft,
@@ -32,14 +35,12 @@ watch(
 
 async function send() {
   if (!destination.value) return
-  const choosingNew = destination.value.kind === 'new'
   const saved = await submit(text.value, destination.value)
   if (!saved) {
     if (unavailable.value) await reload()
     return
   }
   text.value = ''
-  if (choosingNew && saved.outcome === 'saved' && saved.lesson_id) accepted(saved.lesson_id)
   // A repeated rejection or a resubmitted failure changes what the inbox shows.
   if (saved.outcome === 'rejected' || saved.outcome === 'saved') void inbox.load()
 }

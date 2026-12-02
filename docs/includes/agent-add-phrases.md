@@ -168,19 +168,31 @@ rush, and check that the recording contains the complete example.
 
 **Never use macOS Samantha as a fallback.** If suitable advanced TTS is unavailable for
 phrases that need generated audio, send the raw phrases to Coach before writing their cards
-or preparing an import package. Submit each complete source phrase through
-`POST /api/coach/requests` with its `text` and `learning_language`. Coach prepares the cards
-and synthesizes their audio locally. New English references default to Qwen's Aiden on supported
-Apple silicon Macs, with Piper fallback. The learner can select Piper in Settings, and German
-uses Piper. Record the returned request ID.
-A `saved` or `waiting` outcome confirms the handoff, and `in_library` means the card already
-exists. Check the Coach inbox for results and report any rejection or failure. Use
-`POST /api/imports` only for complete packages with references.
+or preparing an import package. Ask where the learner wants the prepared cards. Use
+`GET /api/lessons/destinations?language=en` for English or
+`GET /api/lessons/destinations?language=de` for German. Each option includes its ID, title
+and source label. Submit each complete source phrase through `POST /api/coach/requests`.
+For an existing lesson, send this shape with its ID and the phrase’s learning language.
 
-Coach publishes through its own **Added with Coach** lesson. The request endpoint accepts
-one phrase at a time and provides no field for a custom lesson or source attribution. If
-the learner requires a particular lesson or attribution, surface that limitation before
-routing their phrases to Coach.
+```json
+{
+  "text": "How are things shaping up for the release?",
+  "learning_language": "en",
+  "destination": { "kind": "existing", "lesson_id": "the-selected-lesson-id" }
+}
+```
+
+To create the lesson the learner names, use
+`"destination": { "kind": "new", "name": "Release meetings" }` for the first request.
+A `saved` response returns the assigned `lesson_id`. Reuse it as an existing destination for
+the remaining phrases. A `waiting` or `in_library` response identifies an earlier submission
+and does not create a lesson. Record the returned request ID,
+check the Coach inbox for results, and report any rejection or failure.
+
+Coach prepares the cards and synthesizes their audio locally. New English references default
+to Qwen’s Aiden on supported Apple silicon Macs, with Piper fallback. The learner can select
+Piper in Settings, and German uses Piper. The Coach request carries no external source
+attribution. Use `POST /api/imports` for complete attributed packages with references.
 
 ## API handoff
 

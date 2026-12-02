@@ -1,4 +1,4 @@
-import { ref, shallowRef } from 'vue'
+import { computed, ref, shallowRef } from 'vue'
 import { api } from '../api'
 
 type Page<T> = { items: T[]; next_offset: number | null }
@@ -12,12 +12,15 @@ export function usePagedList<T, P extends Page<T> = Page<T>>(path: () => string,
   const loading = ref(false)
   const loaded = ref(false)
   const error = ref('')
+  const baseReady = ref(false)
+  const canLoadMore = computed(() => baseReady.value && !loading.value && nextOffset.value !== null)
   let sequence = 0
 
   async function fetchItems(offset: number, wanted: number) {
     const request = ++sequence
     const base = path()
     const separator = base.includes('?') ? '&' : '?'
+    if (!offset) baseReady.value = false
     loading.value = true
     error.value = ''
     try {
@@ -36,6 +39,8 @@ export function usePagedList<T, P extends Page<T> = Page<T>>(path: () => string,
       page.value = next
       nextOffset.value = next.next_offset
       loaded.value = true
+      baseReady.value = true
+      return next
     } catch (cause) {
       if (request === sequence) error.value = String(cause)
     } finally {
@@ -48,12 +53,15 @@ export function usePagedList<T, P extends Page<T> = Page<T>>(path: () => string,
     page,
     nextOffset,
     loading,
+    canLoadMore,
     loaded,
     error,
     reload: () => fetchItems(0, pageSize),
     // Reloads every item already shown, so a chosen later item keeps fresh data.
     refresh: () => fetchItems(0, Math.max(items.value.length, pageSize)),
-    more: () =>
-      nextOffset.value === null ? Promise.resolve() : fetchItems(nextOffset.value, pageSize),
+    async more() {
+      const offset = nextOffset.value
+      if (canLoadMore.value && offset !== null) await fetchItems(offset, pageSize)
+    },
   }
 }

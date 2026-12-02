@@ -15,7 +15,10 @@ const confirmations: Record<CoachSubmission['outcome'], string> = {
 export const coachText = (text: string) => text.replace(/[\r\n]+/g, ' ').trim()
 
 // A send captures the page's language; App remounts the page that uses this when it changes.
-export function useCoachSubmission(pageLanguage: LearningLanguage) {
+export function useCoachSubmission(
+  pageLanguage: LearningLanguage,
+  acknowledge: (saved: CoachSubmission, destination: CoachRequest['destination']) => Promise<void>,
+) {
   const sending = ref(false)
   const confirmation = ref('')
   const error = ref('')
@@ -46,6 +49,7 @@ export function useCoachSubmission(pageLanguage: LearningLanguage) {
           destination,
         } satisfies CoachRequest),
       })
+      await acknowledge(saved, destination)
       confirmation.value = confirmations[saved.outcome]
       hideConfirmation = window.setTimeout(() => (confirmation.value = ''), 4000)
       return saved

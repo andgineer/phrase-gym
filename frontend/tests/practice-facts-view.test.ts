@@ -16,6 +16,8 @@ function state(value: PracticeFacts | null) {
     facts: shallowRef(value),
     error: ref(''),
     listing: ref(false),
+    canLoadMore: computed(() => true),
+    moreStudied: vi.fn(async () => {}),
     studied: usePagedList<StudiedPhrase, StudiedPage>(() => '/unused'),
     pendingUploads: computed(() => pendingUploads.value),
     refresh: vi.fn(async () => {}),
@@ -123,9 +125,9 @@ it('renders studied history and pagination only while expanded', async () => {
   expect(html).toContain('aria-label="Today’s phrases"')
   expect(html).toContain('Hard · Daily · Small talk')
   expect(html).toContain('Again · Extra · Small talk')
-  expect(html).toContain('>More</button>')
+  expect(html).toMatch(/>\s*More\s*<\/button>/)
   model.studied.nextOffset.value = null
-  expect(await render()).not.toContain('>More</button>')
+  expect(await render()).not.toMatch(/>\s*More\s*<\/button>/)
 })
 
 it('shows a completion message only after facts resolve or fail', async () => {

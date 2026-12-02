@@ -19,8 +19,18 @@ import type { LearningLanguage } from '../languages'
 import { hashFor } from '../composables/useAppNavigation'
 
 const props = defineProps<{ language: LearningLanguage; message: string }>()
-const { facts, error, listing, studied, pendingUploads, refresh, toggleList, dismiss } =
-  usePracticeFacts(props.language)
+const {
+  facts,
+  error,
+  listing,
+  studied,
+  canLoadMore,
+  moreStudied,
+  pendingUploads,
+  refresh,
+  toggleList,
+  dismiss,
+} = usePracticeFacts(props.language)
 // Facts of this mount confirm the learning date before an earlier message can be judged current.
 const currentMessage = computed(() => (facts.value || error.value ? props.message : ''))
 const today = computed(() => facts.value?.today)
@@ -74,7 +84,13 @@ defineExpose({ refresh })
             <span class="muted">{{ studiedLine(item) }}</span>
           </li>
         </ul>
-        <button v-if="studied.nextOffset.value !== null" @click="studied.more">More</button>
+        <button
+          v-if="studied.nextOffset.value !== null"
+          :disabled="!canLoadMore"
+          @click="moreStudied"
+        >
+          More
+        </button>
         <p v-if="studied.error.value" role="alert" class="error">{{ studied.error.value }}</p>
       </template>
     </div>
