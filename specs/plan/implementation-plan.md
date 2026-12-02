@@ -10,6 +10,10 @@ The learner can paste material and leave. Coach keeps a valid expression useful,
 
 Coach work follows the [Coach implementation plan](coach-implementation.md).
 
+## Choose and manage lessons
+
+The learner chooses where Coach adds each phrase, moves saved phrases between lessons and deletes lessons from Library. Follow the [lesson management plan](lesson-management.md).
+
 ## 5. Extend only the content the learner next needs
 
 **Learner outcome:** use the same workflow for another selected language or richer source material.
