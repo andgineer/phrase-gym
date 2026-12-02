@@ -19,7 +19,13 @@ const takes = useSavedRecordings(() => props.phraseId)
       </li>
     </ul>
     <p v-else-if="takes.loaded.value" class="muted">No saved recordings yet.</p>
-    <button v-if="takes.nextOffset.value !== null" @click="takes.more">More</button>
+    <button
+      v-if="takes.nextOffset.value !== null"
+      :disabled="!takes.canLoadMore.value"
+      @click="takes.more"
+    >
+      More
+    </button>
     <p v-if="takes.error.value" role="alert" class="error">{{ takes.error.value }}</p>
   </section>
 </template>

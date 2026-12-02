@@ -97,7 +97,11 @@ defineExpose({ reload: phrases.reload })
       @coach="emit('coach', $event)"
       :has-results="phrases.items.value.length > 0"
     />
-    <button v-if="!queryPending && phrases.nextOffset.value !== null" @click="phrases.more">
+    <button
+      v-if="!queryPending && phrases.nextOffset.value !== null"
+      :disabled="!phrases.canLoadMore.value"
+      @click="phrases.more"
+    >
       More
     </button>
     <p v-if="phrases.error.value" role="alert" class="error">{{ phrases.error.value }}</p>
