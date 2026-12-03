@@ -14,11 +14,14 @@ import PracticeEntry from './components/PracticeEntry.vue'
 import TakeRejections from './components/TakeRejections.vue'
 import StudyCard from './components/StudyCard.vue'
 import { usePracticeSession } from './composables/usePracticeSession'
+import { useSettings } from './composables/useSettings'
 import { useDatedMessage } from './learningDay'
 import { learningLanguages, type LearningLanguage } from './languages'
 
 const { screen, language, show, select } = useAppNavigation(navigate)
-const session = usePracticeSession(language)
+const { autoplayReference, loadSettings, loadPreferences, saveSettings, savingSettings } =
+  useSettings()
+const session = usePracticeSession(language, autoplayReference)
 const { practice, playback, capture } = session
 const initialized = ref(false)
 const startupError = ref('')
@@ -96,7 +99,7 @@ async function initialize() {
   startupError.value = ''
   try {
     await resetDiscardedLearnerDataOnce()
-    await takeTransfers.recover()
+    await Promise.all([loadPreferences(), takeTransfers.recover()])
     initialized.value = true
   } catch (cause) {
     startupError.value = String(cause)
@@ -121,7 +124,12 @@ onMounted(initialize)
       :draft="coachDraft"
       @choose-lesson="openCoach"
     />
-    <SettingsPanel v-else-if="screen === 'settings'" />
+    <SettingsPanel
+      v-else-if="screen === 'settings'"
+      :load-settings="loadSettings"
+      :save-settings="saveSettings"
+      :saving="savingSettings"
+    />
     <LibraryPanel
       v-else-if="screen === 'library'"
       :key="entryKey"
@@ -149,7 +157,7 @@ onMounted(initialize)
         :requesting="capture.requesting.value"
         :processing="capture.processing.value"
         :playing-url="playback.playingUrl.value"
-        :busy="practice.busy.value || session.completing.value || practice.gradingSkipped.value"
+        :busy="practice.cardBusy.value || session.completing.value || practice.gradingSkipped.value"
         :has-take="session.latestTake.value !== null"
         :failed-takes="takeTransfers.failedCount.value"
         :retrying-save="takeTransfers.retrying.value"
@@ -158,7 +166,7 @@ onMounted(initialize)
         :can-retry="practice.pending.value !== null"
         @control="session.controlAudio"
         @browse="session.browse"
-        @show="practice.reveal()"
+        @show="session.reveal"
         @details="practice.toggleDetails()"
         @new-cue="practice.newCue"
         @hint="practice.hint"

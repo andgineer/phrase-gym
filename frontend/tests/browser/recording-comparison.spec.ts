@@ -117,6 +117,45 @@ test('Ref on a back keeps replaying only each later take on that card; the next 
   await expect.poll(async () => (await savedTakes(page, texts[0])).length).toBe(3)
 })
 
+test('Reveal playback replays just the take when recording stops on either card side', async ({
+  page,
+}) => {
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'Play reference on Reveal' }).check()
+  await page.getByRole('button', { name: 'Save settings' }).click()
+  await expect(page.getByRole('status').filter({ hasText: 'Settings saved.' })).toBeVisible()
+  await page.getByRole('button', { name: 'Practice', exact: true }).click()
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  const controls = card(page)
+  const reference = expect.stringMatching(/\/reference$/)
+  const learner = expect.stringMatching(/^blob:/)
+  await controls.getByRole('button', { name: 'Reveal', exact: true }).click()
+  await expect.poll(() => playedMedia(page)).toEqual([reference])
+  await finishClip(page)
+  await controls.getByRole('button', { name: 'Record a take' }).click()
+  await controls.getByRole('button', { name: 'Stop recording' }).click()
+  await expect.poll(() => playedMedia(page)).toEqual([reference, learner])
+  await finishClip(page)
+  await expect.poll(async () => (await savedTakes(page, texts[0])).length).toBe(1)
+  await controls.getByRole('button', { name: 'Compare', exact: true }).click()
+  await expect.poll(() => playedMedia(page)).toEqual([reference, learner, reference])
+  await finishClip(page)
+  await expect.poll(() => playedMedia(page)).toEqual([reference, learner, reference, learner])
+  await finishClip(page)
+
+  const answer = page.getByTestId('practice-phrase')
+  await controls.getByRole('button', { name: 'Good', exact: true }).click()
+  await expect(answer).toHaveCount(0)
+  await controls.getByRole('button', { name: 'Record a take' }).click()
+  await controls.getByRole('button', { name: 'Stop recording' }).click()
+  await expect(answer).toHaveText(texts[1])
+  await expect
+    .poll(() => playedMedia(page))
+    .toEqual([reference, learner, reference, learner, learner])
+  await finishClip(page)
+  await expect.poll(async () => (await savedTakes(page, texts[1])).length).toBe(1)
+})
+
 test('phone audio controls fit and history returns to the same card', async ({
   page,
 }, testInfo) => {

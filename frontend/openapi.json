@@ -2505,6 +2505,11 @@
       "Settings": {
         "additionalProperties": false,
         "properties": {
+          "autoplay_reference_on_reveal": {
+            "default": false,
+            "title": "Autoplay Reference On Reveal",
+            "type": "boolean"
+          },
           "coach_provider": {
             "enum": [
               "autodetect",

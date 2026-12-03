@@ -6,6 +6,11 @@ import { learningLanguages } from '../languages'
 
 type Settings = components['schemas']['Settings']
 type PaceChoice = components['schemas']['ReturnPaceChoice']
+const props = defineProps<{
+  loadSettings: () => Promise<Settings>
+  saveSettings: (draft: Settings) => Promise<Settings | undefined>
+  saving: boolean
+}>()
 const paceNames: Record<Settings['return_pace'], string> = {
   often: 'Often',
   balanced: 'Balanced',
@@ -43,7 +48,7 @@ const message = ref('')
 onMounted(async () => {
   try {
     ;[settings.value, paces.value] = await Promise.all([
-      api<Settings>('/settings'),
+      props.loadSettings(),
       api<PaceChoice[]>('/settings/return-paces'),
     ])
   } catch (cause) {
@@ -61,10 +66,9 @@ const summary = (choice: PaceChoice) =>
 async function save() {
   if (!settings.value) return
   try {
-    settings.value = await api<Settings>('/settings', {
-      method: 'PUT',
-      body: JSON.stringify(settings.value),
-    })
+    const saved = await props.saveSettings(settings.value)
+    if (!saved) return
+    settings.value = saved
     message.value = 'Settings saved. Existing phrases keep their prepared language.'
   } catch (cause) {
     message.value = String(cause)
@@ -107,6 +111,19 @@ async function save() {
         </label>
         <p class="muted">Again or Hard bring it back sooner; each button shows when.</p>
       </fieldset>
+      <div class="settings-group">
+        <label class="settings-option">
+          <input
+            v-model="settings.autoplay_reference_on_reveal"
+            type="checkbox"
+            aria-describedby="reveal-playback-help"
+          />
+          <span>Play reference on Reveal</span>
+        </label>
+        <p id="reveal-playback-help" class="muted">
+          When enabled, only your take plays after recording.
+        </p>
+      </div>
       <fieldset class="settings-group">
         <legend>Weekly target</legend>
         <label
@@ -161,8 +178,9 @@ async function save() {
           Qwen uses Aiden on supported Macs and switches to Piper if needed. German uses Piper.
         </p>
       </fieldset>
-      <button @click="save">Save settings</button>
+      <button :disabled="saving" @click="save">Save settings</button>
     </template>
-    <p v-if="message" role="status">{{ message }}</p>
+    <p v-if="saving" role="status">Saving settings…</p>
+    <p v-else-if="message" role="status">{{ message }}</p>
   </section>
 </template>

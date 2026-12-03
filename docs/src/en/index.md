@@ -46,10 +46,14 @@ Practice can show the next due date.
 
 ## Record and compare
 
+Turn on **Play reference on Reveal** in **Settings** and save to hear the reference whenever you
+press **Reveal** and hear only your take after recording. The setting starts off.
+
 Tap the microphone to record, then tap it again to finish. Finishing a take on the front reveals
-the answer and plays the reference followed by your recording. Rehearsing on the back uses the
-same order. After you press **Ref** on that card, subsequent takes on its answer side play only
-your recording automatically. Use **Mine** for your latest take or **Compare** to hear both.
+the answer. With the setting off, finishing a take plays the reference followed by your
+recording. After you press **Ref** on that card, subsequent takes on its answer side play only
+your recording automatically. Use **Ref** for the reference, **Mine** for your latest take, or
+**Compare** to hear both.
 
 Every completed take stays in the browser while it uploads in the background. You can rate or
 move on while it uploads. Switching tabs finishes and keeps the take, and **Start** resumes the

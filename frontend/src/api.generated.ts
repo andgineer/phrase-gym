@@ -1455,6 +1455,11 @@ export interface components {
         /** Settings */
         Settings: {
             /**
+             * Autoplay Reference On Reveal
+             * @default false
+             */
+            autoplay_reference_on_reveal: boolean;
+            /**
              * Coach Provider
              * @enum {string}
              */

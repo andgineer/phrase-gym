@@ -1,4 +1,4 @@
-import { ref, type Ref } from 'vue'
+import { computed, ref, type Ref } from 'vue'
 import { ApiError, api } from '../api'
 import type { LearningLanguage } from '../languages'
 import {
@@ -30,6 +30,8 @@ export function usePractice(language: Ref<LearningLanguage>) {
   const view = ref(initialView())
   const reviewedCards = ref<ReviewedCard[]>([])
   const busy = ref(false)
+  const actionPending = ref(false)
+  const cardBusy = computed(() => busy.value || actionPending.value)
   const gradingSkipped = ref(false)
   const error = ref('')
   const pending = ref<PendingCompletion | null>(null)
@@ -38,12 +40,17 @@ export function usePractice(language: Ref<LearningLanguage>) {
   // Each open or close starts a new epoch; results from an earlier one never load a card.
   let epoch = 0
 
+  function nextEpoch() {
+    actionPending.value = false
+    return ++epoch
+  }
+
   function post<T>(path: string, body: object) {
     return api<T>(`/practice/${path}`, { method: 'POST', body: JSON.stringify(body) })
   }
 
   async function load(path: string, body: object): Promise<boolean> {
-    const mine = ++epoch
+    const mine = nextEpoch()
     busy.value = true
     error.value = ''
     // Another open abandons a failed Extra press, so its Retry cannot apply much later.
@@ -97,15 +104,16 @@ export function usePractice(language: Ref<LearningLanguage>) {
       error.value = conflict ? practiceClosed : ''
       return false
     }
+    const mine = epoch
     const found = await reconcile()
-    if (found === null) return false
+    if (mine !== epoch || found === null) return false
     if (conflict) error.value = found ? `${changed} Showing the current card.` : changed
     else if (!found) view.value = { ...view.value, message: acknowledged }
     return found
   }
 
   async function sendExtra(request: PendingExtra): Promise<boolean> {
-    const mine = ++epoch
+    const mine = nextEpoch()
     busy.value = true
     error.value = ''
     try {
@@ -148,8 +156,9 @@ export function usePractice(language: Ref<LearningLanguage>) {
 
   async function act(path: string, body: object = {}, detailsOpen?: boolean) {
     const card = view.value.card
-    if (!card || busy.value) return
+    if (!card || cardBusy.value) return
     const mine = epoch
+    actionPending.value = true
     error.value = ''
     try {
       const updated = await post<Card>(path, {
@@ -157,11 +166,17 @@ export function usePractice(language: Ref<LearningLanguage>) {
         phrase_id: card.phrase_id,
         ...body,
       })
-      if (mine === epoch) view.value = updatedCard(view.value, updated, detailsOpen)
+      if (mine !== epoch) return
+      const next = updatedCard(view.value, updated, detailsOpen)
+      if (next === view.value) return
+      view.value = next
+      return updated
     } catch (cause) {
       if (mine !== epoch) return
       if (cause instanceof ApiError && cause.status === 409) await resync(true)
       else error.value = String(cause)
+    } finally {
+      if (mine === epoch) actionPending.value = false
     }
   }
 
@@ -236,7 +251,7 @@ export function usePractice(language: Ref<LearningLanguage>) {
   }
 
   function closeCard() {
-    epoch++
+    nextEpoch()
     gradingSkipped.value = false
     view.value = initialView()
     reviewedCards.value = []
@@ -257,6 +272,7 @@ export function usePractice(language: Ref<LearningLanguage>) {
     view,
     reviewedCards,
     busy,
+    cardBusy,
     gradingSkipped,
     error,
     pending,

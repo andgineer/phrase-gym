@@ -12,6 +12,7 @@ export function usePlayback() {
   const error = ref('')
   let localUrl: string | null = null
   let comparisonTimer: number | null = null
+  let preparation = 0
 
   function clearTimer() {
     if (comparisonTimer !== null) window.clearTimeout(comparisonTimer)
@@ -19,6 +20,7 @@ export function usePlayback() {
   }
 
   function stop() {
+    preparation++
     clearTimer()
     const current = playing
     playing = null
@@ -32,11 +34,12 @@ export function usePlayback() {
     setAudioSession('auto')
   }
 
-  async function playClips([clip, ...remaining]: Clip[]) {
+  async function playClips([clip, ...remaining]: Clip[], prepared?: HTMLAudioElement) {
     if (!clip) return stop()
     error.value = ''
     setAudioSession('playback')
-    const audio = new Audio(clip.url)
+    const audio = prepared ?? new Audio()
+    audio.src = clip.url
     playing = audio
     playingUrl.value = clip.url
     const advance = () => {
@@ -68,9 +71,19 @@ export function usePlayback() {
     }
   }
 
-  function play(url: string) {
+  function play(url: string, prepared?: HTMLAudioElement) {
     stop()
-    return playClips([{ url }])
+    return playClips([{ url }], prepared)
+  }
+
+  function preparePlay() {
+    const sequence = ++preparation
+    const audio = new Audio()
+    // WebKit grants media permission for this element when loaded during the button gesture.
+    audio.load()
+    return (url: string) => {
+      if (sequence === preparation) return play(url, audio)
+    }
   }
 
   function compareUrl(url: string, referenceUrl?: string, durationMs?: number | null) {
@@ -98,5 +111,5 @@ export function usePlayback() {
     document.removeEventListener('visibilitychange', background)
     stop()
   })
-  return { play, compare, compareTake, stop, active, playingUrl, error }
+  return { play, preparePlay, compare, compareTake, stop, active, playingUrl, error }
 }

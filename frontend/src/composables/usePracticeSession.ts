@@ -7,7 +7,10 @@ import { useCapture } from './useCapture'
 import { usePlayback } from './usePlayback'
 import { usePractice } from './usePractice'
 
-export function usePracticeSession(language: Ref<LearningLanguage>) {
+export function usePracticeSession(
+  language: Ref<LearningLanguage>,
+  autoplayReference: Ref<boolean>,
+) {
   const practice = usePractice(language)
   const playback = usePlayback()
   const card = computed(() => practice.view.value.card)
@@ -90,6 +93,17 @@ export function usePracticeSession(language: Ref<LearningLanguage>) {
       : null
   })
 
+  async function reveal() {
+    const current = displayedCard.value
+    if (!current || current.revealed || reviewIndex.value !== null || practice.cardBusy.value)
+      return
+    const scope = mediaScope
+    const play = autoplayReference.value && !document.hidden ? playback.preparePlay() : null
+    const revealed = await practice.reveal()
+    if (scope === mediaScope && revealed?.revealed && revealed.answer && !document.hidden)
+      void play?.(revealed.answer.reference_url)
+  }
+
   function playReference() {
     const reference = displayedCard.value?.answer?.reference_url
     if (!reference) return
@@ -115,7 +129,7 @@ export function usePracticeSession(language: Ref<LearningLanguage>) {
   function browse(index: number | null) {
     if (
       completing.value ||
-      practice.busy.value ||
+      practice.cardBusy.value ||
       capture.capturing.value ||
       capture.requesting.value ||
       capture.processing.value
@@ -146,7 +160,7 @@ export function usePracticeSession(language: Ref<LearningLanguage>) {
 
   async function complete(outcome: Outcome) {
     const target = card.value?.view_token
-    if (reviewIndex.value !== null || completing.value || practice.busy.value || !target) return
+    if (reviewIndex.value !== null || completing.value || practice.cardBusy.value || !target) return
     completing.value = true
     try {
       await settleMedia()
@@ -165,7 +179,10 @@ export function usePracticeSession(language: Ref<LearningLanguage>) {
   async function controlAudio() {
     if (capture.requesting.value) return capture.release()
     if (capture.capturing.value) {
-      compareOnStop = { scope: mediaScope, reference: !referenceHeard }
+      compareOnStop = {
+        scope: mediaScope,
+        reference: !autoplayReference.value && !referenceHeard,
+      }
       return capture.stop()
     }
     if (playback.active.value) return playback.stop()
@@ -184,6 +201,7 @@ export function usePracticeSession(language: Ref<LearningLanguage>) {
     browse,
     forgetDeletedPhrase,
     latestTake,
+    reveal,
     playReference,
     playMine,
     compareMine,

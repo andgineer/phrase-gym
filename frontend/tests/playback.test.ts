@@ -9,11 +9,15 @@ vi.mock('vue', async (original) => ({
 
 class AudioStub {
   static played: AudioStub[] = []
+  static loaded: AudioStub[] = []
   onended: (() => void) | null = null
   onpause: (() => void) | null = null
   onerror: (() => void) | null = null
   ended = false
-  constructor(public src: string) {}
+  constructor(public src = '') {}
+  load() {
+    AudioStub.loaded.push(this)
+  }
   play() {
     AudioStub.played.push(this)
     return Promise.resolve()
@@ -31,6 +35,7 @@ const take = {
 beforeEach(() => {
   vi.useFakeTimers()
   AudioStub.played = []
+  AudioStub.loaded = []
   vi.stubGlobal('Audio', AudioStub)
   vi.stubGlobal('window', globalThis)
   vi.stubGlobal('document', { addEventListener: vi.fn(), removeEventListener: vi.fn() })
@@ -105,4 +110,26 @@ it('new playback cancels the old learner fallback and late events', async () => 
   expect(playback.active.value).toBe(true)
   expect(playback.error.value).toBe('')
   playback.stop()
+})
+
+it('prepares a source-less element and uses it for one playback', async () => {
+  const playback = usePlayback()
+  const play = playback.preparePlay()
+  expect(AudioStub.loaded.map((audio) => audio.src)).toEqual([''])
+  expect(AudioStub.played).toEqual([])
+  expect(playback.active.value).toBe(false)
+  await play('/reference')
+  await play('/second-reference')
+  expect(AudioStub.played).toEqual(AudioStub.loaded)
+  expect(AudioStub.played[0]!.src).toBe('/reference')
+  playback.stop()
+})
+
+it('stopping playback cancels an unused preparation', async () => {
+  const playback = usePlayback()
+  const play = playback.preparePlay()
+  playback.stop()
+  await play('/reference')
+  expect(AudioStub.played).toEqual([])
+  expect(playback.active.value).toBe(false)
 })

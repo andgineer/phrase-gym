@@ -57,6 +57,7 @@ class Settings(StrictModel):
     daily_due_limit: int = Field(ge=0, le=MAX_DAILY_LIMIT)
     daily_new_limit: int = Field(ge=0, le=MAX_DAILY_LIMIT)
     return_pace: ReturnPace
+    autoplay_reference_on_reveal: bool = False
     weekly_target: Annotated[int, Field(ge=1, le=MAX_WEEKLY_TARGET)] | None
     weekly_target_paused: bool
     coach_provider: CoachProvider

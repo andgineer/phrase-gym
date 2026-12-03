@@ -1,6 +1,6 @@
 import type { LearningLanguage } from '../src/languages'
 import { nextTick, ref } from 'vue'
-import { beforeEach, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { ApiError, api } from '../src/api'
 import { usePracticeSession } from '../src/composables/usePracticeSession'
 import { openedState } from '../src/practiceReducer'
@@ -13,6 +13,7 @@ const media = vi.hoisted(() => ({
     finish: () => void
   },
   stopPlayback: vi.fn(),
+  playPrepared: vi.fn(),
 }))
 
 vi.mock('../src/api', async (importOriginal) => ({
@@ -25,6 +26,7 @@ vi.mock('../src/takeTransfers', () => ({
 vi.mock('../src/composables/usePlayback', () => ({
   usePlayback: () => ({
     play: vi.fn(),
+    preparePlay: () => media.playPrepared,
     compare: vi.fn(),
     compareTake: vi.fn(),
     stop: media.stopPlayback,
@@ -68,7 +70,10 @@ vi.mock('../src/composables/useCapture', () => ({
 beforeEach(() => {
   vi.mocked(api).mockReset()
   media.stopPlayback.mockReset()
+  media.playPrepared.mockReset()
+  vi.stubGlobal('document', { hidden: false })
 })
+afterEach(() => vi.unstubAllGlobals())
 
 const progress = { due_completed: 0, due_allowance: 20, new_completed: 0, new_allowance: 5 }
 const card = (token: string, revealed = true): Card => ({
@@ -87,6 +92,16 @@ const card = (token: string, revealed = true): Card => ({
   recordings: [],
 })
 const state = (current: Card | null): PracticeState => ({ card: current, progress, message: null })
+const revealed = (token: string): Card => ({
+  ...card(token),
+  answer: {
+    text: 'So far, so good.',
+    explanation: 'Going well up to now.',
+    detailed_explanation: null,
+    usage_contexts: [],
+    reference_url: '/reference',
+  },
+})
 const completions = () =>
   vi
     .mocked(api)
@@ -106,7 +121,7 @@ function answerCompletion(next: Card | null) {
 }
 
 it('a second tap while the take is finishing sends one completion for the original card', async () => {
-  const session = usePracticeSession(ref<LearningLanguage>('en'))
+  const session = usePracticeSession(ref<LearningLanguage>('en'), ref(false))
   session.practice.view.value = openedState(state(card('a')))
   media.capture.capturing.value = true
   answerCompletion(card('b', false))
@@ -125,7 +140,7 @@ it('a second tap while the take is finishing sends one completion for the origin
 })
 
 it('waits for a stop already in progress before sending the rating', async () => {
-  const session = usePracticeSession(ref<LearningLanguage>('en'))
+  const session = usePracticeSession(ref<LearningLanguage>('en'), ref(false))
   session.practice.view.value = openedState(state(card('a')))
   media.capture.capturing.value = true
   const stopped = session.capture.stop()
@@ -142,7 +157,7 @@ it('waits for a stop already in progress before sending the rating', async () =>
 })
 
 it('drops a completion whose card was replaced while the take was finishing', async () => {
-  const session = usePracticeSession(ref<LearningLanguage>('en'))
+  const session = usePracticeSession(ref<LearningLanguage>('en'), ref(false))
   session.practice.view.value = openedState(state(card('a')))
   media.capture.capturing.value = true
   answerCompletion(null)
@@ -155,7 +170,7 @@ it('drops a completion whose card was replaced while the take was finishing', as
 })
 
 it('cancels old-phrase playback when a conflict reconciles to another card', async () => {
-  const session = usePracticeSession(ref<LearningLanguage>('en'))
+  const session = usePracticeSession(ref<LearningLanguage>('en'), ref(false))
   session.practice.view.value = openedState(state(card('a', false)))
   await nextTick()
   media.stopPlayback.mockClear()
@@ -168,8 +183,71 @@ it('cancels old-phrase playback when a conflict reconciles to another card', asy
   expect(media.stopPlayback).toHaveBeenCalled()
 })
 
+it('a second Reveal while awaiting confirmation requests and plays one reference', async () => {
+  const session = usePracticeSession(ref<LearningLanguage>('en'), ref(true))
+  session.practice.view.value = openedState(state(card('a', false)))
+  let respond!: (updated: Card) => void
+  vi.mocked(api).mockReturnValueOnce(new Promise<Card>((resolve) => (respond = resolve)))
+  const first = session.reveal()
+  await session.reveal()
+  expect(api).toHaveBeenCalledOnce()
+  expect(media.playPrepared).not.toHaveBeenCalled()
+  respond(revealed('a'))
+  await first
+  expect(media.playPrepared).toHaveBeenCalledExactlyOnceWith('/reference')
+})
+
+it('a late completion cannot reenable Reveal while the new card is revealing', async () => {
+  const session = usePracticeSession(ref<LearningLanguage>('en'), ref(true))
+  session.practice.view.value = openedState(state(card('a')))
+  const next = state(card('b', false))
+  let acknowledgeCompletion!: () => void
+  let acknowledgeReveal!: (updated: Card) => void
+  const heldCompletion = new Promise<void>((resolve) => (acknowledgeCompletion = resolve))
+  const heldReveal = new Promise<Card>((resolve) => (acknowledgeReveal = resolve))
+  vi.mocked(api)
+    .mockImplementationOnce(async (_path, init) => {
+      await heldCompletion
+      return {
+        receipt: { completion_id: JSON.parse(String(init!.body)).completion_id },
+        replayed: false,
+        state: next,
+      }
+    })
+    .mockResolvedValueOnce(next)
+    .mockReturnValueOnce(heldReveal)
+
+  const completion = session.practice.complete('skipped')
+  session.practice.closeCard()
+  await session.practice.openDaily()
+  const revealing = session.reveal()
+  acknowledgeCompletion()
+  await completion
+  expect(session.practice.cardBusy.value).toBe(true)
+  await session.reveal()
+  expect(vi.mocked(api).mock.calls.map(([path]) => path)).toEqual([
+    '/practice/complete',
+    '/practice/daily',
+    '/practice/reveal',
+  ])
+  acknowledgeReveal(revealed('b'))
+  await revealing
+  expect(media.playPrepared).toHaveBeenCalledExactlyOnceWith('/reference')
+})
+
+it('a reveal conflict stays silent even when reconciliation shows the answer on the same view', async () => {
+  const session = usePracticeSession(ref<LearningLanguage>('en'), ref(true))
+  session.practice.view.value = openedState(state(card('a', false)))
+  vi.mocked(api)
+    .mockRejectedValueOnce(new ApiError('This card changed.', 409))
+    .mockResolvedValueOnce(state(revealed('a')))
+  await session.reveal()
+  expect(session.practice.view.value.card?.answer?.reference_url).toBe('/reference')
+  expect(media.playPrepared).not.toHaveBeenCalled()
+})
+
 it('Stop retains the finishing take and cancels playback before leaving the card', async () => {
-  const session = usePracticeSession(ref<LearningLanguage>('en'))
+  const session = usePracticeSession(ref<LearningLanguage>('en'), ref(false))
   session.practice.view.value = openedState(state({ ...card('a', false), mode: 'extra' }))
   media.capture.capturing.value = true
   let left = false
