@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { extraPackage } from './extra-package'
 import { expect, test } from './fixtures'
-import { coachField, libraryPhrase, publishPackage, silentReference } from './helpers'
+import { coachField, libraryPhrase, publishPackage, silentReference, reloadFresh } from './helpers'
 
 test.use({ coachEnabled: false })
 
@@ -69,7 +69,7 @@ test('Coach persists per-language preferences and publishes each queued card to 
     },
     4,
   )
-  await page.goto('/#en/coach')
+  await reloadFresh(page, '/#en/coach')
   await expect(selector(page).locator('option:checked')).toHaveText(
     'Later course lesson · Extra course',
   )

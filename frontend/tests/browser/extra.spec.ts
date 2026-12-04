@@ -18,6 +18,7 @@ import {
   libraryPhrase,
   playedMedia,
   savedTakes,
+  reloadFresh,
 } from './helpers'
 
 async function setLimits(page: Page, due: number, fresh: number) {
@@ -140,7 +141,7 @@ test.describe('mobile', () => {
     await page.request.post('/api/practice/extra', {
       data: { operation_id: 'mobile-extra-setup', language: 'en' },
     })
-    await page.reload()
+    await reloadFresh(page)
     await page.getByRole('button', { name: 'Start', exact: true }).tap()
     await expect(modeLine(page)).toHaveText('Extra · 1 / 5 new')
     const stop = stopButton(page)

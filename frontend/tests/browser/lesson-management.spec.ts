@@ -10,6 +10,7 @@ import {
   rateNew,
   savedTakes,
   moveServerClock,
+  reloadFresh,
 } from './helpers'
 
 const tab = (page: Page, title: string) =>
@@ -98,7 +99,7 @@ test('moving a studied phrase keeps its schedule, take and original lesson in co
     data: { ...settings, daily_new_limit: 0 },
   })
   expect(limits.ok()).toBeTruthy()
-  await page.reload()
+  await reloadFresh(page)
   await choose(page, 'Other · Extra course')
   await page.getByRole('button', { name: 'Start' }).click()
   await expect(page.locator('article.practice-card')).toBeVisible()
@@ -119,7 +120,7 @@ test('lesson deletion confirms both languages and refreshes its counts when a ph
     lessons: [unit('shared', 'Shared', [phrase(3, 'Guten Morgen.')])],
   }
   await publishPackage(page, german, 1)
-  await page.reload()
+  await reloadFresh(page)
   const dialog = await deleteLesson(page, 'Shared')
   await expect(dialog).toContainText('removes 2 phrases and their saved recordings')
   await expect(dialog.getByRole('list', { name: 'Phrases by language' })).toContainText(

@@ -1,5 +1,5 @@
 import { expect, test } from './fixtures'
-import { nameFirstCoachLesson, importStatus, silentReference } from './helpers'
+import { nameFirstCoachLesson, importStatus, silentReference, reloadFresh } from './helpers'
 
 test.use({ coachEnabled: false, viewport: { width: 390, height: 844 } })
 
@@ -107,7 +107,7 @@ test('a content rejection stays in Coach and bold help renders without asterisks
   await page.request.post(`/api/imports/${phrase}/result`, {
     data: { result_id: phrase, phrase: card(phrase), reference: silentReference() },
   })
-  await page.reload()
+  await reloadFresh(page)
   const results = page.getByRole('list', { name: 'Coach results' }).getByRole('listitem')
   await expect(results).toContainText('This is a web address, not an English word.')
   await expect(results.getByRole('button', { name: 'Retry' })).toHaveCount(0)

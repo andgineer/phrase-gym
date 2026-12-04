@@ -61,7 +61,7 @@ async function expectGermanPractice(page: Page) {
 test('bookmarked German pages open German and keep it on reload', async ({ page }) => {
   await page.goto('/')
   await seedBoth(page)
-  await page.goto('/#de')
+  await reloadFresh(page, '/#de')
   await expectGermanPractice(page)
   await page.reload()
   await expectGermanPractice(page)
@@ -86,7 +86,7 @@ test('bookmarked German pages open German and keep it on reload', async ({ page 
 test('addresses without a language open the English pages', async ({ page }) => {
   await page.goto('/')
   await seedBoth(page)
-  await page.goto('/')
+  await reloadFresh(page, '/')
   await expect(languageButton(page, 'English')).toHaveAttribute('aria-current', 'true')
   await expect(counts(page)).toContainText(`${englishTexts.length} new`)
   await page.goto('/#library')
@@ -110,7 +110,7 @@ test('addresses without a language open the English pages', async ({ page }) => 
 test('language buttons switch in place and Daily offers only that language', async ({ page }) => {
   await page.goto('/')
   await seedBoth(page)
-  await page.goto('/#en')
+  await reloadFresh(page, '/#en')
   await expect(counts(page)).toContainText(`${englishTexts.length} new`)
   const before = await historyLength(page)
   await languageButton(page, 'German').click()
@@ -224,7 +224,7 @@ const changeHash = (page: Page, next: string) =>
 test('an address changed while the Library is open shows the new language', async ({ page }) => {
   await page.goto('/')
   await seedBoth(page)
-  await page.goto('/#en/library')
+  await reloadFresh(page, '/#en/library')
   await expect(libraryTexts(page)).toHaveText(englishTexts)
   await changeHash(page, '#de/library')
   await expect(tab(page, 'Library')).toHaveAttribute('aria-current', 'page')
