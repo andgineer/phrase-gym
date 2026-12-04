@@ -550,7 +550,8 @@ npm<span class="w"> </span>--prefix<span class="w"> </span>frontend<span class="
 <div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>run
 </code></pre></div>
 <p>For a source checkout, use <code>uv run phrase-gym run</code> instead. Open <a href="http://127.0.0.1:8000">http://127.0.0.1:8000</a>.
-Use <code>phrase-gym run --help</code> for the port and data-directory options. Keep learner recordings
+The server prints the data folder that holds its database when it starts. Use
+<code>phrase-gym run --help</code> for the port and data-directory options. Keep learner recordings
 outside the source checkout. Actual microphone and headset acceptance requires attended testing on
 the learner's MacBook.</p>
 <h2 id="preparation-with-coach">Preparation with Coach</h2>
@@ -578,9 +579,14 @@ terminal while the server is running:</p>
 <p>For a source checkout, use <code>uv run phrase-gym-coach</code>. <code>--url</code> points Coach at a server on another
 local port, for example <code>phrase-gym-coach --url http://127.0.0.1:8001</code>, and <code>--once</code> prepares at
 most one waiting text and exits. Coach receives typed text through Phrase
-Gym's API, prepares a card, generates its reference audio and publishes it. A card usually takes
-a few minutes. First-use downloads take longer and Coach prints their progress. Imports from
+Gym's API, prepares a card, generates its reference audio and publishes it. Coach keeps one
+connection open to the server and starts as soon as you send text; it prints each text it starts,
+publishes or fails, and any lost connection. A card usually takes a few minutes. First-use downloads take longer and Coach prints their progress. Imports from
 an external AI agent arrive with complete audio and do not need Coach.</p>
+<p>The web page keeps what it has read for up to a day and asks the server again only after a change
+made in this browser, a new learning day, or while Coach is still working. After an external-agent
+import or practice on another device, press <strong>Sync</strong> next to the version to see the change at
+once.</p>
 <h3 id="coach-provider">Coach provider</h3>
 <p>Choose which access Coach uses under <strong>Settings</strong> → <strong>Coach provider</strong>:</p>
 <ul>
