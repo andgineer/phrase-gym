@@ -9,6 +9,7 @@ import {
   publishPackage,
   rateNew,
   savedTakes,
+  moveServerClock,
 } from './helpers'
 
 const tab = (page: Page, title: string) =>
@@ -91,8 +92,7 @@ test('moving a studied phrase keeps its schedule, take and original lesson in co
   await expect(page.getByRole('list', { name: 'Today’s phrases' })).toContainText('Shared')
   const due = new Date(`${before.due_date}T12:00:00Z`)
   due.setUTCDate(due.getUTCDate() + 1)
-  const clock = await page.request.post(`/__test/clock/${due.toISOString()}`)
-  expect(clock.ok()).toBeTruthy()
+  await moveServerClock(page, due.toISOString())
   const settings = await (await page.request.get('/api/settings')).json()
   const limits = await page.request.put('/api/settings', {
     data: { ...settings, daily_new_limit: 0 },

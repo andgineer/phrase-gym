@@ -1,5 +1,6 @@
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { api } from '../api'
+import { cachedRead } from '../readCache'
 import { useDeletionRefresh } from '../libraryDeletion'
 import { takeTransfers } from '../takeTransfers'
 import type { PracticeFacts, StudiedPage, StudiedPhrase } from '../factsTypes'
@@ -7,6 +8,8 @@ import { observeLearningDay } from '../learningDay'
 import type { LearningLanguage } from '../languages'
 import { usePageReturn } from './usePageReturn'
 import { usePagedList } from './usePagedList'
+
+const studiedTopics = ['practice', 'lessons', 'coach', 'settings'] as const
 
 // Today and Total describe this language; Progress and the streak count every language.
 export function usePracticeFacts(language: LearningLanguage) {
@@ -17,6 +20,7 @@ export function usePracticeFacts(language: LearningLanguage) {
     () =>
       `/practice/studied?language=${language}&learning_date=${facts.value?.learning_date ?? ''}`,
     5,
+    studiedTopics,
   )
   const rebasePending = ref(false)
   const canLoadMore = computed(() => !rebasePending.value && studied.canLoadMore.value)
@@ -25,10 +29,14 @@ export function usePracticeFacts(language: LearningLanguage) {
 
   // A background counts refresh can supersede the request that queued a list refresh.
   async function reload(list = false) {
-    if (list && listing.value) rebasePending.value = true
+    if (list && listing.value && !studied.current()) rebasePending.value = true
     const request = ++sequence
     try {
-      const next = await api<PracticeFacts>(`/practice/facts?language=${language}`)
+      const next = await cachedRead<PracticeFacts>(
+        `/practice/facts?language=${language}`,
+        studiedTopics,
+        (read) => Date.parse(read.fresh_until),
+      )
       if (request !== sequence) return
       observeLearningDay(next.learning_date)
       facts.value = next
@@ -68,7 +76,7 @@ export function usePracticeFacts(language: LearningLanguage) {
 
   // A finished background upload turns a pending take into an available recording.
   watch(takeTransfers.savedRevision, () => void reload())
-  usePageReturn(() => void reload(true))
+  usePageReturn(() => reload(true))
   useDeletionRefresh(() => void reload(true))
   onMounted(() => void reload())
 

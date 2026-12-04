@@ -1,5 +1,6 @@
 import { computed, ref, shallowRef } from 'vue'
 import { api } from '../api'
+import { cachedRead } from '../readCache'
 import type { components } from '../api.generated'
 
 type Settings = components['schemas']['Settings']
@@ -12,7 +13,7 @@ export function useSettings() {
   async function loadSettings() {
     // A reopened editor needs a fresh draft after any save from the previous mount.
     await pendingSave.value?.catch(() => null)
-    return api<Settings>('/settings')
+    return cachedRead<Settings>('/settings', ['settings'])
   }
 
   async function loadPreferences() {

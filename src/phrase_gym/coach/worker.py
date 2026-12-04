@@ -21,6 +21,10 @@ from phrase_gym.coach.speech_routing import SpeechRouter, configured_speech
 from phrase_gym.contracts.coach_contracts import BasicCard, CoachClaim
 
 MAX_TCP_PORT = 65_535
+# The server holds an idle claim open this long, so new work starts at once without polling.
+WAIT_SECONDS = 24 * 60 * 60
+REQUEST_SECONDS = 90
+RETRY_SECONDS = 2
 
 
 class CoachApi:
@@ -44,7 +48,12 @@ class CoachApi:
             raise ValueError("Coach requires a loopback Phrase Gym URL")
         self.base_url = f"http://{parsed.hostname}:{port}"
 
-    def post(self, path: str, payload: dict[str, object] | None = None) -> Any:
+    def post(
+        self,
+        path: str,
+        payload: dict[str, object] | None = None,
+        wait: int = 0,
+    ) -> Any:
         body = json.dumps(payload or {}).encode()
         request = urllib.request.Request(  # noqa: S310
             f"{self.base_url}/api/imports/{path}",
@@ -52,7 +61,8 @@ class CoachApi:
             headers={"Content-Type": "application/json"},
             method="POST",
         )
-        with urllib.request.urlopen(request, timeout=90) as response:  # noqa: S310
+        timeout = wait + REQUEST_SECONDS
+        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
             return json.load(response)
 
 
@@ -121,18 +131,25 @@ def refusal(error: urllib.error.HTTPError) -> str:
     return detail if isinstance(detail, str) and detail else str(error)
 
 
-def process_once(api: CoachApi, preparer: Preparer, speech: SpeechRouter) -> bool:
-    work = api.post("coach/next")
+def claim(api: CoachApi, wait: int) -> dict[str, Any] | None:
+    if not wait:
+        return api.post("coach/next")
+    return api.post(f"coach/next?wait={wait}", wait=wait)
+
+
+def process_once(api: CoachApi, preparer: Preparer, speech: SpeechRouter, wait: int = 0) -> bool:
+    work = claim(api, wait)
     if work is None:
         return False
     package_id = work["package_id"]
+    print(f"Coach is preparing “{work['text']}” ({work['learning_language']}).", flush=True)
+    started = time.monotonic()
     details = ""
     retry_helps = True
     try:
-        api.post(
-            f"{package_id}/result",
-            asyncio.run(prepare(work, preparer, speech)),
-        )
+        api.post(f"{package_id}/result", asyncio.run(prepare(work, preparer, speech)))
+        seconds = time.monotonic() - started
+        print(f"Coach published “{work['text']}” after {seconds:.0f} s.", flush=True)
         return True
     except urllib.error.HTTPError as error:
         reason = refusal(error)[:1000]
@@ -150,13 +167,23 @@ def run_coach(url: str, *, once: bool = False, cli: str | None = None) -> None:
     api = CoachApi(url)
     preparer = configured_preparer(cli)
     speech = configured_speech()
+    print(f"Coach is waiting for work from Phrase Gym at {api.base_url}.", flush=True)
+    unreachable = False
     while True:
         try:
-            found = process_once(api, preparer, speech)
+            # A quick claim while reconnecting reports the restored connection at once.
+            process_once(api, preparer, speech, 0 if once or unreachable else WAIT_SECONDS)
+            if unreachable:
+                print("Coach reconnected to Phrase Gym.", flush=True)
+            unreachable = False
         except (OSError, urllib.error.HTTPError) as error:
-            print(f"Coach cannot reach Phrase Gym: {error}", flush=True)
-            found = False
+            if not unreachable:
+                print(
+                    f"Coach cannot reach Phrase Gym: {error}; retrying every {RETRY_SECONDS} s.",
+                    flush=True,
+                )
+            unreachable = True
         if once:
             return
-        if not found:
-            time.sleep(2)
+        if unreachable:
+            time.sleep(RETRY_SECONDS)

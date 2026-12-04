@@ -1,6 +1,7 @@
 import { onMounted, onUnmounted } from 'vue'
+import { forgetReads } from '../readCache'
 
-const refreshers = new Set<() => void>()
+const refreshers = new Set<() => unknown>()
 
 function returned() {
   if (document.visibilityState === 'visible') for (const refresh of refreshers) refresh()
@@ -13,8 +14,8 @@ function listen(add: boolean) {
   window[method]('pageshow', returned)
 }
 
-// A sleeping page can wake on a new learning day, so date-bound reads refresh on return.
-export function usePageReturn(refresh: () => void) {
+// Reads check their cache on return: a sleeping page can wake on a new learning day.
+export function usePageReturn(refresh: () => unknown) {
   onMounted(() => {
     if (!refreshers.size) listen(true)
     refreshers.add(refresh)
@@ -23,4 +24,10 @@ export function usePageReturn(refresh: () => void) {
     refreshers.delete(refresh)
     if (!refreshers.size) listen(false)
   })
+}
+
+// Sync drops every stored read, so each open view asks the server again.
+export async function syncReads() {
+  forgetReads()
+  await Promise.allSettled([...refreshers].map((refresh) => refresh()))
 }

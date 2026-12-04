@@ -1,5 +1,5 @@
 import { ref, shallowRef } from 'vue'
-import { api } from '../api'
+import { cachedRead } from '../readCache'
 import type { components } from '../api.generated'
 import type { LearningLanguage } from '../languages'
 
@@ -19,7 +19,10 @@ export function useLessonOptions(language: LearningLanguage) {
   async function load(): Promise<LessonOption[] | undefined> {
     const request = ++sequence
     try {
-      const lessons = await api<LessonOption[]>(`/lessons/destinations?language=${language}`)
+      const lessons = await cachedRead<LessonOption[]>(
+        `/lessons/destinations?language=${language}`,
+        ['lessons'],
+      )
       if (request !== sequence) return latest
       items.value = lessons
       error.value = ''

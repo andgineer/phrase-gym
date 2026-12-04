@@ -5,7 +5,7 @@ import pytest
 from phrase_gym.server import main as cli
 
 
-def test_run_dispatches_loopback_and_data_dir(monkeypatch, tmp_path):
+def test_run_dispatches_loopback_and_data_dir(monkeypatch, tmp_path, capsys):
     called = []
     monkeypatch.setattr(cli.uvicorn, "run", lambda *args, **kwargs: called.append((args, kwargs)))
     monkeypatch.setattr(sys, "argv", ["phrase-gym", "run", "--data-dir", str(tmp_path)])
@@ -13,9 +13,17 @@ def test_run_dispatches_loopback_and_data_dir(monkeypatch, tmp_path):
     assert called == [
         (
             ("phrase_gym.server.app:create_app",),
-            {"factory": True, "host": "127.0.0.1", "port": 8000},
+            {
+                "factory": True,
+                "host": "127.0.0.1",
+                "port": 8000,
+                "timeout_graceful_shutdown": cli.SHUTDOWN_SECONDS,
+            },
         )
     ]
+    assert capsys.readouterr().out == (
+        f"Phrase Gym data folder: {tmp_path} (database phrase-gym.sqlite3)\n"
+    )
 
 
 def test_deploy_fails_clearly(monkeypatch, capsys):

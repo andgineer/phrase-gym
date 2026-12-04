@@ -1,6 +1,6 @@
 import { expect, test } from './fixtures'
 import { extraPackage } from './extra-package'
-import { importPackage, rateNew, revealAnswer } from './helpers'
+import { importPackage, rateNew, revealAnswer, reloadFresh } from './helpers'
 import { installFakeMedia } from './fake-media'
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
@@ -118,7 +118,7 @@ test('Start and Extra reflect real remaining allowances', async ({ page }) => {
   await importPackage(page, extraPackage, 3)
   const settings = await (await page.request.get('/api/settings')).json()
   await page.request.put('/api/settings', { data: { ...settings, daily_new_limit: 1 } })
-  await page.reload()
+  await reloadFresh(page)
   const start = page.getByRole('button', { name: 'Start', exact: true })
   const extra = page.getByRole('button', { name: 'Extra', exact: true })
   await expect(start).toBeEnabled()

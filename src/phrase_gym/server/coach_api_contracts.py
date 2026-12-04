@@ -34,3 +34,4 @@ class CoachOutcome(StrictModel):
 
 class CoachInbox(StrictModel):
     items: list[CoachOutcome]
+    pending: int

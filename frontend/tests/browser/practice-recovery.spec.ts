@@ -3,7 +3,7 @@ import { installFakeMedia } from './fake-media'
 import { finishDaily as finishDailyApi } from './practice-api'
 import { expect, test } from './fixtures'
 import { card, details, extraPackage, modeLine, openDetails, texts } from './extra-package'
-import { rateNew, revealAnswer, importPackage } from './helpers'
+import { rateNew, revealAnswer, importPackage, reloadFresh } from './helpers'
 
 const press = (page: Page, name: string) => page.getByRole('button', { name, exact: true }).click()
 
@@ -26,7 +26,7 @@ async function limitNewToOne(page: Page) {
 async function finishDaily(page: Page) {
   await limitNewToOne(page)
   await finishDailyApi(page)
-  await page.reload()
+  await reloadFresh(page)
 }
 
 test.beforeEach(async ({ page }) => installFakeMedia(page))

@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+import re
 import time
 from dataclasses import replace
 from pathlib import Path, PureWindowsPath
@@ -186,7 +187,8 @@ def test_failed_preparation_keeps_its_reason_and_publishes_nothing(
     assert str(status["error"]).startswith(reason)
     assert coach_phrases(client) == []
     [attempt] = attempts(cli)
-    printed = capsys.readouterr().out
+    claimed, printed = capsys.readouterr().out.split("\n", 1)
+    assert claimed == f"Coach is preparing “{text}” (en)."
     assert printed.startswith(f"Coach could not prepare “{text}”: {reason}")
     assert f"(details: {attempt})" in printed
     notices = client.get("/api/practice/facts?language=en").json()["notices"]
@@ -207,8 +209,14 @@ def test_piper_failure_after_preparation_is_reported(
     status = run_coach_once(client, cli, "by and large", speech)
     reason = "Synthetic preparation failure; correct the setup and retry"
     assert (status["status"], status["error"]) == ("error", reason)
-    assert capsys.readouterr().out == f"Coach could not prepare “by and large”: {reason}\n"
+    assert capsys.readouterr().out == (
+        "Coach is preparing “by and large” (en).\n"
+        f"Coach could not prepare “by and large”: {reason}\n"
+    )
     assert run_coach_once(client, cli, "by and large")["status"] == "added"
+    claimed, published = capsys.readouterr().out.splitlines()
+    assert claimed == "Coach is preparing “by and large” (en)."
+    assert re.fullmatch(r"Coach published “by and large” after \d+ s\.", published)
 
 
 def test_missing_cli_and_timeout_fail_with_concrete_reasons(tmp_path: Path, cli: Cli) -> None:

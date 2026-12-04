@@ -10,8 +10,16 @@
   gap: 16px;
   margin-bottom: 20px;
 }
+.brand-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
 .app-version {
   white-space: nowrap;
+}
+.sync-button {
+  padding: 8px 14px;
 }
 .page-tabs {
   display: grid;

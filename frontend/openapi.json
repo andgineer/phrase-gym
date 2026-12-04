@@ -236,10 +236,15 @@
             },
             "title": "Items",
             "type": "array"
+          },
+          "pending": {
+            "title": "Pending",
+            "type": "integer"
           }
         },
         "required": [
-          "items"
+          "items",
+          "pending"
         ],
         "title": "CoachInbox",
         "type": "object"
@@ -1906,6 +1911,10 @@
       "PracticeFacts": {
         "additionalProperties": false,
         "properties": {
+          "fresh_until": {
+            "title": "Fresh Until",
+            "type": "string"
+          },
           "learning_date": {
             "title": "Learning Date",
             "type": "string"
@@ -1940,7 +1949,8 @@
           "today",
           "work",
           "library",
-          "notices"
+          "notices",
+          "fresh_until"
         ],
         "title": "PracticeFacts",
         "type": "object"
@@ -2040,6 +2050,10 @@
       "PracticeToday": {
         "additionalProperties": false,
         "properties": {
+          "coach_pending": {
+            "title": "Coach Pending",
+            "type": "integer"
+          },
           "due_count": {
             "title": "Due Count",
             "type": "integer"
@@ -2047,6 +2061,10 @@
           "extra_available": {
             "title": "Extra Available",
             "type": "boolean"
+          },
+          "fresh_until": {
+            "title": "Fresh Until",
+            "type": "string"
           },
           "learning_date": {
             "title": "Learning Date",
@@ -2066,7 +2084,9 @@
           "due_count",
           "new_count",
           "extra_available",
-          "message"
+          "message",
+          "fresh_until",
+          "coach_pending"
         ],
         "title": "PracticeToday",
         "type": "object"
@@ -3043,6 +3063,20 @@
     "/api/imports/coach/next": {
       "post": {
         "operationId": "next_work_api_imports_coach_next_post",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "wait",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 86400,
+              "minimum": 0,
+              "title": "Wait",
+              "type": "number"
+            }
+          }
+        ],
         "responses": {
           "200": {
             "content": {
@@ -3061,6 +3095,16 @@
               }
             },
             "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
           }
         },
         "summary": "Next Work"

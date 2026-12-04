@@ -44,6 +44,15 @@ export async function importPackage(
   await publishPackage(page, value, added)
   const practice = page.getByRole('navigation').getByRole('button', { name: 'Practice' })
   await (tap ? practice.tap() : practice.click())
+  await syncPage(page, tap)
+}
+
+// The learner's Sync: a change made through the API is shown once every open view re-read it.
+export async function syncPage(page: Page, tap = false) {
+  const button = page.getByRole('button', { name: 'Sync', exact: true })
+  const before = Number(await button.getAttribute('data-syncs'))
+  await (tap ? button.tap() : button.click())
+  await expect(button).toHaveAttribute('data-syncs', String(before + 1))
 }
 
 export function playedMedia(page: Page) {
@@ -99,4 +108,26 @@ export async function nameFirstCoachLesson(page: Page, name = 'Coach practice') 
   const lessons = page.getByRole('combobox', { name: 'Lesson', exact: true })
   await expect(lessonName.or(lessons)).toBeVisible()
   if (await lessonName.isVisible()) await lessonName.fill(name)
+}
+
+// A change made behind the page's back stays invisible to its stored reads, as for a learner
+// who has not pressed Sync; tests that rely on such a change drop those reads explicitly.
+export async function forgetClientReads(page: Page) {
+  if (!page.url().startsWith('http')) return
+  await page.evaluate(() => {
+    for (const key of Object.keys(localStorage))
+      if (key.startsWith('phrase-gym:read:')) localStorage.removeItem(key)
+  })
+}
+
+// Opens the page as a browser that has stored nothing yet.
+export async function reloadFresh(page: Page, url?: string) {
+  await forgetClientReads(page)
+  await (url ? page.goto(url) : page.reload())
+}
+
+// Only the server's clock moves, so the page's stored reads cannot see the new time.
+export async function moveServerClock(page: Page, instant: string) {
+  await expect(await page.request.post(`/__test/clock/${instant}`)).toBeOK()
+  await forgetClientReads(page)
 }

@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
 import { card, extraPackage, modeLine } from './extra-package'
-import { importPackage, middayTomorrow, rateNew, revealAnswer } from './helpers'
+import { importPackage, middayTomorrow, rateNew, revealAnswer, moveServerClock } from './helpers'
 
 const status = (page: Page, text: string) => page.getByRole('status').filter({ hasText: text })
 
@@ -46,7 +46,7 @@ test('return pace choices show their return counts and set the rating forecasts'
 }) => {
   await page.goto('/')
   await importPackage(page, extraPackage, 3)
-  await page.request.post(`/__test/clock/${middayTomorrow()}`)
+  await moveServerClock(page, middayTomorrow())
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await expect(page.getByRole('radio', { name: /^Balanced/ })).toBeChecked()
   await expect(page.getByTestId('pace-often')).toHaveText(

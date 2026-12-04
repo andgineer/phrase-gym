@@ -23,6 +23,8 @@ def test_today_caps_counts_and_extra_extension_without_opening_a_view(client: Te
         "new_count": 2,
         "extra_available": True,
         "message": "",
+        "fresh_until": "2026-10-28T23:00:00+00:00",
+        "coach_pending": 0,
     }
     assert not practice.rows("SELECT * FROM current_view")
     state = practice.daily()

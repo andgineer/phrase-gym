@@ -8,7 +8,7 @@ from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from phrase_gym.__about__ import __version__
-from phrase_gym.server.api.coach import coach_inbox_routes, coach_routes
+from phrase_gym.server.api.coach import coach_claim_routes, coach_inbox_routes, coach_routes
 from phrase_gym.server.api.deletion import deletion_routes
 from phrase_gym.server.api.facts import practice_facts_routes
 from phrase_gym.server.api.imports import import_routes
@@ -20,6 +20,7 @@ from phrase_gym.server.boundary import LocalBoundary, trusted_hosts
 from phrase_gym.server.coach_inbox import CoachResults
 from phrase_gym.server.coach_publication import CoachPublication
 from phrase_gym.server.coach_requests import CoachRequests
+from phrase_gym.server.coach_wakeup import CoachWakeup
 from phrase_gym.server.completion import PracticeCompletion
 from phrase_gym.server.current_practice import CurrentPractice
 from phrase_gym.server.daily import DailyPractice
@@ -57,8 +58,11 @@ def create_app() -> FastAPI:
     importer = Importer(database)
     app.state.importer = importer
     app.include_router(import_routes(importer, ImportNotices(database)))
-    app.include_router(coach_routes(CoachRequests(database), CoachPublication(database)))
-    app.include_router(coach_inbox_routes(CoachResults(database)))
+    wakeup = CoachWakeup()
+    requests = CoachRequests(database)
+    app.include_router(coach_claim_routes(requests, wakeup))
+    app.include_router(coach_routes(requests, CoachPublication(database), wakeup))
+    app.include_router(coach_inbox_routes(CoachResults(database), wakeup))
     app.include_router(recording_routes(RecordingStore(database)))
     app.state.current = CurrentPractice(database)
     app.state.today = TodayPractice(database)

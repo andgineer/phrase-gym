@@ -27,6 +27,7 @@ export const facts = (changes: Partial<PracticeFacts> = {}): PracticeFacts => ({
   work: { ...today, recalls: 45, new_attempts: 112, got_it: 39, effort: 6, practice_days: 3 },
   library,
   notices: [],
+  fresh_until: '2026-11-01T00:00:00Z',
   ...changes,
 })
 export const item = (changes: Partial<StudiedPhrase>): StudiedPhrase => ({

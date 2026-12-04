@@ -9,6 +9,7 @@ import {
   rateNew,
   revealAnswer,
   savedTakes,
+  moveServerClock,
 } from './helpers'
 
 const typedPhrase = 'strongly believe — We strongly believe it works.'
@@ -81,7 +82,7 @@ test('a typed phrase and word reach Coach practice while practice continues', as
   ])
 
   const tomorrow = new Date(Date.now() + 26 * 3600 * 1000).toISOString()
-  await page.request.post(`/__test/clock/${tomorrow}`)
+  await moveServerClock(page, tomorrow)
   await page.reload()
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   await expect(card.locator('.practice-prompt')).toContainText('__________')

@@ -20,7 +20,7 @@ macOS gate. CI also runs the server tests on Linux. Tests use fake speech and si
 Browser tests reuse one Python server per worker. Before each test, the harness waits for
 in-flight preparation and creates a fresh app with its own data directory, clock and random
 generator; browser contexts remain fresh too. The harness wakes Coach on submission instead
-of waiting for its production idle poll, while retaining the real HTTP preparation and fake
+of holding its production open claim, while retaining the real HTTP preparation and fake
 CLI/TTS boundaries. Offline-Coach tests disable that wake-up. Playwright logs individual test
 timings so slow cases remain visible in CI.
 

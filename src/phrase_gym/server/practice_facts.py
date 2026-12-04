@@ -12,6 +12,7 @@ from phrase_gym.server.facts_contracts import (
     StudiedPage,
     StudiedPhrase,
 )
+from phrase_gym.server.freshness import fresh_until
 from phrase_gym.server.import_notices import import_notices
 from phrase_gym.server.phrase_counts import SCHEDULE_COLUMNS, schedule_summary
 from phrase_gym.server.records import PracticeLogRecord, ScheduleRecord, fetch_all
@@ -125,6 +126,7 @@ class PracticeFactsService:
                 ),
                 library=_library(connection, now, language),
                 notices=import_notices(connection),
+                fresh_until=fresh_until(connection, now, language),
             )
 
     def studied(

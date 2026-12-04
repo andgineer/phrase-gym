@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { api } from '../api'
+import { cachedRead } from '../readCache'
+import { syncReads } from '../composables/usePageReturn'
 import type { components } from '../api.generated'
 import { hashFor, type Page, type Screen } from '../composables/useAppNavigation'
 import type { LearningLanguage } from '../languages'
@@ -14,13 +15,26 @@ const pages: { page: Page; label: string }[] = [
   { page: 'settings', label: 'Settings' },
 ]
 const version = ref('')
-onMounted(async () => {
+const syncing = ref(false)
+const syncs = ref(0)
+async function readVersion() {
   try {
-    version.value = (await api<components['schemas']['Health']>('/health')).version
+    version.value = (await cachedRead<components['schemas']['Health']>('/health', [])).version
   } catch {
     // Practice remains usable if the version read fails.
   }
-})
+}
+async function sync() {
+  syncing.value = true
+  try {
+    await syncReads()
+    await readVersion()
+  } finally {
+    syncing.value = false
+    syncs.value++
+  }
+}
+onMounted(readVersion)
 </script>
 
 <template>
@@ -33,7 +47,19 @@ onMounted(async () => {
       >
         Phrase Gym<span>◌</span>
       </a>
-      <span v-if="version" class="muted app-version">v{{ version }}</span>
+      <span class="brand-meta">
+        <span v-if="version" class="muted app-version">v{{ version }}</span>
+        <button
+          type="button"
+          class="sync-button"
+          :disabled="syncing"
+          :data-syncs="syncs"
+          title="Read the latest data from Phrase Gym"
+          @click="sync"
+        >
+          {{ syncing ? 'Syncing…' : 'Sync' }}
+        </button>
+      </span>
     </div>
     <nav v-if="initialized" class="page-tabs" aria-label="Pages">
       <button

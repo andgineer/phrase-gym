@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { details, extraPackage, modeLine, openDetails, texts } from './extra-package'
 import { expect, test } from './fixtures'
-import { importPackage, phraseId, revealAnswer } from './helpers'
+import { importPackage, phraseId, revealAnswer, reloadFresh } from './helpers'
 import { finishDaily, setSettings } from './practice-api'
 
 type PlaybackEvents = { ended: string[]; attempted: string[]; handledResponses: string[] }
@@ -204,7 +204,7 @@ test.describe('touch practice', () => {
     await setSettings(page, { daily_new_limit: 1, autoplay_reference_on_reveal: true })
     await importPackage(page, extraPackage, 3, true)
     await finishDaily(page)
-    await page.reload()
+    await reloadFresh(page)
     const first = await referenceUrl(page, texts[0])
     const second = await referenceUrl(page, texts[1])
     await page.getByRole('button', { name: 'Extra', exact: true }).tap()

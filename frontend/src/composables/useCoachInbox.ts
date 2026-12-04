@@ -1,5 +1,7 @@
 import { onMounted, ref } from 'vue'
 import { ApiError, api } from '../api'
+import { cachedRead } from '../readCache'
+import { invalidate } from '../readTopics'
 import { useDeletionRefresh } from '../libraryDeletion'
 import type { components } from '../api.generated'
 import { usePageReturn } from './usePageReturn'
@@ -18,7 +20,9 @@ export function useCoachInbox() {
   async function load() {
     const request = ++sequence
     try {
-      const inbox = await api<CoachInbox>('/coach/inbox')
+      const inbox = await cachedRead<CoachInbox>('/coach/inbox', ['coach', 'lessons'])
+      // Coach publishes on its own, so unfinished work keeps this answer from being reused.
+      if (inbox.pending) invalidate(['coach'])
       if (request !== sequence) return
       items.value = inbox.items
       error.value = ''
@@ -46,7 +50,7 @@ export function useCoachInbox() {
     }
   }
 
-  usePageReturn(() => void load())
+  usePageReturn(load)
   useDeletionRefresh(() => void load())
   onMounted(() => void load())
   return {

@@ -9,6 +9,7 @@ import {
   publishPackage,
   playedMedia,
   savedTakes,
+  moveServerClock,
 } from './helpers'
 
 const cues = [
@@ -51,7 +52,7 @@ async function rateBothThenReturnTomorrow(page: Page) {
   await publishPackage(page, dailyPackage, 2)
   await finishDaily(page)
   const tomorrow = new Date(Date.now() + 26 * 3600 * 1000).toISOString()
-  await page.request.post(`/__test/clock/${tomorrow}`)
+  await moveServerClock(page, tomorrow)
   await page.goto('/')
 }
 
@@ -76,7 +77,7 @@ test('silent Daily resumes a revealed card, rates and skips with automatic advan
   await expect(page.getByTestId('lesson-counts')).toHaveText(/^Nothing waiting today · Next due: /)
 
   const tomorrow = new Date(Date.now() + 26 * 3600 * 1000).toISOString()
-  await page.request.post(`/__test/clock/${tomorrow}`)
+  await moveServerClock(page, tomorrow)
   await page.reload()
   await expect(page.getByTestId('lesson-counts')).toHaveText('2 due · 0 new')
   await expect(card(page)).toHaveCount(0)

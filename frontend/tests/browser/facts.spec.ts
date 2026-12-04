@@ -3,7 +3,7 @@ import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
 import { card, modeLine } from './extra-package'
 import { finishDaily, setSettings } from './practice-api'
-import { rateNew, revealAnswer, importPackage, publishPackage } from './helpers'
+import { importPackage, publishPackage, rateNew, revealAnswer, syncPage } from './helpers'
 
 const texts = [
   'So far, so good.',
@@ -69,9 +69,8 @@ async function setLimits(page: Page, due: number, fresh: number) {
     data: { ...settings, daily_due_limit: due, daily_new_limit: fresh },
   })
   expect(response.ok()).toBe(true)
-  const refreshed = page.waitForResponse('**/api/practice/today*')
-  await page.evaluate(() => window.dispatchEvent(new Event('pageshow')))
-  await refreshed
+  // The page cannot see a change made through the API until the learner syncs.
+  await syncPage(page)
 }
 
 async function meet(page: Page) {
@@ -194,7 +193,7 @@ test('an open entry recomputes facts and counts when it returns on a new learnin
   await expect(counts).toHaveText('1 due · 5 new')
 })
 
-test('returning refreshes loaded pages and the selected lesson; a new day resets the studied list', async ({
+test('returning reuses stored reads, Sync refreshes loaded pages and a new day resets the studied list', async ({
   page,
 }) => {
   const requests: string[] = []
@@ -234,9 +233,11 @@ test('returning refreshes loaded pages and the selected lesson; a new day resets
     const url = new URL(response.url())
     return url.pathname === '/api/lessons' && url.searchParams.get('limit') === '21'
   })
+  // Nothing changed on the same day, so returning asks nothing; Sync then re-reads every list.
   await returnToPage(page)
+  await syncPage(page)
   await Promise.all([sameDayPhrases, sameDayLessons])
-  await expect.poll(() => count('/api/practice/facts')).toBe(loads + 2)
+  await expect.poll(() => count('/api/practice/facts')).toBe(loads + 1)
   await expect(lesson).toHaveValue('Unit 21 · Facts course')
   await expect(counts).toHaveText('0 due · 1 new')
   await lesson.click()

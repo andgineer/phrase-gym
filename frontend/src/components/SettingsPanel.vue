@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
-import { api } from '../api'
+import { cachedRead } from '../readCache'
 import type { components } from '../api.generated'
 import { learningLanguages } from '../languages'
 
@@ -49,7 +49,7 @@ onMounted(async () => {
   try {
     ;[settings.value, paces.value] = await Promise.all([
       props.loadSettings(),
-      api<PaceChoice[]>('/settings/return-paces'),
+      cachedRead<PaceChoice[]>('/settings/return-paces', []),
     ])
   } catch (cause) {
     message.value = String(cause)

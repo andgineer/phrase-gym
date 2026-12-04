@@ -1,6 +1,8 @@
 import { onMounted, ref, watch, type Ref } from 'vue'
 import { useDeletionRefresh } from '../libraryDeletion'
-import { ApiError, api } from '../api'
+import { ApiError } from '../api'
+import { cachedRead } from '../readCache'
+import { invalidate } from '../readTopics'
 import type { components } from '../api.generated'
 import { observeLearningDay, onLearningDayChange } from '../learningDay'
 import type { LearningLanguage } from '../languages'
@@ -17,7 +19,13 @@ export function usePracticeToday(lessonId: Ref<string>, language: LearningLangua
     try {
       const params = new URLSearchParams({ language })
       if (lessonId.value) params.set('lesson_id', lessonId.value)
-      const result = await api<components['schemas']['PracticeToday']>(`/practice/today?${params}`)
+      const result = await cachedRead<components['schemas']['PracticeToday']>(
+        `/practice/today?${params}`,
+        ['practice', 'lessons', 'coach', 'settings'],
+        (read) => Date.parse(read.fresh_until),
+      )
+      // Coach publishes on its own, so unfinished work keeps this answer from being reused.
+      if (result.coach_pending) invalidate(['coach'])
       if (request !== sequence) return
       today.value = result
       error.value = ''
@@ -33,7 +41,7 @@ export function usePracticeToday(lessonId: Ref<string>, language: LearningLangua
   watch(lessonId, refresh)
   onMounted(refresh)
   onLearningDayChange(() => void refresh())
-  usePageReturn(() => void refresh())
+  usePageReturn(refresh)
   useDeletionRefresh(() => void refresh())
   return { today, error, refresh }
 }

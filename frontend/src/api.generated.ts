@@ -728,6 +728,8 @@ export interface components {
         CoachInbox: {
             /** Items */
             items: components["schemas"]["CoachOutcome"][];
+            /** Pending */
+            pending: number;
         };
         /** CoachOutcome */
         CoachOutcome: {
@@ -1261,6 +1263,8 @@ export interface components {
         };
         /** PracticeFacts */
         PracticeFacts: {
+            /** Fresh Until */
+            fresh_until: string;
             /** Learning Date */
             learning_date: string;
             library: components["schemas"]["LibraryCounts"];
@@ -1300,10 +1304,14 @@ export interface components {
         };
         /** PracticeToday */
         PracticeToday: {
+            /** Coach Pending */
+            coach_pending: number;
             /** Due Count */
             due_count: number;
             /** Extra Available */
             extra_available: boolean;
+            /** Fresh Until */
+            fresh_until: string;
             /** Learning Date */
             learning_date: string;
             /** Message */
@@ -1778,7 +1786,9 @@ export interface operations {
     };
     next_work_api_imports_coach_next_post: {
         parameters: {
-            query?: never;
+            query?: {
+                wait?: number;
+            };
             header?: never;
             path?: never;
             cookie?: never;
@@ -1792,6 +1802,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CoachClaim"] | null;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

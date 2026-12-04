@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Query
+from starlette.concurrency import run_in_threadpool
 
 from phrase_gym.contracts.coach_contracts import CoachClaim, CoachFailure, CoachResult
 from phrase_gym.contracts.import_contracts import ImportStatus
@@ -6,13 +7,16 @@ from phrase_gym.server.coach_api_contracts import CoachInbox, CoachRequest, Coac
 from phrase_gym.server.coach_inbox import CoachResults
 from phrase_gym.server.coach_publication import CoachPublication
 from phrase_gym.server.coach_requests import CoachRequests
+from phrase_gym.server.coach_wakeup import CoachWakeup
 from phrase_gym.server.lesson_membership import UnknownLessonError
 from phrase_gym.server.reference_audio import ImportConflictError
 
 NOT_FOUND = "Coach request not found"
+# Coach holds one open claim; a daily answer re-checks a connection that broke unnoticed.
+MAX_WAIT_SECONDS = 24 * 60 * 60
 
 
-def coach_inbox_routes(results: CoachResults) -> APIRouter:
+def coach_inbox_routes(results: CoachResults, wakeup: CoachWakeup) -> APIRouter:
     router = APIRouter(prefix="/api")
 
     @router.get("/coach/inbox")
@@ -29,22 +33,28 @@ def coach_inbox_routes(results: CoachResults) -> APIRouter:
     @router.post("/coach/requests/{request_id}/retry")
     def retry(request_id: str) -> CoachSubmission:
         try:
-            return results.retry(request_id)
+            submission = results.retry(request_id)
         except KeyError as error:
             raise HTTPException(404, NOT_FOUND) from error
         except ValueError as error:
             raise HTTPException(409, str(error)) from error
+        wakeup.notify()
+        return submission
 
     return router
 
 
-def coach_routes(requests: CoachRequests, publication: CoachPublication) -> APIRouter:
+def coach_routes(
+    requests: CoachRequests,
+    publication: CoachPublication,
+    wakeup: CoachWakeup,
+) -> APIRouter:
     router = APIRouter(prefix="/api")
 
     @router.post("/coach/requests")
     def submit_text(request: CoachRequest) -> CoachSubmission:
         try:
-            return requests.submit(request)
+            submission = requests.submit(request)
         except UnknownLessonError as error:
             raise HTTPException(
                 404,
@@ -53,10 +63,9 @@ def coach_routes(requests: CoachRequests, publication: CoachPublication) -> APIR
         except ValueError as error:
             status = 409 if isinstance(error, ImportConflictError) else 422
             raise HTTPException(status, str(error)) from error
-
-    @router.post("/imports/coach/next")
-    def next_work() -> CoachClaim | None:
-        return requests.next_work()
+        if submission.outcome == "saved":
+            wakeup.notify()
+        return submission
 
     @router.post("/imports/{package_id}/result")
     def publish_result(package_id: str, result: CoachResult) -> ImportStatus:
@@ -75,5 +84,20 @@ def coach_routes(requests: CoachRequests, publication: CoachPublication) -> APIR
             )
         except KeyError as error:
             raise HTTPException(404, NOT_FOUND) from error
+
+    return router
+
+
+def coach_claim_routes(requests: CoachRequests, wakeup: CoachWakeup) -> APIRouter:
+    router = APIRouter(prefix="/api")
+
+    @router.post("/imports/coach/next")
+    async def next_work(
+        wait: float = Query(0, ge=0, le=MAX_WAIT_SECONDS),
+    ) -> CoachClaim | None:
+        async def check() -> CoachClaim | None:
+            return await run_in_threadpool(requests.next_work)
+
+        return await wakeup.claim(check, wait)
 
     return router

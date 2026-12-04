@@ -1,7 +1,7 @@
 import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
 import { card, details, extraPackage, openDetails } from './extra-package'
-import { middayTomorrow, publishPackage, revealAnswer } from './helpers'
+import { middayTomorrow, publishPackage, revealAnswer, moveServerClock } from './helpers'
 
 test.beforeEach(async ({ page }) => installFakeMedia(page))
 
@@ -9,7 +9,7 @@ test('rating buttons show each return and hide it when the grade cannot reschedu
   page,
 }) => {
   await publishPackage(page, extraPackage, 3)
-  await expect(await page.request.post(`/__test/clock/${middayTomorrow()}`)).toBeOK()
+  await moveServerClock(page, middayTomorrow())
   await page.goto('/')
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   const returns = card(page).locator('.rating-return')

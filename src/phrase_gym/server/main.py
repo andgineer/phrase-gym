@@ -6,7 +6,9 @@ import uvicorn
 from platformdirs import user_data_path
 
 from phrase_gym.server.boundary import tailscale_host
-from phrase_gym.server.storage import UnsupportedSchemaError, require_compatible
+from phrase_gym.server.storage import DATABASE_NAME, UnsupportedSchemaError, require_compatible
+
+SHUTDOWN_SECONDS = 3
 
 
 def run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
@@ -22,11 +24,20 @@ def run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
         os.environ["PHRASE_GYM_DATA_DIR"] = str(args.data_dir.resolve())
     else:
         os.environ.setdefault("PHRASE_GYM_DATA_DIR", str(user_data_path("phrase-gym")))
+    data_dir = Path(os.environ["PHRASE_GYM_DATA_DIR"])
     try:
-        require_compatible(Path(os.environ["PHRASE_GYM_DATA_DIR"]))
+        require_compatible(data_dir)
     except UnsupportedSchemaError as error:
         parser.exit(2, f"phrase-gym: {error}\n")
-    uvicorn.run("phrase_gym.server.app:create_app", factory=True, host=args.host, port=args.port)
+    print(f"Phrase Gym data folder: {data_dir} (database {DATABASE_NAME})", flush=True)
+    uvicorn.run(
+        "phrase_gym.server.app:create_app",
+        factory=True,
+        host=args.host,
+        port=args.port,
+        # A waiting Coach request would otherwise hold Ctrl+C for its whole wait.
+        timeout_graceful_shutdown=SHUTDOWN_SECONDS,
+    )
 
 
 def main() -> None:

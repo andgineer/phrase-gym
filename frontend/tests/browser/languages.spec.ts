@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { extraPackage, texts as englishTexts } from './extra-package'
-import { nameFirstCoachLesson, publishPackage, rateNew, revealAnswer } from './helpers'
+import { nameFirstCoachLesson, publishPackage, rateNew, revealAnswer, reloadFresh } from './helpers'
 import { finishDaily, setSettings } from './practice-api'
 
 test.use({ coachEnabled: false })
@@ -187,7 +187,7 @@ test('Today and Total follow the page language while Progress counts both', asyn
   await page.goto('/')
   await seedBoth(page)
   await finishDaily(page, 'en')
-  await page.goto('/#en')
+  await reloadFresh(page, '/#en')
   const facts = page.getByRole('region', { name: 'Practice facts' })
   await expect(facts.getByTestId('today-title')).toHaveText(`Today — ${englishTexts.length} new`)
   await expect(facts.getByTestId('total-title')).toHaveText(
@@ -259,7 +259,7 @@ test('a failed English Extra cannot be retried from the German page', async ({ p
   await seedBoth(page)
   await setSettings(page, { daily_due_limit: 1, daily_new_limit: 1 })
   await finishDaily(page, 'en')
-  await page.goto('/#en')
+  await reloadFresh(page, '/#en')
   await page.route('**/api/practice/extra', (route) => route.fulfill({ status: 503, json: {} }))
   await page.getByRole('button', { name: 'Extra', exact: true }).click()
   const retry = page.getByRole('button', { name: 'Retry', exact: true })

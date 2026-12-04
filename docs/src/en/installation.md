@@ -22,7 +22,8 @@ phrase-gym run
 ```
 
 For a source checkout, use `uv run phrase-gym run` instead. Open <http://127.0.0.1:8000>.
-Use `phrase-gym run --help` for the port and data-directory options. Keep learner recordings
+The server prints the data folder that holds its database when it starts. Use
+`phrase-gym run --help` for the port and data-directory options. Keep learner recordings
 outside the source checkout. Actual microphone and headset acceptance requires attended testing on
 the learner's MacBook.
 
@@ -58,9 +59,15 @@ phrase-gym-coach
 For a source checkout, use `uv run phrase-gym-coach`. `--url` points Coach at a server on another
 local port, for example `phrase-gym-coach --url http://127.0.0.1:8001`, and `--once` prepares at
 most one waiting text and exits. Coach receives typed text through Phrase
-Gym's API, prepares a card, generates its reference audio and publishes it. A card usually takes
-a few minutes. First-use downloads take longer and Coach prints their progress. Imports from
+Gym's API, prepares a card, generates its reference audio and publishes it. Coach keeps one
+connection open to the server and starts as soon as you send text; it prints each text it starts,
+publishes or fails, and any lost connection. A card usually takes a few minutes. First-use downloads take longer and Coach prints their progress. Imports from
 an external AI agent arrive with complete audio and do not need Coach.
+
+The web page keeps what it has read for up to a day and asks the server again only after a change
+made in this browser, a new learning day, or while Coach is still working. After an external-agent
+import or practice on another device, press **Sync** next to the version to see the change at
+once.
 
 ### Coach provider
 

@@ -10,6 +10,7 @@ from phrase_gym.server.coach_requests import (
     request_language,
     requeue,
 )
+from phrase_gym.server.freshness import coach_pending
 from phrase_gym.server.import_notices import clear_notice
 from phrase_gym.server.records import ImportRecord, fetch_all
 from phrase_gym.server.storage import Database
@@ -47,7 +48,10 @@ class CoachResults:
                 "(status='error' OR (status='added' AND correction_json IS NOT NULL)) "
                 "ORDER BY created_at DESC, package_id",
             )
-            return CoachInbox(items=[_outcome(connection, row) for row in rows])
+            return CoachInbox(
+                items=[_outcome(connection, row) for row in rows],
+                pending=coach_pending(connection),
+            )
 
     def dismiss(self, package_id: str) -> None:
         with self.database.write() as connection:

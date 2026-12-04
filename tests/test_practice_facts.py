@@ -83,6 +83,7 @@ def test_fresh_library_has_no_facts_and_nothing_waiting(practice: Practice) -> N
             "long_term_count": 0,
         },
         "notices": [],
+        "fresh_until": "2026-10-28T23:00:00+00:00",
     }
 
 

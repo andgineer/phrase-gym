@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 from phrase_gym.contracts.import_contracts import StrictModel
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.allowance import daily_progress
+from phrase_gym.server.freshness import coach_pending, fresh_until
 from phrase_gym.server.lesson_membership import require_lesson
 from phrase_gym.server.practice_selection import due_phrases, new_phrases
 from phrase_gym.server.practice_state import finished_message
@@ -21,6 +22,8 @@ class PracticeToday(StrictModel):
     new_count: int
     extra_available: bool
     message: str
+    fresh_until: str
+    coach_pending: int
 
 
 class TodayPractice:
@@ -99,4 +102,6 @@ class TodayPractice:
                 new_count=new_count,
                 extra_available=extra_available,
                 message=finished_message(connection, view, now, progress),
+                fresh_until=fresh_until(connection, now, language),
+                coach_pending=coach_pending(connection),
             )

@@ -15,6 +15,7 @@ import TakeRejections from './components/TakeRejections.vue'
 import StudyCard from './components/StudyCard.vue'
 import { usePracticeSession } from './composables/usePracticeSession'
 import { useSettings } from './composables/useSettings'
+import { usePageReturn } from './composables/usePageReturn'
 import { useDatedMessage } from './learningDay'
 import { learningLanguages, type LearningLanguage } from './languages'
 
@@ -107,6 +108,7 @@ async function initialize() {
 }
 
 onMounted(initialize)
+usePageReturn(loadPreferences)
 </script>
 
 <template>

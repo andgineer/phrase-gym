@@ -156,7 +156,7 @@ onMounted(() => {
   void reload()
 })
 onLearningDayChange(() => void reload(true))
-usePageReturn(() => void reload(true))
+usePageReturn(() => (lessons.current() ? undefined : reload(true)))
 useDeletionRefresh(() => void reload(true))
 onUnmounted(() => {
   document.removeEventListener('pointerdown', pressOutside)

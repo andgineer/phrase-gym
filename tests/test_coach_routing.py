@@ -121,7 +121,8 @@ def test_autodetect_moves_on_in_order_and_records_each_switch_without_account_de
     assert trail["routes"][0]["reason"] == "not logged in"
     assert trail["routes"][1]["reason"].startswith("Claude: rate limit hit")
     assert "learner@example.com" not in json.dumps(trail)
-    printed = capsys.readouterr().out
+    claimed, printed = capsys.readouterr().out.split("\n", 1)
+    assert claimed == "Coach is preparing “reluctant” (en)."
     assert printed.startswith("Coach prepared “reluctant” with Gemini free (gemini-3.9-flash-low")
 
 
@@ -210,8 +211,9 @@ def test_exhausting_every_route_gives_one_retryable_service_failure(
     assert notice["label"] == "reluctant"
     [trail] = coach.trails()
     [kept] = coach.attempts.glob("*-routes.json")
-    printed = capsys.readouterr().out.splitlines()
-    assert len(printed) == 1 and printed[0].endswith(f"(details: {kept})")
+    claimed, printed = capsys.readouterr().out.splitlines()
+    assert claimed == "Coach is preparing “reluctant” (en)."
+    assert printed.endswith(f"(details: {kept})")
     assert [item["outcome"] for item in trail["routes"]] == ["unavailable", "unavailable", "failed"]
 
 

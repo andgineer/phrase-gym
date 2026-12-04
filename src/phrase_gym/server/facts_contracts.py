@@ -65,6 +65,7 @@ class PracticeFacts(StrictModel):
     work: CumulativeWork
     library: LibraryCounts
     notices: list[ImportNotice]
+    fresh_until: str
 
 
 class StudiedPhrase(StrictModel):
