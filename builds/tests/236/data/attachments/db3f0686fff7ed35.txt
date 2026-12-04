@@ -1,0 +1,2 @@
+Coach is preparing “sign off” (en).
+Coach could not prepare “sign off”: Qwen synthesis failed

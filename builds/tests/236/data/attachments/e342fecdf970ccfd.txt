@@ -1,0 +1,2 @@
+Coach is preparing “definitely” (en).
+Coach could not prepare “definitely”: Synthetic preparation failure; correct the setup and retry
