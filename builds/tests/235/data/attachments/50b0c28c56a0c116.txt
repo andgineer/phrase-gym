@@ -1,0 +1,2 @@
+Coach is preparing “fom” (en).
+Coach could not prepare “fom”: «fom» может быть разными английскими словами, например from или form. (details: /tmp/pytest-of-runner/pytest-0/test_rejected_input_explains_i2/attempts/20261204-121857-205533-coach-b194fb14c9a90964b4bd09d1d84ad24e)
