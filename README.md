@@ -50,8 +50,8 @@
 | src/phrase\_gym/contracts/reference\_wav.py         |       27 |        3 |     89% |39, 44, 48 |
 | src/phrase\_gym/contracts/search\_terms.py          |       10 |        0 |    100% |           |
 | src/phrase\_gym/contracts/sentence\_gaps.py         |       29 |        2 |     93% |     38-39 |
-| src/phrase\_gym/deploy/coach\_service.py            |       44 |        0 |    100% |           |
-| src/phrase\_gym/deploy/launchd.py                   |       41 |        0 |    100% |           |
+| src/phrase\_gym/deploy/coach\_service.py            |       58 |        0 |    100% |           |
+| src/phrase\_gym/deploy/launchd.py                   |       45 |        0 |    100% |           |
 | src/phrase\_gym/deploy/service.py                   |       19 |        4 |     79% |     22-25 |
 | src/phrase\_gym/deploy/systemd.py                   |       35 |        0 |    100% |           |
 | src/phrase\_gym/server/allowance.py                 |       27 |        0 |    100% |           |
@@ -110,7 +110,7 @@
 | src/phrase\_gym/server/storage.py                   |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                    |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py             |       53 |        0 |    100% |           |
-| **TOTAL**                                           | **4710** |  **212** | **95%** |           |
+| **TOTAL**                                           | **4728** |  **212** | **96%** |           |
 
 
 ## Setup coverage badge
