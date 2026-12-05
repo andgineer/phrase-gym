@@ -4,29 +4,43 @@ The adult learner's goal is to bring useful expressions from courses and videos 
 
 Every stage preserves the learner's existing database and upgrades it in place under the [data compatibility rule](../architecture.md#releases-and-data-compatibility); stages use current import packages and need no support for older import formats.
 
-## Coach models and calls
+## Coach as a background service
 
-The learner can paste material and leave. Coach keeps a valid expression useful, corrects a uniquely identifiable typo and explains in its inbox why rejected input did not become practice. English and German, with Russian help, follow the [Coach decision](../decision-external-preparation-agent.md#input-decisions).
+**Learner outcome:** pasted material is prepared after a restart or a closed terminal without starting Coach by hand.
 
-Coach work follows the [Coach implementation plan](coach-implementation.md).
+Implement the [per-user Coach service commands](../architecture.md#package-and-commands): `phrase-gym-coach install` registers and starts Coach, and `phrase-gym-coach uninstall` removes the registration while preserving data. Verify startup, restart after a stop and removal on macOS launchd and Linux systemd user services; neither command requires the cloud `deploy` extra.
 
-## 5. Extend only the content the learner next needs
+## Language line on every tab
+
+**Learner outcome:** the learner sees and switches the learning language from any page and keeps the line limited to the languages they actually study.
+
+Today the language buttons appear only on the Practice start screen, and the available languages are fixed in the client. Move the line above the content of every tab: Practice, Library, Coach and Settings. One button per shown learning language, the selected one highlighted. Pressing a button keeps the current tab and opens it in that language at its own bookmarkable address. Leaving an open card this way behaves like leaving it through a tab. Settings that apply to the whole profile stay global; the line only chooses the language the other tabs open in.
+
+The line ends with a button that manages the languages:
+
+- **Add** a language Phrase Gym supports that is not yet shown. At most four languages are shown at a time. Supporting a new language at all belongs to [content extension](#extend-only-the-content-the-learner-next-needs).
+- **Hide** a language. Its button leaves the line, and its phrases, lessons, schedule and Coach results stay intact; adding it back restores everything. At least one language stays shown.
+- **Delete** a language only when it has no phrases. This removes its empty lessons and per-language practice state; completed practice facts remain in the streak, weekly target and Progress.
+
+The shown languages are stored with the learner's other choices, so every device shows the same line. An address that names no language opens the first shown language. When implemented, update the [separate learning languages decision](../decision-personal-preferences.md#separate-learning-languages) and the [interface description](../architecture.md#application-boundary) to the new rule, including the limit of four.
+
+**Exit:** real-browser tests cover the line on every tab, adding, hiding, restoring and deleting an empty language, refusal to delete a language with phrases, and the fallback address.
+
+## Extend only the content the learner next needs
 
 **Learner outcome:** use the same workflow for another selected language or richer source material.
 
-Choose one concrete need at a time: Serbian, or richer source material. German with Russian cues and help is in place. Retain the complete-example import format and [chunk content decision](../decision-targeted-drilling.md#phrases). Verify that language's comprehension, prompts and one voice separately. A slot system or full dialogues require a demonstrated learning use, not parity with the prototypes.
+Choose one concrete need at a time: Serbian, or richer source material. English and German, with Russian help, are in place. Retain the complete-example import format and [chunk content decision](../decision-targeted-drilling.md#phrases). Verify that language's comprehension, prompts and one voice separately under the [Coach measurement rules](coach-implementation.md#measurement-and-qualification). A slot system or full dialogues require a demonstrated learning use, not parity with the prototypes.
 
 **Exit:** one representative batch in the selected extension works through the existing complete loop. No all-language/platform matrix gates delivery.
 
-## 6. Add convenience after actual use
+## Add convenience after actual use
 
-Choose improvements from observed friction: a settings editor for the stored daily due/new limits, a launcher, simpler export/import, an explicit Recreate action after internal preparation exists, or a button for the same stopped-app backup/restore. Keep the architecture small even in personal production use.
-
-Implement the [per-user Coach service commands](../architecture.md#package-and-commands) after the local MVP: `phrase-gym-coach install` registers and starts Coach, and `phrase-gym-coach uninstall` removes the registration while preserving data. Verify startup and removal on macOS launchd and Linux systemd user services; neither command requires the cloud `deploy` extra.
+Choose improvements from observed friction: a launcher, simpler export/import, an explicit Recreate action for a card, or a button for the same stopped-app backup/restore. Keep the architecture small even in personal production use.
 
 Cloud placement of Phrase Gym with Coach on the learner's laptop is planned after the local MVP under the [access boundary](../architecture.md#local-access-and-privacy). The packaged `phrase-gym deploy` command must use a versioned installed artifact without a source clone, following the [package boundary](../architecture.md#package-and-commands). Design remote access, authentication and the cloud provider deployment before that work; actual deployment requires the learner's explicit request. Multi-device sync, automatic speech assessment, a live AI conversation partner, memorized full-dialogue rehearsal and broad distribution are not scheduled work. Add other stages only when a concrete user need justifies them.
 
-After the MVP, qualify Linux browser media playback and recording under the [platform boundary](../architecture.md#application-boundary). Keep Linux server tests passing throughout; browser audio qualification is separate from server compatibility.
+Qualify Linux browser media playback and recording under the [platform boundary](../architecture.md#application-boundary). Keep Linux server tests passing throughout; browser audio qualification is separate from server compatibility.
 
 ## Standing authorization for the local English demo
 
