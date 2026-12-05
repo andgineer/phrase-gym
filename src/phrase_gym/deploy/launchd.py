@@ -50,8 +50,13 @@ class LaunchAgent:
         self.stop()
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_bytes(plist_content(service))
-        checked(self.run(["launchctl", "enable", self.target]))
-        checked(self.run(["launchctl", "bootstrap", self.domain, str(self.path)]))
+        try:
+            checked(self.run(["launchctl", "enable", self.target]))
+            checked(self.run(["launchctl", "bootstrap", self.domain, str(self.path)]))
+        except ServiceError:
+            # A leftover plist would still start Coach at the next login.
+            self.path.unlink(missing_ok=True)
+            raise
         return self.path
 
     def uninstall(self) -> Path | None:

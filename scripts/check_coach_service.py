@@ -9,8 +9,7 @@ import sys
 import time
 from pathlib import Path
 
-from phrase_gym.coach.paths import coach_workspace
-from phrase_gym.deploy.coach_service import service_manager
+from phrase_gym.deploy.coach_service import service_log, service_manager
 from phrase_gym.deploy.launchd import LABEL
 from phrase_gym.deploy.systemd import UNIT
 
@@ -82,7 +81,7 @@ def main() -> None:
     parser.add_argument("--url", default="http://127.0.0.1:8799")
     args = parser.parse_args()
     unit_file = service_manager().path
-    log = coach_workspace() / "logs" / "coach-service.log"
+    log = service_log()
     before = starts(log)
     try:
         coach(args.command, "install", "--url", args.url)

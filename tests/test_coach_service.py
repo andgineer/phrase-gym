@@ -1,4 +1,6 @@
+import json
 import sys
+from importlib.metadata import PackageNotFoundError
 from pathlib import Path
 
 import pytest
@@ -43,12 +45,13 @@ def test_the_service_runs_this_installed_coach_with_only_path_and_workspace(tmp_
     )
 
 
-def test_without_an_override_the_service_logs_in_the_per_user_coach_folder(monkeypatch, tmp_path):
+def test_without_an_override_the_service_logs_in_the_per_user_data_folder(monkeypatch, tmp_path):
     monkeypatch.delenv("PHRASE_GYM_COACH_WORKSPACE")
-    monkeypatch.setattr(coach_service, "coach_workspace", lambda: tmp_path / "per-user")
+    monkeypatch.setattr(coach_service, "coach_data_dir", lambda: tmp_path / "data")
+    monkeypatch.setattr(coach_service, "coach_workspace", lambda: tmp_path / "cache")
     service = coach_service.coach_service("http://127.0.0.1:8000", None, Path("/bin/coach"))
     assert set(service.environment) == {"PATH"}
-    assert service.log == tmp_path / "per-user" / "logs" / "coach-service.log"
+    assert service.log == tmp_path / "data" / "logs" / "coach-service.log"
     assert not service.log.is_relative_to(Path(__file__).resolve().parents[1])
 
 
@@ -100,9 +103,53 @@ class RecordingManager:
         return removed
 
 
+class Distribution:
+    def __init__(self, direct_url: dict | None):
+        self.direct_url = direct_url
+
+    def read_text(self, name: str) -> str | None:
+        assert name == "direct_url.json"
+        return None if self.direct_url is None else json.dumps(self.direct_url)
+
+
+@pytest.mark.parametrize(
+    ("direct_url", "editable"),
+    [
+        ({"url": "file:///src/phrase-gym", "dir_info": {"editable": True}}, True),
+        ({"url": "file:///src/phrase-gym", "dir_info": {}}, False),
+        ({"url": "file:///w/phrase_gym-0.3.0-py3-none-any.whl", "archive_info": {}}, False),
+        (None, False),
+    ],
+)
+def test_only_an_editable_install_counts_as_a_source_checkout(monkeypatch, direct_url, editable):
+    monkeypatch.setattr(coach_service, "distribution", lambda name: Distribution(direct_url))
+    assert coach_service.editable_install() is editable
+
+
+def test_a_missing_distribution_is_not_a_source_checkout(monkeypatch):
+    def missing(name):
+        raise PackageNotFoundError(name)
+
+    monkeypatch.setattr(coach_service, "distribution", missing)
+    assert coach_service.editable_install() is False
+
+
+def test_install_from_a_source_checkout_is_refused_before_anything_is_written(
+    tmp_path, monkeypatch
+):
+    monkeypatch.setattr(sys, "argv", [str(installed_command(tmp_path)), "install"])
+    monkeypatch.setattr(coach_service, "editable_install", lambda: True)
+    manager = RecordingManager()
+    with pytest.raises(ServiceError, match="runs from a source checkout.*uv tool install"):
+        install_coach_service("http://127.0.0.1:8941", None, manager)
+    assert manager.services == []
+    assert not (tmp_path / "coach-workspace").exists()
+
+
 def test_install_reports_the_service_file_log_and_removal(tmp_path, monkeypatch):
     command = installed_command(tmp_path)
     monkeypatch.setattr(sys, "argv", [str(command), "install"])
+    monkeypatch.setattr(coach_service, "editable_install", lambda: False)
     manager = RecordingManager()
     report = install_coach_service("http://127.0.0.1:8941", None, manager)
     log = tmp_path / "coach-workspace" / "logs" / "coach-service.log"
@@ -111,6 +158,7 @@ def test_install_reports_the_service_file_log_and_removal(tmp_path, monkeypatch)
     assert report.splitlines() == [
         "Coach now runs in the background and starts again after a restart or a crash.",
         "Service file: /home/learner/unit.service",
+        f"Runs: {command}",
         f"Log: {log}",
         "It uses this terminal's PATH; install again after installing or moving a CLI.",
         "Remove it with: phrase-gym-coach uninstall",

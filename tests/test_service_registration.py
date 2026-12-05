@@ -133,8 +133,10 @@ def test_a_refused_bootstrap_reports_launchctls_reason(tmp_path):
     launchctl.failures["bootstrap"] = subprocess.CompletedProcess(
         ["launchctl", "bootstrap"], 5, "", "Bootstrap failed: 5: Input/output error\n"
     )
+    launch_agent = agent(tmp_path, launchctl, [])
     with pytest.raises(ServiceError, match="Bootstrap failed: 5: Input/output error"):
-        agent(tmp_path, launchctl, []).install(service(tmp_path))
+        launch_agent.install(service(tmp_path))
+    assert not launch_agent.path.exists()
 
 
 def test_a_job_that_never_stops_is_reported_instead_of_replaced(tmp_path):
