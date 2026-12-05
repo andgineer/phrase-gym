@@ -297,6 +297,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#coach-in-the-background" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Coach in the background
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#coach-provider" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -503,6 +514,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#coach-in-the-background" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Coach in the background
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#coach-provider" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -587,6 +609,29 @@ an external AI agent arrive with complete audio and do not need Coach.</p>
 made in this browser, a new learning day, or while Coach is still working. After an external-agent
 import or practice on another device, press <strong>Sync</strong> next to the version to see the change at
 once.</p>
+<h3 id="coach-in-the-background">Coach in the background</h3>
+<p>Instead of keeping a terminal open, register Coach as a background service of your user account:</p>
+<div class="highlight"><pre><span></span><code>phrase-gym-coach<span class="w"> </span>install
+</code></pre></div>
+<p>Coach starts at once, starts again when you log in after a restart, and starts again within about
+ten seconds after a crash or a stop. On macOS it is a launchd agent of your login session, and
+macOS may show a "Background Items Added" notification; keep it allowed under <strong>Login Items &amp;
+Extensions</strong> in System Settings. On Linux it is a systemd user service.
+<code>install</code> passes <code>--url</code> and <code>--cli</code> to the service, for example
+<code>phrase-gym-coach install --url http://127.0.0.1:8001</code>. Running <code>install</code> again replaces the
+earlier registration, so use it to change these options. Run <code>install</code> from the installed command,
+not with <code>uv run</code> in a source checkout, so the service does not depend on that checkout.</p>
+<p><code>install</code> prints the service file and the log file. The service writes Coach's output to
+<code>logs/coach-service.log</code> inside Coach's per-user cache folder, or inside the folder named by
+<code>PHRASE_GYM_COACH_WORKSPACE</code> when that was set during <code>install</code>. The service keeps only the <code>PATH</code>
+of the terminal where you ran <code>install</code>, so it finds <code>codex</code>, <code>claude</code> and <code>agy</code> the way that
+terminal did, and no other environment variables. After installing or moving a CLI,
+run <code>install</code> again.</p>
+<p>On Linux, systemd starts user services when you log in. To keep Coach running without a login
+session, run <code>loginctl enable-linger</code> once.</p>
+<p><code>phrase-gym-coach uninstall</code> stops the service and removes its registration. Coach's voices,
+attempts and logs and Phrase Gym's data stay in place. When nothing is installed, it says so and
+changes nothing. On other systems, such as Windows, keep <code>phrase-gym-coach</code> running in a terminal.</p>
 <h3 id="coach-provider">Coach provider</h3>
 <p>Choose which access Coach uses under <strong>Settings</strong> → <strong>Coach provider</strong>:</p>
 <ul>
@@ -632,8 +677,7 @@ corrected typo appears only in the <strong>Coach</strong> page, never on the car
 news-recap does: one launch at a time, at least ten seconds apart, with its permission prompts
 skipped, so the model's tools are not limited to its temporary folder. If Antigravity renames the model, Coach switches to the
 cheapest listed Flash model for the rest of its run. Free-tier usage is subject to a quota.</p>
-<p>The planned <code>phrase-gym-coach install</code> and <code>phrase-gym-coach uninstall</code> background-service
-commands and <code>phrase-gym deploy</code> report that they are unavailable. The server never loads Coach:
+<p>The planned <code>phrase-gym deploy</code> command reports that it is unavailable. The server never loads Coach:
 <code>phrase-gym run</code> and its help need only the lean installation. Today Coach needs no libraries
 beyond the server's, so the <code>coach</code> extra adds nothing yet; the <code>deploy</code> extra is reserved for
 future provisioning.</p>
