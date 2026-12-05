@@ -613,16 +613,19 @@ once.</p>
 <p>Instead of keeping a terminal open, register Coach as a background service of your user account:</p>
 <div class="highlight"><pre><span></span><code>phrase-gym-coach<span class="w"> </span>install
 </code></pre></div>
-<p>Coach starts at once, starts again when you log in after a restart, and starts again within about
-ten seconds after a crash or a stop. On macOS it is a launchd agent of your login session, and
-macOS may show a "Background Items Added" notification; keep it allowed under <strong>Login Items &amp;
-Extensions</strong> in System Settings. On Linux it is a systemd user service.
-<code>install</code> passes <code>--url</code> and <code>--cli</code> to the service, for example
-<code>phrase-gym-coach install --url http://127.0.0.1:8001</code>. Running <code>install</code> again replaces the
-earlier registration, so use it to change these options. Run <code>install</code> from the installed command,
-not with <code>uv run</code> in a source checkout, so the service does not depend on that checkout.</p>
-<p><code>install</code> prints the service file and the log file. The service writes Coach's output to
-<code>logs/coach-service.log</code> inside Coach's per-user cache folder, or inside the folder named by
+<p>Coach starts at once, starts again when you log in after a restart, and starts again after a crash
+or if Coach is killed, within about ten seconds on macOS and five on Linux. On macOS it is a launchd
+agent of your login session, and macOS may show a "Background Items Added" notification; keep it
+allowed under <strong>Login Items &amp; Extensions</strong> in System Settings. On Linux it is a systemd user
+service; <code>systemctl --user stop phrase-gym-coach</code> keeps it stopped until your next login, or until
+the next boot when lingering is on. <code>install</code> passes <code>--url</code> and <code>--cli</code> to the service, for
+example <code>phrase-gym-coach install --url http://127.0.0.1:8001</code>. Running <code>install</code> again replaces
+the earlier registration, so use it to change these options.</p>
+<p><code>install</code> prints the service file, the <code>phrase-gym-coach</code> it runs and the log file. It refuses to
+register Coach from a source checkout, such as <code>uv run phrase-gym-coach install</code> in the
+repository; install the package first. The service writes Coach's output to
+<code>logs/coach-service.log</code> inside Coach's per-user data folder, the folder that holds
+<a href="../piper-voice/#piper-setup">Coach’s voice file</a>, or inside the folder named by
 <code>PHRASE_GYM_COACH_WORKSPACE</code> when that was set during <code>install</code>. The service keeps only the <code>PATH</code>
 of the terminal where you ran <code>install</code>, so it finds <code>codex</code>, <code>claude</code> and <code>agy</code> the way that
 terminal did, and no other environment variables. After installing or moving a CLI,
