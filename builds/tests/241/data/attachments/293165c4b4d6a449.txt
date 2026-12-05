@@ -1,0 +1,5 @@
+Coach is preparing “sign off” (en).
+Coach is installing its Qwen speech runtime once.
+Coach could not prepare “sign off”: Qwen runtime installation exceeded its diagnostic output limit.
+Coach is preparing “sign off” (en).
+Coach published “sign off” after 0 s.
