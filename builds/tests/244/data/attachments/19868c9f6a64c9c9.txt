@@ -1,0 +1,1 @@
+Phrase Gym data folder: /tmp/pytest-of-runner/pytest-0/test_cli_starts_on_an_upgradab0/data (database phrase-gym.sqlite3)

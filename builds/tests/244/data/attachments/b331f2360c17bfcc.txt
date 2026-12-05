@@ -1,0 +1,6 @@
+Coach is preparing “Tisch” (de).
+Coach could not prepare “Tisch”: Could not download https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE-test.onnx: timed out
+Coach is preparing “colour” (en).
+Coach published “colour” after 0 s.
+Coach is preparing “Tisch” (de).
+Coach published “Tisch” after 0 s.
