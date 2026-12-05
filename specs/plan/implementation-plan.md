@@ -18,13 +18,13 @@ Today the language buttons appear only on the Practice start screen, and the ava
 
 The line ends with a button that manages the languages:
 
-- **Add** a language Phrase Gym supports that is not yet shown. At most four languages are shown at a time. Supporting a new language at all belongs to [content extension](#extend-only-the-content-the-learner-next-needs).
+- **Add** a language Phrase Gym supports that is not yet shown. There is no limit on shown languages. The line is designed for up to four, which fit a phone screen without scrolling; with more, the line scrolls sideways. Supporting a new language at all belongs to [content extension](#extend-only-the-content-the-learner-next-needs).
 - **Hide** a language. Its button leaves the line, and its phrases, lessons, schedule and Coach results stay intact; adding it back restores everything. At least one language stays shown.
 - **Delete** a language only when it has no phrases. This removes its empty lessons and per-language practice state; completed practice facts remain in the streak, weekly target and Progress.
 
-The shown languages are stored with the learner's other choices, so every device shows the same line. An address that names no language opens the first shown language. When implemented, update the [separate learning languages decision](../decision-personal-preferences.md#separate-learning-languages) and the [interface description](../architecture.md#application-boundary) to the new rule, including the limit of four.
+The shown languages are stored with the learner's other choices, so every device shows the same line. An address that names no language opens the first shown language. When implemented, update the [separate learning languages decision](../decision-personal-preferences.md#separate-learning-languages) and the [interface description](../architecture.md#application-boundary) to the new rule, which replaces the limit of three learning languages.
 
-**Exit:** real-browser tests cover the line on every tab, adding, hiding, restoring and deleting an empty language, refusal to delete a language with phrases, and the fallback address.
+**Exit:** real-browser tests cover the line on every tab, a phone-width line with more than four languages scrolling sideways, adding, hiding, restoring and deleting an empty language, refusal to delete a language with phrases, and the fallback address.
 
 ## Extend only the content the learner next needs
 
