@@ -14,9 +14,6 @@ jobs:
   server:
     name: Server (Linux)
     runs-on: ubuntu-24.04
-    concurrency:
-      group: github-pages
-      cancel-in-progress: false
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v6
@@ -51,29 +48,6 @@ jobs:
             coverage.xml
             htmlcov/
             allure-results/
-      - name: Load Allure history
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: actions/checkout@v4
-        continue-on-error: true
-        with:
-          ref: gh-pages
-          path: gh-pages-dir
-      - name: Generate Allure report
-        if: always() && github.event_name == 'push' && github.ref == 'refs/heads/main'
-        uses: andgineer/allure-report@v3.6
-        id: allure-report
-        with:
-          allure-results: allure-results
-          website: gh-pages-dir
-          reports-site-path: builds/tests
-      - name: Publish Allure report
-        if: always() && steps.allure-report.outcome == 'success'
-        uses: peaceiris/actions-gh-pages@v4
-        with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
-          publish_branch: gh-pages
-          publish_dir: ${{ steps.allure-report.outputs.reports-site }}
-          destination_dir: ${{ steps.allure-report.outputs.reports-site-path }}
       - name: Coverage comment
         if: always() && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
         id: coverage-comment
@@ -99,6 +73,40 @@ jobs:
         with:
           fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
+  test-report:
+    name: Publish test report
+    needs: server
+    # Only this job writes gh-pages, so a release's own copy of CI never queues behind the docs site.
+    if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: server-test-results
+          path: server-test-results
+      - name: Load Allure history
+        uses: actions/checkout@v4
+        continue-on-error: true
+        with:
+          ref: gh-pages
+          path: gh-pages-dir
+      - name: Generate Allure report
+        uses: andgineer/allure-report@v3.6
+        id: allure-report
+        with:
+          allure-results: server-test-results/allure-results
+          website: gh-pages-dir
+          reports-site-path: builds/tests
+      - name: Publish Allure report
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ${{ steps.allure-report.outputs.reports-site }}
+          destination_dir: ${{ steps.allure-report.outputs.reports-site-path }}
   checks:
     name: Full checks (macOS)
     runs-on: macos-15
