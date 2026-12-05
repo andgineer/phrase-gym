@@ -1,9 +1,7 @@
-import json
 import os
 import sys
 import time
 from collections.abc import Callable, Mapping
-from importlib.metadata import PackageNotFoundError, distribution
 from pathlib import Path
 from typing import Protocol
 
@@ -11,9 +9,9 @@ from phrase_gym.coach.paths import WORKSPACE_ENV, coach_data_dir, coach_workspac
 from phrase_gym.deploy.launchd import LaunchAgent
 from phrase_gym.deploy.service import Runner, Service, ServiceError, run_command
 from phrase_gym.deploy.systemd import UserUnit
+from phrase_gym.installation import source_checkout
 
 COMMAND = "phrase-gym-coach"
-DISTRIBUTION = "phrase-gym"
 
 
 class ServiceManager(Protocol):
@@ -30,14 +28,6 @@ def coach_executable(argv0: str | None = None, python: str | None = None) -> Pat
         if candidate.name == COMMAND and candidate.is_file():
             return candidate.absolute()
     raise ServiceError(f"Run install from the installed {COMMAND} command.")
-
-
-def editable_install() -> bool:
-    try:
-        direct_url = distribution(DISTRIBUTION).read_text("direct_url.json")
-    except PackageNotFoundError:
-        return False
-    return bool(direct_url and json.loads(direct_url).get("dir_info", {}).get("editable"))
 
 
 def service_log() -> Path:
@@ -85,20 +75,22 @@ def install_coach_service(
     cli: str | None,
     manager: ServiceManager | None = None,
 ) -> str:
-    if editable_install():
-        raise ServiceError(
-            f"this {COMMAND} runs from a source checkout. Install the package first, for example "
-            f"with `uv tool install 'phrase-gym[coach]'`, then run `{COMMAND} install` from it.",
-        )
     manager = manager or service_manager()
     service = coach_service(url, cli, coach_executable())
     service.log.parent.mkdir(parents=True, exist_ok=True)
     path = manager.install(service)
+    checkout = source_checkout()
+    origin = (
+        [f"Source checkout: {checkout}; the service runs the code checked out there."]
+        if checkout
+        else []
+    )
     return "\n".join(
         [
             "Coach now runs in the background and starts again after a restart or a crash.",
             f"Service file: {path}",
             f"Runs: {service.program[0]}",
+            *origin,
             f"Log: {service.log}",
             "It uses this terminal's PATH; install again after installing or moving a CLI.",
             f"Remove it with: {COMMAND} uninstall",

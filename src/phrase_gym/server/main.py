@@ -5,6 +5,7 @@ from pathlib import Path
 import uvicorn
 from platformdirs import user_data_path
 
+from phrase_gym.installation import version_text
 from phrase_gym.server.boundary import tailscale_host
 from phrase_gym.server.storage import DATABASE_NAME, UnsupportedSchemaError, require_compatible
 
@@ -41,7 +42,12 @@ def run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Phrase Gym commands")
+    # The raw formatter keeps the --version line whole for scripts that read it.
+    parser = argparse.ArgumentParser(
+        description="Phrase Gym commands",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("--version", action="version", version=version_text("phrase-gym"))
     commands = parser.add_subparsers(dest="command", required=True)
     run_parser = commands.add_parser("run", help="Run the local server")
     run_parser.add_argument("--host", default="127.0.0.1")

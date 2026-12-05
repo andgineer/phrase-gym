@@ -86,9 +86,11 @@ the next boot when lingering is on. `install` passes `--url` and `--cli` to the 
 example `phrase-gym-coach install --url http://127.0.0.1:8001`. Running `install` again replaces
 the earlier registration, so use it to change these options.
 
-`install` prints the service file, the `phrase-gym-coach` it runs and the log file. It refuses to
-register Coach from a source checkout, such as `uv run phrase-gym-coach install` in the
-repository; install the package first. The service writes Coach's output to
+`install` prints the service file, the `phrase-gym-coach` it runs and the log file. From a source
+checkout, such as `uv run phrase-gym-coach install` in the repository, the service runs that
+checkout's `phrase-gym-coach` and the code checked out there, and `install` says so; restart the
+service after changing that code. `phrase-gym-coach --version` and `phrase-gym --version` show
+the version and whether the command runs from a source checkout. The service writes Coach's output to
 `logs/coach-service.log` inside Coach's per-user data folder, the folder that holds
 [Coach’s voice file](piper-voice.md#piper-setup), or inside the folder named by
 `PHRASE_GYM_COACH_WORKSPACE` when that was set during `install`. The service keeps only the `PATH`

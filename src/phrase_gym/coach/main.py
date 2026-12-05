@@ -5,6 +5,7 @@ from phrase_gym.coach.routing import CLI_PINS
 from phrase_gym.coach.worker import CoachApi, run_coach
 from phrase_gym.deploy.coach_service import install_coach_service, uninstall_coach_service
 from phrase_gym.deploy.service import ServiceError
+from phrase_gym.installation import version_text
 
 DEFAULT_URL = "http://127.0.0.1:8000"
 
@@ -20,7 +21,12 @@ def add_connection_options(parser: argparse.ArgumentParser, *, defaults: bool) -
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Phrase Gym Coach: prepares typed text into cards")
+    # The raw formatter keeps the --version line whole for scripts that read it.
+    parser = argparse.ArgumentParser(
+        description="Phrase Gym Coach: prepares typed text into cards",
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("--version", action="version", version=version_text("phrase-gym-coach"))
     add_connection_options(parser, defaults=True)
     parser.add_argument("--once", action="store_true")
     commands = parser.add_subparsers(dest="command")

@@ -1,6 +1,4 @@
-import json
 import sys
-from importlib.metadata import PackageNotFoundError
 from pathlib import Path
 
 import pytest
@@ -103,53 +101,25 @@ class RecordingManager:
         return removed
 
 
-class Distribution:
-    def __init__(self, direct_url: dict | None):
-        self.direct_url = direct_url
-
-    def read_text(self, name: str) -> str | None:
-        assert name == "direct_url.json"
-        return None if self.direct_url is None else json.dumps(self.direct_url)
-
-
-@pytest.mark.parametrize(
-    ("direct_url", "editable"),
-    [
-        ({"url": "file:///src/phrase-gym", "dir_info": {"editable": True}}, True),
-        ({"url": "file:///src/phrase-gym", "dir_info": {}}, False),
-        ({"url": "file:///w/phrase_gym-0.3.0-py3-none-any.whl", "archive_info": {}}, False),
-        (None, False),
-    ],
-)
-def test_only_an_editable_install_counts_as_a_source_checkout(monkeypatch, direct_url, editable):
-    monkeypatch.setattr(coach_service, "distribution", lambda name: Distribution(direct_url))
-    assert coach_service.editable_install() is editable
-
-
-def test_a_missing_distribution_is_not_a_source_checkout(monkeypatch):
-    def missing(name):
-        raise PackageNotFoundError(name)
-
-    monkeypatch.setattr(coach_service, "distribution", missing)
-    assert coach_service.editable_install() is False
-
-
-def test_install_from_a_source_checkout_is_refused_before_anything_is_written(
-    tmp_path, monkeypatch
-):
-    monkeypatch.setattr(sys, "argv", [str(installed_command(tmp_path)), "install"])
-    monkeypatch.setattr(coach_service, "editable_install", lambda: True)
+def test_install_from_a_source_checkout_registers_its_command_and_says_so(tmp_path, monkeypatch):
+    command = tmp_path / "checkout" / ".venv" / "bin" / "phrase-gym-coach"
+    command.parent.mkdir(parents=True)
+    command.write_text("#!/bin/sh\n")
+    monkeypatch.setattr(sys, "argv", [str(command), "install"])
+    monkeypatch.setattr(coach_service, "source_checkout", lambda: tmp_path / "checkout")
     manager = RecordingManager()
-    with pytest.raises(ServiceError, match="runs from a source checkout.*uv tool install"):
-        install_coach_service("http://127.0.0.1:8941", None, manager)
-    assert manager.services == []
-    assert not (tmp_path / "coach-workspace").exists()
+    report = install_coach_service("http://127.0.0.1:8941", None, manager).splitlines()
+    assert manager.services[0].program[0] == str(command)
+    assert report[2:4] == [
+        f"Runs: {command}",
+        f"Source checkout: {tmp_path / 'checkout'}; the service runs the code checked out there.",
+    ]
 
 
 def test_install_reports_the_service_file_log_and_removal(tmp_path, monkeypatch):
     command = installed_command(tmp_path)
     monkeypatch.setattr(sys, "argv", [str(command), "install"])
-    monkeypatch.setattr(coach_service, "editable_install", lambda: False)
+    monkeypatch.setattr(coach_service, "source_checkout", lambda: None)
     manager = RecordingManager()
     report = install_coach_service("http://127.0.0.1:8941", None, manager)
     log = tmp_path / "coach-workspace" / "logs" / "coach-service.log"
