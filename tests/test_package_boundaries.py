@@ -13,6 +13,7 @@ FORBIDDEN = {
     "server": ("phrase_gym.coach",),
     "coach": SERVER_STACK,
     "contracts": (*SERVER_STACK, "phrase_gym.coach"),
+    "deploy": SERVER_STACK,
 }
 
 
@@ -67,3 +68,10 @@ def test_coach_command_loads_no_server_stack():
     assert "phrase_gym.coach.worker" in loaded
     assert not [name for name in loaded if within(name, SERVER_STACK)]
     assert not [name for name in loaded if within(name, ("mlx", "mlx_audio"))]
+
+
+def test_coach_service_registration_loads_no_server_stack():
+    loaded = loaded_modules("phrase_gym.deploy.coach_service")
+    assert "phrase_gym.deploy.launchd" in loaded
+    assert "phrase_gym.deploy.systemd" in loaded
+    assert not [name for name in loaded if within(name, SERVER_STACK)]

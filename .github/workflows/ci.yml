@@ -29,6 +29,18 @@ jobs:
       - run: >-
           uv run pytest --junitxml=pytest.xml --alluredir=allure-results
           --cov=phrase_gym --cov-report=term-missing --cov-report=xml --cov-report=html
+      - name: Coach background service on systemd
+        run: |
+          sudo loginctl enable-linger "$USER"
+          export XDG_RUNTIME_DIR="/run/user/$(id -u)"
+          timeout 60 sh -c 'until systemctl --user show-environment >/dev/null 2>&1; do sleep 1; done'
+          systemctl --version | head -1
+          uv build --wheel --out-dir "$RUNNER_TEMP/wheel"
+          UV_TOOL_DIR="$RUNNER_TEMP/tools" UV_TOOL_BIN_DIR="$RUNNER_TEMP/tool-bin" \
+            uv tool install --python 3.13 "$RUNNER_TEMP"/wheel/*.whl
+          PHRASE_GYM_COACH_WORKSPACE="$RUNNER_TEMP/coach-workspace" \
+            uv run python scripts/check_coach_service.py \
+            --command "$RUNNER_TEMP/tool-bin/phrase-gym-coach"
       - name: Upload test and coverage results
         if: always()
         uses: actions/upload-artifact@v4

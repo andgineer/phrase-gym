@@ -69,6 +69,37 @@ made in this browser, a new learning day, or while Coach is still working. After
 import or practice on another device, press **Sync** next to the version to see the change at
 once.
 
+### Coach in the background
+
+Instead of keeping a terminal open, register Coach as a background service of your user account:
+
+```bash
+phrase-gym-coach install
+```
+
+Coach starts at once, starts again when you log in after a restart, and starts again within about
+ten seconds after a crash or a stop. On macOS it is a launchd agent of your login session, and
+macOS may show a "Background Items Added" notification; keep it allowed under **Login Items &
+Extensions** in System Settings. On Linux it is a systemd user service.
+`install` passes `--url` and `--cli` to the service, for example
+`phrase-gym-coach install --url http://127.0.0.1:8001`. Running `install` again replaces the
+earlier registration, so use it to change these options. Run `install` from the installed command,
+not with `uv run` in a source checkout, so the service does not depend on that checkout.
+
+`install` prints the service file and the log file. The service writes Coach's output to
+`logs/coach-service.log` inside Coach's per-user cache folder, or inside the folder named by
+`PHRASE_GYM_COACH_WORKSPACE` when that was set during `install`. The service keeps only the `PATH`
+of the terminal where you ran `install`, so it finds `codex`, `claude` and `agy` the way that
+terminal did, and no other environment variables. After installing or moving a CLI,
+run `install` again.
+
+On Linux, systemd starts user services when you log in. To keep Coach running without a login
+session, run `loginctl enable-linger` once.
+
+`phrase-gym-coach uninstall` stops the service and removes its registration. Coach's voices,
+attempts and logs and Phrase Gym's data stay in place. When nothing is installed, it says so and
+changes nothing. On other systems, such as Windows, keep `phrase-gym-coach` running in a terminal.
+
 ### Coach provider
 
 Choose which access Coach uses under **Settings** → **Coach provider**:
@@ -119,8 +150,7 @@ news-recap does: one launch at a time, at least ten seconds apart, with its perm
 skipped, so the model's tools are not limited to its temporary folder. If Antigravity renames the model, Coach switches to the
 cheapest listed Flash model for the rest of its run. Free-tier usage is subject to a quota.
 
-The planned `phrase-gym-coach install` and `phrase-gym-coach uninstall` background-service
-commands and `phrase-gym deploy` report that they are unavailable. The server never loads Coach:
+The planned `phrase-gym deploy` command reports that it is unavailable. The server never loads Coach:
 `phrase-gym run` and its help need only the lean installation. Today Coach needs no libraries
 beyond the server's, so the `coach` extra adds nothing yet; the `deploy` extra is reserved for
 future provisioning.

@@ -1,6 +1,5 @@
 import asyncio
 import json
-import os
 import re
 import threading
 from collections.abc import Callable, Mapping
@@ -9,7 +8,7 @@ from typing import Any
 
 from phrase_gym.coach.agents.ai_agent import _run_agent_cli, agent_failure
 from phrase_gym.coach.agents.subprocess import SubprocessError, SubprocessResult
-from phrase_gym.coach.paths import coach_cache_dir
+from phrase_gym.coach.paths import coach_workspace
 
 STEP_TIMEOUT = 600
 MAX_ANSWER_BYTES = 256 * 1024
@@ -21,12 +20,6 @@ class CliError(RuntimeError):
 
 class AnswerError(CliError):
     """The CLI ran but its answer was unusable; the route itself is still available."""
-
-
-def coach_workspace() -> Path:
-    if configured := os.environ.get("PHRASE_GYM_COACH_WORKSPACE"):
-        return Path(configured)
-    return coach_cache_dir()
 
 
 def attempts_root() -> Path:

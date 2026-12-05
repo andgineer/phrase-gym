@@ -4,12 +4,6 @@ The adult learner's goal is to bring useful expressions from courses and videos 
 
 Every stage preserves the learner's existing database and upgrades it in place under the [data compatibility rule](../architecture.md#releases-and-data-compatibility); stages use current import packages and need no support for older import formats.
 
-## Coach as a background service
-
-**Learner outcome:** pasted material is prepared after a restart or a closed terminal without starting Coach by hand.
-
-Implement the [per-user Coach service commands](../architecture.md#package-and-commands): `phrase-gym-coach install` registers and starts Coach, and `phrase-gym-coach uninstall` removes the registration while preserving data. Verify startup, restart after a stop and removal on macOS launchd and Linux systemd user services; neither command requires the cloud `deploy` extra.
-
 ## Language line on every tab
 
 **Learner outcome:** the learner sees and switches the learning language from any page and keeps the line limited to the languages they actually study.

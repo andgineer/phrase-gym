@@ -49,18 +49,6 @@ def test_coach_refuses_an_unknown_cli(monkeypatch, capsys):
     assert "invalid choice: 'unsupported'" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("command", ["install", "uninstall"])
-def test_planned_service_commands_fail_clearly(monkeypatch, capsys, command):
-    monkeypatch.setattr(
-        coach_cli, "run_coach", lambda *args, **kwargs: pytest.fail("Unexpected worker")
-    )
-    monkeypatch.setattr(sys, "argv", ["phrase-gym-coach", command])
-    with pytest.raises(SystemExit) as error:
-        coach_cli.main()
-    assert error.value.code == 2
-    assert f"{command} is not available yet" in capsys.readouterr().err
-
-
 class Stop(Exception):
     pass
 

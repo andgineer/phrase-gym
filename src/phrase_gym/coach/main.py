@@ -1,25 +1,51 @@
 import argparse
+import sys
 
 from phrase_gym.coach.routing import CLI_PINS
-from phrase_gym.coach.worker import run_coach
+from phrase_gym.coach.worker import CoachApi, run_coach
+from phrase_gym.deploy.coach_service import install_coach_service, uninstall_coach_service
+from phrase_gym.deploy.service import ServiceError
+
+DEFAULT_URL = "http://127.0.0.1:8000"
+
+
+def add_connection_options(parser: argparse.ArgumentParser, *, defaults: bool) -> None:
+    parser.add_argument("--url", default=DEFAULT_URL if defaults else argparse.SUPPRESS)
+    parser.add_argument(
+        "--cli",
+        choices=tuple(CLI_PINS),
+        default=None if defaults else argparse.SUPPRESS,
+        help="Pin one CLI for this process instead of the Coach provider chosen in Settings",
+    )
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Phrase Gym Coach: prepares typed text into cards")
-    parser.add_argument("--url", default="http://127.0.0.1:8000")
+    add_connection_options(parser, defaults=True)
     parser.add_argument("--once", action="store_true")
-    parser.add_argument(
-        "--cli",
-        choices=tuple(CLI_PINS),
-        help="Pin one CLI for this process instead of the Coach provider chosen in Settings",
-    )
     commands = parser.add_subparsers(dest="command")
-    for name in ("install", "uninstall"):
-        commands.add_parser(name, help="Planned background service command; not available yet")
+    install = commands.add_parser(
+        "install",
+        help="Run Coach as a per-user background service with these options",
+    )
+    # Suppressed defaults keep options given before the command when they are not repeated after it.
+    add_connection_options(install, defaults=False)
+    commands.add_parser("uninstall", help="Remove the background service; Coach data stays")
     args = parser.parse_args()
-    if args.command:
-        parser.error(f"{args.command} is not available yet")
-    run_coach(args.url, once=args.once, cli=args.cli)
+    if not args.command:
+        run_coach(args.url, once=args.once, cli=args.cli)
+        return
+    if args.once:
+        parser.error("--once applies only to Coach running in this terminal")
+    try:
+        if args.command == "install":
+            print(install_coach_service(CoachApi(args.url).base_url, args.cli))
+        else:
+            print(uninstall_coach_service())
+    except ValueError as error:
+        parser.error(str(error))
+    except ServiceError as error:
+        sys.exit(f"phrase-gym-coach {args.command}: {error}")
 
 
 if __name__ == "__main__":
