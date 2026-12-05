@@ -23,7 +23,7 @@
 | src/phrase\_gym/coach/companion\_checks.py          |       53 |        0 |    100% |           |
 | src/phrase\_gym/coach/gemini\_cli.py                |       52 |        0 |    100% |           |
 | src/phrase\_gym/coach/hint\_checks.py               |      108 |        1 |     99% |        36 |
-| src/phrase\_gym/coach/main.py                       |       34 |        1 |     97% |        52 |
+| src/phrase\_gym/coach/main.py                       |       36 |        1 |     97% |        58 |
 | src/phrase\_gym/coach/messages.py                   |        5 |        0 |    100% |           |
 | src/phrase\_gym/coach/misspelling.py                |       20 |        0 |    100% |           |
 | src/phrase\_gym/coach/paths.py                      |       16 |        0 |    100% |           |
@@ -50,10 +50,11 @@
 | src/phrase\_gym/contracts/reference\_wav.py         |       27 |        3 |     89% |39, 44, 48 |
 | src/phrase\_gym/contracts/search\_terms.py          |       10 |        0 |    100% |           |
 | src/phrase\_gym/contracts/sentence\_gaps.py         |       29 |        2 |     93% |     38-39 |
-| src/phrase\_gym/deploy/coach\_service.py            |       58 |        0 |    100% |           |
+| src/phrase\_gym/deploy/coach\_service.py            |       50 |        0 |    100% |           |
 | src/phrase\_gym/deploy/launchd.py                   |       45 |        0 |    100% |           |
 | src/phrase\_gym/deploy/service.py                   |       19 |        4 |     79% |     22-25 |
 | src/phrase\_gym/deploy/systemd.py                   |       35 |        0 |    100% |           |
+| src/phrase\_gym/installation.py                     |       21 |        0 |    100% |           |
 | src/phrase\_gym/server/allowance.py                 |       27 |        0 |    100% |           |
 | src/phrase\_gym/server/api/coach.py                 |       72 |        2 |     97% |     64-65 |
 | src/phrase\_gym/server/api/deletion.py              |       27 |        1 |     96% |        29 |
@@ -88,7 +89,7 @@
 | src/phrase\_gym/server/lesson\_deletion.py          |       31 |        1 |     97% |        33 |
 | src/phrase\_gym/server/lesson\_membership.py        |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/library.py                   |       43 |        0 |    100% |           |
-| src/phrase\_gym/server/main.py                      |       42 |        7 |     83% |18-22, 26, 60 |
+| src/phrase\_gym/server/main.py                      |       44 |        7 |     84% |19-23, 27, 66 |
 | src/phrase\_gym/server/phrase\_counts.py            |       12 |        0 |    100% |           |
 | src/phrase\_gym/server/phrase\_membership.py        |       13 |        1 |     92% |        16 |
 | src/phrase\_gym/server/phrase\_practice.py          |       30 |        0 |    100% |           |
@@ -110,7 +111,7 @@
 | src/phrase\_gym/server/storage.py                   |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                    |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py             |       53 |        0 |    100% |           |
-| **TOTAL**                                           | **4728** |  **212** | **96%** |           |
+| **TOTAL**                                           | **4745** |  **212** | **96%** |           |
 
 
 ## Setup coverage badge
