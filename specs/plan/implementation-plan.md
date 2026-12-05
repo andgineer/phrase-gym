@@ -18,7 +18,7 @@ Today the language buttons appear only on the Practice start screen, and the ava
 
 The line ends with a button that manages the languages:
 
-- **Add** a language Phrase Gym supports that is not yet shown. There is no limit on shown languages. The line is designed for up to four, which fit a phone screen without scrolling; with more, the line scrolls sideways. Supporting a new language at all belongs to [content extension](#extend-only-the-content-the-learner-next-needs).
+- **Add** a language Phrase Gym supports that is not yet shown. There is no limit on shown languages. The line is designed for up to four, which fit a phone screen without scrolling; with more, the language buttons scroll sideways while the manage button stays in place. Supporting a new language at all belongs to [content extension](#extend-only-the-content-the-learner-next-needs).
 - **Hide** a language. Its button leaves the line, and its phrases, lessons, schedule and Coach results stay intact; adding it back restores everything. At least one language stays shown.
 - **Delete** a language only when it has no phrases. This removes its empty lessons and per-language practice state; completed practice facts remain in the streak, weekly target and Progress.
 
