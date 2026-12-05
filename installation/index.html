@@ -621,9 +621,11 @@ service; <code>systemctl --user stop phrase-gym-coach</code> keeps it stopped un
 the next boot when lingering is on. <code>install</code> passes <code>--url</code> and <code>--cli</code> to the service, for
 example <code>phrase-gym-coach install --url http://127.0.0.1:8001</code>. Running <code>install</code> again replaces
 the earlier registration, so use it to change these options.</p>
-<p><code>install</code> prints the service file, the <code>phrase-gym-coach</code> it runs and the log file. It refuses to
-register Coach from a source checkout, such as <code>uv run phrase-gym-coach install</code> in the
-repository; install the package first. The service writes Coach's output to
+<p><code>install</code> prints the service file, the <code>phrase-gym-coach</code> it runs and the log file. From a source
+checkout, such as <code>uv run phrase-gym-coach install</code> in the repository, the service runs that
+checkout's <code>phrase-gym-coach</code> and the code checked out there, and <code>install</code> says so; restart the
+service after changing that code. <code>phrase-gym-coach --version</code> and <code>phrase-gym --version</code> show
+the version and whether the command runs from a source checkout. The service writes Coach's output to
 <code>logs/coach-service.log</code> inside Coach's per-user data folder, the folder that holds
 <a href="../piper-voice/#piper-setup">Coach’s voice file</a>, or inside the folder named by
 <code>PHRASE_GYM_COACH_WORKSPACE</code> when that was set during <code>install</code>. The service keeps only the <code>PATH</code>
