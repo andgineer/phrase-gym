@@ -670,7 +670,7 @@ plugins, apps and other tools the card does not need. Coach keeps each attempt's
 and logs in an <code>attempts</code> folder inside its per-user cache folder, which also holds its voices,
 or inside the folder named by <code>PHRASE_GYM_COACH_WORKSPACE</code> when that is set. A successful
 attempt's folder is removed.</p>
-<p>On Gemini free, Coach runs Gemini 3.8 Flash at low effort and only checks your text: it confirms
+<p>On Gemini free, Coach runs Gemini 4 Hydrogen at low effort and only checks your text: it confirms
 the word or phrase and fixes an obvious typo. You then get a basic card that asks you to fill the
 gap in your own sentence, even where the sentence changes the phrase's form (<strong>She came up with a
 plan</strong> for <strong>come up with</strong>), or to recall the words from a partial form that shows their first
@@ -680,8 +680,12 @@ explanation or extra examples, and a German noun stays as you typed it, without 
 article. The card's instruction and Coach's reasons use your native language from Settings; a
 corrected typo appears only in the <strong>Coach</strong> page, never on the card. Coach runs <code>agy</code> the way
 news-recap does: one launch at a time, at least ten seconds apart, with its permission prompts
-skipped, so the model's tools are not limited to its temporary folder. If Antigravity renames the model, Coach switches to the
-cheapest listed Flash model for the rest of its run. Free-tier usage is subject to a quota.</p>
+skipped, so the model's tools are not limited to its temporary folder, and with AI-credit
+overage switched off. If Antigravity retires the model, Coach asks <code>agy</code> which models your free
+account offers, without spending quota, and switches to a Gemini model at the same low effort. It
+tries at most three and remembers the one that works, so later runs start on it. A paid or unknown
+Antigravity tier stops the switch, and so do login, quota and network errors. Free-tier usage is
+subject to a quota.</p>
 <p>The planned <code>phrase-gym deploy</code> command reports that it is unavailable. The server never loads Coach:
 <code>phrase-gym run</code> and its help need only the lean installation. Today Coach needs no libraries
 beyond the server's, so the <code>coach</code> extra adds nothing yet; the <code>deploy</code> extra is reserved for
