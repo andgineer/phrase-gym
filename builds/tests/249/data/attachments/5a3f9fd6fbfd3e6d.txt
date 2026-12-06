@@ -1,0 +1,5 @@
+Coach is preparing “sign off” (en).
+Coach is installing its Qwen speech runtime once.
+Coach could not prepare “sign off”: Qwen could not run its runtime installer. permission denied
+Coach is preparing “sign off” (en).
+Coach published “sign off” after 0 s.
