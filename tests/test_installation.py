@@ -55,7 +55,8 @@ def test_the_version_names_a_source_checkout_only_when_running_from_one(monkeypa
     assert version_text("phrase-gym") == f"phrase-gym {__version__}"
     monkeypatch.setattr(installation, "source_checkout", lambda: Path("/src/phrase-gym"))
     assert (
-        version_text("phrase-gym") == f"phrase-gym {__version__} (source checkout /src/phrase-gym)"
+        version_text("phrase-gym")
+        == f"phrase-gym {__version__} (source checkout {Path('/src/phrase-gym')})"
     )
 
 

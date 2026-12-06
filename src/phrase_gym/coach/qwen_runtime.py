@@ -96,7 +96,7 @@ class QwenRuntime:
     fetch: Callable[[PinnedFile, Path], None] = download
 
     async def provide(self) -> Path:
-        wheels = json.loads(self.manifest.read_text())
+        wheels = json.loads(self.manifest.read_text(encoding="utf-8"))
         versions = {name: item["version"] for name, item in wheels.items()}
         if self.directory.exists():
             return await _verify(self.directory, versions)

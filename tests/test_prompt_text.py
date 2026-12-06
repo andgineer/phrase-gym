@@ -61,7 +61,7 @@ def test_german_recognition_gets_its_own_notes_only() -> None:
 
 
 def test_the_external_agent_guide_includes_every_rule_file_the_prompts_use() -> None:
-    guide = GUIDE.read_text()
+    guide = GUIDE.read_text(encoding="utf-8")
     assert '--8<-- "content-rules.md"' in guide
     assert '--8<-- "content-rules-de.md"' in guide
     assert resource("content-rules-de.md").startswith("### German cards")

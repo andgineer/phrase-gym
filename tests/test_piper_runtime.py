@@ -37,15 +37,17 @@ class FakeRunner:
                 raise self.error
             return ProcessResult(1, b"", b"ERROR: No matching distribution for onnxruntime")
         if "--requirement" in arguments:
-            self.requirements = Path(arguments[arguments.index("--requirement") + 1]).read_text()
+            self.requirements = Path(arguments[arguments.index("--requirement") + 1]).read_text(
+                encoding="utf-8"
+            )
         if "check" in arguments and self.during_check:
             other = runtime_python(self.during_check)
             other.parent.mkdir(parents=True)
-            other.write_text("other Coach")
+            other.write_text("other Coach", encoding="utf-8")
         if arguments[2] == "venv":
             python = runtime_python(Path(arguments[3]))
             python.parent.mkdir(parents=True)
-            python.write_text("")
+            python.write_text("", encoding="utf-8")
         return ProcessResult(0, b"", b"")
 
 
@@ -123,7 +125,7 @@ def test_a_runtime_another_coach_finished_first_is_used(tmp_path: Path) -> None:
     target = tmp_path / "piper-1.8.0"
     runner.during_check = target
     assert install(target, runner) == runtime_python(target)
-    assert runtime_python(target).read_text() == "other Coach"
+    assert runtime_python(target).read_text(encoding="utf-8") == "other Coach"
     assert [path.name for path in tmp_path.iterdir()] == ["piper-1.8.0"]
 
 

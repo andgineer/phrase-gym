@@ -37,7 +37,8 @@ elif {mode!r} == 'success':
         model.write_bytes(f"{language} model".encode())
         code = LOCALE_CODES[language]
         config.write_text(
-            json.dumps({"language": {"code": code}, "audio": {"sample_rate": 22_050}})
+            json.dumps({"language": {"code": code}, "audio": {"sample_rate": 22_050}}),
+            encoding="utf-8",
         )
         voices[language] = {
             "model": str(model),
@@ -49,6 +50,7 @@ elif {mode!r} == 'success':
         }
     voice = tmp_path / "piper-voice.json"
     voice.write_text(
-        json.dumps({"executable": str(executable), "runtime_version": "1.8.0", "voices": voices})
+        json.dumps({"executable": str(executable), "runtime_version": "1.8.0", "voices": voices}),
+        encoding="utf-8",
     )
     return voice

@@ -38,7 +38,7 @@ def test_a_retired_model_is_replaced_by_the_accounts_current_family_at_the_same_
     assert ask(cli, tmp_path / "a") == ask(cli, tmp_path / "b") == {"model": NEW_FAMILY[1]}
     assert asked(bin_dir) == ["gemini-4-hydrogen-low", NEW_FAMILY[1], NEW_FAMILY[1]]
     assert antigravity.agy_model_in_use(cli.model) == f"--model {NEW_FAMILY[1]}"
-    assert json.loads((tmp_path / "saved.json").read_text()) == {
+    assert json.loads((tmp_path / "saved.json").read_text(encoding="utf-8")) == {
         "rejected": "--model gemini-4-hydrogen-low",
         "replacement": f"--model {NEW_FAMILY[1]}",
     }
@@ -61,7 +61,8 @@ def test_a_saved_replacement_is_ignored_once_the_package_configures_another_mode
     tmp_path: Path,
 ) -> None:
     (tmp_path / "saved.json").write_text(
-        json.dumps({"rejected": "--model gemini-3.8-flash-low", "replacement": "--model old"})
+        json.dumps({"rejected": "--model gemini-3.8-flash-low", "replacement": "--model old"}),
+        encoding="utf-8",
     )
     bin_dir = tmp_path / "bin"
     assert ask(gemini(fake_agy(bin_dir), tmp_path), tmp_path / "a") == {
@@ -74,14 +75,18 @@ def test_a_rejected_saved_replacement_is_rediscovered(tmp_path: Path) -> None:
     (tmp_path / "saved.json").write_text(
         json.dumps(
             {"rejected": "--model gemini-4-hydrogen-low", "replacement": f"--model {NEW_FAMILY[1]}"}
-        )
+        ),
+        encoding="utf-8",
     )
     bin_dir = tmp_path / "bin"
     newer = ("gemini-10-next-low",)
     agy = fake_agy(bin_dir, accepted=newer, catalog=session(newer))
     assert ask(gemini(agy, tmp_path), tmp_path / "a") == {"model": newer[0]}
     assert asked(bin_dir) == [NEW_FAMILY[1], newer[0]]
-    assert json.loads((tmp_path / "saved.json").read_text())["replacement"] == f"--model {newer[0]}"
+    assert (
+        json.loads((tmp_path / "saved.json").read_text(encoding="utf-8"))["replacement"]
+        == f"--model {newer[0]}"
+    )
 
 
 def test_the_requested_effort_is_kept(tmp_path: Path) -> None:
@@ -146,7 +151,7 @@ def test_candidates_put_the_configured_family_then_the_cli_selection_first(
         ("gemini-9-a-low", "gemini-9-b-high", "gemini-9-b-low", "gemini-4-x-low", "gpt-oss-low"),
     )
     monkeypatch.setattr(antigravity, "discover_models", lambda agy: catalog)
-    assert _agy_fallback_models("--model gemini-4-x-low --foo", "agy {model}") == [
+    assert _agy_fallback_models("--model gemini-4-x-low --foo", "agy") == [
         "--model gemini-4-x-low --foo",
         "--model gemini-9-b-low --foo",
         "--model gemini-9-a-low --foo",

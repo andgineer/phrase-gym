@@ -31,12 +31,12 @@ def _fake_result(tmp_path: Path, **changes: object) -> SubprocessResult:
 
 def _run_and_capture(tmp_path: Path, **kwargs) -> dict:
     captured: dict = {}
-    (tmp_path / "step-prompt.md").write_text("the task")
+    (tmp_path / "step-prompt.md").write_text("the task", encoding="utf-8")
 
     def fake_run_subprocess(**kw):
         captured.update(kw)
         task = kw["cwd"] / "input" / "task_prompt.txt"
-        captured["task"] = task.read_text()
+        captured["task"] = task.read_text(encoding="utf-8")
         return _fake_result(tmp_path)
 
     with patch("phrase_gym.coach.agents.ai_agent.run_subprocess", side_effect=fake_run_subprocess):
@@ -69,7 +69,7 @@ def test_the_cli_runs_in_a_fresh_folder_that_holds_its_task_and_is_removed_after
     assert captured["task"] == "the task"
     assert not folder.is_relative_to(tmp_path)
     assert not folder.exists()
-    command = (tmp_path / "step-command.txt").read_text()
+    command = (tmp_path / "step-command.txt").read_text(encoding="utf-8")
     assert command == f"echo -- {folder}/input/task_prompt.txt"
 
 
@@ -158,10 +158,12 @@ def test_summarise_usage_limit_with_a_relative_reset() -> None:
 
 def test_agent_failure_reads_only_the_cli_error_lines(tmp_path: Path) -> None:
     result = _fake_result(tmp_path, exit_code=1)
-    result.stdout_path.write_text("")
-    result.stderr_path.write_text("a quotation; not logged in? unauthorized\nnothing else\n")
+    result.stdout_path.write_text("", encoding="utf-8")
+    result.stderr_path.write_text(
+        "a quotation; not logged in? unauthorized\nnothing else\n", encoding="utf-8"
+    )
     assert agent_failure(result, "Codex", ERROR_LINE) == "Codex: agent exit code 1"
-    result.stderr_path.write_text("echo of prompt\nERROR: Not logged in\n")
+    result.stderr_path.write_text("echo of prompt\nERROR: Not logged in\n", encoding="utf-8")
     assert agent_failure(result, "Codex", ERROR_LINE) == (
         "Codex: not logged in; log in to the CLI in a terminal, then submit the text again"
     )
@@ -169,12 +171,12 @@ def test_agent_failure_reads_only_the_cli_error_lines(tmp_path: Path) -> None:
 
 def test_agent_failure_reports_timeout_and_empty_output(tmp_path: Path) -> None:
     timed_out = _fake_result(tmp_path, exit_code=124, timed_out=True)
-    timed_out.stdout_path.write_text("")
-    timed_out.stderr_path.write_text("")
+    timed_out.stdout_path.write_text("", encoding="utf-8")
+    timed_out.stderr_path.write_text("", encoding="utf-8")
     assert agent_failure(timed_out, "Claude", ERROR_LINE) == "Claude: agent timed out"
     empty = _fake_result(tmp_path)
     assert agent_failure(empty, "Claude", ERROR_LINE) == "Claude: no output produced"
-    empty.stdout_path.write_text("{}")
+    empty.stdout_path.write_text("{}", encoding="utf-8")
     assert agent_failure(empty, "Claude", ERROR_LINE) is None
 
 
@@ -195,22 +197,36 @@ def test_codex_given_as_a_full_path_still_skips_the_git_check(tmp_path):
             command_template='/opt/homebrew/bin/codex exec {model} "{prompt_file}"',
             values={},
         )
-    assert captured[0][:3] == ["/opt/homebrew/bin/codex", "exec", "--skip-git-repo-check"]
+    arguments = captured[0]
+    if isinstance(arguments, str):
+        assert arguments.startswith("/opt/homebrew/bin/codex exec --skip-git-repo-check ")
+    else:
+        assert arguments[:3] == ["/opt/homebrew/bin/codex", "exec", "--skip-git-repo-check"]
+
+
+@pytest.mark.parametrize(
+    "command",
+    [r"C:\Tools\codex.exe exec --model m", r'"C:\Program Files\codex.exe" exec --model m'],
+)
+def test_a_windows_codex_path_still_gets_the_git_check_skipped(command: str) -> None:
+    head, _, rest = command.rpartition(" exec ")
+    assert _inject_skip_git_flag(command) == f"{head} exec --skip-git-repo-check {rest}"
 
 
 def test_unrecognised_failures_keep_the_cli_error_text_but_not_the_prompt(tmp_path: Path) -> None:
     claude_errors = re.compile(r'^(?:Error|API Error)\b.*$|^.*"is_error":\s*true.*$', re.M)
     result = _fake_result(tmp_path, exit_code=1)
-    result.stdout_path.write_text("")
+    result.stdout_path.write_text("", encoding="utf-8")
     result.stderr_path.write_text(
-        "prompt echo: please quote\nAPI Error: 500 Internal server error\n"
+        "prompt echo: please quote\nAPI Error: 500 Internal server error\n", encoding="utf-8"
     )
     assert agent_failure(result, "Claude", claude_errors) == (
         "Claude: agent exit code 1: API Error: 500 Internal server error"
     )
-    result.stderr_path.write_text("")
+    result.stderr_path.write_text("", encoding="utf-8")
     result.stdout_path.write_text(
-        '{"type": "result", "is_error": true, "result": "Something unexpected broke"}\n'
+        '{"type": "result", "is_error": true, "result": "Something unexpected broke"}\n',
+        encoding="utf-8",
     )
     assert agent_failure(result, "Claude", claude_errors) == (
         "Claude: agent exit code 1: Something unexpected broke"

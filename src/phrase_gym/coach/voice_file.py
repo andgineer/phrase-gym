@@ -35,7 +35,7 @@ def read_voice_file(path: Path) -> dict[str, Any]:
     if not path.is_file():
         raise RuntimeError(f"The Piper voice file {path} does not exist")
     try:
-        document = strings(json.loads(path.read_text()), RUNTIME_FIELDS)
+        document = strings(json.loads(path.read_text(encoding="utf-8")), RUNTIME_FIELDS)
         voices = document.get("voices")
         if voices is None and "model" in document:
             raise RuntimeError(OLD_FORMAT)
@@ -50,7 +50,7 @@ def write_voice_file(path: Path, document: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     descriptor, temporary = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.")
     try:
-        with os.fdopen(descriptor, "w") as file:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as file:
             json.dump(document, file, indent=2, ensure_ascii=False)
             file.write("\n")
         os.replace(temporary, path)

@@ -1,7 +1,7 @@
 import asyncio
 import hashlib
 import json
-import os
+import re
 import time
 from pathlib import Path
 
@@ -12,7 +12,7 @@ from phrase_gym.coach.bounded_process import run_bounded
 from phrase_gym.coach.piper_speech import PiperSpeech
 from phrase_gym.coach.speech_backend import MissingVoiceError
 from phrase_gym.contracts.languages import LearningLanguage
-from tests.executables import python_program
+from tests.executables import process_running, python_program
 from tests.fake_piper import voice_setup
 
 
@@ -81,29 +81,29 @@ def test_runtime_version_must_match_configuration(tmp_path: Path) -> None:
 
 def test_hash_locale_and_malformed_configuration_fail_before_synthesis(tmp_path: Path) -> None:
     voice_path = voice_setup(tmp_path)
-    voice = json.loads(voice_path.read_text())
+    voice = json.loads(voice_path.read_text(encoding="utf-8"))
     voice["voices"]["en"]["model_sha256"] = "0" * 64
-    voice_path.write_text(json.dumps(voice))
+    voice_path.write_text(json.dumps(voice), encoding="utf-8")
     with pytest.raises(RuntimeError, match="checksum"):
         synthesize(voice_path)
 
     voice_path = voice_setup(tmp_path)
-    config = Path(json.loads(voice_path.read_text())["voices"]["en"]["config"])
-    settings = json.loads(config.read_text())
+    config = Path(json.loads(voice_path.read_text(encoding="utf-8"))["voices"]["en"]["config"])
+    settings = json.loads(config.read_text(encoding="utf-8"))
     settings["language"]["code"] = "de_DE"
-    config.write_text(json.dumps(settings))
-    voice = json.loads(voice_path.read_text())
+    config.write_text(json.dumps(settings), encoding="utf-8")
+    voice = json.loads(voice_path.read_text(encoding="utf-8"))
     voice["voices"]["en"]["config_sha256"] = hashlib.sha256(config.read_bytes()).hexdigest()
-    voice_path.write_text(json.dumps(voice))
+    voice_path.write_text(json.dumps(voice), encoding="utf-8")
     with pytest.raises(RuntimeError, match="must be en-US"):
         synthesize(voice_path)
 
     voice["voices"] = {"en": {"model": "only a model"}}
-    voice_path.write_text(json.dumps(voice))
+    voice_path.write_text(json.dumps(voice), encoding="utf-8")
     with pytest.raises(RuntimeError, match="malformed"):
         synthesize(voice_path)
 
-    voice_path.write_text("not json")
+    voice_path.write_text("not json", encoding="utf-8")
     with pytest.raises(RuntimeError, match="malformed"):
         synthesize(voice_path)
 
@@ -114,7 +114,7 @@ def test_cancellation_kills_and_reaps_stubborn_child(tmp_path: Path) -> None:
         """import pathlib, signal, sys, time
 signal.signal(signal.SIGTERM, signal.SIG_IGN)
 pending = pathlib.Path(sys.argv[1] + '.pending')
-pending.write_text(str(__import__('os').getpid()))
+pending.write_text(str(__import__('os').getpid()), encoding="utf-8")
 pending.replace(sys.argv[1])
 time.sleep(30)
 """,
@@ -138,35 +138,34 @@ time.sleep(30)
         while not pid_path.exists() and time.monotonic() < deadline:
             await asyncio.sleep(0.01)
         assert pid_path.exists()
-        pid = int(pid_path.read_text())
+        pid = int(pid_path.read_text(encoding="utf-8"))
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
             await task
         return pid
 
     pid = asyncio.run(scenario())
-    with pytest.raises(ProcessLookupError):
-        os.kill(pid, 0)
+    assert not process_running(pid)
 
 
 def test_a_german_voice_must_speak_german(tmp_path: Path) -> None:
     voice_path = voice_setup(tmp_path, languages=("en", "de"))
-    voice = json.loads(voice_path.read_text())
+    voice = json.loads(voice_path.read_text(encoding="utf-8"))
     voice["voices"]["de"] = voice["voices"]["en"]
-    voice_path.write_text(json.dumps(voice))
+    voice_path.write_text(json.dumps(voice), encoding="utf-8")
     with pytest.raises(RuntimeError, match="must be de-DE"):
         synthesize(voice_path, language="de")
 
 
 def test_an_old_single_voice_file_names_the_move(tmp_path: Path) -> None:
     voice_path = voice_setup(tmp_path)
-    voice = json.loads(voice_path.read_text())
-    voice_path.write_text(json.dumps({**voice.pop("voices")["en"], **voice}))
+    voice = json.loads(voice_path.read_text(encoding="utf-8"))
+    voice_path.write_text(json.dumps({**voice.pop("voices")["en"], **voice}), encoding="utf-8")
     with pytest.raises(RuntimeError, match="old single-voice format; move its voice fields"):
         PiperSpeech(voice_path).check_voice("en")
 
 
 def test_a_missing_voice_file_is_named(tmp_path: Path) -> None:
     missing = tmp_path / "absent.json"
-    with pytest.raises(RuntimeError, match=f"voice file {missing} does not exist"):
+    with pytest.raises(RuntimeError, match=re.escape(f"voice file {missing} does not exist")):
         PiperSpeech(missing).check_voice("en")

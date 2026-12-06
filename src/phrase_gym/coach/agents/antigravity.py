@@ -60,7 +60,7 @@ def agy_model_in_use(model: str) -> str:
 def launch_agy(
     launch: Callable[[str], SubprocessResult],
     model: str,
-    command_template: str,
+    agy: str,
     step_name: str,
     saved: Path | None = None,
 ) -> tuple[SubprocessResult, dict[str, int] | None]:
@@ -77,7 +77,7 @@ def launch_agy(
     with _agy_switch_lock:
         _agy_model_switches.pop(model, None)
     attempted = {_normalized(selected), _normalized(model)}
-    replacements = [m for m in _agy_fallback_models(model, command_template) if m not in attempted]
+    replacements = [m for m in _agy_fallback_models(model, agy) if m not in attempted]
     for replacement in replacements[:_MAX_AGY_FALLBACKS]:
         logger.warning(
             "%s: antigravity rejected %r — trying available model %r",
@@ -129,9 +129,9 @@ def _agy_model_request(flags: str) -> tuple[str, str, list[str]]:
     return base, options.get("--effort", suffix), other
 
 
-def _agy_fallback_models(flags: str, command_template: str) -> list[str]:
+def _agy_fallback_models(flags: str, agy: str) -> list[str]:
     """Models the live free account offers at the same effort, the CLI's own family first."""
-    catalog = discover_models(shlex.split(command_template)[0])
+    catalog = discover_models(agy)
     if catalog is None:
         return []
     if catalog.tier_id != "free-tier":

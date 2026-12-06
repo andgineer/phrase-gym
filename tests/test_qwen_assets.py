@@ -23,7 +23,8 @@ def pinned(content: bytes) -> dict[str, int | str]:
 def model(tmp_path: Path) -> QwenModel:
     manifest = tmp_path / "model.json"
     manifest.write_text(
-        json.dumps({name: pinned(content) for name, content in MODEL_FILES.items()})
+        json.dumps({name: pinned(content) for name, content in MODEL_FILES.items()}),
+        encoding="utf-8",
     )
     return QwenModel(tmp_path / "model", manifest)
 
@@ -92,7 +93,8 @@ def runtime(tmp_path: Path) -> QwenRuntime:
                     **pinned(b"wheel"),
                 },
             }
-        )
+        ),
+        encoding="utf-8",
     )
 
     def copy(file: PinnedFile, destination: Path) -> None:

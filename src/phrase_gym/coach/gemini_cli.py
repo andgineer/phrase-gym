@@ -68,7 +68,7 @@ class GeminiCli:
             raise
         if failure := agy_failure(result, "Gemini"):
             raise CliError(f"{failure} (during {step})")
-        response = result.stdout_path.read_text(errors="replace")
+        response = result.stdout_path.read_text(errors="replace", encoding="utf-8")
         answer = answer_object(response, step)
         (attempt / f"{step}-answer.json").write_text(response, encoding="utf-8")
         return answer
@@ -95,7 +95,7 @@ class GeminiCli:
         result, _ = launch_agy(
             launch,
             self.model,
-            self.command_template,
+            self.executable,
             f"Gemini {step}",
             self.saved_model,
         )

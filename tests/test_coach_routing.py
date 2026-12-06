@@ -54,7 +54,8 @@ class Coach:
 
     def trails(self) -> list[dict[str, object]]:
         return [
-            json.loads(path.read_text()) for path in sorted(self.attempts.glob("*-routes.json"))
+            json.loads(path.read_text(encoding="utf-8"))
+            for path in sorted(self.attempts.glob("*-routes.json"))
         ]
 
 
@@ -286,7 +287,9 @@ def test_an_unreadable_route_trail_reads_as_a_fresh_start(
     coach = Coach(tmp_path)
     request_id = send(client, "reluctant")
     (coach.attempts / "active").mkdir(parents=True)
-    (coach.attempts / "active" / f"{request_id}.json").write_text('{"routes": [{"route": "co')
+    (coach.attempts / "active" / f"{request_id}.json").write_text(
+        '{"routes": [{"route": "co', encoding="utf-8"
+    )
     assert process_once(
         ClientCoachApi(client), coach.preparer, SpeechRouter(PiperSpeech(None, fake=True))
     )

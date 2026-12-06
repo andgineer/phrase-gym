@@ -117,7 +117,7 @@ def test_a_failed_probe_makes_the_subscription_unavailable_and_keeps_its_command
     assert not result.available
     assert "usage limit reached" in result.reason and result.reason.endswith("(during probe)")
     [attempt] = cli.attempts.iterdir()
-    command = (attempt / "probe-command.txt").read_text()
+    command = (attempt / "probe-command.txt").read_text(encoding="utf-8")
     model = "--model claude-opus-5-5 --effort medium"
     if vendor == "codex":
         model = "--model gpt-6.1-sol -c model_reasoning_effort=medium"
@@ -158,7 +158,7 @@ def test_the_cached_answer_expires_and_follows_login_changes_and_access_failures
     assert checks() == 1
     now[0] = 600
     assert checks() == 2
-    (home / "auth.json").write_text("{}")
+    (home / "auth.json").write_text("{}", encoding="utf-8")
     assert checks() == 3
     os.utime(home / "auth.json", ns=(1, 1))
     assert checks() == 4
@@ -177,18 +177,22 @@ def test_a_claude_relogin_clears_a_remembered_failure_but_routine_rewrites_do_no
     home.mkdir()
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(home))
     main = home / ".claude.json"
-    main.write_text(json.dumps({"numStartups": 1, "oauthAccount": {"accountUuid": "a"}}))
+    main.write_text(
+        json.dumps({"numStartups": 1, "oauthAccount": {"accountUuid": "a"}}), encoding="utf-8"
+    )
     cli = subscription(tmp_path, "claude")
     access, route = checked(cli)
     access.unavailable(route, "Claude: usage limit reached")
     # Every Claude run rewrites its main config, which says nothing about the login.
     account = {"accountUuid": "a", "profileFetchedAt": 2, "ccOnboardingFlags": {"seen": True}}
-    main.write_text(json.dumps({"numStartups": 2, "oauthAccount": account}))
+    main.write_text(json.dumps({"numStartups": 2, "oauthAccount": account}), encoding="utf-8")
     assert not asyncio.run(access.check(route)).available
-    main.write_text('{"numStartups": 3, "oauthAccount": {"accountU')
+    main.write_text('{"numStartups": 3, "oauthAccount": {"accountU', encoding="utf-8")
     assert not asyncio.run(access.check(route)).available
     assert fake_cli.launches(Path(cli.executable)) == []
-    main.write_text(json.dumps({"numStartups": 4, "oauthAccount": {"accountUuid": "b"}}))
+    main.write_text(
+        json.dumps({"numStartups": 4, "oauthAccount": {"accountUuid": "b"}}), encoding="utf-8"
+    )
     assert asyncio.run(access.check(route)).available
     assert fake_cli.launches(Path(cli.executable)) == ["status"]
 

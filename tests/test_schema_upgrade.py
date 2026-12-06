@@ -89,7 +89,9 @@ def test_schema_5_database_is_upgraded_in_place_after_a_backup(
         f"Upgraded the Phrase Gym database from schema 5 to {schema_upgrade.SCHEMA_VERSION}; "
         f"the previous version is saved as {backup}\n"
     )
-    assert stat.S_IMODE(backup.stat().st_mode) == 0o600
+    if sys.platform != "win32":
+        # Windows files have no owner-only permission bits; the server targets macOS and Linux.
+        assert stat.S_IMODE(backup.stat().st_mode) == 0o600
     assert not list(directory.glob("phrase-gym-schema-5-*.sqlite3-*"))
     with closing(sqlite3.connect(backup)) as copy:
         assert version(copy) == "5"

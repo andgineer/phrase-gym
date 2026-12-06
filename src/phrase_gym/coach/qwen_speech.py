@@ -65,6 +65,7 @@ class QwenSpeech:
                         "budget": token_budget(text),
                     },
                 ),
+                encoding="utf-8",
             )
             try:
                 output = await run_bounded(

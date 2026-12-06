@@ -40,7 +40,7 @@ def model_in_use(route: Route) -> tuple[str, str]:
 
 def stored_routes(path: Path) -> list[dict[str, str]]:
     try:
-        routes = json.loads(path.read_text()).get("routes")
+        routes = json.loads(path.read_text(encoding="utf-8")).get("routes")
     except (OSError, ValueError, AttributeError):
         return []
     if not isinstance(routes, list):
@@ -75,7 +75,7 @@ class RouteTrail:
         document = {"request": self.request, "requested": self.requested, "routes": self.routes}
         # Coach can stop mid-write; a reclaimed request must never read half a trail.
         partial = self.path.with_suffix(".tmp")
-        partial.write_text(json.dumps(document, ensure_ascii=False, indent=2))
+        partial.write_text(json.dumps(document, ensure_ascii=False, indent=2), encoding="utf-8")
         partial.replace(self.path)
 
     def close(self, *, keep: bool) -> Path | None:

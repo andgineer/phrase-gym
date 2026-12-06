@@ -1,6 +1,5 @@
 import asyncio
 import json
-import os
 import re
 import time
 from dataclasses import replace
@@ -24,6 +23,7 @@ from phrase_gym.coach.worker import CoachApi, process_once
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
 from tests.coach_environment import assert_only_the_login_is_used, set_learner_environment
+from tests.executables import process_running
 from tests.phrase_packages import submit_coach
 
 
@@ -257,13 +257,14 @@ CLAUDE_OPTIONS = [
 
 
 def claude_arguments(temp_root: Path, home: Path) -> list[str]:
-    values = template_values({"type": "object"})
+    values = template_values({"type": "object"}, os_name="posix")
     read_folder = values.pop("read_folder")
     assert callable(read_folder)
     arguments, head = build_run_args(
         claude_command("claude", temp_root, home),
         prompt_file=temp_root / "work" / "input" / "task_prompt.txt",
         read_folder=read_folder(temp_root / "work"),
+        os_name="posix",
         **values,
     )
     assert isinstance(arguments, list) and head == "claude"
@@ -326,6 +327,7 @@ def test_codex_skips_project_instructions_and_unused_tool_features_on_its_pinned
     codex = CodexCli()
     arguments, _ = build_run_args(
         codex.command_template,
+        os_name="posix",
         prompt_file=attempt / "review-prompt.md",
         **codex.template_values(attempt, "review"),
     )
@@ -379,7 +381,7 @@ def test_cancelling_a_step_stops_the_cli_child_promptly(tmp_path: Path, cli: Cli
         stderr = attempt / "prepare-stderr.log"
         for _ in range(100):
             await asyncio.sleep(0.1)
-            if stderr.exists() and stderr.read_text().strip():
+            if stderr.exists() and stderr.read_text(encoding="utf-8").strip():
                 break
         task.cancel()
         with pytest.raises(asyncio.CancelledError):
@@ -389,16 +391,8 @@ def test_cancelling_a_step_stops_the_cli_child_promptly(tmp_path: Path, cli: Cli
     asyncio.run(cancel_while_running())
     # Without the stop event, shutdown waits for the step timeout (10 s) instead.
     assert time.monotonic() - started < 5
-    pid = int((attempt / "prepare-stderr.log").read_text().split()[0])
+    pid = int((attempt / "prepare-stderr.log").read_text(encoding="utf-8").split()[0])
     deadline = time.monotonic() + 5
-    while time.monotonic() < deadline and process_exists(pid):
+    while time.monotonic() < deadline and process_running(pid):
         time.sleep(0.1)
-    assert not process_exists(pid)
-
-
-def process_exists(pid: int) -> bool:
-    try:
-        os.kill(pid, 0)
-    except ProcessLookupError:
-        return False
-    return True
+    assert not process_running(pid)

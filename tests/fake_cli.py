@@ -43,7 +43,7 @@ def executable(  # noqa: PLR0913
 
 def launches(wrapper: Path) -> list[str]:
     log = Path(f"{str(wrapper).removesuffix('.exe')}.log")
-    return log.read_text().split() if log.exists() else []
+    return log.read_text(encoding="utf-8").split() if log.exists() else []
 
 
 # Login reports as the CLIs print them; "unknown" stands for output Coach cannot interpret.
@@ -273,8 +273,10 @@ def fail(vendor: str, typed: str, prompt: str, step: str) -> None:
 def respond(vendor: str, arguments: list[str], answer_value: object | None, step: str) -> None:
     if vendor == "codex":
         output = Path(arguments[arguments.index("--output-last-message") + 1])
-        output.write_text("{not json" if answer_value is None else json.dumps(answer_value))
-        print(output.read_text())
+        output.write_text(
+            "{not json" if answer_value is None else json.dumps(answer_value), encoding="utf-8"
+        )
+        print(output.read_text(encoding="utf-8"))
         return
     if vendor == "gemini":
         # news-recap's Antigravity command with the runner's log file.
@@ -295,7 +297,7 @@ def task(vendor: str, arguments: list[str]) -> tuple[str, str]:
         # The runner writes the file-delivered task into the empty folder the CLI runs in.
         prompt_path = Path(bootstrap[1])
         assert prompt_path.parent.parent == Path.cwd(), (prompt_path, Path.cwd())
-        prompt = prompt_path.read_text()
+        prompt = prompt_path.read_text(encoding="utf-8")
     else:
         assert vendor != "gemini", "Gemini free keeps the prompt file"
         prompt = arguments[-1]
@@ -306,10 +308,10 @@ def task(vendor: str, arguments: list[str]) -> tuple[str, str]:
         # Coach keeps each step's prompt in its attempt folder, written just before launch.
         written = Path(globals()["ATTEMPTS"]).glob("**/*-prompt.md")
         step_prompt = max(
-            (path for path in written if path.read_text() == prompt),
+            (path for path in written if path.read_text(encoding="utf-8") == prompt),
             key=lambda path: path.stat().st_mtime_ns,
         )
-    assert step_prompt.read_text() == prompt
+    assert step_prompt.read_text(encoding="utf-8") == prompt
     return prompt, step_prompt.name.removesuffix("-prompt.md")
 
 
@@ -319,12 +321,12 @@ def main() -> None:
     arguments = sys.argv[1:]
     log = Path(globals().get("LOG", os.devnull))
     if arguments[:2] in (["auth", "status"], ["login", "status"]):
-        with log.open("a") as launched:
+        with log.open("a", encoding="utf-8") as launched:
             launched.write("status\n")
         print(STATUS_OUTPUT[vendor][globals().get("STATUS", "subscription")])
         return
     prompt, step = task(vendor, arguments)
-    with log.open("a") as launched:
+    with log.open("a", encoding="utf-8") as launched:
         launched.write(f"{step}\n")
     if prompt == "ECHO-ENVIRONMENT":
         respond(vendor, arguments, {"environment": sorted(os.environ)}, step)

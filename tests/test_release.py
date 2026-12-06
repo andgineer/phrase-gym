@@ -11,7 +11,7 @@ def repository(tmp_path: Path, monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(release, "ROOT", tmp_path)
     version_file = tmp_path / release.VERSION_FILE
     version_file.parent.mkdir(parents=True)
-    version_file.write_text('__version__ = "0.1.0"\n')
+    version_file.write_text('__version__ = "0.1.0"\n', encoding="utf-8")
     responses = {
         ("status", "--porcelain"): "",
         ("branch", "--show-current"): "main",
@@ -61,14 +61,14 @@ def test_declining_release_does_not_change_version_or_push(repository, monkeypat
     version_file, _, commands = repository
     monkeypatch.setattr("builtins.input", lambda _: "no")
     release.release("bug")
-    assert version_file.read_text() == '__version__ = "0.1.0"\n'
+    assert version_file.read_text(encoding="utf-8") == '__version__ = "0.1.0"\n'
     assert not any(command[1] in {"commit", "push"} for command in commands)
 
 
 def test_release_stages_versioned_files_then_pushes_branch_and_tag_atomically(repository) -> None:
     version_file, _, commands = repository
     release.release("bug")
-    assert version_file.read_text() == '__version__ = "0.10.1"\n'
+    assert version_file.read_text(encoding="utf-8") == '__version__ = "0.10.1"\n'
     assert commands[commands.index(("uv", "lock")) :] == [
         ("uv", "lock"),
         ("uv", "run", "inv", "generate-api"),
@@ -99,7 +99,7 @@ def test_dirty_diverged_or_non_main_tree_cannot_release(repository, command, res
     responses[command] = response
     with pytest.raises(RuntimeError, match=message):
         release.release("bug")
-    assert version_file.read_text() == '__version__ = "0.1.0"\n'
+    assert version_file.read_text(encoding="utf-8") == '__version__ = "0.1.0"\n'
     assert not any(command[:2] == ("git", "push") for command in commands)
 
 
@@ -107,14 +107,14 @@ def test_dry_run_has_no_writes_fetch_or_push(repository, capsys) -> None:
     version_file, _, commands = repository
     release.release("feature", dry_run=True)
     assert "0.10.0 -> 0.11.0 (v0.11.0)" in capsys.readouterr().out
-    assert version_file.read_text() == '__version__ = "0.1.0"\n'
+    assert version_file.read_text(encoding="utf-8") == '__version__ = "0.1.0"\n'
     assert all(command[1] in {"status", "branch", "rev-parse", "tag"} for command in commands)
 
 
 def test_short_tag_helper_keeps_full_package_version(repository) -> None:
     version_file, _, commands = repository
     release.release("feature", short_tag=True)
-    assert version_file.read_text() == '__version__ = "0.11.0"\n'
+    assert version_file.read_text(encoding="utf-8") == '__version__ = "0.11.0"\n'
     assert commands[-1] == ("git", "push", "--atomic", "origin", "main", "v0.11")
 
 
@@ -153,5 +153,5 @@ def test_snapshot_is_not_a_published_release(repository, capsys) -> None:
     version_file, _, commands = repository
     release.release("ss")
     assert capsys.readouterr().out.strip() == "0.10.0.dev0+gabc123"
-    assert version_file.read_text() == '__version__ = "0.1.0"\n'
+    assert version_file.read_text(encoding="utf-8") == '__version__ = "0.1.0"\n'
     assert not any(command[1] == "push" for command in commands)

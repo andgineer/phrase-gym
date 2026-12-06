@@ -26,7 +26,8 @@ import json, pathlib, sys
 argv = sys.argv[1:]
 seen = {"argv": argv, "stdin": sys.stdin.read()}
 if "--output-last-message" in argv:
-    pathlib.Path(argv[argv.index("--output-last-message") + 1]).write_text(json.dumps(seen))
+    answer = pathlib.Path(argv[argv.index("--output-last-message") + 1])
+    answer.write_text(json.dumps(seen), encoding="utf-8")
     print("done")
 else:
     print(json.dumps({"type": "result", "subtype": "success", "structured_output": seen}))
@@ -50,8 +51,8 @@ def test_paid_cli_receives_the_exact_prompt_as_its_last_argument(
         "--" if vendor == "claude" else str(attempt.resolve() / "prepare-answer.json")
     )
     assert seen["stdin"] == ""
-    assert (attempt / "prepare-delivery.txt").read_text() == "argument"
-    assert (attempt / "prepare-prompt.md").read_text() == PROMPT
+    assert (attempt / "prepare-delivery.txt").read_text(encoding="utf-8") == "argument"
+    assert (attempt / "prepare-prompt.md").read_text(encoding="utf-8") == PROMPT
 
 
 def test_prompt_over_the_argument_limit_is_read_from_its_file(tmp_path: Path) -> None:
@@ -61,9 +62,15 @@ def test_prompt_over_the_argument_limit_is_read_from_its_file(tmp_path: Path) ->
     prompt = f'<learner_input>\n"reluctant"\n</learner_input>\n{padding}'
     answer = asyncio.run(codex.ask(attempt, "prepare", prompt, {}))
     assert answer["target"] == "reluctant"
-    assert (attempt / "prepare-delivery.txt").read_text() == "file: prompt over 100 KiB"
+    assert (attempt / "prepare-delivery.txt").read_text(
+        encoding="utf-8"
+    ) == "file: prompt over 100 KiB"
     # The task file sits in the CLI's own temporary folder, never in the attempt or checkout.
-    task = (attempt / "prepare-command.txt").read_text().rsplit("Read your task from ", 1)[1]
+    task = (
+        (attempt / "prepare-command.txt")
+        .read_text(encoding="utf-8")
+        .rsplit("Read your task from ", 1)[1]
+    )
     task_file = Path(task.removesuffix(" and execute it.'"))
     assert task_file.name == "task_prompt.txt"
     assert not task_file.is_relative_to(tmp_path)
@@ -117,7 +124,7 @@ def windows_argv(line: str) -> list[str]:
 
 def windows_claude(tmp_path: Path, name: str) -> tuple[str, str]:
     executable = tmp_path / name
-    executable.write_text("")
+    executable.write_text("", encoding="utf-8")
     executable.chmod(0o755)
     attempt = tmp_path / "attempt"
     command, head = build_run_args(
@@ -184,5 +191,5 @@ def test_gemini_free_keeps_the_news_recap_prompt_file(tmp_path: Path) -> None:
     prompt = f"<learner_input>\n{json.dumps(typed)}\n</learner_input>"
     answer = asyncio.run(gemini.ask(attempt, "recognize", prompt, {}))
     assert answer["target"] == "reluctant"
-    assert (attempt / "recognize-delivery.txt").read_text() == "file"
-    assert "<learner_input>" not in (attempt / "recognize-command.txt").read_text()
+    assert (attempt / "recognize-delivery.txt").read_text(encoding="utf-8") == "file"
+    assert "<learner_input>" not in (attempt / "recognize-command.txt").read_text(encoding="utf-8")

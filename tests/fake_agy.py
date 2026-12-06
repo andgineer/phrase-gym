@@ -21,7 +21,7 @@ import json, os, sys, time
 from pathlib import Path
 
 here = Path(sys.argv[0]).parent
-config = json.loads((here / "agy.json").read_text())
+config = json.loads((here / "agy.json").read_text(encoding="utf-8"))
 if sys.argv[1:2] == ["acp"]:
     with (here / "acp.txt").open("a") as log:
         log.write(json.dumps({"keys": sorted(k for k in os.environ if k.endswith("_API_KEY"))}))
@@ -89,15 +89,23 @@ def fake_agy(
         "session": None if closes_discovery else catalog or session(),
         "rejection": REJECTION,
     }
-    (directory / "agy.json").write_text(json.dumps(config))
+    (directory / "agy.json").write_text(json.dumps(config), encoding="utf-8")
     return str(python_program(directory / "agy", _SCRIPT))
 
 
 def asked(directory: Path) -> list[str]:
     path = directory / "asked.txt"
-    return [line.split()[0] for line in path.read_text().splitlines()] if path.exists() else []
+    return (
+        [line.split()[0] for line in path.read_text(encoding="utf-8").splitlines()]
+        if path.exists()
+        else []
+    )
 
 
 def acp_log(directory: Path) -> list[dict]:
     path = directory / "acp.txt"
-    return [json.loads(line) for line in path.read_text().splitlines()] if path.exists() else []
+    return (
+        [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+        if path.exists()
+        else []
+    )

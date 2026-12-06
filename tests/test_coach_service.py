@@ -20,7 +20,7 @@ from phrase_gym.deploy.windows_task import ScheduledTask
 def installed_command(tmp_path: Path) -> Path:
     command = tmp_path / "tool" / "bin" / "phrase-gym-coach"
     command.parent.mkdir(parents=True)
-    command.write_text("#!/bin/sh\n")
+    command.write_text("#!/bin/sh\n", encoding="utf-8")
     return command
 
 
@@ -78,7 +78,8 @@ def test_a_windows_launcher_is_found_with_or_without_its_suffix(tmp_path):
     assert coach_executable("main.py", str(command.parent / "python.exe")) == command
 
 
-def test_each_platform_gets_its_own_per_user_service_manager(tmp_path):
+def test_each_platform_gets_its_own_per_user_service_manager(tmp_path, monkeypatch):
+    monkeypatch.setattr(coach_service.os, "getuid", lambda: 501, raising=False)
     mac = service_manager("darwin", tmp_path, {})
     assert isinstance(mac, LaunchAgent)
     assert mac.path.parent == tmp_path / "Library" / "LaunchAgents"
@@ -121,7 +122,7 @@ class RecordingManager:
 def test_install_from_a_source_checkout_registers_its_command_and_says_so(tmp_path, monkeypatch):
     command = tmp_path / "checkout" / ".venv" / "bin" / "phrase-gym-coach"
     command.parent.mkdir(parents=True)
-    command.write_text("#!/bin/sh\n")
+    command.write_text("#!/bin/sh\n", encoding="utf-8")
     monkeypatch.setattr(sys, "argv", [str(command), "install"])
     monkeypatch.setattr(coach_service, "source_checkout", lambda: tmp_path / "checkout")
     manager = RecordingManager()
@@ -144,7 +145,7 @@ def test_install_reports_the_service_file_log_and_removal(tmp_path, monkeypatch)
     assert log.parent.is_dir()
     assert report.splitlines() == [
         "Coach now runs in the background and starts again after a restart or a crash.",
-        "Service file: /home/learner/unit.service",
+        f"Service file: {Path('/home/learner/unit.service')}",
         f"Runs: {command}",
         f"Log: {log}",
         "It uses this terminal's PATH; install again after installing or moving a CLI.",
@@ -155,7 +156,7 @@ def test_install_reports_the_service_file_log_and_removal(tmp_path, monkeypatch)
 def test_uninstall_reports_removal_or_that_nothing_was_installed():
     manager = RecordingManager(Path("/home/learner/unit.service"))
     assert uninstall_coach_service(manager) == (
-        "Removed Coach's background service (/home/learner/unit.service). "
+        f"Removed Coach's background service ({Path('/home/learner/unit.service')}). "
         "Coach's voices, attempts and logs and Phrase Gym's data stay in place."
     )
     assert uninstall_coach_service(manager) == (

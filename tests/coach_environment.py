@@ -28,6 +28,7 @@ def set_learner_environment(monkeypatch: pytest.MonkeyPatch) -> None:
     for name in FORBIDDEN:
         monkeypatch.setenv(name, "1")
     monkeypatch.setenv("SYSTEMROOT", r"C:\Windows")
+    monkeypatch.setenv("HOME", "/home/learner")
     monkeypatch.setenv("CLAUDE_CONFIG_DIR", "/custom/claude")
     monkeypatch.setenv("CODEX_HOME", "/custom/codex")
     monkeypatch.setenv("CLAUDE_CODE_OAUTH_TOKEN", "subscription-login")

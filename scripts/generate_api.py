@@ -11,7 +11,7 @@ def main() -> None:
     with tempfile.TemporaryDirectory(prefix="phrase-gym-contract-") as data_dir:
         os.environ["PHRASE_GYM_DATA_DIR"] = data_dir
         document = json.dumps(create_app().openapi(), indent=2, sort_keys=True) + "\n"
-    Path("frontend/openapi.json").write_text(document)
+    Path("frontend/openapi.json").write_text(document, encoding="utf-8")
 
 
 if __name__ == "__main__":

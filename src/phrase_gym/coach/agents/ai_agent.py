@@ -251,5 +251,6 @@ def _inject_skip_git_flag(run_args: str | list[str]) -> str | list[str]:
             run_args = [*run_args[:idx], flag, *run_args[idx:]]
         return run_args
     if flag not in run_args:
-        run_args = run_args.replace("codex exec", f"codex exec {flag}", 1)
+        # The executable may be a quoted full path such as "C:\\Tools\\codex.exe".
+        run_args = re.sub(r'^("[^"]*"|\S+)\s+exec\b', rf"\g<0> {flag}", run_args, count=1)
     return run_args

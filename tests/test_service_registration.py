@@ -1,5 +1,6 @@
 import plistlib
 import subprocess
+import sys
 from collections.abc import Sequence
 from pathlib import Path
 
@@ -112,11 +113,11 @@ def test_uninstalling_the_launch_agent_stops_it_and_removes_only_its_file(tmp_pa
     launch_agent = agent(tmp_path, launchctl, [])
     path = launch_agent.install(service(tmp_path))
     neighbour = path.parent / "com.example.other.plist"
-    neighbour.write_text("keep")
+    neighbour.write_text("keep", encoding="utf-8")
     launchctl.calls.clear()
     assert launch_agent.uninstall() == path
     assert not path.exists()
-    assert neighbour.read_text() == "keep"
+    assert neighbour.read_text(encoding="utf-8") == "keep"
     assert ["launchctl", "bootout", f"gui/501/{LABEL}"] in launchctl.calls
     assert not launchctl.loaded
 
@@ -161,13 +162,14 @@ class FakeSystemctl:
         return subprocess.CompletedProcess(list(command), 0, "", "")
 
 
+@pytest.mark.skipif(sys.platform == "win32", reason="systemd unit files name POSIX paths")
 def test_user_unit_restarts_coach_with_install_time_path_and_private_log(tmp_path):
     systemctl = FakeSystemctl()
     path = UserUnit(tmp_path / "config", systemctl).install(service(tmp_path))
     assert path == tmp_path / "config" / "systemd" / "user" / UNIT
     executable = tmp_path / "tool bin" / "phrase-gym-coach"
     log = tmp_path / "workspace" / "logs" / "coach-service.log"
-    assert path.read_text().splitlines() == [
+    assert path.read_text(encoding="utf-8").splitlines() == [
         "[Unit]",
         "Description=Phrase Gym Coach",
         "",
@@ -195,7 +197,10 @@ def test_user_unit_escapes_quotes_dollars_and_specifiers_in_the_command(tmp_path
     systemctl = FakeSystemctl()
     unusual = Service("Phrase Gym Coach", ('/a "b"/$HOME%/phrase-gym-coach',), {}, tmp_path / "l")
     path = UserUnit(tmp_path, systemctl).install(unusual)
-    assert 'ExecStart="/a \\"b\\"/$$HOME%%/phrase-gym-coach"' in path.read_text().splitlines()
+    assert (
+        'ExecStart="/a \\"b\\"/$$HOME%%/phrase-gym-coach"'
+        in path.read_text(encoding="utf-8").splitlines()
+    )
 
 
 def test_reinstalling_the_user_unit_replaces_the_running_process(tmp_path):
@@ -204,7 +209,7 @@ def test_reinstalling_the_user_unit_replaces_the_running_process(tmp_path):
     unit.install(service(tmp_path))
     systemctl.calls.clear()
     path = unit.install(service(tmp_path, "http://127.0.0.1:8001"))
-    assert '"http://127.0.0.1:8001"' in path.read_text()
+    assert '"http://127.0.0.1:8001"' in path.read_text(encoding="utf-8")
     assert systemctl.calls[-1] == ["systemctl", "--user", "restart", UNIT]
 
 

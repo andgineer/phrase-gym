@@ -37,7 +37,7 @@ def test_qwen_sends_verbatim_text_with_a_separate_delivery_instruction(
         assert program == executable and args[:3] == ["-I", str(qwen_speech.SCRIPT), str(model)]
         file = Path(args[3])
         assert file.parent == cwd
-        supplied = json.loads(file.read_text())
+        supplied = json.loads(file.read_text(encoding="utf-8"))
         assert supplied["text"] == text and "genuine interest" in supplied["instruction"]
         assert supplied["budget"] == 65 and environment["HF_HUB_OFFLINE"] == "1"
         assert timeout == 180 and stdout_limit == (8 << 20) - 44 and stderr_limit == 64 << 10

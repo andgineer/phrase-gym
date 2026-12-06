@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from platformdirs import user_cache_path, user_data_path
 
 from phrase_gym.coach import voice_provisioning
 from phrase_gym.coach.agents import antigravity
@@ -72,7 +73,7 @@ class FakeInstaller:
         self.targets.append(target)
         python = runtime_python(target)
         python.parent.mkdir(parents=True)
-        python.write_text("")
+        python.write_text("", encoding="utf-8")
         return python
 
 
@@ -98,16 +99,22 @@ def test_coach_defaults_to_the_per_user_data_and_cache_folders(
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
     monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cached"))
-    data, cache = {
-        "darwin": (tmp_path / "Library/Application Support", tmp_path / "Library/Caches"),
-        "linux": (tmp_path / "share", tmp_path / "cached"),
-    }[sys.platform]
+    if sys.platform == "win32":
+        # platformdirs asks Windows for its known folders, so they cannot be redirected here.
+        data = user_data_path(APP, appauthor=False)
+        cache = user_cache_path(APP, appauthor=False)
+    else:
+        data, cache = {
+            "darwin": (tmp_path / "Library/Application Support", tmp_path / "Library/Caches"),
+            "linux": (tmp_path / "share", tmp_path / "cached"),
+        }[sys.platform]
+        data, cache = data / APP, cache / APP
     speech = configured_piper()
     assert speech.provisioner is not None
-    assert speech.config_path == data / APP / "piper-voice.json"
+    assert speech.config_path == data / "piper-voice.json"
     assert speech.provisioner.voice_file == speech.config_path
-    assert speech.provisioner.runtime_dir == data / APP / "piper-1.8.0"
-    assert speech.provisioner.cache_dir == cache / APP / "voices"
+    assert speech.provisioner.runtime_dir == data / "piper-1.8.0"
+    assert speech.provisioner.cache_dir == cache / "voices"
 
 
 def test_the_environment_names_another_voice_file(
@@ -128,7 +135,7 @@ def test_a_first_card_installs_the_runtime_and_only_its_own_voice(tmp_path: Path
     subject.announce = lines.append
     provide(subject, "en")
     assert sources.fetched == ["en_US-ljspeech-medium.onnx", "en_US-ljspeech-medium.onnx.json"]
-    document = json.loads(voice_file.read_text())
+    document = json.loads(voice_file.read_text(encoding="utf-8"))
     assert document["executable"] == str(runtime_python(tmp_path / "data" / "piper-1.8.0"))
     assert document["runtime_version"] == "1.8.0"
     assert document["voices"] == {"en": PINNED_VOICES["en"].entry(tmp_path / "cache")}
@@ -146,9 +153,9 @@ def test_an_existing_voice_file_is_kept_and_only_a_missing_language_is_added(
     tmp_path: Path,
 ) -> None:
     voice_file = voice_setup(tmp_path, languages=("en",))
-    document = json.loads(voice_file.read_text())
+    document = json.loads(voice_file.read_text(encoding="utf-8"))
     document["note"] = "kept"
-    voice_file.write_text(json.dumps(document))
+    voice_file.write_text(json.dumps(document), encoding="utf-8")
     before = voice_file.read_bytes()
     sources = FakeSources()
     subject = provisioner(tmp_path, voice_file, sources)
@@ -157,7 +164,7 @@ def test_an_existing_voice_file_is_kept_and_only_a_missing_language_is_added(
     assert sources.fetched == []
     provide(subject, "de")
     assert sources.fetched == ["de_DE-thorsten-medium.onnx", "de_DE-thorsten-medium.onnx.json"]
-    extended = json.loads(voice_file.read_text())
+    extended = json.loads(voice_file.read_text(encoding="utf-8"))
     assert extended["voices"].pop("de") == PINNED_VOICES["de"].entry(tmp_path / "cache")
     assert extended == document
     assert not (tmp_path / "data").exists()
@@ -178,12 +185,12 @@ def test_an_invalid_voice_file_is_reported_and_never_replaced(
     tmp_path: Path, content: str, message: str
 ) -> None:
     voice_file = tmp_path / "piper-voice.json"
-    voice_file.write_text(content)
+    voice_file.write_text(content, encoding="utf-8")
     sources = FakeSources()
     subject = provisioner(tmp_path, voice_file, sources)
     with pytest.raises(RuntimeError, match=message):
         provide(subject, "de")
-    assert voice_file.read_text() == content
+    assert voice_file.read_text(encoding="utf-8") == content
     assert sources.fetched == []
 
 
@@ -300,4 +307,6 @@ def test_a_failed_download_is_retryable_while_the_other_language_keeps_working(
     assert process_once(api, recognizer, SpeechRouter(speech))
     assert client.get(f"/api/imports/{notice['package_id']}").json()["status"] == "added"
     assert client.get("/api/coach/inbox").json()["items"] == []
-    assert json.loads(voice_file.read_text())["voices"]["de"]["voice"] == "de_DE-test"
+    assert (
+        json.loads(voice_file.read_text(encoding="utf-8"))["voices"]["de"]["voice"] == "de_DE-test"
+    )

@@ -45,6 +45,8 @@ def status_output(command: list[str]) -> str | None:
             command,
             capture_output=True,
             text=True,
+            encoding="utf-8",
+            errors="replace",
             timeout=STATUS_TIMEOUT,
             env=agent_env(),
             stdin=subprocess.DEVNULL,
@@ -131,7 +133,7 @@ LOGIN_FIELDS = (
 def claude_login(main_config: Path) -> str | None:
     """A digest of the signed-in account; ValueError when the file is caught mid-write."""
     try:
-        document = json.loads(main_config.read_text())
+        document = json.loads(main_config.read_text(encoding="utf-8"))
     except OSError:
         return None
     account = document.get("oauthAccount") if isinstance(document, dict) else None

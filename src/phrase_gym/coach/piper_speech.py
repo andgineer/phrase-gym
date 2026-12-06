@@ -34,7 +34,7 @@ def _verified_settings(voice: dict[str, Any]) -> dict[str, Any]:
     for path, digest in ((model, voice["model_sha256"]), (config, voice["config_sha256"])):
         if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != digest:
             raise RuntimeError("Piper model or configuration checksum mismatch")
-    return cast(dict[str, Any], json.loads(config.read_text()))
+    return cast(dict[str, Any], json.loads(config.read_text(encoding="utf-8")))
 
 
 class PiperSpeech:
@@ -87,7 +87,7 @@ class PiperSpeech:
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
             input_path = root / "input.txt"
-            input_path.write_text(text)
+            input_path.write_text(text, encoding="utf-8")
             try:
                 result = await run_bounded(
                     executable,

@@ -45,13 +45,16 @@ def reqs(context: Context):
 
 @contextmanager
 def docs_rendered(language: str):
-    config = (DOCS_PATH / "mkdocs.yml").read_text()
+    config = (DOCS_PATH / "mkdocs.yml").read_text(encoding="utf-8")
     build_path = Path("build/docs")
     config_path = build_path / "mkdocs.yml"
     source_path = build_path / "src" / language
     site_dir = "site" if language == "en" else f"site/{language}"
     build_path.mkdir(parents=True, exist_ok=True)
-    config_path.write_text(config.replace("LANGUAGE", language).replace("SITE_DIR", site_dir))
+    config_path.write_text(
+        config.replace("LANGUAGE", language).replace("SITE_DIR", site_dir),
+        encoding="utf-8",
+    )
     shutil.rmtree(source_path, ignore_errors=True)
     shutil.copytree(DOCS_SRC_PATH / language, source_path)
     yield config_path
@@ -97,7 +100,7 @@ def check_sizes(_context: Context):
                 continue
             if path.name.endswith(".generated.ts"):
                 continue
-            lines = len(path.read_text().splitlines())
+            lines = len(path.read_text(encoding="utf-8").splitlines())
             if lines > MAX_MODULE_LINES:
                 oversized.append(f"{path}: {lines} lines")
     if oversized:

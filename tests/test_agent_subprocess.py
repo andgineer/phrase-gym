@@ -109,7 +109,7 @@ def test_child_stdin_is_closed_so_a_reader_returns_at_once(tmp_path) -> None:
         stderr_path=tmp_path / "err.txt",
     )
     assert (result.exit_code, result.timed_out) == (0, False)
-    assert (tmp_path / "out.txt").read_text() == "read 0 characters\n"
+    assert (tmp_path / "out.txt").read_text(encoding="utf-8") == "read 0 characters\n"
 
 
 def test_oversized_output_stops_the_child(tmp_path) -> None:

@@ -126,7 +126,10 @@ def test_uninstall_ends_and_deletes_the_task_and_its_files(tmp_path):
 def host_config(tmp_path: Path, program: list[str], environment: dict[str, str]) -> Path:
     config = tmp_path / "coach-service.json"
     log = tmp_path / "logs" / "coach-service.log"
-    config.write_text(json.dumps({"program": program, "environment": environment, "log": str(log)}))
+    config.write_text(
+        json.dumps({"program": program, "environment": environment, "log": str(log)}),
+        encoding="utf-8",
+    )
     return config
 
 
@@ -170,10 +173,10 @@ def test_ending_the_host_ends_coach(tmp_path):
     host = subprocess.Popen([sys.executable, "-m", "phrase_gym.deploy.windows_host", str(config)])
     try:
         for _ in range(300):
-            if marker.exists() and marker.read_text():
+            if marker.exists() and marker.read_text(encoding="utf-8"):
                 break
             time.sleep(0.1)
-        coach = int(marker.read_text())
+        coach = int(marker.read_text(encoding="utf-8"))
     finally:
         host.kill()
         host.wait()

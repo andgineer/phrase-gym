@@ -59,7 +59,7 @@ class CodexCli:
             timeout=self.timeout,
             error_line=ERROR_LINE,
         )
-        content = answer.read_text(errors="replace") if answer.is_file() else ""
+        content = answer.read_text(errors="replace", encoding="utf-8") if answer.is_file() else ""
         if not content.strip():
             raise AnswerError(f"Codex returned no answer (during {step})")
         return decode_object(content, "Codex", step)

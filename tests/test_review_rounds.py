@@ -74,7 +74,7 @@ def test_the_second_review_judges_the_corrected_card_without_earlier_findings(
 ) -> None:
     attempt = tmp_path / "attempt"
     asyncio.run(prepare_card(typed("leaky"), cli, attempt))
-    second = (attempt / "review-2-prompt.md").read_text()
+    second = (attempt / "review-2-prompt.md").read_text(encoding="utf-8")
     assert "The hint gives the whole target." not in second
     assert '"le... / one"' in second
 

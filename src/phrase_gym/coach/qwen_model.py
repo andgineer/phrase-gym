@@ -25,7 +25,7 @@ class QwenModel:
                 details["sha256"],
                 details["size"],
             )
-            for name, details in json.loads(self.manifest.read_text()).items()
+            for name, details in json.loads(self.manifest.read_text(encoding="utf-8")).items()
         }
         if self.directory.exists():
             self._verify(self.directory, files)

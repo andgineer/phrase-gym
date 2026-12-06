@@ -13,27 +13,38 @@ def test_documentation_rendering_uses_each_language_source_without_injected_page
     docs = Path("docs")
     (docs / "src/en").mkdir(parents=True)
     (docs / "src/de").mkdir()
-    (docs / "mkdocs.yml").write_text("docs_dir: src/LANGUAGE\nsite_dir: SITE_DIR\n")
-    (docs / "src/en/index.md").write_text("English overview")
-    (docs / "src/de/index.md").write_text("Other overview")
-    (docs / "src/en/importing-phrases.md").write_text("Import guide")
-    (docs / "src/de/reference.md").write_text("Localized reference")
-    (docs / "src/en/backup-and-restore.md").write_text("Backup guide")
+    (docs / "mkdocs.yml").write_text(
+        "docs_dir: src/LANGUAGE\nsite_dir: SITE_DIR\n", encoding="utf-8"
+    )
+    (docs / "src/en/index.md").write_text("English overview", encoding="utf-8")
+    (docs / "src/de/index.md").write_text("Other overview", encoding="utf-8")
+    (docs / "src/en/importing-phrases.md").write_text("Import guide", encoding="utf-8")
+    (docs / "src/de/reference.md").write_text("Localized reference", encoding="utf-8")
+    (docs / "src/en/backup-and-restore.md").write_text("Backup guide", encoding="utf-8")
     stale = Path("build/docs/src/en/development.md")
     stale.parent.mkdir(parents=True)
-    stale.write_text("Stale development page")
+    stale.write_text("Stale development page", encoding="utf-8")
     with tasks.docs_rendered("en") as config:
-        assert "site_dir: site\n" in config.read_text()
+        assert "site_dir: site\n" in config.read_text(encoding="utf-8")
         assert not stale.exists()
-        assert Path("build/docs/src/en/backup-and-restore.md").read_text() == "Backup guide"
-        assert Path("build/docs/src/en/importing-phrases.md").read_text() == "Import guide"
+        assert (
+            Path("build/docs/src/en/backup-and-restore.md").read_text(encoding="utf-8")
+            == "Backup guide"
+        )
+        assert (
+            Path("build/docs/src/en/importing-phrases.md").read_text(encoding="utf-8")
+            == "Import guide"
+        )
     with tasks.docs_rendered("de") as config:
-        assert "site_dir: site/de\n" in config.read_text()
-        assert Path("build/docs/src/de/reference.md").read_text() == "Localized reference"
+        assert "site_dir: site/de\n" in config.read_text(encoding="utf-8")
+        assert (
+            Path("build/docs/src/de/reference.md").read_text(encoding="utf-8")
+            == "Localized reference"
+        )
         assert not Path("build/docs/src/de/importing-phrases.md").exists()
         assert not Path("build/docs/src/de/development.md").exists()
-    assert (docs / "mkdocs.yml").read_text().endswith("site_dir: SITE_DIR\n")
-    assert Path("build/docs/src/en/index.md").read_text() == "English overview"
+    assert (docs / "mkdocs.yml").read_text(encoding="utf-8").endswith("site_dir: SITE_DIR\n")
+    assert Path("build/docs/src/en/index.md").read_text(encoding="utf-8") == "English overview"
 
 
 def test_scaffold_commands_remain_available() -> None:
@@ -108,8 +119,8 @@ def test_size_check_includes_nested_modules_but_excludes_generated_code(tmp_path
     monkeypatch.chdir(tmp_path)
     source = Path("frontend/src/composables")
     source.mkdir(parents=True)
-    (source / "api.generated.ts").write_text("line\n" * 301)
+    (source / "api.generated.ts").write_text("line\n" * 301, encoding="utf-8")
     tasks.check_sizes(Context())
-    (source / "useLarge.ts").write_text("line\n" * 301)
+    (source / "useLarge.ts").write_text("line\n" * 301, encoding="utf-8")
     with pytest.raises(SystemExit, match="useLarge.ts: 301 lines"):
         tasks.check_sizes(Context())

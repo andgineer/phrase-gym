@@ -33,7 +33,7 @@ def test_gemini_runs_news_recaps_antigravity_command_on_the_low_model_without_ov
     answer = asyncio.run(gemini.ask(tmp_path / "a", "recognize", "x", {"type": "object"}))
     assert answer == {"model": "gemini-4-hydrogen-low"}
     [[_, _, *arguments]] = [
-        line.split() for line in (tmp_path / "asked.txt").read_text().splitlines()
+        line.split() for line in (tmp_path / "asked.txt").read_text(encoding="utf-8").splitlines()
     ]
     log = tmp_path.resolve() / "a" / "recognize-stderr.log"
     assert arguments == [
@@ -48,7 +48,11 @@ def test_gemini_runs_news_recaps_antigravity_command_on_the_low_model_without_ov
         '{"useG1Credits":false}',
         "-p",
     ]
-    assert (tmp_path / "a" / "recognize-stdout.log").read_text().startswith("Here it is: {")
+    assert (
+        (tmp_path / "a" / "recognize-stdout.log")
+        .read_text(encoding="utf-8")
+        .startswith("Here it is: {")
+    )
     assert acp_log(tmp_path) == []
 
 
@@ -88,8 +92,8 @@ def test_short_launches_start_spaced_apart() -> None:
 
 
 def result_with(tmp_path: Path, exit_code: int, stderr: str, stdout: str = "") -> SubprocessResult:
-    (tmp_path / "out.log").write_text(stdout)
-    (tmp_path / "err.log").write_text(stderr)
+    (tmp_path / "out.log").write_text(stdout, encoding="utf-8")
+    (tmp_path / "err.log").write_text(stderr, encoding="utf-8")
     return SubprocessResult(exit_code, False, tmp_path / "out.log", tmp_path / "err.log")
 
 
@@ -133,7 +137,7 @@ def test_a_response_without_an_object_is_malformed() -> None:
 
 def test_the_runner_redirects_agys_log_into_the_stderr_file(tmp_path: Path) -> None:
     script = python_program(tmp_path / "agy", "import json, sys\nprint(json.dumps(sys.argv[1:]))\n")
-    (tmp_path / "p.md").write_text("x")
+    (tmp_path / "p.md").write_text("x", encoding="utf-8")
     started = time.monotonic()
     result = _run_agent_cli(
         prompt_file=tmp_path / "p.md",
@@ -144,7 +148,7 @@ def test_the_runner_redirects_agys_log_into_the_stderr_file(tmp_path: Path) -> N
         values={"model": "--model m"},
     )
     assert time.monotonic() - started < 10
-    arguments = json.loads(result.stdout_path.read_text())
+    arguments = json.loads(result.stdout_path.read_text(encoding="utf-8"))
     assert arguments[:2] == ["--log-file", (tmp_path / "err.log").as_posix()]
 
 
@@ -152,7 +156,7 @@ def test_a_windows_agy_exe_is_recognized_by_its_name(tmp_path: Path) -> None:
     script = python_program(
         tmp_path / "agy.exe", "import json, sys\nprint(json.dumps(sys.argv[1:]))\n"
     )
-    (tmp_path / "p.md").write_text("x")
+    (tmp_path / "p.md").write_text("x", encoding="utf-8")
     result = _run_agent_cli(
         prompt_file=tmp_path / "p.md",
         stdout_path=tmp_path / "out.log",
@@ -161,4 +165,4 @@ def test_a_windows_agy_exe_is_recognized_by_its_name(tmp_path: Path) -> None:
         command_template=f"{quoted_command(str(script))} {{model}} -p x",
         values={"model": "--model m"},
     )
-    assert json.loads(result.stdout_path.read_text())[0] == "--log-file"
+    assert json.loads(result.stdout_path.read_text(encoding="utf-8"))[0] == "--log-file"

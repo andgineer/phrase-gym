@@ -83,7 +83,7 @@ async def install_runtime(
         )
         python = runtime_python(staging)
         requirements = staging / "pinned-requirements.txt"
-        requirements.write_text(pinned_requirements())
+        requirements.write_text(pinned_requirements(), encoding="utf-8")
         # Isolated pip ignores the learner's index settings, so only PyPI's hashed wheels install.
         pip = ["-I", "-m", "pip", "--isolated", "--disable-pip-version-check", "--no-input"]
         install = [

@@ -46,7 +46,7 @@ def generate(model_path: Path, text: str, instruction: str, budget: int) -> byte
 def main() -> None:
     with contextlib.redirect_stdout(sys.stderr):
         model_path, input_path = map(Path, sys.argv[1:])
-        request = json.loads(input_path.read_text())
+        request = json.loads(input_path.read_text(encoding="utf-8"))
         pcm = generate(model_path, request["text"], request["instruction"], request["budget"])
     sys.stdout.buffer.write(pcm)
 

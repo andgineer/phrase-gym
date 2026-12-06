@@ -14,7 +14,10 @@ def git(*args: str) -> str:
 
 
 def package_version() -> str:
-    match = re.search(r'__version__ = "(\d+\.\d+\.\d+)"', (ROOT / VERSION_FILE).read_text())
+    match = re.search(
+        r'__version__ = "(\d+\.\d+\.\d+)"',
+        (ROOT / VERSION_FILE).read_text(encoding="utf-8"),
+    )
     if match is None:
         raise RuntimeError("The package version must be a numeric major.minor.patch")
     return match[1]
@@ -65,7 +68,7 @@ def release(kind: str, *, dry_run: bool = False, short_tag: bool = False) -> Non
     print(f"{latest} -> {version} ({tag})")
     if dry_run or input("Commit and push this release? [y/N] ").lower() not in {"y", "yes"}:
         return
-    (ROOT / VERSION_FILE).write_text(f'__version__ = "{version}"\n')
+    (ROOT / VERSION_FILE).write_text(f'__version__ = "{version}"\n', encoding="utf-8")
     subprocess.run(["uv", "lock"], cwd=ROOT, check=True)
     subprocess.run(["uv", "run", "inv", "generate-api"], cwd=ROOT, check=True)
     git("add", VERSION_FILE, "uv.lock", *API_CONTRACT_FILES)

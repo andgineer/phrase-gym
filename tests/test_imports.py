@@ -311,7 +311,7 @@ def test_case_only_item_ids_keep_distinct_audio(tmp_path: Path) -> None:
 
 
 def test_documented_example_imports_three_lessons(client: TestClient) -> None:
-    example = json.loads(Path("examples/meeting-phrases.json").read_text())
+    example = json.loads(Path("examples/meeting-phrases.json").read_text(encoding="utf-8"))
     assert publish(client, example)["added_count"] == 6
     titles = [item["title"] for item in client.get("/api/lessons?language=en").json()["items"]]
     assert titles == ["Running a meeting", "Scheduling", "Small talk"]

@@ -41,10 +41,13 @@ def claude_command(executable: str, temp_root: Path, home: Path) -> str:
     return template
 
 
-def template_values(schema: dict[str, Any]) -> dict[str, str | Path | Callable[[Path], str]]:
+def template_values(
+    schema: dict[str, Any],
+    os_name: str | None = None,
+) -> dict[str, str | Path | Callable[[Path], str]]:
     return {
         "model": CLAUDE_MODEL,
-        "schema": one_argument(json.dumps(schema)),
+        "schema": one_argument(json.dumps(schema), os_name),
         "read_folder": rule_path,
     }
 
@@ -82,7 +85,7 @@ class ClaudeCli:
             timeout=self.timeout,
             error_line=ERROR_LINE,
         )
-        envelope = json_envelope(result.stdout_path.read_text(errors="replace"))
+        envelope = json_envelope(result.stdout_path.read_text(errors="replace", encoding="utf-8"))
         if envelope.get("is_error") or envelope.get("subtype") not in (None, "success"):
             detail = str(envelope.get("result") or envelope.get("subtype"))[:300]
             raise CliError(f"Claude: {detail} (during {step})")

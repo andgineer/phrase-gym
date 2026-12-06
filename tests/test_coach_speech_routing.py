@@ -196,7 +196,7 @@ def test_qwen_installer_failure_is_acknowledged_before_a_deliberate_retry(
     reason: str,
 ) -> None:
     manifest = tmp_path / "runtime.json"
-    manifest.write_text("{}")
+    manifest.write_text("{}", encoding="utf-8")
     runtime = QwenRuntime(tmp_path / "runtime", manifest)
     attempts = []
 
