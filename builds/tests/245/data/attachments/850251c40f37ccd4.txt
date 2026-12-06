@@ -1,0 +1,1 @@
+WARNING  phrase_gym.coach.agents.antigravity:antigravity.py:82 Gemini recognize: antigravity rejected '--model gemini-4-hydrogen-low' — trying available model '--model gemini-5-x-low'

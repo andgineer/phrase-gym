@@ -1,0 +1,2 @@
+WARNING  phrase_gym.coach.agents.antigravity:antigravity.py:82 Gemini recognize: antigravity rejected '--model gemini-4-hydrogen-low' — trying available model '--model gemini-9-new-family-low'
+WARNING  phrase_gym.coach.agents.antigravity:antigravity.py:98 Gemini recognize: using '--model gemini-9-new-family-low' instead of '--model gemini-4-hydrogen-low' from now on
