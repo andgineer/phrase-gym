@@ -5,7 +5,7 @@
 | Name                                                   |    Stmts |     Miss |   Cover |   Missing |
 |------------------------------------------------------- | -------: | -------: | ------: | --------: |
 | src/phrase\_gym/\_\_about\_\_.py                       |        1 |        0 |    100% |           |
-| src/phrase\_gym/coach/access.py                        |      119 |        4 |     97% |55-56, 66, 139 |
+| src/phrase\_gym/coach/access.py                        |      119 |        4 |     97% |57-58, 68, 141 |
 | src/phrase\_gym/coach/agents/ai\_agent.py              |      127 |        8 |     94% |22-23, 59, 135-136, 145, 236-237 |
 | src/phrase\_gym/coach/agents/antigravity.py            |      130 |        8 |     94% |37, 128, 181-182, 192-195 |
 | src/phrase\_gym/coach/agents/antigravity\_discovery.py |       59 |        7 |     88% |47, 54, 57, 79, 106-108 |
@@ -18,7 +18,7 @@
 | src/phrase\_gym/coach/bounded\_process.py              |       46 |        3 |     93% | 28, 79-80 |
 | src/phrase\_gym/coach/card\_checks.py                  |       85 |        1 |     99% |       132 |
 | src/phrase\_gym/coach/check\_words.py                  |        4 |        0 |    100% |           |
-| src/phrase\_gym/coach/claude\_cli.py                   |       44 |        2 |     95% |     87-88 |
+| src/phrase\_gym/coach/claude\_cli.py                   |       44 |        2 |     95% |     90-91 |
 | src/phrase\_gym/coach/cli\_steps.py                    |       53 |        5 |     91% |72, 81-82, 88, 94 |
 | src/phrase\_gym/coach/codex\_cli.py                    |       28 |        1 |     96% |        64 |
 | src/phrase\_gym/coach/companion\_checks.py             |       53 |        0 |    100% |           |

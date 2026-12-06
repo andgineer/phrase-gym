@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_8103c00868ba367a_hint_checks_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-06 10:44 +0000
+            created at 2026-12-06 11:00 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -150,7 +150,7 @@
     <p class="run"><span class="n"><a id="t68" href="#t68">68</a></span><span class="t">            <span class="key">raise</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t69" href="#t69">69</a></span><span class="t">        <span class="key">if</span> <span class="nam">failure</span> <span class="op">:=</span> <span class="nam">agy_failure</span><span class="op">(</span><span class="nam">result</span><span class="op">,</span> <span class="str">&quot;Gemini&quot;</span><span class="op">)</span><span class="op">:</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t70" href="#t70">70</a></span><span class="t">            <span class="key">raise</span> <span class="nam">CliError</span><span class="op">(</span><span class="fst">f&quot;</span><span class="op">{</span><span class="nam">failure</span><span class="op">}</span><span class="fst"> (during </span><span class="op">{</span><span class="nam">step</span><span class="op">}</span><span class="fst">)</span><span class="fst">&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t71" href="#t71">71</a></span><span class="t">        <span class="nam">response</span> <span class="op">=</span> <span class="nam">result</span><span class="op">.</span><span class="nam">stdout_path</span><span class="op">.</span><span class="nam">read_text</span><span class="op">(</span><span class="nam">errors</span><span class="op">=</span><span class="str">&quot;replace&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t71" href="#t71">71</a></span><span class="t">        <span class="nam">response</span> <span class="op">=</span> <span class="nam">result</span><span class="op">.</span><span class="nam">stdout_path</span><span class="op">.</span><span class="nam">read_text</span><span class="op">(</span><span class="nam">errors</span><span class="op">=</span><span class="str">&quot;replace&quot;</span><span class="op">,</span> <span class="nam">encoding</span><span class="op">=</span><span class="str">&quot;utf-8&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t72" href="#t72">72</a></span><span class="t">        <span class="nam">answer</span> <span class="op">=</span> <span class="nam">answer_object</span><span class="op">(</span><span class="nam">response</span><span class="op">,</span> <span class="nam">step</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t73" href="#t73">73</a></span><span class="t">        <span class="op">(</span><span class="nam">attempt</span> <span class="op">/</span> <span class="fst">f&quot;</span><span class="op">{</span><span class="nam">step</span><span class="op">}</span><span class="fst">-answer.json</span><span class="fst">&quot;</span><span class="op">)</span><span class="op">.</span><span class="nam">write_text</span><span class="op">(</span><span class="nam">response</span><span class="op">,</span> <span class="nam">encoding</span><span class="op">=</span><span class="str">&quot;utf-8&quot;</span><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t74" href="#t74">74</a></span><span class="t">        <span class="key">return</span> <span class="nam">answer</span>&nbsp;</span><span class="r"></span></p>
@@ -177,7 +177,7 @@
     <p class="run"><span class="n"><a id="t95" href="#t95">95</a></span><span class="t">        <span class="nam">result</span><span class="op">,</span> <span class="nam">_</span> <span class="op">=</span> <span class="nam">launch_agy</span><span class="op">(</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t96" href="#t96">96</a></span><span class="t">            <span class="nam">launch</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t97" href="#t97">97</a></span><span class="t">            <span class="nam">self</span><span class="op">.</span><span class="nam">model</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t98" href="#t98">98</a></span><span class="t">            <span class="nam">self</span><span class="op">.</span><span class="nam">command_template</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t98" href="#t98">98</a></span><span class="t">            <span class="nam">self</span><span class="op">.</span><span class="nam">executable</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t99" href="#t99">99</a></span><span class="t">            <span class="fst">f&quot;</span><span class="fst">Gemini </span><span class="op">{</span><span class="nam">step</span><span class="op">}</span><span class="fst">&quot;</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t100" href="#t100">100</a></span><span class="t">            <span class="nam">self</span><span class="op">.</span><span class="nam">saved_model</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t101" href="#t101">101</a></span><span class="t">        <span class="op">)</span>&nbsp;</span><span class="r"></span></p>
@@ -191,7 +191,7 @@
             <a class="nav" href="z_8103c00868ba367a_hint_checks_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.17.5">coverage.py v7.17.5</a>,
-            created at 2026-12-06 10:44 +0000
+            created at 2026-12-06 11:00 +0000
         </p>
     </div>
 </footer>
