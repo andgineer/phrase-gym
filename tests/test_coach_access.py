@@ -1,6 +1,7 @@
 import asyncio
 import json
 import os
+import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -121,7 +122,8 @@ def test_a_failed_probe_makes_the_subscription_unavailable_and_keeps_its_command
     model = "--model claude-opus-5-5 --effort medium"
     if vendor == "codex":
         model = "--model gpt-6.1-sol -c model_reasoning_effort=medium"
-    assert model in command and command.endswith("'Reply OK'")
+    assert model in command
+    assert command.endswith('"Reply OK"' if sys.platform == "win32" else "'Reply OK'")
 
 
 @pytest.mark.parametrize("status", ["logged-out", "api-key"])

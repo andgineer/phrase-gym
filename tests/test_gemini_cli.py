@@ -38,7 +38,7 @@ def test_gemini_runs_news_recaps_antigravity_command_on_the_low_model_without_ov
     log = tmp_path.resolve() / "a" / "recognize-stderr.log"
     assert arguments == [
         "--log-file",
-        str(log),
+        log.as_posix(),
         "--model",
         "gemini-4-hydrogen-low",
         "--dangerously-skip-permissions",

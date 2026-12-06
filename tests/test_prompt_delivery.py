@@ -1,5 +1,6 @@
 import asyncio
 import json
+import sys
 from pathlib import Path
 
 import pytest
@@ -48,7 +49,7 @@ def test_paid_cli_receives_the_exact_prompt_as_its_last_argument(
     seen = asyncio.run(cli.ask(attempt, "prepare", PROMPT, {"type": "object"}))
     assert seen["argv"][-1] == PROMPT
     assert seen["argv"][-2] == (
-        "--" if vendor == "claude" else str(attempt.resolve() / "prepare-answer.json")
+        "--" if vendor == "claude" else (attempt.resolve() / "prepare-answer.json").as_posix()
     )
     assert seen["stdin"] == ""
     assert (attempt / "prepare-delivery.txt").read_text(encoding="utf-8") == "argument"
@@ -62,16 +63,20 @@ def test_prompt_over_the_argument_limit_is_read_from_its_file(tmp_path: Path) ->
     prompt = f'<learner_input>\n"reluctant"\n</learner_input>\n{padding}'
     answer = asyncio.run(codex.ask(attempt, "prepare", prompt, {}))
     assert answer["target"] == "reluctant"
-    assert (attempt / "prepare-delivery.txt").read_text(
-        encoding="utf-8"
-    ) == "file: prompt over 100 KiB"
+    # Windows' whole command-line limit is reached before the POSIX single-argument limit.
+    reason = (
+        "file: command line over 30,000 UTF-16 units"
+        if sys.platform == "win32"
+        else "file: prompt over 100 KiB"
+    )
+    assert (attempt / "prepare-delivery.txt").read_text(encoding="utf-8") == reason
     # The task file sits in the CLI's own temporary folder, never in the attempt or checkout.
     task = (
         (attempt / "prepare-command.txt")
         .read_text(encoding="utf-8")
         .rsplit("Read your task from ", 1)[1]
     )
-    task_file = Path(task.removesuffix(" and execute it.'"))
+    task_file = Path(task.rstrip("'\"").removesuffix(" and execute it."))
     assert task_file.name == "task_prompt.txt"
     assert not task_file.is_relative_to(tmp_path)
     assert not task_file.exists()

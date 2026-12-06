@@ -348,9 +348,9 @@ def test_codex_skips_project_instructions_and_unused_tool_features_on_its_pinned
         "project_doc_max_bytes=0",
         *[part for name in disabled for part in ("-c", f"features.{name}=false")],
         "--output-schema",
-        str(attempt / "review-schema.json"),
+        (attempt / "review-schema.json").as_posix(),
         "--output-last-message",
-        str(attempt / "review-answer.json"),
+        (attempt / "review-answer.json").as_posix(),
     ]
     assert (CLAUDE_MODEL, CODEX_MODEL) == (
         "--model claude-opus-5-5 --effort medium",

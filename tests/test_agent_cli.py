@@ -70,7 +70,8 @@ def test_the_cli_runs_in_a_fresh_folder_that_holds_its_task_and_is_removed_after
     assert not folder.is_relative_to(tmp_path)
     assert not folder.exists()
     command = (tmp_path / "step-command.txt").read_text(encoding="utf-8")
-    assert command == f"echo -- {folder}/input/task_prompt.txt"
+    # The empty model leaves a doubled space on Windows, where the command stays one string.
+    assert command.split() == ["echo", "--", f"{folder.as_posix()}/input/task_prompt.txt"]
 
 
 def test_inject_skip_git_list_with_exec() -> None:
