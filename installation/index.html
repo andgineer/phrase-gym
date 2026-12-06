@@ -614,11 +614,14 @@ once.</p>
 <div class="highlight"><pre><span></span><code>phrase-gym-coach<span class="w"> </span>install
 </code></pre></div>
 <p>Coach starts at once, starts again when you log in after a restart, and starts again after a crash
-or if Coach is killed, within about ten seconds on macOS and five on Linux. On macOS it is a launchd
+or if Coach is killed, within about ten seconds on macOS and five on Linux and Windows. On macOS it is a launchd
 agent of your login session, and macOS may show a "Background Items Added" notification; keep it
 allowed under <strong>Login Items &amp; Extensions</strong> in System Settings. On Linux it is a systemd user
 service; <code>systemctl --user stop phrase-gym-coach</code> keeps it stopped until your next login, or until
-the next boot when lingering is on. <code>install</code> passes <code>--url</code> and <code>--cli</code> to the service, for
+the next boot when lingering is on. On Windows it is a Task Scheduler task named <strong>Phrase Gym
+Coach</strong> for your account, registered without administrator rights; it runs Coach without a
+console window, and its settings stay in <code>coach-service.xml</code> and <code>coach-service.json</code> beside the
+service's <code>logs</code> folder. <code>install</code> passes <code>--url</code> and <code>--cli</code> to the service, for
 example <code>phrase-gym-coach install --url http://127.0.0.1:8001</code>. Running <code>install</code> again replaces
 the earlier registration, so use it to change these options.</p>
 <p><code>install</code> prints the service file, the <code>phrase-gym-coach</code> it runs and the log file. From a source
@@ -630,13 +633,14 @@ the version and whether the command runs from a source checkout. The service wri
 <a href="../piper-voice/#piper-setup">Coach’s voice file</a>, or inside the folder named by
 <code>PHRASE_GYM_COACH_WORKSPACE</code> when that was set during <code>install</code>. The service keeps only the <code>PATH</code>
 of the terminal where you ran <code>install</code>, so it finds <code>codex</code>, <code>claude</code> and <code>agy</code> the way that
-terminal did, and no other environment variables. After installing or moving a CLI,
+terminal did, and no other environment variables; on Windows the service also sees your logon
+environment, as any program started at logon does. After installing or moving a CLI,
 run <code>install</code> again.</p>
 <p>On Linux, systemd starts user services when you log in. To keep Coach running without a login
 session, run <code>loginctl enable-linger</code> once.</p>
 <p><code>phrase-gym-coach uninstall</code> stops the service and removes its registration. Coach's voices,
 attempts and logs and Phrase Gym's data stay in place. When nothing is installed, it says so and
-changes nothing. On other systems, such as Windows, keep <code>phrase-gym-coach</code> running in a terminal.</p>
+changes nothing.</p>
 <h3 id="coach-provider">Coach provider</h3>
 <p>Choose which access Coach uses under <strong>Settings</strong> → <strong>Coach provider</strong>:</p>
 <ul>
