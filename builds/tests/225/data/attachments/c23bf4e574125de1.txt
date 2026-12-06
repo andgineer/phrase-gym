@@ -1,1 +1,0 @@
-Coach could not prepare “Tisch”: Could not download https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0/de/de_DE-test.onnx: timed out
