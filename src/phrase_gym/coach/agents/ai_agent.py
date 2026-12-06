@@ -1,5 +1,4 @@
 import json
-import os
 import re
 import shlex
 import tempfile
@@ -10,7 +9,7 @@ from pathlib import Path
 
 from phrase_gym.coach.agents.antigravity import inject_agy_log_file
 from phrase_gym.coach.agents.command_template import build_run_args
-from phrase_gym.coach.agents.config import KEPT_VARIABLES, STRIPPED_PREFIXES, STRIPPED_VARIABLES
+from phrase_gym.coach.agents.config import agent_env
 from phrase_gym.coach.agents.prompt_delivery import with_prompt
 from phrase_gym.coach.agents.subprocess import SubprocessError, SubprocessResult, run_subprocess
 
@@ -164,16 +163,6 @@ def _error_detail(result: SubprocessResult, error_line: re.Pattern[str]) -> str:
             if text.strip():
                 return text.strip()[:300]
     return ""
-
-
-def agent_env() -> dict[str, str]:
-    """news-recap's environment: the learner's own, minus keys, billing switches and sessions."""
-    return {
-        name: value
-        for name, value in os.environ.items()
-        if name in KEPT_VARIABLES
-        or (name not in STRIPPED_VARIABLES and not name.startswith(STRIPPED_PREFIXES))
-    }
 
 
 def _run_agent_cli(  # noqa: PLR0913

@@ -84,7 +84,7 @@ _KNOWN_ERRORS: list[tuple[re.Pattern[str], str | Callable[[str], str], re.Patter
     ),
     (
         AGY_MODEL_REJECTED,
-        "Invalid model/effort selection — check the agent's --model flags",
+        "Invalid model/effort selection — no free Antigravity model replaced it",
         None,
     ),
     (

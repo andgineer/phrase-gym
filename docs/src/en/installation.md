@@ -142,7 +142,7 @@ and logs in an `attempts` folder inside its per-user cache folder, which also ho
 or inside the folder named by `PHRASE_GYM_COACH_WORKSPACE` when that is set. A successful
 attempt's folder is removed.
 
-On Gemini free, Coach runs Gemini 3.8 Flash at low effort and only checks your text: it confirms
+On Gemini free, Coach runs Gemini 4 Hydrogen at low effort and only checks your text: it confirms
 the word or phrase and fixes an obvious typo. You then get a basic card that asks you to fill the
 gap in your own sentence, even where the sentence changes the phrase's form (**She came up with a
 plan** for **come up with**), or to recall the words from a partial form that shows their first
@@ -152,8 +152,12 @@ explanation or extra examples, and a German noun stays as you typed it, without 
 article. The card's instruction and Coach's reasons use your native language from Settings; a
 corrected typo appears only in the **Coach** page, never on the card. Coach runs `agy` the way
 news-recap does: one launch at a time, at least ten seconds apart, with its permission prompts
-skipped, so the model's tools are not limited to its temporary folder. If Antigravity renames the model, Coach switches to the
-cheapest listed Flash model for the rest of its run. Free-tier usage is subject to a quota.
+skipped, so the model's tools are not limited to its temporary folder, and with AI-credit
+overage switched off. If Antigravity retires the model, Coach asks `agy` which models your free
+account offers, without spending quota, and switches to a Gemini model at the same low effort. It
+tries at most three and remembers the one that works, so later runs start on it. A paid or unknown
+Antigravity tier stops the switch, and so do login, quota and network errors. Free-tier usage is
+subject to a quota.
 
 The planned `phrase-gym deploy` command reports that it is unavailable. The server never loads Coach:
 `phrase-gym run` and its help need only the lean installation. Today Coach needs no libraries

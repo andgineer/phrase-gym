@@ -12,7 +12,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Self
 
-from phrase_gym.coach.agents.ai_agent import agent_env
+from phrase_gym.coach.agents.config import agent_env
 from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.cli_steps import CliError
 from phrase_gym.coach.codex_cli import CodexCli

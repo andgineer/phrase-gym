@@ -47,7 +47,7 @@ def test_the_free_route_runs_one_low_flash_recognition_call() -> None:
     preparer = routed.preparers["gemini-free"]
     assert isinstance(preparer, Recognizer)
     assert isinstance(preparer.cli, GeminiCli)
-    assert preparer.cli.model == "--model gemini-3.8-flash-low"
+    assert preparer.cli.model == "--model gemini-4-hydrogen-low"
 
 
 def test_a_whole_sentence_becomes_a_source_gap(client: TestClient, recognizer: Recognizer) -> None:

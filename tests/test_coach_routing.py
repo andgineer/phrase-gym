@@ -99,8 +99,8 @@ def test_autodetect_moves_on_in_order_and_records_each_switch_without_account_de
     client: TestClient, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     coach = Coach(tmp_path, codex={"status": "logged-out"}, claude={"failure": "usage-limit"})
-    # Antigravity has already replaced the configured Flash model earlier in this Coach run.
-    antigravity._agy_model_switches[GEMINI_MODEL] = "--model gemini-3.9-flash-low"
+    # Antigravity has already replaced the configured model earlier in this Coach run.
+    antigravity._agy_model_switches[GEMINI_MODEL] = "--model gemini-9-new-family-low"
     status = run(client, coach.preparer, "reluctant")
     assert status["status"] == "added"
     assert card_kind(client) == ["basic"]
@@ -116,14 +116,16 @@ def test_autodetect_moves_on_in_order_and_records_each_switch_without_account_de
     ] == [
         ("codex", "gpt-6.1-sol", "medium", "unavailable"),
         ("claude", "claude-opus-5-5", "medium", "failed"),
-        ("gemini-free", "gemini-3.9-flash-low", "low", "card"),
+        ("gemini-free", "gemini-9-new-family-low", "low", "card"),
     ]
     assert trail["routes"][0]["reason"] == "not logged in"
     assert trail["routes"][1]["reason"].startswith("Claude: rate limit hit")
     assert "learner@example.com" not in json.dumps(trail)
     claimed, printed = capsys.readouterr().out.split("\n", 1)
     assert claimed == "Coach is preparing “reluctant” (en)."
-    assert printed.startswith("Coach prepared “reluctant” with Gemini free (gemini-3.9-flash-low")
+    assert printed.startswith(
+        "Coach prepared “reluctant” with Gemini free (gemini-9-new-family-low"
+    )
 
 
 def test_a_pinned_subscription_falls_back_to_gemini_free_and_stays_pinned(

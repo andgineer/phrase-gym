@@ -1,15 +1,14 @@
-"""Antigravity (agy) launch and Flash model fallback copied from news-recap's runner."""
+"""Antigravity (agy) launch and retired-model fallback copied from news-recap's runner."""
 
 import json
 import logging
-import re
 import shlex
-import subprocess
 import threading
 import time
 from collections.abc import Callable
 from pathlib import Path
 
+from phrase_gym.coach.agents.antigravity_discovery import discover_models
 from phrase_gym.coach.agents.antigravity_errors import AGY_MODEL_REJECTED, read_stderr_safe
 from phrase_gym.coach.agents.subprocess import SubprocessResult
 
@@ -47,10 +46,9 @@ def _unwrap_agy_envelope(result: SubprocessResult) -> dict[str, int] | None:
 
 
 _EFFORT_LEVELS = ("minimal", "low", "medium", "high", "xhigh", "max")
-_MODELS_LIST_TIMEOUT = 60
+_MAX_AGY_FALLBACKS = 3
 
-# Rejected model flags → replacement, kept for the rest of the process so later
-# launches skip the failing attempt.
+# Configured model flags → replacement that completed a launch, kept for this Coach process.
 _agy_model_switches: dict[str, str] = {}
 _agy_switch_lock = threading.Lock()
 
@@ -64,16 +62,42 @@ def launch_agy(
     model: str,
     command_template: str,
     step_name: str,
+    saved: Path | None = None,
 ) -> tuple[SubprocessResult, dict[str, int] | None]:
-    """Run agy once, and once more on a listed Flash model if it rejects *model*."""
-    model = _agy_model_switches.get(model, model)
-    result = launch(model)
+    """Run agy, then each live free-tier replacement at most once, only on model rejection."""
+    with _agy_switch_lock:
+        if model not in _agy_model_switches and saved and (choice := saved_choice(saved, model)):
+            _agy_model_switches[model] = choice
+        selected = _agy_model_switches.get(model, model)
+    result = launch(selected)
     usage = _unwrap_agy_envelope(result)
-    if _agy_rejected_model(result):
-        replacement = _switch_agy_model(model, command_template, step_name)
-        if replacement:
-            result = launch(replacement)
-            usage = _unwrap_agy_envelope(result)
+    if not _agy_rejected_model(result):
+        return result, usage
+
+    with _agy_switch_lock:
+        _agy_model_switches.pop(model, None)
+    attempted = {_normalized(selected), _normalized(model)}
+    replacements = [m for m in _agy_fallback_models(model, command_template) if m not in attempted]
+    for replacement in replacements[:_MAX_AGY_FALLBACKS]:
+        logger.warning(
+            "%s: antigravity rejected %r — trying available model %r",
+            step_name,
+            selected,
+            replacement,
+        )
+        selected = replacement
+        result = launch(replacement)
+        usage = _unwrap_agy_envelope(result)
+        if _agy_rejected_model(result):
+            continue
+        if result.exit_code == 0 and read_stderr_safe(result.stdout_path):
+            with _agy_switch_lock:
+                _agy_model_switches[model] = replacement
+            if saved:
+                _save_choice(saved, model, replacement)
+            logger.warning("%s: using %r instead of %r from now on", step_name, replacement, model)
+        return result, usage
+    logger.error("%s: no free-tier Antigravity model replaced %r", step_name, model)
     return result, usage
 
 
@@ -83,55 +107,79 @@ def _agy_rejected_model(result: SubprocessResult) -> bool:
     )
 
 
-def _switch_agy_model(rejected: str, command_template: str, step_name: str) -> str | None:
-    with _agy_switch_lock:
-        if rejected in _agy_model_switches:
-            return _agy_model_switches[rejected]
-        model_id = _cheapest_flash_model(shlex.split(command_template)[0])
-        replacement = f"--model {model_id}" if model_id else None
-        if replacement is None or replacement == rejected:
-            logger.error(
-                "%s: antigravity rejected %r and lists no other Flash model",
-                step_name,
-                rejected,
-            )
-            return None
-        _agy_model_switches[rejected] = replacement
-        logger.warning(
-            "%s: antigravity rejected %r — switching to %r for the rest of this run",
-            step_name,
-            rejected,
-            replacement,
-        )
-        return replacement
+def _normalized(flags: str) -> str:
+    return shlex.join(shlex.split(flags))
 
 
-def _cheapest_flash_model(agy: str) -> str | None:
-    """Pick from ``agy models`` the lowest-effort Flash model, newest first, Lite last."""
-    try:
-        listing = subprocess.run(  # noqa: S603
-            [agy, "models"],
-            capture_output=True,
-            text=True,
-            timeout=_MODELS_LIST_TIMEOUT,
-            check=False,
+def _agy_model_request(flags: str) -> tuple[str, str, list[str]]:
+    """Separate the model family and effort from other flags; Low when no effort is given."""
+    args = iter(shlex.split(flags))
+    options: dict[str, str] = {}
+    other: list[str] = []
+    for arg in args:
+        key, sep, value = arg.partition("=")
+        if key in ("--model", "--effort"):
+            options[key] = value if sep else next(args, "")
+        else:
+            other.append(arg)
+    model = options.get("--model", "")
+    base, _, suffix = model.rpartition("-")
+    if suffix not in _EFFORT_LEVELS:
+        base, suffix = model, "low"
+    return base, options.get("--effort", suffix), other
+
+
+def _agy_fallback_models(flags: str, command_template: str) -> list[str]:
+    """Models the live free account offers at the same effort, the CLI's own family first."""
+    catalog = discover_models(shlex.split(command_template)[0])
+    if catalog is None:
+        return []
+    if catalog.tier_id != "free-tier":
+        logger.error(
+            "Automatic Antigravity fallback requires verified free-tier access; got tier %r",
+            catalog.tier_id,
         )
-    except (OSError, subprocess.TimeoutExpired):
-        return None
-    model_ids = [
-        line.split("\t", 1)[0].strip() for line in listing.stdout.splitlines() if "\t" in line
+        return []
+    base, effort, other = _agy_model_request(flags)
+    current_base, _, _ = _agy_model_request(f"--model {catalog.current_model_id}")
+    # Entitlements establish eligibility, not family names, version numbers or API prices.
+    ordered = dict.fromkeys((f"{base}-{effort}", f"{current_base}-{effort}", *catalog.model_ids))
+    candidates = [
+        shlex.join(["--model", model_id, *other])
+        for model_id in ordered
+        if model_id in catalog.model_ids
+        and model_id.startswith("gemini-")
+        and model_id.endswith(f"-{effort}")
     ]
-    flash = [m for m in model_ids if "flash" in m]
-    return min(flash, key=_flash_cost_rank) if flash else None
+    if not candidates:
+        logger.error(
+            "No free-tier Gemini with effort %r is available. agy lists: %s",
+            effort,
+            ", ".join(catalog.model_ids) or "(no models)",
+        )
+    return candidates
 
 
-def _flash_cost_rank(model_id: str) -> tuple[int, bool, tuple[int, ...], str]:
-    suffix = model_id.rsplit("-", 1)[-1]
-    # A name without an effort suffix runs at agy's default thinking level.
-    effort = _EFFORT_LEVELS.index(suffix if suffix in _EFFORT_LEVELS else "medium")
-    version = re.search(r"\d+(?:\.\d+)*", model_id)
-    newest_first = tuple(-int(n) for n in version.group().split(".")) if version else ()
-    return effort, "lite" in model_id, newest_first, model_id
+def saved_choice(path: Path, model: str) -> str | None:
+    """The replacement saved by an earlier Coach run, while the package still configures *model*."""
+    try:
+        saved = json.loads(path.read_text("utf-8"))
+    except (OSError, ValueError):
+        return None
+    if not isinstance(saved, dict) or saved.get("rejected") != model:
+        return None
+    replacement = saved.get("replacement")
+    return replacement if isinstance(replacement, str) and replacement else None
+
+
+def _save_choice(path: Path, rejected: str, replacement: str) -> None:
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        partial = path.with_suffix(".tmp")
+        partial.write_text(json.dumps({"rejected": rejected, "replacement": replacement}), "utf-8")
+        partial.replace(path)
+    except OSError as error:
+        logger.warning("Antigravity model %r worked but could not be saved: %s", replacement, error)
 
 
 def inject_agy_log_file(run_args: str | list[str], log_path: Path) -> str | list[str]:

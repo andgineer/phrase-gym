@@ -1,3 +1,5 @@
+import os
+
 # Coach uses only the learner's subscription login: no CLI sees any vendor's API key or billing
 # switch, nor the session variables of a Claude Code that started Coach.
 STRIPPED_VARIABLES = frozenset(
@@ -21,12 +23,23 @@ STRIPPED_PREFIXES = ("CLAUDE_CODE_",)
 # A subscription login from `claude setup-token`, not an API key, so it stays.
 KEPT_VARIABLES = frozenset({"CLAUDE_CODE_OAUTH_TOKEN"})
 
+
+def agent_env() -> dict[str, str]:
+    """news-recap's environment: the learner's own, minus keys, billing switches and sessions."""
+    return {
+        name: value
+        for name, value in os.environ.items()
+        if name in KEPT_VARIABLES
+        or (name not in STRIPPED_VARIABLES and not name.startswith(STRIPPED_PREFIXES))
+    }
+
+
 # Pinned so card quality does not follow the model the learner last chose for everyday work.
-# Antigravity's free tier serves only Gemini Flash; the effort is part of its model name.
+# Antigravity puts the effort in the model ID and may retire it; see antigravity.py's fallback.
 ROUTE_MODELS = {
     "codex": ("gpt-6.1-sol", "medium"),
     "claude": ("claude-opus-5-5", "medium"),
-    "gemini-free": ("gemini-3.8-flash-low", "low"),
+    "gemini-free": ("gemini-4-hydrogen-low", "low"),
 }
 CLAUDE_MODEL = "--model {} --effort {}".format(*ROUTE_MODELS["claude"])
 CODEX_MODEL = "--model {} -c model_reasoning_effort={}".format(*ROUTE_MODELS["codex"])
@@ -51,8 +64,10 @@ _DEFAULT_CLAUDE_CMD = (
     "--permission-mode manual --permission-prompts none --strict-mcp-config "
     "--setting-sources user --"
 )
-# news-recap's Antigravity template; the runner adds --log-file. -p must come last.
+# news-recap's Antigravity template with AI-credit overage off; the runner adds --log-file.
+# The settings JSON uses double quotes so Windows parses it too. -p must come last.
 _DEFAULT_GEMINI_CMD = (
     "agy {model} --dangerously-skip-permissions --output-format json "
+    '--settings "{{\\"useG1Credits\\":false}}" '
     '-p "Read your task from {prompt_file} and execute it."'
 )

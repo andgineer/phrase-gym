@@ -85,7 +85,7 @@ Card quality on the paid routes comes from strong models. Weaker, cheaper models
 |---|---|
 | OpenAI subscription | `gpt-6.1-sol` at medium effort prepares the card. Separate calls on the same model review it and revise it, for at most two review and revision rounds. |
 | Anthropic subscription | `claude-opus-5-5` at medium effort, in the same prepare, review and revise flow. |
-| Gemini free | One recognition call with `gemini-3.8-flash-low` under the Antigravity routing policy. The program builds [basic wording practice](decision-targeted-drilling.md#basic-wording-practice) from the confirmed text. |
+| Gemini free | One recognition call with `gemini-4-hydrogen-low` under the Antigravity routing policy. The program builds [basic wording practice](decision-targeted-drilling.md#basic-wording-practice) from the confirmed text. |
 | Gemini subscription | Preparation design remains open until measured on that subscription. |
 
 The paid routes keep this flow until a token-saving change passes measurement on the same held-out inputs with fresh blind semantic review: no fewer complete cards, no lower cue quality and no materially wrong result. A change that lowers card quality is rejected whatever it saves. Most of each paid call is CLI overhead, not Coach content, which is where savings are sought first.

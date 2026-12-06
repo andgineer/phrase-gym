@@ -10,25 +10,12 @@ import pytest
 
 from phrase_gym.coach.agents import antigravity
 from phrase_gym.coach.agents.ai_agent import _run_agent_cli
-from phrase_gym.coach.agents.antigravity import _flash_cost_rank, paced
+from phrase_gym.coach.agents.antigravity import paced
 from phrase_gym.coach.agents.antigravity_errors import agy_failure
 from phrase_gym.coach.agents.subprocess import SubprocessResult
 from phrase_gym.coach.cli_steps import CliError
 from phrase_gym.coach.gemini_cli import GeminiCli, answer_object
-
-# `agy models` output from 2026-11-15.
-LISTING = (
-    "Fetching available models...\n"
-    "gemini-3.8-flash-high\tGemini 3.8 Flash (High)\n"
-    "gemini-3.8-flash-medium\tGemini 3.8 Flash (Medium)\n"
-    "gemini-3.8-flash-low\tGemini 3.8 Flash (Low)\n"
-    "claude-sonnet-4-6\tClaude Sonnet 4.6 (Thinking)\n"
-    "gpt-oss-120b-medium\tGPT-OSS 120B (Medium)\n"
-)
-REJECTION = (
-    'invalid model selection (--model "{model}" --effort ""): model {model} is not '
-    "recognized as a known model or custom model in settings\nAvailable models:\n  Gemini"
-)
+from tests.fake_agy import acp_log, fake_agy
 
 
 @pytest.fixture(autouse=True)
@@ -38,97 +25,30 @@ def fresh_run(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(antigravity, "_last_launch", [float("-inf")])
 
 
-def fake_agy(directory: Path, listing: str, accepted: str) -> str:
-    """Lists *listing*, answers only when asked for *accepted* and records every launch."""
-    script = directory / "agy"
-    script.write_text(
-        f"#!{sys.executable}\n"
-        "import json, sys, time\n"
-        "from pathlib import Path\n"
-        f"listing, accepted, rejection = {listing!r}, {accepted!r}, {REJECTION!r}\n"
-        "if sys.argv[1:] == ['models']:\n"
-        "    print(listing, end='')\n"
-        "    sys.exit(0)\n"
-        "model = sys.argv[sys.argv.index('--model') + 1]\n"
-        "with (Path(__file__).parent / 'asked.txt').open('a') as asked:\n"
-        "    asked.write(f'{model} {time.monotonic()} {\" \".join(sys.argv[1:-1])}\\n')\n"
-        "if model != accepted:\n"
-        "    error = rejection.format(model=model)\n"
-        "    print(json.dumps({'status': 'ERROR', 'response': '', 'error': error}))\n"
-        "    sys.exit(1)\n"
-        "answer = json.dumps({'model': model})\n"
-        "print(json.dumps({'status': 'SUCCESS', 'response': f'Here it is: {answer}',"
-        " 'usage': {'total_tokens': 42}}))\n"
-    )
-    script.chmod(0o755)
-    return str(script)
-
-
-def asked(directory: Path) -> list[list[str]]:
-    return [line.split() for line in (directory / "asked.txt").read_text().splitlines()]
-
-
-def test_gemini_runs_news_recaps_antigravity_command_on_the_low_flash_model(
+def test_gemini_runs_news_recaps_antigravity_command_on_the_low_model_without_overage(
     tmp_path: Path,
 ) -> None:
-    gemini = GeminiCli(fake_agy(tmp_path, LISTING, "gemini-3.8-flash-low"), launch_delay=0)
+    gemini = GeminiCli(fake_agy(tmp_path), launch_delay=0)
     answer = asyncio.run(gemini.ask(tmp_path / "a", "recognize", "x", {"type": "object"}))
-    assert answer == {"model": "gemini-3.8-flash-low"}
-    [[model, _, *arguments]] = asked(tmp_path)
+    assert answer == {"model": "gemini-4-hydrogen-low"}
+    [[_, _, *arguments]] = [
+        line.split() for line in (tmp_path / "asked.txt").read_text().splitlines()
+    ]
     log = tmp_path.resolve() / "a" / "recognize-stderr.log"
-    assert [model, *arguments] == [
-        "gemini-3.8-flash-low",
+    assert arguments == [
         "--log-file",
         str(log),
         "--model",
-        "gemini-3.8-flash-low",
+        "gemini-4-hydrogen-low",
         "--dangerously-skip-permissions",
         "--output-format",
         "json",
+        "--settings",
+        '{"useG1Credits":false}',
         "-p",
     ]
     assert (tmp_path / "a" / "recognize-stdout.log").read_text().startswith("Here it is: {")
-
-
-@pytest.mark.parametrize(
-    ("listing", "expected"),
-    [
-        (LISTING, "gemini-3.8-flash-low"),
-        ("gemini-3.9-flash-high\tA\ngemini-3.8-flash-low\tB\n", "gemini-3.8-flash-low"),
-        ("gemini-3.10-flash-low\tA\ngemini-3.9-flash-low\tB\n", "gemini-3.10-flash-low"),
-        ("gemini-3.9-flash-lite-low\tA\ngemini-3.9-flash-low\tB\n", "gemini-3.9-flash-low"),
-        ("gemini-4.0-flash\tA\ngemini-4.0-flash-high\tB\n", "gemini-4.0-flash"),
-    ],
-)
-def test_the_cheapest_newest_full_flash_replaces_a_rejected_model(
-    listing: str, expected: str
-) -> None:
-    ids = [line.split("\t")[0] for line in listing.splitlines() if "flash" in line]
-    assert min(ids, key=_flash_cost_rank) == expected
-
-
-def test_a_renamed_model_is_replaced_by_the_listed_flash_for_the_rest_of_the_run(
-    tmp_path: Path,
-) -> None:
-    listing = "gemini-3.9-flash-low\tA\nclaude-opus-4-6-thinking\tB\n"
-    gemini = GeminiCli(fake_agy(tmp_path, listing, "gemini-3.9-flash-low"), launch_delay=0)
-    first = asyncio.run(gemini.ask(tmp_path / "a", "recognize", "x", {}))
-    second = asyncio.run(gemini.ask(tmp_path / "b", "recognize", "x", {}))
-    assert first == second == {"model": "gemini-3.9-flash-low"}
-    assert [launch[0] for launch in asked(tmp_path)] == [
-        "gemini-3.8-flash-low",
-        "gemini-3.9-flash-low",
-        "gemini-3.9-flash-low",
-    ]
-
-
-def test_a_rejected_model_with_no_other_flash_listed_fails_with_the_rejection(
-    tmp_path: Path,
-) -> None:
-    gemini = GeminiCli(fake_agy(tmp_path, "claude-sonnet-4-6\tClaude\n", "none"), launch_delay=0)
-    with pytest.raises(CliError, match="Gemini: Invalid model/effort selection"):
-        asyncio.run(gemini.ask(tmp_path / "a", "recognize", "x", {}))
-    assert "invalid model selection" in (tmp_path / "a" / "recognize-stderr.log").read_text()
+    assert acp_log(tmp_path) == []
 
 
 def run_paced(count: int, launch_seconds: float, delay: float) -> tuple[list[float], int]:

@@ -22,6 +22,7 @@ from phrase_gym.coach.cli_steps import (
     decode_object,
     write_step_files,
 )
+from phrase_gym.coach.paths import coach_workspace
 
 
 def answer_object(response: str, step: str) -> dict[str, Any]:
@@ -41,6 +42,8 @@ class GeminiCli:
     attempts: Path = field(default_factory=attempts_root)
     model: str = GEMINI_MODEL
     launch_delay: float = AGENT_LAUNCH_DELAY["gemini"]
+    # A replacement for a retired model, so later Coach runs skip rediscovering it.
+    saved_model: Path = field(default_factory=lambda: coach_workspace() / "gemini-free-model.json")
 
     @property
     def command_template(self) -> str:
@@ -89,5 +92,11 @@ class GeminiCli:
             except SubprocessError as error:
                 raise CliError(f"Gemini: {error} (during {step})") from error
 
-        result, _ = launch_agy(launch, self.model, self.command_template, f"Gemini {step}")
+        result, _ = launch_agy(
+            launch,
+            self.model,
+            self.command_template,
+            f"Gemini {step}",
+            self.saved_model,
+        )
         return result

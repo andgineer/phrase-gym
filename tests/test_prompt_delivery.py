@@ -174,6 +174,7 @@ def test_windows_limit_counts_utf16_units_of_the_whole_command(tmp_path: Path) -
 def test_gemini_free_keeps_the_news_recap_prompt_file(tmp_path: Path) -> None:
     assert _DEFAULT_GEMINI_CMD == (
         "agy {model} --dangerously-skip-permissions --output-format json "
+        '--settings "{{\\"useG1Credits\\":false}}" '
         '-p "Read your task from {prompt_file} and execute it."'
     )
     gemini = GeminiCli(
