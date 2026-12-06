@@ -1,9 +1,9 @@
 import re
-import shlex
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from phrase_gym.coach.agents.command_template import quoted_command
 from phrase_gym.coach.agents.config import (
     _DEFAULT_CODEX_CMD,
     CODEX_MODEL,
@@ -29,7 +29,7 @@ class CodexCli:
 
     @property
     def command_template(self) -> str:
-        return _DEFAULT_CODEX_CMD.replace("codex", shlex.quote(self.executable), 1)
+        return _DEFAULT_CODEX_CMD.replace("codex", quoted_command(self.executable), 1)
 
     def template_values(self, attempt: Path, step: str) -> dict[str, str | Path]:
         return {

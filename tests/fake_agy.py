@@ -1,8 +1,9 @@
 """A fake `agy` that answers prompts for accepted models and reports a catalog over `agy acp`."""
 
 import json
-import sys
 from pathlib import Path
+
+from tests.executables import python_program
 
 REJECTION = (
     'invalid model selection (--model "{model}" --effort ""): model {model} is not '
@@ -19,7 +20,7 @@ _SCRIPT = """\
 import json, os, sys, time
 from pathlib import Path
 
-here = Path(__file__).parent
+here = Path(sys.argv[0]).parent
 config = json.loads((here / "agy.json").read_text())
 if sys.argv[1:2] == ["acp"]:
     with (here / "acp.txt").open("a") as log:
@@ -89,10 +90,7 @@ def fake_agy(
         "rejection": REJECTION,
     }
     (directory / "agy.json").write_text(json.dumps(config))
-    script = directory / "agy"
-    script.write_text(f"#!{sys.executable}\n{_SCRIPT}")
-    script.chmod(0o755)
-    return str(script)
+    return str(python_program(directory / "agy", _SCRIPT))
 
 
 def asked(directory: Path) -> list[str]:

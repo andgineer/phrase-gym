@@ -1,5 +1,4 @@
 import asyncio
-import shlex
 import threading
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -8,6 +7,7 @@ from typing import Any
 from phrase_gym.coach.agents.ai_agent import _run_agent_cli
 from phrase_gym.coach.agents.antigravity import launch_agy, paced
 from phrase_gym.coach.agents.antigravity_errors import agy_failure
+from phrase_gym.coach.agents.command_template import quoted_command
 from phrase_gym.coach.agents.config import (
     _DEFAULT_GEMINI_CMD,
     AGENT_LAUNCH_DELAY,
@@ -47,7 +47,7 @@ class GeminiCli:
 
     @property
     def command_template(self) -> str:
-        return _DEFAULT_GEMINI_CMD.replace("agy", shlex.quote(self.executable), 1)
+        return _DEFAULT_GEMINI_CMD.replace("agy", quoted_command(self.executable), 1)
 
     async def ask(
         self,

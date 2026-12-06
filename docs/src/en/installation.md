@@ -78,11 +78,14 @@ phrase-gym-coach install
 ```
 
 Coach starts at once, starts again when you log in after a restart, and starts again after a crash
-or if Coach is killed, within about ten seconds on macOS and five on Linux. On macOS it is a launchd
+or if Coach is killed, within about ten seconds on macOS and five on Linux and Windows. On macOS it is a launchd
 agent of your login session, and macOS may show a "Background Items Added" notification; keep it
 allowed under **Login Items & Extensions** in System Settings. On Linux it is a systemd user
 service; `systemctl --user stop phrase-gym-coach` keeps it stopped until your next login, or until
-the next boot when lingering is on. `install` passes `--url` and `--cli` to the service, for
+the next boot when lingering is on. On Windows it is a Task Scheduler task named **Phrase Gym
+Coach** for your account, registered without administrator rights; it runs Coach without a
+console window, and its settings stay in `coach-service.xml` and `coach-service.json` beside the
+service's `logs` folder. `install` passes `--url` and `--cli` to the service, for
 example `phrase-gym-coach install --url http://127.0.0.1:8001`. Running `install` again replaces
 the earlier registration, so use it to change these options.
 
@@ -95,7 +98,8 @@ the version and whether the command runs from a source checkout. The service wri
 [Coach’s voice file](piper-voice.md#piper-setup), or inside the folder named by
 `PHRASE_GYM_COACH_WORKSPACE` when that was set during `install`. The service keeps only the `PATH`
 of the terminal where you ran `install`, so it finds `codex`, `claude` and `agy` the way that
-terminal did, and no other environment variables. After installing or moving a CLI,
+terminal did, and no other environment variables; on Windows the service also sees your logon
+environment, as any program started at logon does. After installing or moving a CLI,
 run `install` again.
 
 On Linux, systemd starts user services when you log in. To keep Coach running without a login
@@ -103,7 +107,7 @@ session, run `loginctl enable-linger` once.
 
 `phrase-gym-coach uninstall` stops the service and removes its registration. Coach's voices,
 attempts and logs and Phrase Gym's data stay in place. When nothing is installed, it says so and
-changes nothing. On other systems, such as Windows, keep `phrase-gym-coach` running in a terminal.
+changes nothing.
 
 ### Coach provider
 

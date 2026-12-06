@@ -1,12 +1,12 @@
 import json
 import re
-import shlex
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path, PurePath
 from typing import Any
 
+from phrase_gym.coach.agents.command_template import one_argument, quoted_command
 from phrase_gym.coach.agents.config import (
     _DEFAULT_CLAUDE_CMD,
     CLAUDE_HOME_DENY,
@@ -35,7 +35,7 @@ def rule_path(folder: PurePath) -> str:
 
 
 def claude_command(executable: str, temp_root: Path, home: Path) -> str:
-    template = _DEFAULT_CLAUDE_CMD.replace("claude", shlex.quote(executable), 1)
+    template = _DEFAULT_CLAUDE_CMD.replace("claude", quoted_command(executable), 1)
     if temp_root.is_relative_to(home):
         return template.replace(CLAUDE_HOME_DENY, "", 1)
     return template
@@ -44,7 +44,7 @@ def claude_command(executable: str, temp_root: Path, home: Path) -> str:
 def template_values(schema: dict[str, Any]) -> dict[str, str | Path | Callable[[Path], str]]:
     return {
         "model": CLAUDE_MODEL,
-        "schema": shlex.quote(json.dumps(schema)),
+        "schema": one_argument(json.dumps(schema)),
         "read_folder": rule_path,
     }
 

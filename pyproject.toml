@@ -31,6 +31,7 @@ deploy = []
 [dependency-groups]
 dev = [
   "allure-pytest==2.14.2",
+  "distlib==0.4.4",
   "ghp-import==2.1.0",
   "httpx==0.28.1",
   "invoke==2.2.0",

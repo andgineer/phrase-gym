@@ -9,6 +9,7 @@ from phrase_gym.coach.agents.antigravity import _agy_fallback_models
 from phrase_gym.coach.agents.antigravity_discovery import AntigravityCatalog, discover_models
 from phrase_gym.coach.cli_steps import CliError
 from phrase_gym.coach.gemini_cli import GeminiCli
+from tests.executables import python_program
 from tests.fake_agy import acp_log, asked, fake_agy, session
 
 NEW_FAMILY = ("gemini-9-new-family-high", "gemini-9-new-family-low")
@@ -172,8 +173,5 @@ def test_discovery_reads_the_catalog_without_a_prompt_or_api_keys(
 
 def test_discovery_gives_up_when_agy_is_missing_or_silent(tmp_path: Path) -> None:
     assert discover_models(str(tmp_path / "missing-agy")) is None
-    silent = tmp_path / "silent" / "agy"
-    silent.parent.mkdir()
-    silent.write_text("#!/bin/sh\nexec sleep 30\n")
-    silent.chmod(0o755)
+    silent = python_program(tmp_path / "silent" / "agy", "import time\ntime.sleep(30)\n")
     assert discover_models(str(silent), timeout=0.5) is None

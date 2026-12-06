@@ -201,7 +201,7 @@ def _run_agent_cli(  # noqa: PLR0913
             )
 
             # Coach may run a CLI from a full path, so its base name decides.
-            command_name = Path(command_head).name
+            command_name = Path(command_head).stem.lower()
             if command_name == "codex":
                 run_args = _inject_skip_git_flag(run_args)
             elif command_name == "agy":

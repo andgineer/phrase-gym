@@ -73,6 +73,30 @@ jobs:
         with:
           fail_ci_if_error: true
           token: ${{ secrets.CODECOV_TOKEN }}
+  windows:
+    name: Coach (Windows)
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: 0.11.7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: uv sync --frozen
+      - run: uv run pytest
+      - name: Coach background service on Task Scheduler
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $PSNativeCommandUseErrorActionPreference = $true
+          uv build --wheel --out-dir "$env:RUNNER_TEMP\wheel"
+          $env:UV_TOOL_DIR = "$env:RUNNER_TEMP\tools"
+          $env:UV_TOOL_BIN_DIR = "$env:RUNNER_TEMP\tool-bin"
+          uv tool install --python 3.13 (Get-ChildItem "$env:RUNNER_TEMP\wheel\*.whl").FullName
+          $env:PHRASE_GYM_COACH_WORKSPACE = "$env:RUNNER_TEMP\coach-workspace"
+          uv run python scripts/check_coach_service.py --command "$env:UV_TOOL_BIN_DIR\phrase-gym-coach.exe"
   test-report:
     name: Publish test report
     needs: server

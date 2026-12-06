@@ -7,6 +7,8 @@ import sys
 import time
 from pathlib import Path
 
+from tests.executables import python_program
+
 SOURCE_SEPARATOR = " — "
 
 
@@ -31,16 +33,16 @@ def executable(  # noqa: PLR0913
         "LOG": f"{wrapper}.log",
         "ATTEMPTS": str((attempts_under or directory).resolve()),
     }
-    wrapper.write_text(
-        f"#!{sys.executable}\nimport runpy\nrunpy.run_path({str(Path(__file__))!r}, "
-        f"init_globals={settings!r}, run_name='__main__')\n"
+    return python_program(
+        wrapper,
+        f"import runpy, sys\nsys.path.insert(0, {str(Path(__file__).parents[1])!r})\n"
+        f"runpy.run_path({str(Path(__file__))!r}, "
+        f"init_globals={settings!r}, run_name='__main__')\n",
     )
-    wrapper.chmod(0o755)
-    return wrapper
 
 
 def launches(wrapper: Path) -> list[str]:
-    log = Path(f"{wrapper}.log")
+    log = Path(f"{str(wrapper).removesuffix('.exe')}.log")
     return log.read_text().split() if log.exists() else []
 
 

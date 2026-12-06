@@ -1,8 +1,8 @@
 import hashlib
 import json
-import stat
-import sys
 from pathlib import Path
+
+from tests.executables import python_program
 
 LOCALE_CODES = {"en": "en_US", "de": "de_DE"}
 
@@ -13,10 +13,9 @@ def voice_setup(
     version: str = "1.8.0",
     languages: tuple[str, ...] = ("en",),
 ) -> Path:
-    executable = tmp_path / "fake-piper"
-    executable.write_text(
-        f"""#!{sys.executable}
-import sys, time
+    executable = python_program(
+        tmp_path / "fake-piper",
+        f"""import sys, time
 if '-c' in sys.argv:
     print({version!r})
 elif {mode!r} == 'timeout':
@@ -29,9 +28,8 @@ elif {mode!r} == 'large':
     sys.stdout.buffer.write(b'x' * 2048)
 elif {mode!r} == 'success':
     sys.stdout.buffer.write(b'\\x01\\x00' * 100)
-"""
+""",
     )
-    executable.chmod(executable.stat().st_mode | stat.S_IXUSR)
     voices = {}
     for language in languages:
         model = tmp_path / f"{language}.onnx"

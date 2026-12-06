@@ -2,8 +2,6 @@ import asyncio
 import hashlib
 import json
 import os
-import stat
-import sys
 import time
 from pathlib import Path
 
@@ -14,6 +12,7 @@ from phrase_gym.coach.bounded_process import run_bounded
 from phrase_gym.coach.piper_speech import PiperSpeech
 from phrase_gym.coach.speech_backend import MissingVoiceError
 from phrase_gym.contracts.languages import LearningLanguage
+from tests.executables import python_program
 from tests.fake_piper import voice_setup
 
 
@@ -110,18 +109,16 @@ def test_hash_locale_and_malformed_configuration_fail_before_synthesis(tmp_path:
 
 
 def test_cancellation_kills_and_reaps_stubborn_child(tmp_path: Path) -> None:
-    executable = tmp_path / "stubborn-child"
-    executable.write_text(
-        f"""#!{sys.executable}
-import pathlib, signal, sys, time
+    executable = python_program(
+        tmp_path / "stubborn-child",
+        """import pathlib, signal, sys, time
 signal.signal(signal.SIGTERM, signal.SIG_IGN)
 pending = pathlib.Path(sys.argv[1] + '.pending')
 pending.write_text(str(__import__('os').getpid()))
 pending.replace(sys.argv[1])
 time.sleep(30)
-"""
+""",
     )
-    executable.chmod(executable.stat().st_mode | stat.S_IXUSR)
     pid_path = tmp_path / "child.pid"
 
     async def scenario() -> int:

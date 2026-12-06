@@ -1,7 +1,6 @@
 import asyncio
 import json
 import os
-import sys
 import time
 from collections.abc import Callable
 from pathlib import Path
@@ -20,6 +19,7 @@ from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.codex_cli import CodexCli
 from tests import fake_cli
 from tests.coach_environment import assert_only_the_login_is_used, set_learner_environment
+from tests.executables import python_program
 
 SUBSCRIBED = {"loggedIn": True, "authMethod": "claude.ai", "apiProvider": "firstParty"}
 
@@ -196,10 +196,8 @@ def test_a_claude_relogin_clears_a_remembered_failure_but_routine_rewrites_do_no
 def test_login_checks_receive_no_keys_billing_or_session(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    script = tmp_path / "env-names"
     names = "import json, os\nprint(json.dumps(sorted(os.environ)))\n"
-    script.write_text(f"#!{sys.executable}\n{names}")
-    script.chmod(0o755)
+    script = python_program(tmp_path / "env-names", names)
     set_learner_environment(monkeypatch)
     output = status_output([str(script)])
     assert output is not None

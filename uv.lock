@@ -492,6 +492,7 @@ dependencies = [
 [package.dev-dependencies]
 dev = [
     { name = "allure-pytest" },
+    { name = "distlib" },
     { name = "ghp-import" },
     { name = "httpx" },
     { name = "invoke" },
@@ -519,6 +520,7 @@ provides-extras = ["coach", "deploy"]
 [package.metadata.requires-dev]
 dev = [
     { name = "allure-pytest", specifier = "==2.14.2" },
+    { name = "distlib", specifier = "==0.4.4" },
     { name = "ghp-import", specifier = "==2.1.0" },
     { name = "httpx", specifier = "==0.28.1" },
     { name = "invoke", specifier = "==2.2.0" },

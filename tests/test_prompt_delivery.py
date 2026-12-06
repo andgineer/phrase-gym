@@ -1,6 +1,5 @@
 import asyncio
 import json
-import sys
 from pathlib import Path
 
 import pytest
@@ -16,6 +15,7 @@ from phrase_gym.coach.claude_cli import ClaudeCli, template_values
 from phrase_gym.coach.codex_cli import CodexCli
 from phrase_gym.coach.gemini_cli import GeminiCli
 from tests import fake_cli
+from tests.executables import python_program
 
 PROMPT = (
     '# Prepare one card\n\nThe learner typed "it\'s" — `$HOME` & 100% ^ <x> \\"\n'
@@ -34,11 +34,7 @@ else:
 
 
 def dumping_cli(directory: Path, name: str) -> str:
-    directory.mkdir(parents=True, exist_ok=True)
-    executable = directory / name
-    executable.write_text(f"#!{sys.executable}\n{DUMP}")
-    executable.chmod(0o755)
-    return str(executable)
+    return str(python_program(directory / name, DUMP))
 
 
 @pytest.mark.parametrize("vendor", ["claude", "codex"])

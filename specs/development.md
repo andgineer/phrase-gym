@@ -15,7 +15,7 @@ inv --list
 If migrating from the temporary custom hook, first run `git config --unset core.hooksPath`.
 `inv pre` runs the pre-commit framework, including Ruff, Pyrefly, generated-contract drift,
 module sizes and client formatting. Run `uv run inv test` for the full
-macOS gate. CI also runs the server tests on Linux. Tests use fake speech and silent browser audio.
+macOS gate. CI also runs the Python tests and the real Coach background-service check on Linux and Windows. Tests use fake speech and silent browser audio.
 
 Browser tests reuse one Python server per worker. Before each test, the harness waits for
 in-flight preparation and creates a fresh app with its own data directory, clock and random

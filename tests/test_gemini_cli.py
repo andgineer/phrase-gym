@@ -1,7 +1,6 @@
 import asyncio
 import itertools
 import json
-import sys
 import threading
 import time
 from pathlib import Path
@@ -12,9 +11,11 @@ from phrase_gym.coach.agents import antigravity
 from phrase_gym.coach.agents.ai_agent import _run_agent_cli
 from phrase_gym.coach.agents.antigravity import paced
 from phrase_gym.coach.agents.antigravity_errors import agy_failure
+from phrase_gym.coach.agents.command_template import quoted_command
 from phrase_gym.coach.agents.subprocess import SubprocessResult
 from phrase_gym.coach.cli_steps import CliError
 from phrase_gym.coach.gemini_cli import GeminiCli, answer_object
+from tests.executables import python_program
 from tests.fake_agy import acp_log, fake_agy
 
 
@@ -131,9 +132,7 @@ def test_a_response_without_an_object_is_malformed() -> None:
 
 
 def test_the_runner_redirects_agys_log_into_the_stderr_file(tmp_path: Path) -> None:
-    script = tmp_path / "agy"
-    script.write_text(f"#!{sys.executable}\nimport json, sys\nprint(json.dumps(sys.argv[1:]))\n")
-    script.chmod(0o755)
+    script = python_program(tmp_path / "agy", "import json, sys\nprint(json.dumps(sys.argv[1:]))\n")
     (tmp_path / "p.md").write_text("x")
     started = time.monotonic()
     result = _run_agent_cli(
@@ -147,3 +146,19 @@ def test_the_runner_redirects_agys_log_into_the_stderr_file(tmp_path: Path) -> N
     assert time.monotonic() - started < 10
     arguments = json.loads(result.stdout_path.read_text())
     assert arguments[:2] == ["--log-file", (tmp_path / "err.log").as_posix()]
+
+
+def test_a_windows_agy_exe_is_recognized_by_its_name(tmp_path: Path) -> None:
+    script = python_program(
+        tmp_path / "agy.exe", "import json, sys\nprint(json.dumps(sys.argv[1:]))\n"
+    )
+    (tmp_path / "p.md").write_text("x")
+    result = _run_agent_cli(
+        prompt_file=tmp_path / "p.md",
+        stdout_path=tmp_path / "out.log",
+        stderr_path=tmp_path / "err.log",
+        timeout_seconds=10,
+        command_template=f"{quoted_command(str(script))} {{model}} -p x",
+        values={"model": "--model m"},
+    )
+    assert json.loads(result.stdout_path.read_text())[0] == "--log-file"

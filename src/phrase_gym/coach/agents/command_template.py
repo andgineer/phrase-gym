@@ -7,6 +7,18 @@ from pathlib import Path
 from phrase_gym.coach.agents.subprocess import SubprocessError
 
 
+def quoted_command(executable: str, os_name: str | None = None) -> str:
+    """Quote an executable for a command template the way this platform's renderer splits it."""
+    if (os_name or os.name) == "nt":
+        return subprocess.list2cmdline([executable])
+    return shlex.quote(executable)
+
+
+def one_argument(value: str, os_name: str | None = None) -> str:
+    """A template value kept as one argument: Windows rendering quotes values itself."""
+    return value if (os_name or os.name) == "nt" else shlex.quote(value)
+
+
 def build_run_args(
     command_template: str,
     *,
@@ -67,6 +79,10 @@ def _render_windows_command_template(*, template: str, values: dict[str, str]) -
             raise KeyError(field_name) from error
 
         value_text = _apply_string_conversion(value, conversion, format_spec)
+        if field_name == "model" and not in_double_quotes:
+            # Model flags are several arguments, as shlex.split makes them on other platforms.
+            rendered_parts.append(subprocess.list2cmdline(shlex.split(value_text)))
+            continue
         if in_double_quotes:
             rendered_parts.append(_escape_windows_embedded_quote_value(value_text))
             continue

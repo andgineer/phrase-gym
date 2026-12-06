@@ -14,6 +14,7 @@ from phrase_gym.deploy.coach_service import (
 from phrase_gym.deploy.launchd import LaunchAgent
 from phrase_gym.deploy.service import Service, ServiceError
 from phrase_gym.deploy.systemd import UserUnit
+from phrase_gym.deploy.windows_task import ScheduledTask
 
 
 def installed_command(tmp_path: Path) -> Path:
@@ -69,6 +70,14 @@ def test_the_executable_is_the_running_command_or_its_environments_command(tmp_p
         coach_executable(str(tmp_path / "main.py"), "/nowhere/bin/python")
 
 
+def test_a_windows_launcher_is_found_with_or_without_its_suffix(tmp_path):
+    command = tmp_path / "Scripts" / "phrase-gym-coach.exe"
+    command.parent.mkdir()
+    command.write_bytes(b"MZ")
+    assert coach_executable(str(command.with_suffix("")), "/usr/bin/python3") == command
+    assert coach_executable("main.py", str(command.parent / "python.exe")) == command
+
+
 def test_each_platform_gets_its_own_per_user_service_manager(tmp_path):
     mac = service_manager("darwin", tmp_path, {})
     assert isinstance(mac, LaunchAgent)
@@ -81,9 +90,17 @@ def test_each_platform_gets_its_own_per_user_service_manager(tmp_path):
     assert chosen.path.parent == tmp_path / "xdg" / "systemd" / "user"
 
 
+def test_windows_gets_a_logon_task_for_this_user_beside_the_service_log(tmp_path):
+    windows = service_manager("win32", tmp_path, {"USERDOMAIN": "LAPTOP", "USERNAME": "learner"})
+    assert isinstance(windows, ScheduledTask)
+    assert windows.user == "LAPTOP\\learner"
+    assert windows.path == tmp_path / "coach-workspace" / "coach-service.xml"
+    assert windows.pythonw.name == "pythonw.exe"
+
+
 def test_an_unsupported_platform_is_refused_clearly(tmp_path):
-    with pytest.raises(ServiceError, match="macOS launchd or Linux systemd; on win32"):
-        service_manager("win32", tmp_path, {})
+    with pytest.raises(ServiceError, match="Windows Task Scheduler; on freebsd14"):
+        service_manager("freebsd14", tmp_path, {})
 
 
 class RecordingManager:

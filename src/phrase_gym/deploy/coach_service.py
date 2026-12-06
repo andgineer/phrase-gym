@@ -9,6 +9,7 @@ from phrase_gym.coach.paths import WORKSPACE_ENV, coach_data_dir, coach_workspac
 from phrase_gym.deploy.launchd import LaunchAgent
 from phrase_gym.deploy.service import Runner, Service, ServiceError, run_command
 from phrase_gym.deploy.systemd import UserUnit
+from phrase_gym.deploy.windows_task import ScheduledTask
 from phrase_gym.installation import source_checkout
 
 COMMAND = "phrase-gym-coach"
@@ -25,8 +26,10 @@ class ServiceManager(Protocol):
 def coach_executable(argv0: str | None = None, python: str | None = None) -> Path:
     candidates = (Path(argv0 or sys.argv[0]), Path(python or sys.executable).parent / COMMAND)
     for candidate in candidates:
-        if candidate.name == COMMAND and candidate.is_file():
-            return candidate.absolute()
+        # Windows launchers are phrase-gym-coach.exe, while sys.argv[0] may omit the suffix.
+        for path in (candidate, candidate.with_name(f"{candidate.name}.exe")):
+            if path.name.lower() in (COMMAND, f"{COMMAND}.exe") and path.is_file():
+                return path.absolute()
     raise ServiceError(f"Run install from the installed {COMMAND} command.")
 
 
@@ -64,9 +67,13 @@ def service_manager(
     if platform.startswith("linux"):
         config_home = Path(environ.get("XDG_CONFIG_HOME") or home / ".config")
         return UserUnit(config_home, run)
+    if platform == "win32":
+        user = f"{environ.get('USERDOMAIN', '')}\\{environ.get('USERNAME', '')}".lstrip("\\")
+        pythonw = Path(sys.executable).with_name("pythonw.exe")
+        return ScheduledTask(service_log().parent.parent, user, pythonw, run)
     raise ServiceError(
-        f"Coach's background service needs macOS launchd or Linux systemd; on {platform}, "
-        f"keep {COMMAND} running in a terminal instead.",
+        f"Coach's background service needs macOS launchd, Linux systemd or Windows Task "
+        f"Scheduler; on {platform}, keep {COMMAND} running in a terminal instead.",
     )
 
 
