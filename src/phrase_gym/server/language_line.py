@@ -1,6 +1,7 @@
 import sqlite3
 
 from phrase_gym.contracts.languages import LANGUAGE_NAMES, LEARNING_LANGUAGES, LearningLanguage
+from phrase_gym.server.coach_requests import PENDING
 from phrase_gym.server.contracts import LanguageLine, LanguageUse
 from phrase_gym.server.settings_store import read_shown_languages, write_shown_languages
 from phrase_gym.server.storage import Database
@@ -16,8 +17,19 @@ def _phrase_counts(connection: sqlite3.Connection) -> dict[str, int]:
     )
 
 
+def _waiting_requests(connection: sqlite3.Connection) -> dict[str, int]:
+    return dict(
+        connection.execute(
+            "SELECT COALESCE(json_extract(payload, '$.learning_language'), 'en'), COUNT(*) "
+            "FROM imports WHERE kind='coach' AND status IN (?, ?) GROUP BY 1",
+            PENDING,
+        ).fetchall(),
+    )
+
+
 def _line(connection: sqlite3.Connection) -> LanguageLine:
     counts = _phrase_counts(connection)
+    waiting = _waiting_requests(connection)
     return LanguageLine(
         shown=read_shown_languages(connection),
         languages=[
@@ -25,6 +37,7 @@ def _line(connection: sqlite3.Connection) -> LanguageLine:
                 language=language,
                 name=LANGUAGE_NAMES[language],
                 phrase_count=counts.get(language, 0),
+                waiting_requests=waiting.get(language, 0),
             )
             for language in LEARNING_LANGUAGES
         ],
@@ -93,6 +106,14 @@ class LanguageLineService:
                 raise LanguageLineError(
                     f"{LANGUAGE_NAMES[language]} has {count} {noun}. "
                     "Hide it to keep them, or delete its phrases first.",
+                )
+            # Coach would publish into, or fail on, the lessons deletion removes.
+            waiting = _waiting_requests(connection).get(language, 0)
+            if waiting:
+                noun = "request is" if waiting == 1 else "requests are"
+                raise LanguageLineError(
+                    f"{waiting} Coach {noun} still waiting in {LANGUAGE_NAMES[language]}. "
+                    "Let Coach finish first, or hide the language instead.",
                 )
             write_shown_languages(connection, _without(connection, language))
             _forget_language(connection, language)

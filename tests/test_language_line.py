@@ -40,8 +40,8 @@ def test_a_fresh_profile_shows_english_and_german_with_their_names(client: TestC
     assert line(client) == {
         "shown": ["en", "de"],
         "languages": [
-            {"language": "en", "name": "English", "phrase_count": 0},
-            {"language": "de", "name": "German", "phrase_count": 0},
+            {"language": "en", "name": "English", "phrase_count": 0, "waiting_requests": 0},
+            {"language": "de", "name": "German", "phrase_count": 0, "waiting_requests": 0},
         ],
     }
 
@@ -119,7 +119,6 @@ def test_deleting_an_empty_language_removes_its_lessons_and_state_but_keeps_fact
             lesson("alltag", "Alltag", [phrase(3)]),
         ),
     )
-    submit_coach(client, "Tisch", "de").raise_for_status()
     finish_daily(practice, "de")
     practice.extra(language="de")
     for row in practice.rows("SELECT id FROM phrases WHERE language='de'"):
@@ -148,3 +147,39 @@ def test_deleting_an_empty_language_removes_its_lessons_and_state_but_keeps_fact
 
     assert act(client, "show", "de").json()["shown"] == ["en", "de"]
     assert practice.today(language="de")["new_count"] == 0
+
+
+def test_a_language_with_waiting_coach_requests_is_deleted_only_after_they_finish(
+    client: TestClient,
+) -> None:
+    publish(client, make_package(lessons=[lesson("unit", "Meetings", [phrase(1)])]))
+    submit_coach(client, "Tisch", "de").raise_for_status()
+    [german_use] = [item for item in line(client)["languages"] if item["language"] == "de"]
+    assert german_use == {
+        "language": "de",
+        "name": "German",
+        "phrase_count": 0,
+        "waiting_requests": 1,
+    }
+    refused = act(client, "delete", "de")
+    assert refused.status_code == 409
+    assert refused.json()["detail"] == (
+        "1 Coach request is still waiting in German. "
+        "Let Coach finish first, or hide the language instead."
+    )
+    work = client.post("/api/imports/coach/next").json()
+    assert work["learning_language"] == "de"
+    assert act(client, "delete", "de").status_code == 409
+    assert line(client)["shown"] == ["en", "de"]
+    assert len(client.get("/api/lessons/destinations", params={"language": "de"}).json()) == 1
+
+    failed = client.post(
+        f"/api/imports/{work['package_id']}/failure",
+        json={"error": "Test finished", "retry_helps": True},
+    )
+    assert failed.status_code == 200, failed.text
+    assert line(client)["languages"][1]["waiting_requests"] == 0
+    deleted = act(client, "delete", "de")
+    assert deleted.status_code == 200, deleted.text
+    assert deleted.json()["shown"] == ["en"]
+    assert client.get("/api/lessons/destinations", params={"language": "de"}).json() == []

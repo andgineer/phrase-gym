@@ -49,12 +49,13 @@ export function useAppNavigation(
     return pending
   }
 
-  // Before any page renders, the address is read again against the loaded line.
+  // Before any page renders, the address is read again against the loaded line and rewritten.
   function resolve() {
     const address = addressFromHash(window.location.hash, shown.value)
     screen.value = address.page
     language.value = address.language
     resolved = true
+    show(address.page)
   }
 
   // A hidden or deleted language, here or on another device, leaves the current tab in place.

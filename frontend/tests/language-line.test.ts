@@ -5,8 +5,8 @@ import { languageLine, languageName, shownLanguages, type LanguageLine } from '.
 const line = (shown: LanguageLine['shown'], germanPhrases = 0): LanguageLine => ({
   shown,
   languages: [
-    { language: 'en', name: 'English', phrase_count: 3 },
-    { language: 'de', name: 'German', phrase_count: germanPhrases },
+    { language: 'en', name: 'English', phrase_count: 3, waiting_requests: 0 },
+    { language: 'de', name: 'German', phrase_count: germanPhrases, waiting_requests: 0 },
   ],
 })
 const requests: string[] = []

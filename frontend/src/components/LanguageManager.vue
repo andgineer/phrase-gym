@@ -15,8 +15,16 @@ const dialog = ref<HTMLDialogElement | null>(null)
 const confirming = ref<LearningLanguage | null>(null)
 const lastShown = computed(() => shownLanguages.value.length === 1)
 const isShown = (language: LearningLanguage) => shownLanguages.value.includes(language)
-const phrases = (count: number) =>
-  count ? `${count} ${count === 1 ? 'phrase' : 'phrases'}` : 'No phrases'
+type LanguageUse = (typeof supportedLanguages.value)[number]
+const usage = ({ phrase_count: phrases, waiting_requests: waiting }: LanguageUse) =>
+  [
+    phrases ? `${phrases} ${phrases === 1 ? 'phrase' : 'phrases'}` : 'No phrases',
+    waiting ? `${waiting} waiting in Coach` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+const deletable = (item: LanguageUse) =>
+  !item.phrase_count && !item.waiting_requests && !(lastShown.value && isShown(item.language))
 
 watch(
   () => props.open,
@@ -44,14 +52,14 @@ async function remove(language: LearningLanguage) {
   >
     <h2 id="language-manager-heading">Learning languages</h2>
     <p class="muted">
-      Hiding keeps a language’s phrases, lessons and schedule. Only a language without phrases can
-      be deleted.
+      Hiding keeps a language’s phrases, lessons and schedule. Only a language without phrases or
+      requests waiting in Coach can be deleted.
     </p>
     <ul class="language-choices" aria-label="Learning languages">
       <li v-for="item in supportedLanguages" :key="item.language">
         <span>
           <strong>{{ item.name }}</strong>
-          <span class="muted"> · {{ phrases(item.phrase_count) }}</span>
+          <span class="muted"> · {{ usage(item) }}</span>
         </span>
         <span class="language-choice-actions">
           <button
@@ -64,7 +72,7 @@ async function remove(language: LearningLanguage) {
           <button v-else :disabled="busy" @click="change(item.language, 'show')">Add</button>
           <button
             class="danger"
-            :disabled="busy || item.phrase_count > 0 || (lastShown && isShown(item.language))"
+            :disabled="busy || !deletable(item)"
             @click="confirming = item.language"
           >
             Delete…

@@ -1156,12 +1156,17 @@
           "phrase_count": {
             "title": "Phrase Count",
             "type": "integer"
+          },
+          "waiting_requests": {
+            "title": "Waiting Requests",
+            "type": "integer"
           }
         },
         "required": [
           "language",
           "name",
-          "phrase_count"
+          "phrase_count",
+          "waiting_requests"
         ],
         "title": "LanguageUse",
         "type": "object"

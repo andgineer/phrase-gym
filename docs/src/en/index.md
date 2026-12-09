@@ -23,7 +23,7 @@ back history.
 The **⋯** button at the end of the line manages the languages. **Add** puts a supported language
 back on the line. **Hide** removes its button but keeps its phrases, lessons, schedule and Coach
 results, so adding it again restores everything. **Delete** is offered only for a language
-without phrases; it removes its empty lessons and practice state, while your streak, weekly target
+without phrases or words still waiting in Coach; it removes its empty lessons and practice state, while your streak, weekly target
 and Progress keep its practice. One language always stays on the line, and every device shows
 the same line. More languages than fit a phone screen scroll sideways.
 

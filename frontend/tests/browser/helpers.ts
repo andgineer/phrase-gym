@@ -120,10 +120,14 @@ export async function forgetClientReads(page: Page) {
   })
 }
 
-// Opens the page as a browser that has stored nothing yet.
+// Opens the page as a browser that has stored nothing yet. The client rewrites its address on
+// load, so going to the address already shown would only be a same-document fragment step.
 export async function reloadFresh(page: Page, url?: string) {
   await forgetClientReads(page)
-  await (url ? page.goto(url) : page.reload())
+  const current = page.url()
+  const same =
+    url !== undefined && current.startsWith('http') && current === new URL(url, current).href
+  await (url && !same ? page.goto(url) : page.reload())
 }
 
 // Only the server's clock moves, so the page's stored reads cannot see the new time.

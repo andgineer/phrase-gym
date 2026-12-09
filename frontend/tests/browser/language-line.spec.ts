@@ -123,7 +123,9 @@ test('hiding keeps a language’s phrases and adding it back restores them', asy
   await expect(libraryTexts(page)).toHaveText(germanTexts)
 })
 
-test('an empty language can be deleted and one with phrases cannot', async ({ page }) => {
+test('an empty language can be deleted and one with phrases or waiting requests cannot', async ({
+  page,
+}) => {
   await page.goto('/')
   await publishPackage(page, extraPackage, englishTexts.length)
   const lesson = await page.request.post('/api/coach/requests', {
@@ -137,6 +139,17 @@ test('an empty language can be deleted and one with phrases cannot', async ({ pa
   await reloadFresh(page, '/#de/coach')
   const destinations = () => page.request.get('/api/lessons/destinations?language=de')
   expect(await (await destinations()).json()).toHaveLength(1)
+
+  // A request still waiting in Coach would lose its lesson, so it blocks deletion.
+  await manageButton(page).click()
+  await expect(row(page, 'German')).toContainText('No phrases · 1 waiting in Coach')
+  await expect(row(page, 'German').getByRole('button', { name: 'Delete…' })).toBeDisabled()
+  await closeManager(page)
+  const work = await (await page.request.post('/api/imports/coach/next')).json()
+  const failed = await page.request.post(`/api/imports/${work.package_id}/failure`, {
+    data: { error: 'Test finished', retry_helps: true },
+  })
+  expect(failed.ok()).toBe(true)
 
   await manage(page, 'German', 'Delete…')
   const confirm = manager(page).getByRole('group', { name: 'Confirm deletion' })
@@ -176,9 +189,11 @@ test('an address naming no shown language opens the first shown one', async ({ p
   await reloadFresh(page, '/')
   await expect(languageButton(page, 'German')).toHaveAttribute('aria-current', 'true')
   await expect(counts(page)).toContainText(`${germanTexts.length} new`)
+  expect(await hash(page)).toBe('#de')
   await page.goto('/#library')
   await expect(tab(page, 'Library')).toHaveAttribute('aria-current', 'page')
   await expect(libraryTexts(page)).toHaveText(germanTexts)
+  expect(await hash(page)).toBe('#de/library')
 
   await page.request.post('/api/languages/en/hide')
   await page.goto('/#en/library')
@@ -186,6 +201,11 @@ test('an address naming no shown language opens the first shown one', async ({ p
   await expect(tab(page, 'Practice')).toHaveAttribute('aria-current', 'page')
   await expect(line(page).getByRole('button')).toHaveText(['German'])
   await expect(languageButton(page, 'German')).toHaveAttribute('aria-current', 'true')
+  expect(await hash(page)).toBe('#de')
+  await page.goto('/#settings')
+  await reloadFresh(page)
+  await expect(tab(page, 'Settings')).toHaveAttribute('aria-current', 'page')
+  expect(await hash(page)).toBe('#de/settings')
 })
 
 test.describe('on a phone', () => {
@@ -198,6 +218,7 @@ test.describe('on a phone', () => {
       language: index < 2 ? ['en', 'de'][index] : name.slice(0, 2).toLowerCase(),
       name,
       phrase_count: 0,
+      waiting_requests: 0,
     }))
     await page.unroute('**/api/languages')
     await page.route('**/api/languages', (route) =>

@@ -87,6 +87,7 @@ class LanguageUse(StrictModel):
     language: LearningLanguage
     name: str
     phrase_count: int
+    waiting_requests: int
 
 
 class LanguageLine(StrictModel):

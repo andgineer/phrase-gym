@@ -1085,6 +1085,8 @@ export interface components {
             name: string;
             /** Phrase Count */
             phrase_count: number;
+            /** Waiting Requests */
+            waiting_requests: number;
         };
         /** LessonChoice */
         LessonChoice: {
