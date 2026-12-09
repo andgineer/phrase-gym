@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { nextTick, onMounted, ref, watch } from 'vue'
-import LanguageManager from './LanguageManager.vue'
 import { languageName, shownLanguages, type LearningLanguage } from '../languages'
 
 const props = defineProps<{ language: LearningLanguage }>()
 const emit = defineEmits<{ select: [language: LearningLanguage] }>()
-const managing = ref(false)
 const buttons = ref<HTMLElement | null>(null)
 
 // Scrolls only the line, so a selected language past the phone edge stays visible.
@@ -24,27 +22,15 @@ watch(() => [props.language, shownLanguages.value], revealSelected)
 </script>
 
 <template>
-  <div class="language-line">
-    <nav ref="buttons" class="language-tabs" aria-label="Learning language">
-      <button
-        v-for="code in shownLanguages"
-        :key="code"
-        class="eyebrow"
-        :aria-current="code === language ? 'true' : undefined"
-        @click="emit('select', code)"
-      >
-        {{ languageName(code) }}
-      </button>
-    </nav>
+  <nav ref="buttons" class="language-tabs" aria-label="Learning language">
     <button
-      class="language-manage"
-      aria-label="Manage languages"
-      aria-haspopup="dialog"
-      title="Manage languages"
-      @click="managing = true"
+      v-for="code in shownLanguages"
+      :key="code"
+      class="eyebrow"
+      :aria-current="code === language ? 'true' : undefined"
+      @click="emit('select', code)"
     >
-      ⋯
+      {{ languageName(code) }}
     </button>
-    <LanguageManager :open="managing" @close="managing = false" />
-  </div>
+  </nav>
 </template>

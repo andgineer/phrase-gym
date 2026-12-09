@@ -118,7 +118,7 @@ usePageReturn(() => Promise.all([loadPreferences(), loadLanguageLine().catch(() 
 <template>
   <AppShell :screen="screen" :language="language" :initialized="initialized" @navigate="select">
     <LanguageLine
-      v-if="initialized"
+      v-if="initialized && screen !== 'settings'"
       :language="language"
       @select="(code) => select(pageOf(screen), code)"
     />

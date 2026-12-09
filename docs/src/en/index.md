@@ -11,23 +11,23 @@ returns to Practice. Reloading keeps the selected page, and every page shows the
 ## Learning languages
 
 Each language you learn, such as English and German, is practised separately. The language line
-above every page holds one button per language you study; the selected one is highlighted.
-Pressing another keeps the page you are on and opens it in that language. Daily, Extra, Library
-and the words you send to Coach then use that language only, and each language gets its own daily
-allowance under the limits set in Settings. Every language has its own address, so you can
-bookmark it: `#de` opens German practice, and `#de/library`, `#de/coach` and `#de/settings` open
-the other pages in German. An address without a language, such as an older bookmark, opens the
-first language on the line. Switching languages or pages does not add entries to the browser's
-back history.
+above Practice, Library and Coach holds one button per language you study; the selected one is
+highlighted. Pressing another keeps the page you are on and opens it in that language. Daily,
+Extra, Library and the words you send to Coach then use that language only, and each language gets
+its own daily allowance under the limits set in Settings. Settings apply to every language, so the
+line is not shown there. Every language has its own address, so you can bookmark it: `#de` opens
+German practice, and `#de/library` and `#de/coach` open the other pages in German. An address
+without a language, such as an older bookmark, opens the first language on the line. Switching
+languages or pages does not add entries to the browser's back history.
 
-The **⋯** button at the end of the line manages the languages. **Add** puts a supported language
-back on the line. **Hide** removes its button but keeps its phrases, lessons, schedule and Coach
-results, so adding it again restores everything. Choosing another lesson for a Coach result in a
-hidden language puts that language back on the line. **Delete** is offered only for a language
-without phrases or words still waiting in Coach; it removes its empty lessons and practice state,
-while your streak, weekly target and Progress keep its practice. One language always stays on the
-line, and every device shows the same line. More languages than fit a phone screen scroll
-sideways.
+**Learning languages** in Settings manages the line, and its changes apply at once. **Add** puts a
+supported language back on the line. **Hide** removes its button but keeps its phrases, lessons,
+schedule and Coach results, so adding it again restores everything. Choosing another lesson for a
+Coach result in a hidden language puts that language back on the line. **Delete** is offered only
+for a language without phrases or words still waiting in Coach; it removes its empty lessons and
+practice state, while your streak, weekly target and Progress keep its practice. One language
+always stays on the line, and every device shows the same line. More languages than fit a phone
+screen scroll sideways.
 
 ## Daily and extra practice
 

@@ -34,10 +34,9 @@ const line = (page: Page) => page.getByRole('navigation', { name: 'Learning lang
 const languageButton = (page: Page, name: string) => line(page).getByRole('button', { name })
 const tab = (page: Page, name: string) =>
   page.getByRole('navigation', { name: 'Pages' }).getByRole('button', { name, exact: true })
-const manageButton = (page: Page) => page.getByRole('button', { name: 'Manage languages' })
-const manager = (page: Page) => page.getByRole('dialog', { name: 'Learning languages' })
+const languages = (page: Page) => page.getByRole('group', { name: 'Learning languages' })
 const row = (page: Page, name: string) =>
-  manager(page).getByRole('listitem').filter({ hasText: name })
+  languages(page).getByRole('listitem').filter({ hasText: name })
 const hash = (page: Page) => page.evaluate(() => window.location.hash)
 const counts = (page: Page) => page.locator('.waiting-counts')
 const libraryTexts = (page: Page) =>
@@ -45,16 +44,13 @@ const libraryTexts = (page: Page) =>
 const shown = async (page: Page) => (await (await page.request.get('/api/languages')).json()).shown
 
 async function manage(page: Page, name: string, action: 'Hide' | 'Add' | 'Delete…') {
-  await manageButton(page).click()
+  await tab(page, 'Settings').click()
   await row(page, name).getByRole('button', { name: action }).click()
 }
 
-async function closeManager(page: Page) {
-  await manager(page).getByRole('button', { name: 'Done' }).click()
-  await expect(manager(page)).toBeHidden()
-}
-
-test('the line sits above every tab and switches the language in place', async ({ page }) => {
+test('the line sits above the language tabs and switches the language in place', async ({
+  page,
+}) => {
   await page.goto('/')
   await publishPackage(page, extraPackage, englishTexts.length)
   await publishPackage(page, germanPackage, germanTexts.length)
@@ -63,7 +59,6 @@ test('the line sits above every tab and switches the language in place', async (
   for (const [name, address] of [
     ['Library', 'library'],
     ['Coach', 'coach'],
-    ['Settings', 'settings'],
   ] as const) {
     await tab(page, name).click()
     await expect(languageButton(page, 'English')).toHaveAttribute('aria-current', 'true')
@@ -79,6 +74,15 @@ test('the line sits above every tab and switches the language in place', async (
   await languageButton(page, 'German').click()
   await expect(libraryTexts(page)).toHaveText(germanTexts)
   expect(await page.evaluate(() => window.history.length)).toBe(history)
+
+  // Settings apply to every language, so the line is absent there and the language stays.
+  await tab(page, 'Settings').click()
+  await expect(languages(page)).toBeVisible()
+  await expect(line(page)).toHaveCount(0)
+  expect(await hash(page)).toBe('#de/settings')
+  await tab(page, 'Library').click()
+  await expect(languageButton(page, 'German')).toHaveAttribute('aria-current', 'true')
+  await expect(libraryTexts(page)).toHaveText(germanTexts)
 
   // Leaving an open card through the line behaves like leaving it through a tab.
   await tab(page, 'Practice').click()
@@ -104,20 +108,22 @@ test('hiding keeps a language’s phrases and adding it back restores them', asy
   await expect(libraryTexts(page)).toHaveText(germanTexts)
 
   await manage(page, 'German', 'Hide')
-  await closeManager(page)
+  await expect(row(page, 'German').getByRole('button', { name: 'Add' })).toBeVisible()
+  await expect(tab(page, 'Settings')).toHaveAttribute('aria-current', 'page')
+  expect(await hash(page)).toBe('#en/settings')
+  expect(await shown(page)).toEqual(['en'])
+  await tab(page, 'Library').click()
   await expect(languageButton(page, 'German')).toHaveCount(0)
   await expect(languageButton(page, 'English')).toHaveAttribute('aria-current', 'true')
-  await expect(tab(page, 'Library')).toHaveAttribute('aria-current', 'page')
   expect(await hash(page)).toBe('#en/library')
-  expect(await shown(page)).toEqual(['en'])
 
-  await manageButton(page).click()
+  await tab(page, 'Settings').click()
   await expect(row(page, 'English').getByRole('button', { name: 'Hide' })).toBeDisabled()
   await expect(row(page, 'English').getByRole('button', { name: 'Delete…' })).toBeDisabled()
   await expect(row(page, 'German')).toContainText(`${germanTexts.length} phrases`)
   await row(page, 'German').getByRole('button', { name: 'Add' }).click()
   await expect(row(page, 'German').getByRole('button', { name: 'Hide' })).toBeEnabled()
-  await closeManager(page)
+  await tab(page, 'Library').click()
   await expect(line(page).getByRole('button')).toHaveText(['English', 'German'])
   await languageButton(page, 'German').click()
   await expect(libraryTexts(page)).toHaveText(germanTexts)
@@ -136,15 +142,14 @@ test('an empty language can be deleted and one with phrases or waiting requests 
     },
   })
   expect(lesson.ok()).toBe(true)
-  await reloadFresh(page, '/#de/coach')
+  await reloadFresh(page, '/#de/settings')
   const destinations = () => page.request.get('/api/lessons/destinations?language=de')
   expect(await (await destinations()).json()).toHaveLength(1)
 
   // A request still waiting in Coach would lose its lesson, so it blocks deletion.
-  await manageButton(page).click()
   await expect(row(page, 'German')).toContainText('No phrases · 1 waiting in Coach')
   await expect(row(page, 'German').getByRole('button', { name: 'Delete…' })).toBeDisabled()
-  await closeManager(page)
+  await tab(page, 'Coach').click()
   const work = await (await page.request.post('/api/imports/coach/next')).json()
   const failed = await page.request.post(`/api/imports/${work.package_id}/failure`, {
     data: { error: 'Test finished', retry_helps: true },
@@ -152,28 +157,28 @@ test('an empty language can be deleted and one with phrases or waiting requests 
   expect(failed.ok()).toBe(true)
 
   await manage(page, 'German', 'Delete…')
-  const confirm = manager(page).getByRole('group', { name: 'Confirm deletion' })
+  const confirm = languages(page).getByRole('group', { name: 'Confirm deletion' })
   await expect(confirm).toContainText('Delete German?')
   await confirm.getByRole('button', { name: 'Delete permanently' }).click()
   await expect(confirm).toHaveCount(0)
   await expect(row(page, 'German').getByRole('button', { name: 'Add' })).toBeVisible()
-  await closeManager(page)
-  await expect(languageButton(page, 'German')).toHaveCount(0)
-  expect(await hash(page)).toBe('#en/coach')
+  expect(await hash(page)).toBe('#en/settings')
   expect(await (await destinations()).json()).toEqual([])
+  await tab(page, 'Coach').click()
+  await expect(languageButton(page, 'German')).toHaveCount(0)
 
   await manage(page, 'German', 'Add')
   await expect(row(page, 'German')).toContainText('No phrases')
-  // Phrases that arrive while the manager is open are refused at deletion.
+  // Phrases that arrive while Settings is open are refused at deletion.
   await publishPackage(page, germanPackage, germanTexts.length)
   await row(page, 'German').getByRole('button', { name: 'Delete…' }).click()
-  await manager(page).getByRole('button', { name: 'Delete permanently' }).click()
-  await expect(manager(page).getByRole('alert')).toHaveText(
+  await languages(page).getByRole('button', { name: 'Delete permanently' }).click()
+  await expect(languages(page).getByRole('alert')).toHaveText(
     'German has 2 phrases. Hide it to keep them, or delete its phrases first.',
   )
   await expect(row(page, 'German')).toContainText('2 phrases')
   await expect(row(page, 'German').getByRole('button', { name: 'Delete…' })).toBeDisabled()
-  await closeManager(page)
+  await tab(page, 'Coach').click()
   await expect(line(page).getByRole('button')).toHaveText(['English', 'German'])
   await languageButton(page, 'German').click()
   await tab(page, 'Library').click()
@@ -234,26 +239,19 @@ test.describe('on a phone', () => {
   const pageOverflow = (page: Page) =>
     page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 
-  test('four languages fit and more scroll sideways beside a fixed manage button', async ({
-    page,
-  }) => {
+  test('four languages fit and more scroll sideways', async ({ page }) => {
     await page.goto('/#en')
     await serveLine(page, 4)
     expect(await overflow(page)).toBeLessThanOrEqual(0)
     expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
-    const fitted = await manageButton(page).boundingBox()
 
     await serveLine(page, 6)
     expect(await overflow(page)).toBeGreaterThan(0)
     expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
-    const manageBox = (await manageButton(page).boundingBox())!
-    expect(manageBox).toEqual(fitted)
-    expect(manageBox.x + manageBox.width).toBeLessThanOrEqual(375)
     await expect(languageButton(page, 'Croatian')).not.toBeInViewport({ ratio: 1 })
     await line(page).evaluate((element) => (element.scrollLeft = element.scrollWidth))
     await expect(languageButton(page, 'Croatian')).toBeInViewport({ ratio: 1 })
     await expect(languageButton(page, 'English')).not.toBeInViewport({ ratio: 1 })
-    expect(await manageButton(page).boundingBox()).toEqual(manageBox)
   })
 })
 

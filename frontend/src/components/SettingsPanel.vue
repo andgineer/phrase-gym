@@ -3,6 +3,7 @@ import { computed, onMounted, ref } from 'vue'
 import { cachedRead } from '../readCache'
 import type { components } from '../api.generated'
 import { supportedLanguages } from '../languages'
+import LanguageSettings from './LanguageSettings.vue'
 
 type Settings = components['schemas']['Settings']
 type PaceChoice = components['schemas']['ReturnPaceChoice']
@@ -79,6 +80,7 @@ async function save() {
 <template>
   <section class="card history">
     <template v-if="settings">
+      <LanguageSettings />
       <label
         >Native language
         <select v-model="settings.native_language">

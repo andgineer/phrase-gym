@@ -40,37 +40,24 @@
   background: #fffef9;
   box-shadow: 0 2px 7px #24423418;
 }
-.language-line {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-}
-/* Four languages fit a phone; more scroll sideways while the manage button stays put. */
+/* Four languages fit a phone; more scroll sideways. */
 .language-tabs {
   display: flex;
-  flex: 1 1 auto;
   gap: 2px;
-  min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
 }
 .language-tabs::-webkit-scrollbar {
   display: none;
 }
-.language-tabs button,
-.language-manage {
+.language-tabs button {
   flex: none;
   margin: 0;
   border-color: transparent;
   background: transparent;
   white-space: nowrap;
-}
-.language-tabs button {
   padding: 6px;
   letter-spacing: 0.06em;
-}
-.language-manage {
-  padding: 4px 8px;
 }
 .language-choices {
   display: grid;
@@ -86,9 +73,13 @@
   align-items: center;
   gap: 8px;
 }
-.language-choice-actions {
+.language-choice-actions,
+.language-delete .actions {
   display: flex;
   gap: 8px;
+}
+.language-delete p {
+  margin-bottom: 8px;
 }
 .visually-hidden {
   position: absolute;

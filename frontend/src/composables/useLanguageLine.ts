@@ -27,7 +27,7 @@ export function useLanguageLine() {
   const busy = ref(false)
   const error = ref('')
 
-  // The manager needs current phrase counts to offer deletion.
+  // Settings needs current phrase counts to offer deletion.
   async function refresh() {
     try {
       languageLine.value = await api<LanguageLine>('/languages')

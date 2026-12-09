@@ -101,7 +101,7 @@ test('addresses without a language open the English pages', async ({ page }) => 
   expect(work).toMatchObject({ text: 'by and large', learning_language: 'en' })
   await page.goto('/#settings')
   await expect(tab(page, 'Settings')).toHaveAttribute('aria-current', 'page')
-  await expect(languageButton(page, 'English')).toHaveAttribute('aria-current', 'true')
+  expect(await hash(page)).toBe('#en/settings')
   await page.goto('/#fr/library')
   await expect(tab(page, 'Practice')).toHaveAttribute('aria-current', 'page')
   await expect(languageButton(page, 'English')).toHaveAttribute('aria-current', 'true')
