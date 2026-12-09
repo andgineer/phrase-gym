@@ -1,1 +1,0 @@
-Coach could not prepare “sign off”: Qwen needs an Apple silicon Mac with native Python 3.13 and macOS 14 or later.
