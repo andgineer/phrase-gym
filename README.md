@@ -88,7 +88,7 @@
 | src/phrase\_gym/server/freshness.py                    |       12 |        0 |    100% |           |
 | src/phrase\_gym/server/import\_notices.py              |       16 |        0 |    100% |           |
 | src/phrase\_gym/server/importer.py                     |       54 |        1 |     98% |        81 |
-| src/phrase\_gym/server/language\_line.py               |       49 |        0 |    100% |           |
+| src/phrase\_gym/server/language\_line.py               |       57 |        0 |    100% |           |
 | src/phrase\_gym/server/lesson\_choices.py              |       30 |        0 |    100% |           |
 | src/phrase\_gym/server/lesson\_contracts.py            |       20 |        0 |    100% |           |
 | src/phrase\_gym/server/lesson\_deletion.py             |       31 |        1 |     97% |        33 |
@@ -116,7 +116,7 @@
 | src/phrase\_gym/server/storage.py                      |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                       |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py                |       53 |        0 |    100% |           |
-| **TOTAL**                                              | **5077** |  **244** | **95%** |           |
+| **TOTAL**                                              | **5085** |  **244** | **95%** |           |
 
 
 ## Setup coverage badge
