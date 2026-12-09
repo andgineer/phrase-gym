@@ -256,3 +256,26 @@ test.describe('on a phone', () => {
     expect(await manageButton(page).boundingBox()).toEqual(manageBox)
   })
 })
+
+test('choosing another lesson for a hidden language’s Coach result shows it again', async ({
+  page,
+}) => {
+  await page.goto('/')
+  const submitted = await page.request.post('/api/coach/requests', {
+    data: { text: 'Tisch', learning_language: 'de', destination: { kind: 'new', name: 'Weg' } },
+  })
+  const { lesson_id } = await submitted.json()
+  const deleted = await page.request.delete(`/api/lessons/${lesson_id}`)
+  expect(deleted.ok()).toBe(true)
+  expect(await (await page.request.post('/api/imports/coach/next')).json()).toBeNull()
+  await page.request.post('/api/languages/de/hide')
+
+  await reloadFresh(page, '/#en/coach')
+  await expect(line(page).getByRole('button')).toHaveText(['English'])
+  await page.getByRole('button', { name: 'Choose another lesson…' }).click()
+  await expect(line(page).getByRole('button')).toHaveText(['English', 'German'])
+  await expect(languageButton(page, 'German')).toHaveAttribute('aria-current', 'true')
+  await expect(page.getByRole('textbox', { name: 'Phrase or word for Coach' })).toHaveValue('Tisch')
+  expect(await hash(page)).toBe('#de/coach')
+  expect(await shown(page)).toEqual(['en', 'de'])
+})

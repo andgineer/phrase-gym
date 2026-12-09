@@ -32,7 +32,7 @@ A language line sits above the content of every tab, Practice, Library, Coach an
 The line ends with a button that manages the shown languages, without a limit on their number:
 
 - **Add** shows a language Phrase Gym supports at the end of the line. Supporting a new language at all is separate content work.
-- **Hide** removes the button only. The language's phrases, lessons, schedule and Coach results stay intact, and adding it back restores everything. Hiding the language in use opens the same tab in the first shown language.
+- **Hide** removes the button only. The language's phrases, lessons, schedule and Coach results stay intact, and adding it back restores everything. Hiding the language in use opens the same tab in the first shown language. Choosing another lesson for a Coach result in a language that is not shown puts that language back on the line.
 - **Delete** is allowed only for a language without phrases and without Coach requests still waiting, whose lessons Coach would otherwise lose, after a confirmation. It removes the language's empty lessons, its eligibility in lessons shared with other languages and its per-language practice state; completed practice facts remain in the streak, weekly target and Progress.
 
 At least one language stays shown. The shown languages and their order are stored with the learner's other choices, so every device shows the same line. A profile that never chose shows English and German. The line is designed for up to four languages, which fit a phone screen without scrolling; with more, the language buttons scroll sideways while the manage button stays in place.

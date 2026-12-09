@@ -17,7 +17,7 @@ import StudyCard from './components/StudyCard.vue'
 import { usePracticeSession } from './composables/usePracticeSession'
 import { useSettings } from './composables/useSettings'
 import { usePageReturn } from './composables/usePageReturn'
-import { loadLanguageLine } from './composables/useLanguageLine'
+import { loadLanguageLine, showLanguage } from './composables/useLanguageLine'
 import { useDatedMessage } from './learningDay'
 import { shownLanguages, type LearningLanguage } from './languages'
 
@@ -79,6 +79,7 @@ async function navigate(next: Page, nextLanguage: LearningLanguage) {
 }
 
 async function openCoach(text: string, nextLanguage = language.value) {
+  await showLanguage(nextLanguage).catch(() => null)
   await select('coach', nextLanguage)
   coachDraft.value = text
 }
