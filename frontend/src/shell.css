@@ -40,17 +40,55 @@
   background: #fffef9;
   box-shadow: 0 2px 7px #24423418;
 }
+.language-line {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+/* Four languages fit a phone; more scroll sideways while the manage button stays put. */
 .language-tabs {
   display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 8px;
+  flex: 1 1 auto;
+  gap: 2px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
-.language-tabs button {
-  padding: 6px 12px;
+.language-tabs::-webkit-scrollbar {
+  display: none;
+}
+.language-tabs button,
+.language-manage {
+  flex: none;
   margin: 0;
   border-color: transparent;
   background: transparent;
+  white-space: nowrap;
+}
+.language-tabs button {
+  padding: 6px;
+  letter-spacing: 0.06em;
+}
+.language-manage {
+  padding: 4px 8px;
+}
+.language-choices {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 12px;
+  padding: 0;
+  list-style: none;
+}
+.language-choices li {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.language-choice-actions {
+  display: flex;
+  gap: 8px;
 }
 .visually-hidden {
   position: absolute;

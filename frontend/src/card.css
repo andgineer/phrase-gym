@@ -187,7 +187,7 @@
 .has-ratings .practice-card {
   display: flex;
   flex-direction: column;
-  max-height: calc(100dvh - 315px - var(--safe-top) - var(--safe-bottom));
+  max-height: calc(100dvh - 320px - var(--safe-top) - var(--safe-bottom));
   min-height: 230px;
 }
 .has-ratings .card-controls,

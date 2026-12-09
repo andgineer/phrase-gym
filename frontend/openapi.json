@@ -1109,6 +1109,63 @@
         "title": "ImportStatus",
         "type": "object"
       },
+      "LanguageLine": {
+        "additionalProperties": false,
+        "properties": {
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/LanguageUse"
+            },
+            "title": "Languages",
+            "type": "array"
+          },
+          "shown": {
+            "items": {
+              "enum": [
+                "en",
+                "de"
+              ],
+              "type": "string"
+            },
+            "title": "Shown",
+            "type": "array"
+          }
+        },
+        "required": [
+          "shown",
+          "languages"
+        ],
+        "title": "LanguageLine",
+        "type": "object"
+      },
+      "LanguageUse": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "enum": [
+              "en",
+              "de"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "phrase_count": {
+            "title": "Phrase Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "language",
+          "name",
+          "phrase_count"
+        ],
+        "title": "LanguageUse",
+        "type": "object"
+      },
       "LessonChoice": {
         "additionalProperties": false,
         "properties": {
@@ -3282,6 +3339,153 @@
           }
         },
         "summary": "Publish Result"
+      }
+    },
+    "/api/languages": {
+      "get": {
+        "operationId": "language_line_api_languages_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanguageLine"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Language Line"
+      }
+    },
+    "/api/languages/{language}": {
+      "delete": {
+        "operationId": "delete_language_api_languages__language__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "language",
+            "required": true,
+            "schema": {
+              "enum": [
+                "en",
+                "de"
+              ],
+              "title": "Language",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanguageLine"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Delete Language"
+      }
+    },
+    "/api/languages/{language}/hide": {
+      "post": {
+        "operationId": "hide_language_api_languages__language__hide_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "language",
+            "required": true,
+            "schema": {
+              "enum": [
+                "en",
+                "de"
+              ],
+              "title": "Language",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanguageLine"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Hide Language"
+      }
+    },
+    "/api/languages/{language}/show": {
+      "post": {
+        "operationId": "show_language_api_languages__language__show_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "language",
+            "required": true,
+            "schema": {
+              "enum": [
+                "en",
+                "de"
+              ],
+              "title": "Language",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LanguageLine"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Show Language"
       }
     },
     "/api/lessons": {

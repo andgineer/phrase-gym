@@ -1,8 +1,9 @@
 import json
 import sqlite3
-from typing import get_args
+from typing import Any, get_args
 
 from phrase_gym.contracts.coach_contracts import CoachProvider, CoachSpeechBackend
+from phrase_gym.contracts.languages import LEARNING_LANGUAGES, LearningLanguage
 from phrase_gym.server.contracts import Settings, TranslationChoices
 
 # A stored document lacks settings added after it was saved and may keep retired ones.
@@ -14,11 +15,18 @@ DEFAULTS = {
 }
 # The learner's choices: English stays inside the language, German starts with native help.
 TRANSLATION_DEFAULTS = {"en": False, "de": True}
+# The line the learner had before choosing languages; a later supported language starts hidden.
+SHOWN_LANGUAGES = "shown_languages"
+SHOWN_DEFAULT: list[LearningLanguage] = ["en", "de"]
+
+
+def _document(connection: sqlite3.Connection) -> dict[str, Any]:
+    row = connection.execute("SELECT document FROM settings WHERE id=1").fetchone()
+    return json.loads(row[0])
 
 
 def read_settings(connection: sqlite3.Connection) -> Settings:
-    row = connection.execute("SELECT document FROM settings WHERE id=1").fetchone()
-    stored = json.loads(row[0])
+    stored = _document(connection)
     known = {key: value for key, value in stored.items() if key in Settings.model_fields}
     translation = {
         language: choice
@@ -37,7 +45,25 @@ def read_settings(connection: sqlite3.Connection) -> Settings:
 
 
 def write_settings(connection: sqlite3.Connection, settings: Settings) -> None:
+    document = settings.model_dump(mode="json")
+    shown = _document(connection).get(SHOWN_LANGUAGES)
+    if shown is not None:
+        document[SHOWN_LANGUAGES] = shown
+    connection.execute("UPDATE settings SET document=? WHERE id=1", (json.dumps(document),))
+
+
+def read_shown_languages(connection: sqlite3.Connection) -> list[LearningLanguage]:
+    stored = _document(connection).get(SHOWN_LANGUAGES)
+    if not isinstance(stored, list):
+        return list(SHOWN_DEFAULT)
+    # A language saved by a later version is not supported here.
+    shown = [language for language in LEARNING_LANGUAGES if language in stored]
+    shown.sort(key=stored.index)
+    return shown or list(SHOWN_DEFAULT)
+
+
+def write_shown_languages(connection: sqlite3.Connection, shown: list[LearningLanguage]) -> None:
     connection.execute(
-        "UPDATE settings SET document=? WHERE id=1",
-        (settings.model_dump_json(),),
+        "UPDATE settings SET document=json_set(document, '$.shown_languages', json(?)) WHERE id=1",
+        (json.dumps(shown),),
     )

@@ -7,19 +7,21 @@ import LibraryPanel from './components/LibraryPanel.vue'
 import SettingsPanel from './components/SettingsPanel.vue'
 import AppShell from './components/AppShell.vue'
 import CoachPage from './components/CoachPage.vue'
-import { useAppNavigation, type Page } from './composables/useAppNavigation'
+import { pageOf, useAppNavigation, type Page } from './composables/useAppNavigation'
 import CleanupNotice from './components/CleanupNotice.vue'
 import DeleteDialog from './components/DeleteDialog.vue'
+import LanguageLine from './components/LanguageLine.vue'
 import PracticeEntry from './components/PracticeEntry.vue'
 import TakeRejections from './components/TakeRejections.vue'
 import StudyCard from './components/StudyCard.vue'
 import { usePracticeSession } from './composables/usePracticeSession'
 import { useSettings } from './composables/useSettings'
 import { usePageReturn } from './composables/usePageReturn'
+import { loadLanguageLine } from './composables/useLanguageLine'
 import { useDatedMessage } from './learningDay'
-import { learningLanguages, type LearningLanguage } from './languages'
+import { shownLanguages, type LearningLanguage } from './languages'
 
-const { screen, language, show, select } = useAppNavigation(navigate)
+const { screen, language, show, select, resolve } = useAppNavigation(navigate, shownLanguages)
 const { autoplayReference, loadSettings, loadPreferences, saveSettings, savingSettings } =
   useSettings()
 const session = usePracticeSession(language, autoplayReference)
@@ -100,7 +102,8 @@ async function initialize() {
   startupError.value = ''
   try {
     await resetDiscardedLearnerDataOnce()
-    await Promise.all([loadPreferences(), takeTransfers.recover()])
+    await Promise.all([loadPreferences(), loadLanguageLine(), takeTransfers.recover()])
+    resolve()
     initialized.value = true
   } catch (cause) {
     startupError.value = String(cause)
@@ -108,11 +111,16 @@ async function initialize() {
 }
 
 onMounted(initialize)
-usePageReturn(loadPreferences)
+usePageReturn(() => Promise.all([loadPreferences(), loadLanguageLine().catch(() => null)]))
 </script>
 
 <template>
   <AppShell :screen="screen" :language="language" :initialized="initialized" @navigate="select">
+    <LanguageLine
+      v-if="initialized"
+      :language="language"
+      @select="(code) => select(pageOf(screen), code)"
+    />
     <CleanupNotice v-if="initialized" />
     <TakeRejections />
     <p v-if="startupError" class="error" role="alert">
@@ -183,17 +191,6 @@ usePageReturn(loadPreferences)
       />
     </template>
     <template v-else>
-      <nav class="language-tabs" aria-label="Learning language">
-        <button
-          v-for="item in learningLanguages"
-          :key="item.code"
-          class="eyebrow"
-          :aria-current="item.code === language ? 'true' : undefined"
-          @click="select('entry', item.code)"
-        >
-          {{ item.name }}
-        </button>
-      </nav>
       <PracticeEntry
         :key="entryKey"
         v-model:lesson-id="lessonId"

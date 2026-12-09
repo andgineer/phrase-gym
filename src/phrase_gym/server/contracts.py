@@ -83,6 +83,17 @@ class Settings(StrictModel):
         return self.native_language if self.translates(language) else language
 
 
+class LanguageUse(StrictModel):
+    language: LearningLanguage
+    name: str
+    phrase_count: int
+
+
+class LanguageLine(StrictModel):
+    shown: list[LearningLanguage]
+    languages: list[LanguageUse]
+
+
 class ReturnPaceChoice(StrictModel):
     pace: ReturnPace
     first_month_returns: int

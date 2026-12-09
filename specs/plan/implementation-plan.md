@@ -4,22 +4,6 @@ The adult learner's goal is to bring useful expressions from courses and videos 
 
 Every stage preserves the learner's existing database and upgrades it in place under the [data compatibility rule](../architecture.md#releases-and-data-compatibility); stages use current import packages and need no support for older import formats.
 
-## Language line on every tab
-
-**Learner outcome:** the learner sees and switches the learning language from any page and keeps the line limited to the languages they actually study.
-
-Today the language buttons appear only on the Practice start screen, and the available languages are fixed in the client. Move the line above the content of every tab: Practice, Library, Coach and Settings. One button per shown learning language, the selected one highlighted. Pressing a button keeps the current tab and opens it in that language at its own bookmarkable address. Leaving an open card this way behaves like leaving it through a tab. Settings that apply to the whole profile stay global; the line only chooses the language the other tabs open in.
-
-The line ends with a button that manages the languages:
-
-- **Add** a language Phrase Gym supports that is not yet shown. There is no limit on shown languages. The line is designed for up to four, which fit a phone screen without scrolling; with more, the language buttons scroll sideways while the manage button stays in place. Supporting a new language at all belongs to [content extension](#extend-only-the-content-the-learner-next-needs).
-- **Hide** a language. Its button leaves the line, and its phrases, lessons, schedule and Coach results stay intact; adding it back restores everything. At least one language stays shown.
-- **Delete** a language only when it has no phrases. This removes its empty lessons and per-language practice state; completed practice facts remain in the streak, weekly target and Progress.
-
-The shown languages are stored with the learner's other choices, so every device shows the same line. An address that names no language opens the first shown language. When implemented, update the [separate learning languages decision](../decision-personal-preferences.md#separate-learning-languages) and the [interface description](../architecture.md#application-boundary) to the new rule, which replaces the limit of three learning languages.
-
-**Exit:** real-browser tests cover the line on every tab, a phone-width line with more than four languages scrolling sideways, adding, hiding, restoring and deleting an empty language, refusal to delete a language with phrases, and the fallback address.
-
 ## Extend only the content the learner next needs
 
 **Learner outcome:** use the same workflow for another selected language or richer source material.

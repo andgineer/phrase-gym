@@ -12,6 +12,7 @@ from phrase_gym.server.api.coach import coach_claim_routes, coach_inbox_routes, 
 from phrase_gym.server.api.deletion import deletion_routes
 from phrase_gym.server.api.facts import practice_facts_routes
 from phrase_gym.server.api.imports import import_routes
+from phrase_gym.server.api.languages import language_routes
 from phrase_gym.server.api.library import library_routes, move_routes
 from phrase_gym.server.api.practice import practice_card_routes, practice_entry_routes
 from phrase_gym.server.api.recordings import recording_routes
@@ -29,6 +30,7 @@ from phrase_gym.server.extra import ExtraPractice
 from phrase_gym.server.file_cleanup import FileCleanup
 from phrase_gym.server.import_notices import ImportNotices
 from phrase_gym.server.importer import Importer
+from phrase_gym.server.language_line import LanguageLineService
 from phrase_gym.server.lesson_choices import LessonChoices
 from phrase_gym.server.lesson_deletion import LessonDeletion
 from phrase_gym.server.library import LibraryService
@@ -92,6 +94,7 @@ def create_app() -> FastAPI:
         deletion_routes(PhraseDeletion(database, cleanup), LessonDeletion(database, cleanup)),
     )
     app.include_router(settings_routes(SettingsService(database)))
+    app.include_router(language_routes(LanguageLineService(database)))
     app.add_middleware(LocalBoundary, tailscale_origin=remote_origin)
     app.add_middleware(
         TrustedHostMiddleware,

@@ -2,7 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { cachedRead } from '../readCache'
 import type { components } from '../api.generated'
-import { learningLanguages } from '../languages'
+import { supportedLanguages } from '../languages'
 
 type Settings = components['schemas']['Settings']
 type PaceChoice = components['schemas']['ReturnPaceChoice']
@@ -141,8 +141,8 @@ async function save() {
       </fieldset>
       <fieldset class="settings-group">
         <legend>Translation in native language</legend>
-        <label v-for="item in learningLanguages" :key="item.code" class="settings-option">
-          <input v-model="settings.translation[item.code]" type="checkbox" />
+        <label v-for="item in supportedLanguages" :key="item.language" class="settings-option">
+          <input v-model="settings.translation[item.language]" type="checkbox" />
           <span>{{ item.name }}</span>
         </label>
         <p class="muted">

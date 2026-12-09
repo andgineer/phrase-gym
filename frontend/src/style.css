@@ -211,8 +211,9 @@ form {
     padding: calc(18px + var(--safe-top)) calc(16px + var(--safe-right))
       calc(18px + var(--safe-bottom)) calc(16px + var(--safe-left));
   }
+  /* The language line's own touch height separates it from the tabs. */
   main {
-    margin-top: 24px;
+    margin-top: 12px;
   }
   .card {
     padding: 22px 18px;
