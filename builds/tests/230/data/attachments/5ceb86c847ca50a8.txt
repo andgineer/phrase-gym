@@ -1,2 +1,0 @@
-Coach is installing its Qwen speech runtime once.
-Coach could not prepare “sign off”: Qwen runtime installation timed out. Retry the card.
