@@ -4,6 +4,14 @@ The adult learner's goal is to bring useful expressions from courses and videos 
 
 Every stage preserves the learner's existing database and upgrades it in place under the [data compatibility rule](../architecture.md#releases-and-data-compatibility); stages use current import packages and need no support for older import formats.
 
+## Restore Coach content quality
+
+**Learner outcome:** Coach prepares correct English/German cards without rejecting valid grammatical support or teaching false word meanings and contrasts.
+
+Complete the [remaining Coach quality work](coach-implementation.md#resolve-content-quality-blockers) before release or content extension. The [current release decision](../decision-coach-quality.md) records the completed failed comparison and why neither rollback nor the rejected trial is an accepted remedy.
+
+**Exit:** a targeted fix passes paired content-quality acceptance and the full implementation gate; update the release decision with that evidence.
+
 ## Extend only the content the learner next needs
 
 **Learner outcome:** use the same workflow for another selected language or richer source material.
