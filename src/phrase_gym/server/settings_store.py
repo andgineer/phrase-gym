@@ -4,7 +4,7 @@ from typing import Any, get_args
 
 from phrase_gym.contracts.coach_contracts import CoachProvider, CoachSpeechBackend
 from phrase_gym.contracts.languages import LEARNING_LANGUAGES, LearningLanguage
-from phrase_gym.server.contracts import Settings, TranslationChoices
+from phrase_gym.server.contracts import TRANSLATION_DEFAULTS, Settings
 
 # A stored document lacks settings added after it was saved and may keep retired ones.
 DEFAULTS = {
@@ -13,9 +13,7 @@ DEFAULTS = {
     "weekly_target_paused": False,
     "coach_provider": "autodetect",
 }
-# The learner's choices: English stays inside the language, German starts with native help.
-TRANSLATION_DEFAULTS = {"en": False, "de": True}
-# The line the learner had before choosing languages; a later supported language starts hidden.
+# The line the learner had before choosing languages.
 SHOWN_LANGUAGES = "shown_languages"
 SHOWN_DEFAULT: list[LearningLanguage] = ["en", "de"]
 
@@ -31,9 +29,13 @@ def read_settings(connection: sqlite3.Connection) -> Settings:
     translation = {
         language: choice
         for language, choice in (known.get("translation") or {}).items()
-        if language in TranslationChoices.model_fields
+        if language in LEARNING_LANGUAGES and isinstance(choice, bool)
     }
-    known["translation"] = TRANSLATION_DEFAULTS | translation
+    # Every language has its choice, so a language added later shows its default.
+    defaults = {
+        language: TRANSLATION_DEFAULTS.get(language, True) for language in LEARNING_LANGUAGES
+    }
+    known["translation"] = defaults | translation
     # A backend saved by a later version reads as the default.
     for key, choices in (
         ("coach_provider", CoachProvider),

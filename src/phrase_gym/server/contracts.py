@@ -43,17 +43,15 @@ class RecordingUpload(StrictModel):
         return value
 
 
-class TranslationChoices(StrictModel):
-    """Whether each learning language's meaning layer is in the native language."""
-
-    en: bool
-    de: bool
+# The learner keeps English and Serbian inside the language; others start with native help.
+TRANSLATION_DEFAULTS: dict[str, bool] = {"en": False, "sr": False}
 
 
 class Settings(StrictModel):
     native_language: NativeLanguage
     learning_timezone: str = Field(min_length=1, max_length=64)
-    translation: TranslationChoices
+    # Whether each learning language's meaning layer is in the native language.
+    translation: dict[LearningLanguage, bool]
     daily_due_limit: int = Field(ge=0, le=MAX_DAILY_LIMIT)
     daily_new_limit: int = Field(ge=0, le=MAX_DAILY_LIMIT)
     return_pace: ReturnPace
@@ -77,7 +75,7 @@ class Settings(StrictModel):
         return self
 
     def translates(self, language: LearningLanguage) -> bool:
-        return getattr(self.translation, language)
+        return self.translation.get(language, TRANSLATION_DEFAULTS.get(language, True))
 
     def meaning_language(self, language: LearningLanguage) -> MeaningLanguage:
         return self.native_language if self.translates(language) else language
@@ -90,9 +88,16 @@ class LanguageUse(StrictModel):
     waiting_requests: int
 
 
+class LanguageChoice(StrictModel):
+    language: LearningLanguage
+    name: str
+
+
 class LanguageLine(StrictModel):
     shown: list[LearningLanguage]
+    # The shown languages, then hidden ones that keep phrases, lessons or Coach requests.
     languages: list[LanguageUse]
+    catalog: list[LanguageChoice]
 
 
 class ReturnPaceChoice(StrictModel):

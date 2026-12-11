@@ -20,7 +20,7 @@ from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.voice_download import DownloadError, PinnedFile
 from phrase_gym.coach.voice_provisioning import PINNED_VOICES, PinnedVoice, VoiceProvisioner
 from phrase_gym.coach.worker import process_once
-from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.contracts.languages import LEARNING_LANGUAGES, LearningLanguage
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
 from tests.fake_piper import voice_setup
@@ -237,6 +237,16 @@ def test_the_pinned_voices_are_the_published_v1_files() -> None:
     )
 
 
+def test_every_catalog_language_has_a_pinned_voice_at_an_escaped_address() -> None:
+    assert set(REAL_PINS) == set(LEARNING_LANGUAGES)
+    (model, path), (config, _) = REAL_PINS["pt"].files(Path("/cache"))
+    assert model.url.endswith("/pt/pt_PT/tug%C3%A3o/medium/pt_PT-tug%C3%A3o-medium.onnx")
+    assert config.url == f"{model.url}.json"
+    assert path == Path("/cache/pt_PT-tugão-medium/pt_PT-tugão-medium.onnx")
+    serbian = REAL_PINS["sr"]
+    assert (serbian.locale, len(serbian.model_sha256)) == ("sr-RS", 64)
+
+
 def test_an_incomplete_runtime_folder_is_reported_instead_of_replaced(tmp_path: Path) -> None:
     (tmp_path / "data" / "piper-1.8.0").mkdir(parents=True)
     sources = FakeSources()
@@ -253,6 +263,7 @@ def fake_german_voice(tmp_path: Path) -> tuple[PinnedVoice, dict[str, bytes]]:
         language="German",
         name="de_DE-test",
         folder="test",
+        revision="v1.0.0",
         source="de",
         locale="de-DE",
         model_sha256=hashlib.sha256(model).hexdigest(),

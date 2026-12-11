@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { extraPackage, texts as englishTexts } from './extra-package'
-import { publishPackage, reloadFresh, revealAnswer } from './helpers'
+import { publishPackage, reloadFresh, revealAnswer, savingSettings } from './helpers'
 
 test.use({ coachEnabled: false })
 
@@ -43,7 +43,10 @@ const libraryTexts = (page: Page) =>
   page.getByRole('list', { name: 'Phrases' }).locator('strong[id^="phrase-result-"]')
 const shown = async (page: Page) => (await (await page.request.get('/api/languages')).json()).shown
 
-async function manage(page: Page, name: string, action: 'Hide' | 'Add' | 'Delete…') {
+const addLanguage = (page: Page, name: string) =>
+  languages(page).getByRole('combobox', { name: 'Add language' }).selectOption({ label: name })
+
+async function manage(page: Page, name: string, action: 'Hide' | 'Show' | 'Delete…') {
   await tab(page, 'Settings').click()
   await row(page, name).getByRole('button', { name: action }).click()
 }
@@ -108,7 +111,7 @@ test('hiding keeps a language’s phrases and adding it back restores them', asy
   await expect(libraryTexts(page)).toHaveText(germanTexts)
 
   await manage(page, 'German', 'Hide')
-  await expect(row(page, 'German').getByRole('button', { name: 'Add' })).toBeVisible()
+  await expect(row(page, 'German').getByRole('button', { name: 'Show' })).toBeVisible()
   await expect(tab(page, 'Settings')).toHaveAttribute('aria-current', 'page')
   expect(await hash(page)).toBe('#en/settings')
   expect(await shown(page)).toEqual(['en'])
@@ -121,7 +124,7 @@ test('hiding keeps a language’s phrases and adding it back restores them', asy
   await expect(row(page, 'English').getByRole('button', { name: 'Hide' })).toBeDisabled()
   await expect(row(page, 'English').getByRole('button', { name: 'Delete…' })).toBeDisabled()
   await expect(row(page, 'German')).toContainText(`${germanTexts.length} phrases`)
-  await row(page, 'German').getByRole('button', { name: 'Add' }).click()
+  await row(page, 'German').getByRole('button', { name: 'Show' }).click()
   await expect(row(page, 'German').getByRole('button', { name: 'Hide' })).toBeEnabled()
   await tab(page, 'Library').click()
   await expect(line(page).getByRole('button')).toHaveText(['English', 'German'])
@@ -161,13 +164,15 @@ test('an empty language can be deleted and one with phrases or waiting requests 
   await expect(confirm).toContainText('Delete German?')
   await confirm.getByRole('button', { name: 'Delete permanently' }).click()
   await expect(confirm).toHaveCount(0)
-  await expect(row(page, 'German').getByRole('button', { name: 'Add' })).toBeVisible()
+  // A deleted language leaves the list and returns to the languages that can be added.
+  await expect(row(page, 'German')).toHaveCount(0)
   expect(await hash(page)).toBe('#en/settings')
   expect(await (await destinations()).json()).toEqual([])
   await tab(page, 'Coach').click()
   await expect(languageButton(page, 'German')).toHaveCount(0)
 
-  await manage(page, 'German', 'Add')
+  await tab(page, 'Settings').click()
+  await addLanguage(page, 'German')
   await expect(row(page, 'German')).toContainText('No phrases')
   // Phrases that arrive while Settings is open are refused at deletion.
   await publishPackage(page, germanPackage, germanTexts.length)
@@ -213,6 +218,33 @@ test('an address naming no shown language opens the first shown one', async ({ p
   expect(await hash(page)).toBe('#de/settings')
 })
 
+test('a language from the catalog is added in Settings and keeps its own help choice', async ({
+  page,
+}) => {
+  await reloadFresh(page, '/#en/settings')
+  const picker = languages(page).getByRole('combobox', { name: 'Add language' })
+  await expect(picker.locator('option', { hasText: 'Serbian' })).toHaveCount(1)
+  await expect(picker.locator('option', { hasText: 'German' })).toHaveCount(0)
+  await addLanguage(page, 'Serbian')
+  await expect(row(page, 'Serbian')).toContainText('No phrases')
+  await expect(picker).toHaveValue('')
+  await expect(picker.locator('option', { hasText: 'Serbian' })).toHaveCount(0)
+  expect(await shown(page)).toEqual(['en', 'de', 'sr'])
+
+  const help = (name: string) => row(page, name).getByRole('checkbox', { name: 'Help in Russian' })
+  await expect(help('English')).not.toBeChecked()
+  await expect(help('Serbian')).not.toBeChecked()
+  await savingSettings(page, () => help('Serbian').check())
+  await page.reload()
+  await expect(help('Serbian')).toBeChecked()
+  await expect(help('German')).toBeChecked()
+
+  await tab(page, 'Coach').click()
+  await expect(line(page).getByRole('button')).toHaveText(['English', 'German', 'Serbian'])
+  await languageButton(page, 'Serbian').click()
+  expect(await hash(page)).toBe('#sr/coach')
+})
+
 test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true })
 
@@ -228,7 +260,11 @@ test.describe('on a phone', () => {
     await page.unroute('**/api/languages')
     await page.route('**/api/languages', (route) =>
       route.fulfill({
-        json: { shown: languages.slice(0, count).map((item) => item.language), languages },
+        json: {
+          shown: languages.slice(0, count).map((item) => item.language),
+          languages,
+          catalog: languages.map(({ language, name }) => ({ language, name })),
+        },
       }),
     )
     await reloadFresh(page)

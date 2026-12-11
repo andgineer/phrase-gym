@@ -50,6 +50,16 @@ def test_a_german_card_follows_the_translation_choice(translation: bool, meaning
     assert prompt.count("### German cards") == 1
 
 
+def test_an_added_language_gets_the_shared_rules_at_beginner_level() -> None:
+    prompt = prepare_prompt(work("sr", translation=True))
+    assert "one Serbian study card for an adult learner at A1 level" in prompt
+    assert "Meaning-layer language: Russian." in prompt
+    assert "### German cards" not in prompt
+    recognition = render("recognize.md", **language_values(work("sr")), input="{}")
+    assert "text, not Serbian." in recognition
+    assert "German" not in recognition
+
+
 def test_german_recognition_gets_its_own_notes_only() -> None:
     german = render("recognize.md", **language_values(work("de")), input="{}")
     english = render("recognize.md", **language_values(work("en")), input="{}")

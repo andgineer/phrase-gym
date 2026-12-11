@@ -163,7 +163,7 @@ def test_coach_reads_the_provider_chosen_in_settings_when_it_claims_work(
 def test_a_submission_must_name_a_supported_learning_language(client: TestClient) -> None:
     payload = coach_payload("Tisch")
     payload.pop("learning_language")
-    for request in (payload, payload | {"learning_language": "fr"}):
+    for request in (payload, payload | {"learning_language": "xx"}):
         response = client.post("/api/coach/requests", json=request)
         assert response.status_code == 422
     assert client.post("/api/imports/coach/next").json() is None

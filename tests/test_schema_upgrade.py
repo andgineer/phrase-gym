@@ -6,9 +6,10 @@ from pathlib import Path
 
 import pytest
 
+from phrase_gym.contracts.languages import LEARNING_LANGUAGES
 from phrase_gym.server import main as cli
 from phrase_gym.server import schema_upgrade
-from phrase_gym.server.contracts import Settings, TranslationChoices
+from phrase_gym.server.contracts import Settings
 from phrase_gym.server.schema_upgrade import STEPS, statements
 from phrase_gym.server.settings_store import read_settings
 from phrase_gym.server.storage import Database
@@ -76,7 +77,7 @@ def test_schema_5_database_is_upgraded_in_place_after_a_backup(
         assert read_settings(connection) == Settings(
             native_language="ru",
             learning_timezone="Europe/Belgrade",
-            translation=TranslationChoices(en=False, de=True),
+            translation={language: language not in {"en", "sr"} for language in LEARNING_LANGUAGES},
             daily_due_limit=9,
             daily_new_limit=5,
             return_pace="balanced",

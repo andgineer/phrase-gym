@@ -2,7 +2,6 @@
 import { computed, onMounted, ref } from 'vue'
 import { cachedRead } from '../readCache'
 import type { components } from '../api.generated'
-import { supportedLanguages } from '../languages'
 import LanguageSettings from './LanguageSettings.vue'
 import { useSettingsAutosave } from '../composables/useSettingsAutosave'
 
@@ -73,7 +72,10 @@ const summary = (choice: PaceChoice) =>
 <template>
   <section class="card history">
     <template v-if="settings">
-      <LanguageSettings />
+      <LanguageSettings
+        :translation="settings.translation"
+        :native-language="settings.native_language"
+      />
       <label
         >Native language
         <select v-model="settings.native_language">
@@ -144,17 +146,6 @@ const summary = (choice: PaceChoice) =>
           <span>Pause weekly target</span>
         </label>
         <p class="muted">Any rating counts the day. A missed day or week owes nothing.</p>
-      </fieldset>
-      <fieldset class="settings-group">
-        <legend>Translation in native language</legend>
-        <label v-for="item in supportedLanguages" :key="item.language" class="settings-option">
-          <input v-model="settings.translation[item.language]" type="checkbox" />
-          <span>{{ item.name }}</span>
-        </label>
-        <p class="muted">
-          On: cue glosses and short help use your native language. Off: they stay in the language
-          you learn. Longer explanations always use your native language.
-        </p>
       </fieldset>
       <fieldset class="settings-group">
         <legend>Coach provider</legend>

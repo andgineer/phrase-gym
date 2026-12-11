@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from phrase_gym.contracts.languages import LANGUAGE_NAMES
 from phrase_gym.server.settings_store import (
     read_settings,
     read_shown_languages,
@@ -37,13 +38,39 @@ def german(*lessons: dict[str, object]):
 
 
 def test_a_fresh_profile_shows_english_and_german_with_their_names(client: TestClient) -> None:
-    assert line(client) == {
-        "shown": ["en", "de"],
-        "languages": [
-            {"language": "en", "name": "English", "phrase_count": 0, "waiting_requests": 0},
-            {"language": "de", "name": "German", "phrase_count": 0, "waiting_requests": 0},
-        ],
+    current = line(client)
+    assert current["shown"] == ["en", "de"]
+    assert current["languages"] == [
+        {"language": "en", "name": "English", "phrase_count": 0, "waiting_requests": 0},
+        {"language": "de", "name": "German", "phrase_count": 0, "waiting_requests": 0},
+    ]
+    names = [item["name"] for item in current["catalog"]]
+    assert names == sorted(names)
+    assert {"language": "sr", "name": "Serbian"} in current["catalog"]
+    assert len(current["catalog"]) == len(LANGUAGE_NAMES)
+
+
+def test_any_catalog_language_can_be_added_and_an_empty_hidden_one_leaves_the_list(
+    client: TestClient,
+) -> None:
+    added = act(client, "show", "sr")
+    assert added.status_code == 200, added.text
+    assert added.json()["shown"] == ["en", "de", "sr"]
+    assert added.json()["languages"][2] == {
+        "language": "sr",
+        "name": "Serbian",
+        "phrase_count": 0,
+        "waiting_requests": 0,
     }
+    assert [item["language"] for item in act(client, "hide", "sr").json()["languages"]] == [
+        "en",
+        "de",
+    ]
+    # A hidden language that keeps content stays listed after the shown ones.
+    submit_coach(client, "Dobro jutro", "sr").raise_for_status()
+    assert [item["language"] for item in line(client)["languages"]] == ["en", "de", "sr"]
+    assert line(client)["shown"] == ["en", "de"]
+    assert act(client, "show", "xx").status_code == 422
 
 
 def test_an_upgraded_learner_database_keeps_both_languages_shown(tmp_path: Path) -> None:
@@ -64,13 +91,13 @@ def test_saving_settings_keeps_the_line_and_unknown_languages_are_ignored(
 ) -> None:
     database = Database(tmp_path / "data")
     with database.write() as connection:
-        store_line(connection, ["de", "sr", "de"])
+        store_line(connection, ["de", "xx", "de"])
         assert read_shown_languages(connection) == ["de"]
         settings = read_settings(connection)
         write_settings(connection, settings.model_copy(update={"daily_new_limit": 3}))
         [document] = connection.execute("SELECT document FROM settings").fetchone()
-        assert json.loads(document)["shown_languages"] == ["de", "sr", "de"]
-        store_line(connection, ["sr"])
+        assert json.loads(document)["shown_languages"] == ["de", "xx", "de"]
+        store_line(connection, ["xx"])
         assert read_shown_languages(connection) == ["en", "de"]
 
 
@@ -91,7 +118,7 @@ def test_hiding_keeps_content_and_showing_again_appends_it(client: TestClient) -
     act(client, "hide", "en").raise_for_status()
     assert act(client, "show", "en").json()["shown"] == ["de", "en"]
     assert client.get("/api/lessons", params={"language": "de"}).json() == lessons_before
-    assert act(client, "show", "fr").status_code == 422
+    assert act(client, "show", "xx").status_code == 422
 
 
 def test_a_language_with_phrases_cannot_be_deleted(client: TestClient) -> None:
@@ -133,6 +160,7 @@ def test_deleting_an_empty_language_removes_its_lessons_and_state_but_keeps_fact
     response = act(client, "delete", "de")
     assert response.status_code == 200, response.text
     assert response.json()["shown"] == ["en"]
+    assert [item["language"] for item in response.json()["languages"]] == ["en"]
     assert practice.rows("SELECT title FROM lessons ORDER BY title") == [{"title": "Shared"}]
     assert practice.rows("SELECT language FROM lesson_languages") == [{"language": "en"}]
     assert practice.rows("SELECT * FROM current_view") == []

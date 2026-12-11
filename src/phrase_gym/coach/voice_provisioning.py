@@ -2,6 +2,7 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
+from urllib.parse import quote
 
 from phrase_gym.coach.paths import coach_data_dir, runtime_python
 from phrase_gym.coach.piper_runtime import PIPER_VERSION, install_runtime
@@ -11,9 +12,9 @@ from phrase_gym.coach.voice_file import (
     voice_cache_dir,
     write_voice_file,
 )
-from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.contracts.languages import CATALOG, LearningLanguage
 
-VOICE_SOURCE = "https://huggingface.co/rhasspy/piper-voices/resolve/v1.0.0"
+VOICE_SOURCE = "https://huggingface.co/rhasspy/piper-voices/resolve"
 RUNTIME_DIR = f"piper-{PIPER_VERSION}"
 
 Installer = Callable[[Path], Awaitable[Path]]
@@ -25,6 +26,7 @@ class PinnedVoice:
     language: str
     name: str
     folder: str
+    revision: str
     source: str
     locale: str
     model_sha256: str
@@ -33,7 +35,8 @@ class PinnedVoice:
     config_size: int
 
     def files(self, cache: Path) -> tuple[tuple[PinnedFile, Path], tuple[PinnedFile, Path]]:
-        base = f"{VOICE_SOURCE}/{self.source}/{self.name}.onnx"
+        # A voice name such as pt_PT-tugão-medium needs escaping in its address.
+        base = f"{VOICE_SOURCE}/{quote(f'{self.revision}/{self.source}/{self.name}.onnx')}"
         directory = cache / self.folder
         return (
             (PinnedFile(base, self.model_sha256, self.model_size), directory / f"{self.name}.onnx"),
@@ -56,28 +59,8 @@ class PinnedVoice:
 
 
 PINNED_VOICES: dict[LearningLanguage, PinnedVoice] = {
-    "en": PinnedVoice(
-        language="English",
-        name="en_US-ljspeech-medium",
-        folder="ljspeech-medium",
-        source="en/en_US/ljspeech/medium",
-        locale="en-US",
-        model_sha256="6f52a751e2349abe7a76735eb09dc1875298c77ea2342ffd2fef79ff81b87f22",
-        model_size=63_531_379,
-        config_sha256="141d612cc0a95ed7efc1ca936b845c2364967f2e9217c5dbfcf69fc4d6c65860",
-        config_size=4_972,
-    ),
-    "de": PinnedVoice(
-        language="German",
-        name="de_DE-thorsten-medium",
-        folder="thorsten-medium",
-        source="de/de_DE/thorsten/medium",
-        locale="de-DE",
-        model_sha256="7e64762d8e5118bb578f2eea6207e1a35a8e0c30595010b666f983fc87bb7819",
-        model_size=63_201_294,
-        config_sha256="974adee790533adb273a1ac88f49027d2a1b8f0f2cf4905954a4791e79264e85",
-        config_size=4_819,
-    ),
+    language: PinnedVoice(language=entry["name"], **entry["voice"])
+    for language, entry in CATALOG.items()
 }
 
 

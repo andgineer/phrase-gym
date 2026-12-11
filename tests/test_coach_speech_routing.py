@@ -85,6 +85,8 @@ def submit(client: TestClient, language: LearningLanguage, choice: CoachSpeechBa
         ("en", "qwen", True, "Qwen"),
         ("de", "auto", True, "Piper"),
         ("de", "qwen", False, "Piper"),
+        ("sr", "auto", True, "Piper"),
+        ("sr", "qwen", False, "Piper"),
     ],
 )
 def test_worker_routes_only_new_audio_and_publishes_once(

@@ -4,14 +4,16 @@ from importlib.resources import files
 from typing import Any
 
 from phrase_gym.contracts.coach_contracts import CoachWork
+from phrase_gym.contracts.languages import LANGUAGE_NAMES as LEARNING_NAMES
 from phrase_gym.contracts.languages import LearningLanguage
 
 PROMPTS = files("phrase_gym.coach").joinpath("prompts")
 PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
 # Prompts name languages in English; the answers are written in the named language.
-LANGUAGE_NAMES = {"en": "English", "de": "German", "ru": "Russian"}
-# The learner's stated levels from the language choices; Settings records no proficiency.
-STATED_LEVELS: dict[LearningLanguage, str] = {"en": "B2", "de": "A1"}
+LANGUAGE_NAMES = LEARNING_NAMES | {"ru": "Russian"}
+# The learner's stated levels; Settings records no proficiency, so a new language starts at A1.
+STATED_LEVELS: dict[LearningLanguage, str] = {"en": "B2"}
+DEFAULT_LEVEL = "A1"
 # Rules for one learning language only; the external-agent guide includes the same files.
 LANGUAGE_RULES: dict[LearningLanguage, str] = {"de": "content-rules-de.md"}
 RECOGNITION_NOTES: dict[LearningLanguage, str] = {"de": "recognize-de.md"}
@@ -40,7 +42,7 @@ def language_values(work: CoachWork) -> dict[str, str]:
         "learning_language": LANGUAGE_NAMES[language],
         "meaning_language": LANGUAGE_NAMES[meaning],
         "native_language": LANGUAGE_NAMES[work.native_language],
-        "level": STATED_LEVELS[language],
+        "level": STATED_LEVELS.get(language, DEFAULT_LEVEL),
         "rules": rules,
         "recognition_notes": notes,
     }

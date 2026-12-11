@@ -7,7 +7,10 @@ export type LanguageLine = components['schemas']['LanguageLine']
 // The server's line is read before any page renders, so every page can name its languages.
 export const languageLine = ref<LanguageLine | null>(null)
 export const shownLanguages = computed(() => languageLine.value?.shown ?? [])
-export const supportedLanguages = computed(() => languageLine.value?.languages ?? [])
+// The shown languages, then hidden ones that still hold content.
+export const listedLanguages = computed(() => languageLine.value?.languages ?? [])
+// Every language Coach can voice, by English name.
+export const languageCatalog = computed(() => languageLine.value?.catalog ?? [])
 
 export const languageName = (code: string) =>
-  supportedLanguages.value.find((item) => item.language === code)?.name ?? code
+  languageCatalog.value.find((item) => item.language === code)?.name ?? code

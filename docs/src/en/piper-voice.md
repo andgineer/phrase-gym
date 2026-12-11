@@ -7,7 +7,8 @@ Coach generates reference audio for the complete revealed wording of new cards. 
 - **Qwen** is the default. It uses the conversational American English voice Aiden on Apple
   silicon with macOS 14 or later and native Python 3.13. If Qwen is unsupported or fails to
   set up or synthesize, Coach uses Piper for the same card.
-- **Piper** uses its installed English voice. German uses Piper with either setting.
+- **Piper** uses its installed English voice. Every other language uses its Piper voice with
+  either setting.
 
 Coach uses the setting when it claims a request. Cards already in your library keep their
 saved references. Each backend runs locally, and cached voices can synthesize offline.
@@ -41,7 +42,9 @@ Coach is installing its Piper speech runtime once; this card takes a few minutes
 Coach is downloading the German voice de_DE-thorsten-medium (63 MB) once; this card takes longer.
 ```
 
-A language you never practise is never downloaded. Later cards reuse everything.
+A language you never practise is never downloaded. Later cards reuse everything. Each language
+has one voice chosen from Piper's published voices and pinned by checksum; languages whose voices
+need more than Piper's built-in espeak-ng text conversion, such as Japanese, are not offered.
 
 | What | macOS | Linux |
 |---|---|---|

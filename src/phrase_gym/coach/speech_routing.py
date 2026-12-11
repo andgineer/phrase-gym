@@ -19,7 +19,8 @@ class SpeechRouter:
     qwen: SpeechBackend | None = None
 
     async def provide_voice(self, language: LearningLanguage, backend: CoachSpeechBackend) -> Speak:
-        if language == "de" or backend == "piper":
+        # Qwen voices English only; every other language uses its Piper voice.
+        if language != "en" or backend == "piper":
             print(
                 f"Coach is using Piper for {language} reference audio.",
                 file=sys.stderr,

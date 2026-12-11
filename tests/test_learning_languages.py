@@ -4,6 +4,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
+from phrase_gym.contracts.languages import LEARNING_LANGUAGES
 from phrase_gym.server.coach_requests import request_id
 from tests.phrase_packages import (
     Package,
@@ -66,11 +67,17 @@ def test_settings_hold_the_native_language_and_a_translation_choice_per_language
 ) -> None:
     settings = client.get("/api/settings").json()
     assert settings["native_language"] == "ru"
-    assert settings["translation"] == {"en": False, "de": True}
+    # English and Serbian start inside the language; any other language starts with native help.
+    assert settings["translation"] == {
+        language: language not in {"en", "sr"} for language in LEARNING_LANGUAGES
+    }
     assert not {"card_language", "help_language", "learning_language"} & settings.keys()
-    changed = settings | {"translation": {"en": True, "de": True}}
+    changed = settings | {"translation": {"en": True, "es": False}}
     assert client.put("/api/settings", json=changed).status_code == 200
-    assert client.get("/api/settings").json()["translation"] == {"en": True, "de": True}
+    stored = client.get("/api/settings").json()["translation"]
+    assert (stored["en"], stored["de"], stored["es"]) == (True, True, False)
+    refused = settings | {"translation": {"xx": True}}
+    assert client.put("/api/settings", json=refused).status_code == 422
 
 
 def test_a_stored_card_or_help_language_is_ignored_and_dropped_by_the_next_save(
@@ -83,7 +90,7 @@ def test_a_stored_card_or_help_language_is_ignored_and_dropped_by_the_next_save(
             "'$.help_language', 'en') WHERE id=1"
         )
     settings = client.get("/api/settings").json()
-    assert settings["translation"] == {"en": False, "de": True}
+    assert (settings["translation"]["en"], settings["translation"]["de"]) == (False, True)
     assert client.put("/api/settings", json=settings).status_code == 200
     with database.read() as connection:
         [document] = connection.execute("SELECT document FROM settings").fetchone()

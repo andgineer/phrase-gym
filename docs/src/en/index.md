@@ -20,14 +20,18 @@ German practice, and `#de/library` and `#de/coach` open the other pages in Germa
 without a language, such as an older bookmark, opens the first language on the line. Switching
 languages or pages does not add entries to the browser's back history.
 
-**Learning languages** in Settings manages the line. **Add** puts a supported language back on
-the line. **Hide** removes its button but keeps its phrases, lessons,
-schedule and Coach results, so adding it again restores everything. Choosing another lesson for a
-Coach result in a hidden language puts that language back on the line. **Delete** is offered only
-for a language without phrases or words still waiting in Coach; it removes its empty lessons and
-practice state, while your streak, weekly target and Progress keep its practice. One language
-always stays on the line, and every device shows the same line. More languages than fit a phone
-screen scroll sideways.
+**Learning languages** in Settings manages the line. **Add language** offers every language Coach
+can voice, 55 in all, such as Serbian, Spanish, French, Polish or Ukrainian; the first card Coach
+prepares in a new language downloads its voice once. Each language row has its own **Help in
+Russian** (your native language) checkbox: on, cue glosses and short help come in your native
+language; off, they stay in the language you learn. Longer explanations always use your native
+language. **Hide** removes a language's button but keeps its phrases, lessons, schedule and Coach
+results, and **Show** brings everything back. Choosing another lesson for a Coach result in a
+hidden language puts that language back on the line. **Delete** is offered only for a language
+without phrases or words still waiting in Coach; it removes its empty lessons and practice state,
+while your streak, weekly target and Progress keep its practice. One language always stays on the
+line, and every device shows the same line. More languages than fit a phone screen scroll
+sideways.
 
 ## Daily and extra practice
 
@@ -120,10 +124,8 @@ Monday starts a fresh week. The target affects only the progress display.
 **Settings** also holds your native language, learning timezone, daily limits, return pace and
 [Coach provider](installation.md#coach-provider). Every change applies at once; a typed value
 applies when you leave its field.
-**Translation in native language** is chosen for each language you learn. On, cue glosses and
-short help come in your native language; off, they stay in the language you learn. Longer
-explanations always use your native language. It starts off for English and on for German, and
-it applies to phrases added afterwards.
+The help choice in each language row starts off for English and Serbian and on for any other
+language, and it applies to phrases added afterwards.
 Pick **Often**, **Balanced**, or **Rarely**. The choices show how often a phrase rated **Good**
 each time would come back in its first month and year.
 

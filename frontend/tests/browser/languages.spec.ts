@@ -210,17 +210,21 @@ test('Today and Total follow the page language while Progress counts both', asyn
   await expect(facts.getByTestId('streak')).toHaveText('🔥 1-day practice streak')
 })
 
-test('Settings edits the native language and each translation choice', async ({ page }) => {
+test('Settings edits the translation choice in each language row', async ({ page }) => {
   await page.goto('/#de/settings')
-  const english = page.getByRole('checkbox', { name: 'English' })
-  const german = page.getByRole('checkbox', { name: 'German' })
-  await expect(english).not.toBeChecked()
-  await expect(german).toBeChecked()
-  await savingSettings(page, () => english.check())
+  const help = (name: string) =>
+    page
+      .getByRole('list', { name: 'Learning languages' })
+      .getByRole('listitem')
+      .filter({ hasText: name })
+      .getByRole('checkbox', { name: 'Help in Russian' })
+  await expect(help('English')).not.toBeChecked()
+  await expect(help('German')).toBeChecked()
+  await savingSettings(page, () => help('English').check())
   await page.reload()
-  await expect(page.getByRole('checkbox', { name: 'English' })).toBeChecked()
+  await expect(help('English')).toBeChecked()
   const settings = await (await page.request.get('/api/settings')).json()
-  expect(settings.translation).toEqual({ en: true, de: true })
+  expect(settings.translation).toMatchObject({ en: true, de: true })
 })
 
 const changeHash = (page: Page, next: string) =>

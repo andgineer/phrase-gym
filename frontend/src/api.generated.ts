@@ -747,11 +747,8 @@ export interface components {
          * @description Claimed work with the preparation choices in effect when Coach claimed it.
          */
         CoachClaim: {
-            /**
-             * Learning Language
-             * @enum {string}
-             */
-            learning_language: "en" | "de";
+            /** Learning Language */
+            learning_language: string;
             /**
              * Native Language
              * @enum {string}
@@ -802,11 +799,8 @@ export interface components {
         /** CoachOutcome */
         CoachOutcome: {
             correction: components["schemas"]["CoachCorrection"] | null;
-            /**
-             * Learning Language
-             * @enum {string}
-             */
-            learning_language: "en" | "de";
+            /** Learning Language */
+            learning_language: string;
             /** Needs Lesson */
             needs_lesson: boolean;
             /**
@@ -825,11 +819,8 @@ export interface components {
         CoachRequest: {
             /** Destination */
             destination: components["schemas"]["ExistingLesson"] | components["schemas"]["NewLesson"];
-            /**
-             * Learning Language
-             * @enum {string}
-             */
-            learning_language: "en" | "de";
+            /** Learning Language */
+            learning_language: string;
             /** Text */
             text: string;
         };
@@ -1067,20 +1058,26 @@ export interface components {
              */
             status: "pending" | "preparing" | "added" | "error";
         };
+        /** LanguageChoice */
+        LanguageChoice: {
+            /** Language */
+            language: string;
+            /** Name */
+            name: string;
+        };
         /** LanguageLine */
         LanguageLine: {
+            /** Catalog */
+            catalog: components["schemas"]["LanguageChoice"][];
             /** Languages */
             languages: components["schemas"]["LanguageUse"][];
             /** Shown */
-            shown: ("en" | "de")[];
+            shown: string[];
         };
         /** LanguageUse */
         LanguageUse: {
-            /**
-             * Language
-             * @enum {string}
-             */
-            language: "en" | "de";
+            /** Language */
+            language: string;
             /** Name */
             name: string;
             /** Phrase Count */
@@ -1161,11 +1158,8 @@ export interface components {
         LessonPhraseCount: {
             /** Count */
             count: number;
-            /**
-             * Language
-             * @enum {string}
-             */
-            language: "en" | "de";
+            /** Language */
+            language: string;
         };
         /** LibraryCounts */
         LibraryCounts: {
@@ -1192,21 +1186,15 @@ export interface components {
         };
         /** OpenDaily */
         OpenDaily: {
-            /**
-             * Language
-             * @enum {string}
-             */
-            language: "en" | "de";
+            /** Language */
+            language: string;
             /** Lesson Id */
             lesson_id?: string | null;
         };
         /** OpenExtra */
         OpenExtra: {
-            /**
-             * Language
-             * @enum {string}
-             */
-            language: "en" | "de";
+            /** Language */
+            language: string;
             /** Lesson Id */
             lesson_id?: string | null;
             /** Operation Id */
@@ -1256,18 +1244,12 @@ export interface components {
              * @constant
              */
             format: "phrase-gym.package";
-            /**
-             * Learning Language
-             * @enum {string}
-             */
-            learning_language: "en" | "de";
+            /** Learning Language */
+            learning_language: string;
             /** Lessons */
             lessons: components["schemas"]["ImportLesson"][];
-            /**
-             * Meaning Language
-             * @enum {string}
-             */
-            meaning_language: "en" | "de" | "ru";
+            /** Meaning Language */
+            meaning_language: string;
             /** Package Id */
             package_id: string;
             /** Source Id */
@@ -1583,7 +1565,10 @@ export interface components {
              * @enum {string}
              */
             return_pace: "often" | "balanced" | "rarely";
-            translation: components["schemas"]["TranslationChoices"];
+            /** Translation */
+            translation: {
+                [key: string]: boolean;
+            };
             /** Weekly Target */
             weekly_target: number | null;
             /** Weekly Target Paused */
@@ -1620,16 +1605,6 @@ export interface components {
             skipped: boolean;
             /** Text */
             text: string;
-        };
-        /**
-         * TranslationChoices
-         * @description Whether each learning language's meaning layer is in the native language.
-         */
-        TranslationChoices: {
-            /** De */
-            de: boolean;
-            /** En */
-            en: boolean;
         };
         /** ValidationError */
         ValidationError: {
@@ -2061,7 +2036,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                language: "en" | "de";
+                language: string;
             };
             cookie?: never;
         };
@@ -2092,7 +2067,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                language: "en" | "de";
+                language: string;
             };
             cookie?: never;
         };
@@ -2123,7 +2098,7 @@ export interface operations {
             query?: never;
             header?: never;
             path: {
-                language: "en" | "de";
+                language: string;
             };
             cookie?: never;
         };
@@ -2152,7 +2127,7 @@ export interface operations {
     lesson_choices_api_lessons_get: {
         parameters: {
             query: {
-                language: "en" | "de";
+                language: string;
                 query?: string;
                 lesson_id?: string | null;
                 offset?: number;
@@ -2187,7 +2162,7 @@ export interface operations {
     lesson_destinations_api_lessons_destinations_get: {
         parameters: {
             query: {
-                language: "en" | "de";
+                language: string;
             };
             header?: never;
             path?: never;
@@ -2253,7 +2228,7 @@ export interface operations {
     find_phrases_api_phrases_get: {
         parameters: {
             query: {
-                language: "en" | "de";
+                language: string;
                 query?: string;
                 lesson_id?: string | null;
                 offset?: number;
@@ -2516,7 +2491,7 @@ export interface operations {
     current_view_api_practice_current_get: {
         parameters: {
             query: {
-                language: "en" | "de";
+                language: string;
             };
             header?: never;
             path?: never;
@@ -2613,7 +2588,7 @@ export interface operations {
     practice_facts_api_practice_facts_get: {
         parameters: {
             query: {
-                language: "en" | "de";
+                language: string;
             };
             header?: never;
             path?: never;
@@ -2776,7 +2751,7 @@ export interface operations {
     studied_phrases_api_practice_studied_get: {
         parameters: {
             query: {
-                language: "en" | "de";
+                language: string;
                 learning_date: string;
                 offset?: number;
                 limit?: number;
@@ -2810,7 +2785,7 @@ export interface operations {
     today_counts_api_practice_today_get: {
         parameters: {
             query: {
-                language: "en" | "de";
+                language: string;
                 lesson_id?: string | null;
             };
             header?: never;

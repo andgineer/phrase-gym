@@ -8,6 +8,11 @@ const line = (shown: LanguageLine['shown'], germanPhrases = 0): LanguageLine => 
     { language: 'en', name: 'English', phrase_count: 3, waiting_requests: 0 },
     { language: 'de', name: 'German', phrase_count: germanPhrases, waiting_requests: 0 },
   ],
+  catalog: [
+    { language: 'en', name: 'English' },
+    { language: 'de', name: 'German' },
+    { language: 'sr', name: 'Serbian' },
+  ],
 })
 const requests: string[] = []
 let answers: Response[] = []
@@ -38,7 +43,9 @@ it('shows the server’s line and names its languages', async () => {
   await loadLanguageLine()
   expect(shownLanguages.value).toEqual(['de', 'en'])
   expect(languageName('de')).toBe('German')
-  expect(languageName('sr')).toBe('sr')
+  // A language that is not listed is still named from the catalog.
+  expect(languageName('sr')).toBe('Serbian')
+  expect(languageName('xx')).toBe('xx')
 })
 
 it('takes the line each change returns', async () => {

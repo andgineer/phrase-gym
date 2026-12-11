@@ -7,6 +7,7 @@ from typing import Any
 from phrase_gym.coach.basic_card import confirmed_card
 from phrase_gym.coach.preparation import Cli, PreparationError
 from phrase_gym.coach.prompt_text import (
+    DEFAULT_LEVEL,
     LANGUAGE_NAMES,
     STATED_LEVELS,
     language_values,
@@ -72,7 +73,7 @@ def learner_input(work: CoachWork) -> str:
         "text": work.text,
         "learning_language": LANGUAGE_NAMES[work.learning_language],
         "native_language": LANGUAGE_NAMES[work.native_language],
-        "level": STATED_LEVELS[work.learning_language],
+        "level": STATED_LEVELS.get(work.learning_language, DEFAULT_LEVEL),
     }
     return json.dumps(typed, ensure_ascii=False)
 

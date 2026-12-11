@@ -1,8 +1,8 @@
 import sqlite3
 
-from phrase_gym.contracts.languages import LANGUAGE_NAMES, LEARNING_LANGUAGES, LearningLanguage
+from phrase_gym.contracts.languages import LANGUAGE_NAMES, LearningLanguage
 from phrase_gym.server.coach_requests import PENDING
-from phrase_gym.server.contracts import LanguageLine, LanguageUse
+from phrase_gym.server.contracts import LanguageChoice, LanguageLine, LanguageUse
 from phrase_gym.server.settings_store import read_shown_languages, write_shown_languages
 from phrase_gym.server.storage import Database
 
@@ -27,11 +27,21 @@ def _waiting_requests(connection: sqlite3.Connection) -> dict[str, int]:
     )
 
 
+def _with_lessons(connection: sqlite3.Connection) -> set[str]:
+    return {row[0] for row in connection.execute("SELECT DISTINCT language FROM lesson_languages")}
+
+
 def _line(connection: sqlite3.Connection) -> LanguageLine:
     counts = _phrase_counts(connection)
     waiting = _waiting_requests(connection)
+    shown = read_shown_languages(connection)
+    kept = (set(counts) | set(waiting) | _with_lessons(connection)) - set(shown)
+    hidden = sorted(
+        (language for language in kept if language in LANGUAGE_NAMES),
+        key=LANGUAGE_NAMES.__getitem__,
+    )
     return LanguageLine(
-        shown=read_shown_languages(connection),
+        shown=shown,
         languages=[
             LanguageUse(
                 language=language,
@@ -39,7 +49,11 @@ def _line(connection: sqlite3.Connection) -> LanguageLine:
                 phrase_count=counts.get(language, 0),
                 waiting_requests=waiting.get(language, 0),
             )
-            for language in LEARNING_LANGUAGES
+            for language in [*shown, *hidden]
+        ],
+        catalog=[
+            LanguageChoice(language=language, name=name)
+            for language, name in sorted(LANGUAGE_NAMES.items(), key=lambda item: item[1])
         ],
     )
 

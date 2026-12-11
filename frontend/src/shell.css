@@ -59,24 +59,37 @@
   padding: 6px;
   letter-spacing: 0.06em;
 }
+.language-settings {
+  margin-bottom: 12px;
+}
 .language-choices {
   display: grid;
   gap: 10px;
-  margin: 0 0 12px;
+  margin: 0 0 4px;
   padding: 0;
   list-style: none;
 }
 .language-choices li {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  gap: 8px;
+  gap: 4px 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #deded1;
+}
+.language-choices .settings-option {
+  grid-column: 1 / -1;
+  font-weight: 400;
 }
 .language-choice-actions,
 .language-delete .actions {
   display: flex;
   gap: 8px;
+}
+.language-choice-actions button {
+  min-height: 36px;
+  padding: 4px 12px;
+  margin: 0;
 }
 .language-delete p {
   margin-bottom: 8px;

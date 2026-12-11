@@ -15,7 +15,7 @@ from phrase_gym.coach.voice_file import (
     strings,
 )
 from phrase_gym.coach.voice_provisioning import VoiceProvisioner
-from phrase_gym.contracts.languages import LEARNING_LANGUAGES, LearningLanguage
+from phrase_gym.contracts.languages import CATALOG, LEARNING_LANGUAGES, LearningLanguage
 from phrase_gym.contracts.reference_wav import (
     MAX_REFERENCE_BYTES,
     MAX_SAMPLE_RATE,
@@ -25,7 +25,9 @@ from phrase_gym.contracts.reference_wav import (
 )
 
 MAX_STDERR_BYTES = 64 * 1024
-LOCALES: dict[LearningLanguage, str] = {"en": "en-US", "de": "de-DE"}
+LOCALES: dict[LearningLanguage, str] = {
+    language: entry["voice"]["locale"] for language, entry in CATALOG.items()
+}
 
 
 def _verified_settings(voice: dict[str, Any]) -> dict[str, Any]:

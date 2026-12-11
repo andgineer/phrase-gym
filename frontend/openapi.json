@@ -124,10 +124,6 @@
         "description": "Claimed work with the preparation choices in effect when Coach claimed it.",
         "properties": {
           "learning_language": {
-            "enum": [
-              "en",
-              "de"
-            ],
             "title": "Learning Language",
             "type": "string"
           },
@@ -263,10 +259,6 @@
             ]
           },
           "learning_language": {
-            "enum": [
-              "en",
-              "de"
-            ],
             "title": "Learning Language",
             "type": "string"
           },
@@ -337,10 +329,6 @@
             "title": "Destination"
           },
           "learning_language": {
-            "enum": [
-              "en",
-              "de"
-            ],
             "title": "Learning Language",
             "type": "string"
           },
@@ -1109,9 +1097,35 @@
         "title": "ImportStatus",
         "type": "object"
       },
+      "LanguageChoice": {
+        "additionalProperties": false,
+        "properties": {
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "language",
+          "name"
+        ],
+        "title": "LanguageChoice",
+        "type": "object"
+      },
       "LanguageLine": {
         "additionalProperties": false,
         "properties": {
+          "catalog": {
+            "items": {
+              "$ref": "#/components/schemas/LanguageChoice"
+            },
+            "title": "Catalog",
+            "type": "array"
+          },
           "languages": {
             "items": {
               "$ref": "#/components/schemas/LanguageUse"
@@ -1121,10 +1135,6 @@
           },
           "shown": {
             "items": {
-              "enum": [
-                "en",
-                "de"
-              ],
               "type": "string"
             },
             "title": "Shown",
@@ -1133,7 +1143,8 @@
         },
         "required": [
           "shown",
-          "languages"
+          "languages",
+          "catalog"
         ],
         "title": "LanguageLine",
         "type": "object"
@@ -1142,10 +1153,6 @@
         "additionalProperties": false,
         "properties": {
           "language": {
-            "enum": [
-              "en",
-              "de"
-            ],
             "title": "Language",
             "type": "string"
           },
@@ -1382,10 +1389,6 @@
             "type": "integer"
           },
           "language": {
-            "enum": [
-              "en",
-              "de"
-            ],
             "title": "Language",
             "type": "string"
           }
@@ -1457,10 +1460,6 @@
         "additionalProperties": false,
         "properties": {
           "language": {
-            "enum": [
-              "en",
-              "de"
-            ],
             "title": "Language",
             "type": "string"
           },
@@ -1487,10 +1486,6 @@
         "additionalProperties": false,
         "properties": {
           "language": {
-            "enum": [
-              "en",
-              "de"
-            ],
             "title": "Language",
             "type": "string"
           },
@@ -1662,10 +1657,6 @@
             "type": "string"
           },
           "learning_language": {
-            "enum": [
-              "en",
-              "de"
-            ],
             "title": "Learning Language",
             "type": "string"
           },
@@ -1679,11 +1670,6 @@
             "type": "array"
           },
           "meaning_language": {
-            "enum": [
-              "en",
-              "de",
-              "ru"
-            ],
             "title": "Meaning Language",
             "type": "string"
           },
@@ -2648,7 +2634,11 @@
             "type": "string"
           },
           "translation": {
-            "$ref": "#/components/schemas/TranslationChoices"
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Translation",
+            "type": "object"
           },
           "weekly_target": {
             "anyOf": [
@@ -2781,26 +2771,6 @@
           "skipped"
         ],
         "title": "StudiedPhrase",
-        "type": "object"
-      },
-      "TranslationChoices": {
-        "additionalProperties": false,
-        "description": "Whether each learning language's meaning layer is in the native language.",
-        "properties": {
-          "de": {
-            "title": "De",
-            "type": "boolean"
-          },
-          "en": {
-            "title": "En",
-            "type": "boolean"
-          }
-        },
-        "required": [
-          "en",
-          "de"
-        ],
-        "title": "TranslationChoices",
         "type": "object"
       },
       "ValidationError": {
@@ -3373,10 +3343,6 @@
             "name": "language",
             "required": true,
             "schema": {
-              "enum": [
-                "en",
-                "de"
-              ],
               "title": "Language",
               "type": "string"
             }
@@ -3416,10 +3382,6 @@
             "name": "language",
             "required": true,
             "schema": {
-              "enum": [
-                "en",
-                "de"
-              ],
               "title": "Language",
               "type": "string"
             }
@@ -3459,10 +3421,6 @@
             "name": "language",
             "required": true,
             "schema": {
-              "enum": [
-                "en",
-                "de"
-              ],
               "title": "Language",
               "type": "string"
             }
@@ -3502,10 +3460,6 @@
             "name": "language",
             "required": true,
             "schema": {
-              "enum": [
-                "en",
-                "de"
-              ],
               "title": "Language",
               "type": "string"
             }
@@ -3595,10 +3549,6 @@
             "name": "language",
             "required": true,
             "schema": {
-              "enum": [
-                "en",
-                "de"
-              ],
               "title": "Language",
               "type": "string"
             }
@@ -3706,10 +3656,6 @@
             "name": "language",
             "required": true,
             "schema": {
-              "enum": [
-                "en",
-                "de"
-              ],
               "title": "Language",
               "type": "string"
             }
@@ -4097,10 +4043,6 @@
             "name": "language",
             "required": true,
             "schema": {
-              "enum": [
-                "en",
-                "de"
-              ],
               "title": "Language",
               "type": "string"
             }
@@ -4216,10 +4158,6 @@
             "name": "language",
             "required": true,
             "schema": {
-              "enum": [
-                "en",
-                "de"
-              ],
               "title": "Language",
               "type": "string"
             }
@@ -4411,10 +4349,6 @@
             "name": "language",
             "required": true,
             "schema": {
-              "enum": [
-                "en",
-                "de"
-              ],
               "title": "Language",
               "type": "string"
             }
@@ -4487,10 +4421,6 @@
             "name": "language",
             "required": true,
             "schema": {
-              "enum": [
-                "en",
-                "de"
-              ],
               "title": "Language",
               "type": "string"
             }
