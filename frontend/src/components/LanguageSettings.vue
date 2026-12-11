@@ -71,9 +71,5 @@ async function remove(language: LearningLanguage) {
       </div>
     </div>
     <p v-if="error" role="alert" class="error">{{ error }}</p>
-    <p class="muted">
-      Changes here apply at once. Hiding keeps a language’s phrases, lessons and schedule. Only a
-      language without phrases or requests waiting in Coach can be deleted.
-    </p>
   </fieldset>
 </template>

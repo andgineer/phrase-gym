@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
 import { extraPackage } from './extra-package'
-import { importPackage, rateNew } from './helpers'
+import { importPackage, rateNew, savingSettings } from './helpers'
 
 // Wednesday 12:00 in Europe/Belgrade; its week runs Monday 2026-11-02 to Sunday 2026-11-08.
 const start = Date.parse('2026-11-04T11:00:00Z')
@@ -21,9 +21,7 @@ async function openSettings(page: Page) {
   await expect(target(page)).toBeVisible()
 }
 
-async function saveAndReturn(page: Page) {
-  await page.getByRole('button', { name: 'Save settings' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Settings saved.' })).toBeVisible()
+async function returnToPractice(page: Page) {
   await page.getByRole('navigation').getByRole('button', { name: 'Practice', exact: true }).click()
 }
 
@@ -48,9 +46,9 @@ test('a chosen weekly target shows this week’s days and can be changed, paused
   await openSettings(page)
   await expect(target(page).locator('option:checked')).toHaveText('No target')
   await expect(pause(page)).toHaveCount(0)
-  await target(page).selectOption('3')
+  await savingSettings(page, () => target(page).selectOption('3'))
   await expect(pause(page)).not.toBeChecked()
-  await saveAndReturn(page)
+  await returnToPractice(page)
   await expect(fact(page, 'week')).toHaveText('This week: 0 of 3 days')
   await expect(fact(page, 'streak')).toHaveCount(0)
   const daily = await page.getByRole('button', { name: 'Start', exact: true }).boundingBox()
@@ -62,8 +60,8 @@ test('a chosen weekly target shows this week’s days and can be changed, paused
   await expect(fact(page, 'streak')).toHaveText('🔥 1-day practice streak')
 
   await openSettings(page)
-  await target(page).selectOption('2')
-  await saveAndReturn(page)
+  await savingSettings(page, () => target(page).selectOption('2'))
+  await returnToPractice(page)
   await expect(fact(page, 'week')).toHaveText('This week: 1 of 2 days')
 
   // Thursday is missed; Friday's practice still reaches the target.
@@ -75,8 +73,8 @@ test('a chosen weekly target shows this week’s days and can be changed, paused
   await expect(fact(page, 'week')).toHaveText('This week: 2 days · target reached')
 
   await openSettings(page)
-  await pause(page).check()
-  await saveAndReturn(page)
+  await savingSettings(page, () => pause(page).check())
+  await returnToPractice(page)
   await expect(fact(page, 'week')).toHaveCount(0)
   await expect(fact(page, 'streak')).toHaveText('🔥 1-day practice streak')
 
@@ -84,8 +82,8 @@ test('a chosen weekly target shows this week’s days and can be changed, paused
   await openSettings(page)
   await expect(target(page)).toHaveValue('2')
   await expect(pause(page)).toBeChecked()
-  await pause(page).uncheck()
-  await saveAndReturn(page)
+  await savingSettings(page, () => pause(page).uncheck())
+  await returnToPractice(page)
   await expect(fact(page, 'week')).toHaveText('This week: 2 days · target reached')
 
   // The whole next week passes without practice; the return owes nothing.
@@ -96,9 +94,9 @@ test('a chosen weekly target shows this week’s days and can be changed, paused
   await expect(fact(page, 'progress-title')).toHaveText('Progress — 2 days')
 
   await openSettings(page)
-  await target(page).selectOption({ label: 'No target' })
+  await savingSettings(page, () => target(page).selectOption({ label: 'No target' }))
   await expect(pause(page)).toHaveCount(0)
-  await saveAndReturn(page)
+  await returnToPractice(page)
   await expect(fact(page, 'week')).toHaveCount(0)
 })
 
@@ -108,9 +106,7 @@ test.describe('mobile', () => {
   test('the weekly target fits a phone in Settings and on entry', async ({ page }) => {
     await page.goto('/')
     await page.getByRole('navigation').getByRole('button', { name: 'Settings', exact: true }).tap()
-    await target(page).selectOption('4')
-    await page.getByRole('button', { name: 'Save settings' }).tap()
-    await expect(page.getByRole('status').filter({ hasText: 'Settings saved.' })).toBeVisible()
+    await savingSettings(page, () => target(page).selectOption('4'))
     await expect(pause(page)).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
     await page.getByRole('navigation').getByRole('button', { name: 'Practice', exact: true }).tap()

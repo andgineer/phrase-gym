@@ -133,3 +133,13 @@ export async function moveServerClock(page: Page, instant: string) {
   await expect(await page.request.post(`/__test/clock/${instant}`)).toBeOK()
   await forgetClientReads(page)
 }
+
+// Settings save on each change; waits for that change's own request to be accepted.
+export async function savingSettings(page: Page, change: () => Promise<unknown>) {
+  const saved = page.waitForResponse(
+    (response) => response.url().endsWith('/api/settings') && response.request().method() === 'PUT',
+  )
+  await change()
+  const response = await saved
+  expect(response.ok()).toBe(true)
+}

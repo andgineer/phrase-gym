@@ -2,7 +2,14 @@ import type { Page } from '@playwright/test'
 import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
 import { card, extraPackage, modeLine } from './extra-package'
-import { importPackage, middayTomorrow, rateNew, revealAnswer, moveServerClock } from './helpers'
+import {
+  importPackage,
+  middayTomorrow,
+  rateNew,
+  revealAnswer,
+  moveServerClock,
+  savingSettings,
+} from './helpers'
 
 const status = (page: Page, text: string) => page.getByRole('status').filter({ hasText: text })
 
@@ -14,17 +21,26 @@ test('daily limits are edited in Settings and govern Daily', async ({ page }) =>
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   const due = page.getByLabel('Due phrases per day')
   const fresh = page.getByLabel('New phrases per day')
-  const save = page.getByRole('button', { name: 'Save settings' })
   await expect(due).toHaveValue('20')
   await expect(fresh).toHaveValue('5')
-  await due.fill('0')
+  await expect(page.getByRole('button', { name: /save/i })).toHaveCount(0)
+  await savingSettings(page, async () => {
+    await due.fill('0')
+    await due.blur()
+  })
   await fresh.fill('0')
-  await save.click()
+  await fresh.blur()
   await expect(status(page, 'cannot both be zero')).toBeVisible()
-  await fresh.fill('2')
-  await page.getByLabel('Learning timezone').fill('Europe/London')
-  await save.click()
+  await savingSettings(page, async () => {
+    await fresh.fill('2')
+    await fresh.blur()
+  })
   await expect(status(page, 'Settings saved.')).toBeVisible()
+  const timezone = page.getByLabel('Learning timezone')
+  await savingSettings(page, async () => {
+    await timezone.fill('Europe/London')
+    await timezone.blur()
+  })
 
   await page.getByRole('button', { name: 'Practice', exact: true }).click()
   await page.getByRole('button', { name: 'Start', exact: true }).click()
@@ -56,9 +72,7 @@ test('return pace choices show their return counts and set the rating forecasts'
   await expect(page.getByTestId('pace-rarely')).toHaveText(
     '2× first month · 4× first year · more slip',
   )
-  await page.getByRole('radio', { name: /^Rarely/ }).check()
-  await page.getByRole('button', { name: 'Save settings' }).click()
-  await expect(status(page, 'Settings saved.')).toBeVisible()
+  await savingSettings(page, () => page.getByRole('radio', { name: /^Rarely/ }).check())
 
   await page.reload()
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
@@ -80,9 +94,7 @@ test('the Coach provider starts at Autodetect and a chosen one persists', async 
     'Claude subscription',
     'Gemini free',
   ])
-  await provider.selectOption({ label: 'Claude subscription' })
-  await page.getByRole('button', { name: 'Save settings' }).click()
-  await expect(status(page, 'Settings saved.')).toBeVisible()
+  await savingSettings(page, () => provider.selectOption({ label: 'Claude subscription' }))
 
   await page.reload()
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
@@ -94,21 +106,16 @@ test('the Coach provider starts at Autodetect and a chosen one persists', async 
 test('the English reference voice defaults to Qwen and persists both choices', async ({ page }) => {
   await page.goto('/')
   const openSettings = () => page.getByRole('button', { name: 'Settings', exact: true }).click()
-  const saveSettings = () => page.getByRole('button', { name: 'Save settings' }).click()
   await openSettings()
   const voice = page.getByLabel('English reference voice')
   await expect(voice).toHaveValue('auto')
   await expect(voice.locator('option')).toHaveText(['Qwen', 'Piper'])
-  await voice.selectOption({ label: 'Piper' })
-  await saveSettings()
-  await expect(status(page, 'Settings saved.')).toBeVisible()
+  await savingSettings(page, () => voice.selectOption({ label: 'Piper' }))
 
   await page.reload()
   await openSettings()
   await expect(voice).toHaveValue('piper')
-  await voice.selectOption({ label: 'Qwen' })
-  await saveSettings()
-  await expect(status(page, 'Settings saved.')).toBeVisible()
+  await savingSettings(page, () => voice.selectOption({ label: 'Qwen' }))
   await page.reload()
   await openSettings()
   await expect(voice).toHaveValue('auto')

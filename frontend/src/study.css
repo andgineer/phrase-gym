@@ -66,6 +66,15 @@
     color: #e9eee9;
   }
 }
+/* An autosave error stays in view while the learner edits a field far above it. */
+.settings-error {
+  position: sticky;
+  bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fbe9e4;
+  color: #8a2b16;
+}
 .settings-group {
   display: grid;
   gap: 10px;

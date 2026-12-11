@@ -1,7 +1,14 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { extraPackage, texts as englishTexts } from './extra-package'
-import { nameFirstCoachLesson, publishPackage, rateNew, revealAnswer, reloadFresh } from './helpers'
+import {
+  nameFirstCoachLesson,
+  publishPackage,
+  rateNew,
+  revealAnswer,
+  reloadFresh,
+  savingSettings,
+} from './helpers'
 import { finishDaily, setSettings } from './practice-api'
 
 test.use({ coachEnabled: false })
@@ -209,9 +216,7 @@ test('Settings edits the native language and each translation choice', async ({ 
   const german = page.getByRole('checkbox', { name: 'German' })
   await expect(english).not.toBeChecked()
   await expect(german).toBeChecked()
-  await english.check()
-  await page.getByRole('button', { name: 'Save settings' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Settings saved.' })).toBeVisible()
+  await savingSettings(page, () => english.check())
   await page.reload()
   await expect(page.getByRole('checkbox', { name: 'English' })).toBeChecked()
   const settings = await (await page.request.get('/api/settings')).json()

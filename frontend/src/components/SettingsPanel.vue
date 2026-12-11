@@ -4,6 +4,7 @@ import { cachedRead } from '../readCache'
 import type { components } from '../api.generated'
 import { supportedLanguages } from '../languages'
 import LanguageSettings from './LanguageSettings.vue'
+import { useSettingsAutosave } from '../composables/useSettingsAutosave'
 
 type Settings = components['schemas']['Settings']
 type PaceChoice = components['schemas']['ReturnPaceChoice']
@@ -45,15 +46,18 @@ const weeklyTarget = computed({
   },
 })
 const paces = ref<PaceChoice[]>([])
-const message = ref('')
+const { message, failed, loaded } = useSettingsAutosave(settings, props.saveSettings)
 onMounted(async () => {
   try {
-    ;[settings.value, paces.value] = await Promise.all([
+    const [stored, choices] = await Promise.all([
       props.loadSettings(),
       cachedRead<PaceChoice[]>('/settings/return-paces', []),
     ])
+    paces.value = choices
+    loaded(stored)
   } catch (cause) {
     message.value = String(cause)
+    failed.value = true
   }
 })
 const summary = (choice: PaceChoice) =>
@@ -64,17 +68,6 @@ const summary = (choice: PaceChoice) =>
   ]
     .filter(Boolean)
     .join(' · ')
-async function save() {
-  if (!settings.value) return
-  try {
-    const saved = await props.saveSettings(settings.value)
-    if (!saved) return
-    settings.value = saved
-    message.value = 'Settings saved. Existing phrases keep their prepared language.'
-  } catch (cause) {
-    message.value = String(cause)
-  }
-}
 </script>
 
 <template>
@@ -90,15 +83,26 @@ async function save() {
       >
       <label
         >Learning timezone
-        <input v-model="settings.learning_timezone" type="text" aria-label="Learning timezone"
+        <input
+          v-model.lazy.trim="settings.learning_timezone"
+          type="text"
+          aria-label="Learning timezone"
       /></label>
       <label
         >Due phrases per day
-        <input v-model.number="settings.daily_due_limit" type="number" min="0" inputmode="numeric"
+        <input
+          v-model.lazy.number="settings.daily_due_limit"
+          type="number"
+          min="0"
+          inputmode="numeric"
       /></label>
       <label
         >New phrases per day
-        <input v-model.number="settings.daily_new_limit" type="number" min="0" inputmode="numeric"
+        <input
+          v-model.lazy.number="settings.daily_new_limit"
+          type="number"
+          min="0"
+          inputmode="numeric"
       /></label>
       <fieldset class="settings-group">
         <legend>How often a phrase you keep answering Good comes back</legend>
@@ -180,9 +184,8 @@ async function save() {
           Qwen uses Aiden on supported Macs and switches to Piper if needed. German uses Piper.
         </p>
       </fieldset>
-      <button :disabled="saving" @click="save">Save settings</button>
     </template>
     <p v-if="saving" role="status">Saving settings…</p>
-    <p v-else-if="message" role="status">{{ message }}</p>
+    <p v-else-if="message" role="status" :class="{ 'settings-error': failed }">{{ message }}</p>
   </section>
 </template>

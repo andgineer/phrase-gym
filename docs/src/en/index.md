@@ -20,8 +20,8 @@ German practice, and `#de/library` and `#de/coach` open the other pages in Germa
 without a language, such as an older bookmark, opens the first language on the line. Switching
 languages or pages does not add entries to the browser's back history.
 
-**Learning languages** in Settings manages the line, and its changes apply at once. **Add** puts a
-supported language back on the line. **Hide** removes its button but keeps its phrases, lessons,
+**Learning languages** in Settings manages the line. **Add** puts a supported language back on
+the line. **Hide** removes its button but keeps its phrases, lessons,
 schedule and Coach results, so adding it again restores everything. Choosing another lesson for a
 Coach result in a hidden language puts that language back on the line. **Delete** is offered only
 for a language without phrases or words still waiting in Coach; it removes its empty lessons and
@@ -57,7 +57,7 @@ Practice can show the next due date.
 
 ## Record and compare
 
-Turn on **Play reference on Reveal** in **Settings** and save to hear the reference whenever you
+Turn on **Play reference on Reveal** in **Settings** to hear the reference whenever you
 press **Reveal** and hear only your take after recording. The setting starts off.
 
 Tap the microphone to record, then tap it again to finish. Finishing a take on the front reveals
@@ -118,7 +118,8 @@ Set a weekly target of one to six days in **Settings** and pause or change it an
 Monday starts a fresh week. The target affects only the progress display.
 
 **Settings** also holds your native language, learning timezone, daily limits, return pace and
-[Coach provider](installation.md#coach-provider).
+[Coach provider](installation.md#coach-provider). Every change applies at once; a typed value
+applies when you leave its field.
 **Translation in native language** is chosen for each language you learn. On, cue glosses and
 short help come in your native language; off, they stay in the language you learn. Longer
 explanations always use your native language. It starts off for English and on for German, and

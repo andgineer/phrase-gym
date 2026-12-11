@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { details, extraPackage, modeLine, openDetails, texts } from './extra-package'
 import { expect, test } from './fixtures'
-import { importPackage, phraseId, revealAnswer, reloadFresh } from './helpers'
+import { importPackage, phraseId, revealAnswer, reloadFresh, savingSettings } from './helpers'
 import { finishDaily, setSettings } from './practice-api'
 
 type PlaybackEvents = { ended: string[]; attempted: string[]; handledResponses: string[] }
@@ -73,7 +73,6 @@ test('a confirmed settings save applies after leaving Settings during the reques
   const save = await holdResponse(page, path, 'PUT')
   try {
     await page.getByRole('checkbox', { name: 'Play reference on Reveal' }).check()
-    await page.getByRole('button', { name: 'Save settings' }).click()
     await expect.poll(save.committed).toBe(true)
     await page.getByRole('button', { name: 'Practice', exact: true }).click()
     await start(page).click()
@@ -86,7 +85,7 @@ test('a confirmed settings save applies after leaving Settings during the reques
   await expect.poll(async () => (await observedPlayback(page)).ended).toEqual([reference])
 })
 
-test('reopening Settings during a save waits for a fresh draft before the next save', async ({
+test('reopening Settings during a save waits for a fresh draft before the next change', async ({
   page,
 }) => {
   await page.goto('/')
@@ -96,7 +95,6 @@ test('reopening Settings during a save waits for a fresh draft before the next s
   await expect(preference).toHaveAccessibleDescription(
     'When enabled, only your take plays after recording.',
   )
-  const save = page.getByRole('button', { name: 'Save settings' })
   const practice = page.getByRole('button', { name: 'Practice', exact: true })
   let release!: () => void
   const held = new Promise<void>((resolve) => (release = resolve))
@@ -110,23 +108,18 @@ test('reopening Settings during a save waits for a fresh draft before the next s
   })
   try {
     await preference.check()
-    await save.click()
     await expect.poll(() => saves).toBe(1)
-    await expect(save).toBeDisabled()
-    await save.dispatchEvent('click')
     await practice.click()
     await expect(start(page)).toBeVisible()
     await settings(page).click()
     await expect(page.getByRole('status').filter({ hasText: 'Saving settings…' })).toBeVisible()
     await expect(preference).toHaveCount(0)
-    await expect(save).toHaveCount(0)
   } finally {
     release()
   }
   await expect(preference).toBeChecked()
-  await preference.uncheck()
-  await save.click()
-  await expect(page.getByRole('status').filter({ hasText: 'Settings saved.' })).toBeVisible()
+  // The fresh draft triggers no save of its own; only the learner's change does.
+  await savingSettings(page, () => preference.uncheck())
   expect(saves).toBe(2)
   expect(await (await page.request.get('/api/settings')).json()).toMatchObject({
     autoplay_reference_on_reveal: false,
@@ -143,7 +136,6 @@ test('saved Reveal playback starts off and skips resumed and previously rated ca
   await page.goto('/')
   await importPackage(page, extraPackage, 3)
   const preference = page.getByRole('checkbox', { name: 'Play reference on Reveal' })
-  const save = page.getByRole('button', { name: 'Save settings' })
   const answer = page.getByTestId('practice-phrase')
   const first = await referenceUrl(page, texts[0])
   const second = await referenceUrl(page, texts[1])
@@ -158,9 +150,7 @@ test('saved Reveal playback starts off and skips resumed and previously rated ca
   await expect.poll(async () => (await observedPlayback(page)).ended).toEqual([first])
 
   await settings(page).click()
-  await preference.check()
-  await save.click()
-  await expect(page.getByRole('status').filter({ hasText: 'Settings saved.' })).toBeVisible()
+  await savingSettings(page, () => preference.check())
   await page.getByRole('button', { name: 'Practice', exact: true }).click()
   await start(page).click()
   await expect(answer).toHaveText(texts[0])
@@ -179,9 +169,7 @@ test('saved Reveal playback starts off and skips resumed and previously rated ca
   await settings(page).click()
   await page.reload()
   await expect(preference).toBeChecked()
-  await preference.uncheck()
-  await save.click()
-  await expect(page.getByRole('status').filter({ hasText: 'Settings saved.' })).toBeVisible()
+  await savingSettings(page, () => preference.uncheck())
   await page.reload()
   await expect(preference).not.toBeChecked()
   await page.getByRole('button', { name: 'Practice', exact: true }).click()

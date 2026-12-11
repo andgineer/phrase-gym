@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { installFakeMedia } from './fake-media'
 import { card, extraPackage, texts } from './extra-package'
 import { expect, test } from './fixtures'
-import { importPackage, playedMedia, savedTakes } from './helpers'
+import { importPackage, playedMedia, savedTakes, savingSettings } from './helpers'
 
 async function finishClip(page: Page) {
   await page.evaluate(() => {
@@ -121,9 +121,9 @@ test('Reveal playback replays just the take when recording stops on either card 
   page,
 }) => {
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
-  await page.getByRole('checkbox', { name: 'Play reference on Reveal' }).check()
-  await page.getByRole('button', { name: 'Save settings' }).click()
-  await expect(page.getByRole('status').filter({ hasText: 'Settings saved.' })).toBeVisible()
+  await savingSettings(page, () =>
+    page.getByRole('checkbox', { name: 'Play reference on Reveal' }).check(),
+  )
   await page.getByRole('button', { name: 'Practice', exact: true }).click()
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   const controls = card(page)
