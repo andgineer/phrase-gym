@@ -16,14 +16,14 @@
 | src/phrase\_gym/coach/agents/subprocess.py             |       94 |       22 |     77% |119-134, 137-146, 149-151, 157-158, 174, 179-180, 194-195, 198-203 |
 | src/phrase\_gym/coach/basic\_card.py                   |       71 |        1 |     99% |       118 |
 | src/phrase\_gym/coach/bounded\_process.py              |       46 |        3 |     93% | 28, 79-80 |
-| src/phrase\_gym/coach/card\_checks.py                  |       85 |        1 |     99% |       132 |
+| src/phrase\_gym/coach/card\_checks.py                  |       83 |        1 |     99% |       130 |
 | src/phrase\_gym/coach/check\_words.py                  |        4 |        0 |    100% |           |
 | src/phrase\_gym/coach/claude\_cli.py                   |       44 |        2 |     95% |     90-91 |
 | src/phrase\_gym/coach/cli\_steps.py                    |       53 |        5 |     91% |72, 81-82, 88, 94 |
 | src/phrase\_gym/coach/codex\_cli.py                    |       28 |        1 |     96% |        64 |
 | src/phrase\_gym/coach/companion\_checks.py             |       53 |        0 |    100% |           |
 | src/phrase\_gym/coach/gemini\_cli.py                   |       54 |        0 |    100% |           |
-| src/phrase\_gym/coach/hint\_checks.py                  |      108 |        1 |     99% |        36 |
+| src/phrase\_gym/coach/hint\_checks.py                  |       96 |        1 |     99% |        35 |
 | src/phrase\_gym/coach/main.py                          |       36 |        1 |     97% |        58 |
 | src/phrase\_gym/coach/messages.py                      |        5 |        0 |    100% |           |
 | src/phrase\_gym/coach/misspelling.py                   |       20 |        0 |    100% |           |
@@ -116,7 +116,7 @@
 | src/phrase\_gym/server/storage.py                      |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                       |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py                |       53 |        0 |    100% |           |
-| **TOTAL**                                              | **5085** |  **244** | **95%** |           |
+| **TOTAL**                                              | **5071** |  **244** | **95%** |           |
 
 
 ## Setup coverage badge
