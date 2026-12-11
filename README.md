@@ -17,7 +17,7 @@
 | src/phrase\_gym/coach/basic\_card.py                   |       71 |        1 |     99% |       118 |
 | src/phrase\_gym/coach/bounded\_process.py              |       46 |        3 |     93% | 28, 79-80 |
 | src/phrase\_gym/coach/card\_checks.py                  |       83 |        1 |     99% |       130 |
-| src/phrase\_gym/coach/check\_words.py                  |        4 |        0 |    100% |           |
+| src/phrase\_gym/coach/check\_words.py                  |        5 |        0 |    100% |           |
 | src/phrase\_gym/coach/claude\_cli.py                   |       44 |        2 |     95% |     90-91 |
 | src/phrase\_gym/coach/cli\_steps.py                    |       53 |        5 |     91% |72, 81-82, 88, 94 |
 | src/phrase\_gym/coach/codex\_cli.py                    |       28 |        1 |     96% |        64 |
@@ -29,10 +29,10 @@
 | src/phrase\_gym/coach/misspelling.py                   |       20 |        0 |    100% |           |
 | src/phrase\_gym/coach/paths.py                         |       16 |        0 |    100% |           |
 | src/phrase\_gym/coach/piper\_runtime.py                |       59 |        2 |     97% |    30, 37 |
-| src/phrase\_gym/coach/piper\_speech.py                 |      101 |        5 |     95% |129, 137, 146, 169-170 |
+| src/phrase\_gym/coach/piper\_speech.py                 |      101 |        5 |     95% |131, 139, 148, 171-172 |
 | src/phrase\_gym/coach/piper\_wheels.py                 |        1 |        0 |    100% |           |
 | src/phrase\_gym/coach/preparation.py                   |       69 |        2 |     97% |    44, 51 |
-| src/phrase\_gym/coach/prompt\_text.py                  |       29 |        0 |    100% |           |
+| src/phrase\_gym/coach/prompt\_text.py                  |       31 |        0 |    100% |           |
 | src/phrase\_gym/coach/qwen\_generate.py                |       32 |       32 |      0% |      3-55 |
 | src/phrase\_gym/coach/qwen\_model.py                   |       41 |        4 |     90% |     45-49 |
 | src/phrase\_gym/coach/qwen\_runtime.py                 |       81 |        8 |     90% |38, 62-64, 129-132 |
@@ -43,11 +43,11 @@
 | src/phrase\_gym/coach/speech\_routing.py               |       45 |        0 |    100% |           |
 | src/phrase\_gym/coach/voice\_download.py               |       61 |        1 |     98% |        59 |
 | src/phrase\_gym/coach/voice\_file.py                   |       42 |        3 |     93% |     57-59 |
-| src/phrase\_gym/coach/voice\_provisioning.py           |       69 |        2 |     97% |   89, 104 |
+| src/phrase\_gym/coach/voice\_provisioning.py           |       70 |        2 |     97% |    72, 87 |
 | src/phrase\_gym/coach/worker.py                        |      120 |        9 |     92% |121-131, 155, 187 |
 | src/phrase\_gym/contracts/coach\_contracts.py          |       58 |        1 |     98% |        55 |
 | src/phrase\_gym/contracts/import\_contracts.py         |       81 |        3 |     96% |30, 57, 64 |
-| src/phrase\_gym/contracts/languages.py                 |        6 |        0 |    100% |           |
+| src/phrase\_gym/contracts/languages.py                 |       16 |        0 |    100% |           |
 | src/phrase\_gym/contracts/reference\_wav.py            |       27 |        3 |     89% |39, 44, 48 |
 | src/phrase\_gym/contracts/search\_terms.py             |       10 |        0 |    100% |           |
 | src/phrase\_gym/contracts/sentence\_gaps.py            |       29 |        2 |     93% |     38-39 |
@@ -78,7 +78,7 @@
 | src/phrase\_gym/server/coach\_requests.py              |       99 |        3 |     97% |82, 127, 196 |
 | src/phrase\_gym/server/coach\_wakeup.py                |       31 |        0 |    100% |           |
 | src/phrase\_gym/server/completion.py                   |       90 |        1 |     99% |       118 |
-| src/phrase\_gym/server/contracts.py                    |       65 |        0 |    100% |           |
+| src/phrase\_gym/server/contracts.py                    |       66 |        0 |    100% |           |
 | src/phrase\_gym/server/current\_practice.py            |       25 |        0 |    100% |           |
 | src/phrase\_gym/server/daily.py                        |       31 |        0 |    100% |           |
 | src/phrase\_gym/server/deletion.py                     |       36 |        0 |    100% |           |
@@ -88,7 +88,7 @@
 | src/phrase\_gym/server/freshness.py                    |       12 |        0 |    100% |           |
 | src/phrase\_gym/server/import\_notices.py              |       16 |        0 |    100% |           |
 | src/phrase\_gym/server/importer.py                     |       54 |        1 |     98% |        81 |
-| src/phrase\_gym/server/language\_line.py               |       57 |        0 |    100% |           |
+| src/phrase\_gym/server/language\_line.py               |       62 |        0 |    100% |           |
 | src/phrase\_gym/server/lesson\_choices.py              |       30 |        0 |    100% |           |
 | src/phrase\_gym/server/lesson\_contracts.py            |       20 |        0 |    100% |           |
 | src/phrase\_gym/server/lesson\_deletion.py             |       31 |        1 |     97% |        33 |
@@ -116,7 +116,7 @@
 | src/phrase\_gym/server/storage.py                      |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                       |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py                |       53 |        0 |    100% |           |
-| **TOTAL**                                              | **5071** |  **244** | **95%** |           |
+| **TOTAL**                                              | **5091** |  **244** | **95%** |           |
 
 
 ## Setup coverage badge
