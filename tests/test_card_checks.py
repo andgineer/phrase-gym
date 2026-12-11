@@ -220,15 +220,6 @@ def test_short_targets_can_still_meet_every_hint_rule(
             {"target": "owe", "kind": "word", "hints": ["o... / the bank", "ow... / the bank"]},
             "recall_hints.1: it shares “bank” with recall_hints.0",
         ),
-        (
-            {
-                "target": "remind",
-                "kind": "word",
-                "hints": ["rem... / remember", "rem... / me about"],
-                "explanation": "**remind** (verb): make someone remember. Compare **remember**.",
-            },
-            "recall_hints.0: it contains “remember”, the expression this card contrasts",
-        ),
     ],
 )
 def test_hint_set_rules_name_the_problem(changes: dict[str, Any], problem: str) -> None:
@@ -250,6 +241,45 @@ def test_bold_parts_of_the_target_are_not_treated_as_contrasts() -> None:
         explanation="**It's up to you** means you decide; **up to** marks whose choice it is.",
     )
     assert card_problems(card, "coach-1", TYPED, "en") == []
+
+
+@pytest.mark.parametrize("help_field", ["explanation", "detailed_explanation"])
+@pytest.mark.parametrize(
+    ("target", "kind", "hints", "language", "help_text"),
+    [
+        (
+            "Mach dir keine Sorgen",
+            "phrase",
+            ["keine Sor... / um mich", "Sor... / alles gut"],
+            "de",
+            "**Mach dir keine Sorgen** — не волнуйся. О ком-то говорят с **um**.",
+        ),
+        (
+            "reach out",
+            "phrase",
+            ["re... / to someone", "re... / with questions"],
+            "en",
+            "**reach out** means contact someone; use **to** before the person.",
+        ),
+        (
+            "lend",
+            "word",
+            ["le... / a hand", "le... / me your pen"],
+            "en",
+            "**lend** means give temporarily; **a hand** makes it an offer to help.",
+        ),
+    ],
+)
+def test_bold_grammar_and_support_terms_are_not_inferred_to_be_competing_expressions(
+    help_field: str,
+    target: str,
+    kind: str,
+    hints: list[str],
+    language: LearningLanguage,
+    help_text: str,
+) -> None:
+    card = short_answer(target, kind, hints, **{help_field: help_text})
+    assert card_problems(card, "coach-1", target, language) == []
 
 
 @pytest.mark.parametrize(

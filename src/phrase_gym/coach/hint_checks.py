@@ -10,7 +10,6 @@ ELLIPSIS = re.compile(r"\.\.\.|…")
 WORD = re.compile(r"[\w']+")
 GLOSS = re.compile(r"\(=([^)]*)\)")
 GAP_TEXT = "__________"
-BOLD = re.compile(r"\*\*(.+?)\*\*")
 MIN_OPENING_WORDS = 2
 # A shortened word may show at most half its letters; over a quarter of the target stays hidden.
 MIN_HIDDEN_SHARE = 0.25
@@ -142,29 +141,6 @@ def hint_problems(
             f"recall_hints.{index}: the hint is the target's opening words in order; "
             "anchor on words from different parts of it",
         )
-    return problems
-
-
-def bold_expressions(*texts: str | None) -> list[str]:
-    return [found.strip() for text in texts if text for found in BOLD.findall(text)]
-
-
-def hint_set_problems(
-    hints: list[str],
-    target_text: str,
-    contrasted: list[str],
-    language: LearningLanguage,
-) -> list[str]:
-    problems = []
-    for index, hint in enumerate(hints):
-        for expression in contrasted:
-            other = words(expression)
-            own = set(words(target_text)) | FUNCTION_WORDS[language]
-            if other and not set(other) <= own and contains_words(hint, other):
-                problems.append(
-                    f"recall_hints.{index}: it contains “{expression}”, the expression this "
-                    "card contrasts; point to the target instead",
-                )
     return problems
 
 

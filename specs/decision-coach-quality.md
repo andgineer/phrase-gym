@@ -1,22 +1,33 @@
 # Coach content quality release decision
 
-**Release status: hold the unchanged card-generation behavior. Rollback is not recommended.
-The experimental validator fix is rejected and must not be applied.**
+**Comparison complete. Keep the current Coach version. The validator no longer treats
+bold grammatical/support words as competing expressions.**
 
-The quality assessment completed on 2026-12-10. No comparison cases or semantic reviews
-remain pending. This is a completed negative result, not an unfinished verification task.
-The [remaining Coach work](plan/coach-implementation.md#resolve-content-quality-blockers)
-is to fix the demonstrated defects and qualify that changed behavior.
+The user accepts the freshwater detail as nonblocking. No further factual-review stage or
+prompt work is required for this task, and this comparison creates no content-based
+release hold. Rollback is not recommended. The narrow validator fix has completed content
+acceptance; every implementation delivery separately requires the full software gate and CI.
+
+The completed English/German measurements below retain their original review rubric,
+error counts and scores. They establish the false rejection, but do not establish
+meaningful quality degradation caused by the current rules or the narrow patch. Small
+subjective score differences do not establish a causal regression. Accepting this fix
+does not make every sampled output correct or establish learning effectiveness.
+
+Exact-form cues, correction handling, language separation and Russian help for German
+remain in place. [Learning and attended device acceptance](open-problems.md) stay separate.
 
 ## Scope and method
 
-The current behavior was measured at `91534ec388366e6bfa99e4c35d53c9720cba3e98`
+The pre-fix current behavior was measured at `91534ec388366e6bfa99e4c35d53c9720cba3e98`
 (`v0.5.0`); Coach source is unchanged at `dffdf8566a2293aa7bff991f14d810525b40cae3`.
 The historical paid baseline is `f382e58d3348915e36def7ead2bedaeb69aafb69`, after
 English/German separation and German preparation with Russian help, before the stricter
 correction and exact-form rules. Free baselines are the completed November 25/26 runs;
 the German baseline includes the whole-gap fallback fix at `a14c0b31d`.
 This historical baseline is not the immediately preceding release `v0.4.0`.
+In the evidence tables, “current” denotes this pre-fix arm and “candidate” denotes the
+accepted validator patch, so the measurements retain their original arm identities.
 
 Each route used the fixed 12 English and 10 German inputs under the
 [measurement rules](plan/coach-implementation.md#measurement-and-qualification).
@@ -42,8 +53,9 @@ comes from its explicit launch command because usage events do not report a mode
 
 ## Current version versus historical baseline
 
-**Result: fails the no-degradation release criterion.** The lost valid card and material
-definition error prevent a quality pass, despite improvements in other measures.
+**Result: retain the current version with the false rejection fixed.** The comparison
+finds a blocked valid card, a sampled definition problem and small score differences,
+alongside the improvements below. It does not establish a causal quality regression.
 
 | Measure | Historical baseline | Current version |
 |---|---:|---:|
@@ -62,7 +74,7 @@ definition error prevent a quality pass, despite improvements in other measures.
 | de / codex | 9 | 3.556 → 3.556 | 4.000 → 4.000 |
 | de / gemini-free | 9 | 3.556 → 3.556 | — → — |
 
-The concrete failures are:
+The concrete findings are:
 
 - **False semantic rejection:** German Claude failed to deliver a card for
   `sich Sorgen machen — Mach dir keine Sorgen, das klappt schon.` The final draft teaches
@@ -74,6 +86,8 @@ The concrete failures are:
 - **Wrong definition:** the current Claude `der See` card defines a lake as
   “большой водоём с пресной водой”. Fresh water is not a defining requirement.
   [Duden defines the word without a salinity restriction](https://www.duden.de/rechtschreibung/See_Binnengewaesser).
+  The user accepts this detail as nonblocking; no freshwater-specific runtime check exists
+  or is added.
 - **Small cue-score decline:** English Claude falls from 4.50 to 4.30. This is a
   small subjective sample difference, not proof of a systematic regression rate.
 
@@ -95,16 +109,23 @@ and basic-card builder. Rolling back one release retains the behavior at issue a
 the replacement for the retired free model. A broader rollback to the pre-rule baseline
 also retains the reproduced checker defect and loses the measured instruction/correction
 improvements. The sampled definition error is real, but the comparison does not establish
-that reverting the exact-form rule prevents it. Keep the current code while resolving the
-specific release blockers; do not claim rollback has been verified to restore quality.
+that reverting the exact-form rule prevents it. Retain the current version with the narrow
+validator fix; rollback has not been verified to restore quality.
 
-## Experimental validator fix
+## Accepted validator fix
 
-**Result: rejected on overall quality; remains unapplied.** The candidate removes the
-inference that every bold help term is a competing expression. It leaves prompts, schemas,
+**Result: the narrow measured patch removes the false rejection.** Bold help terms no
+longer imply a competing expression. The patch leaves prompts, schemas,
 provider models and the free route unchanged, relying on the existing model reviewer for
 semantic contrast checks. Its saved patch SHA-256 is
 `faeb6dd872a6be2c014da830b65db8104d4d72cf53328226d5d99df35f7f9625`.
+Mechanical hint, gap and correction checks remain; the existing reviewer/revision flow
+continues to judge genuine competing expressions. No word whitelist, special case,
+additional final review round or provider call is required by this fix.
+
+Replaying the same 44 saved final drafts changes acceptance from 37 to 38, with only the
+false rejection changing. This isolates the validator effect from fresh generation.
+The separate full-generation comparison produced the following outcomes:
 
 | Measure | Current paid code | Candidate |
 |---|---:|---:|
@@ -120,7 +141,8 @@ and made no false contrast allegation on the eight grammatical/support controls.
 Unrelated incorrect suggestions in those reviews were retained; these probe results do
 not establish that every review claim was correct.
 
-The candidate retains the freshwater-only lake definition and adds two wrong claims:
+The fresh candidate sample retains the freshwater-only lake definition and includes two
+additional wrong claims:
 
 - Its `See` help assigns plural `die Seen` to feminine `die See` meaning sea.
   [Duden marks that sense as without a plural](https://www.duden.de/rechtschreibung/See_Meer);
@@ -141,12 +163,16 @@ letters. Those flags are retained in raw reviews but are not counted as policy v
 | en / codex | 10 | 4.700 → 4.600 | 4.000 → 4.000 |
 | de / codex | 9 | 4.444 → 4.222 | 4.000 → 3.889 |
 
-The candidate passes recovery, final card-yield and diagnostic contrast conditions. It
-fails the conditions for no new material defect and no lower paired cue/help scores.
-Newly sampled errors do not prove the narrow validator patch caused them; they still
-prevent this trial from satisfying its acceptance conditions. Completed results were not
-regenerated to select a favorable outcome. Two Codex quota interruptions were preserved;
-after reset, German case 7 resumed from its saved preparation rather than regenerating it.
+The candidate passes recovery, final card-yield and diagnostic contrast checks. The
+fresh sample contains more error cards and several lower cue/help means; these facts are
+retained, but unchanged prompts and stochastic generation do not establish that removing
+the bold-span inference caused those errors or score shifts. The user's practical
+acceptance standard therefore supports this narrow fix without a new factual-review
+workflow. It does not certify the additional language claims above as correct.
+
+Completed results were not regenerated to select a favorable outcome. Two Codex quota
+interruptions were preserved; after reset, German case 7 resumed from its saved preparation
+rather than regenerating it.
 
 ## Usage and software evidence
 
@@ -171,18 +197,12 @@ is unavailable and excluded. Setup/model differences prevent causal token-effici
 Candidate generation plus probes used 145 attempted calls and at least 2,532,196 known
 tokens. The candidate had 22 Claude attempts and 24 Codex attempts for 22 inputs per route.
 
-The unchanged isolated candidate passed 158 focused tests, focused Ruff/Pyrefly checks and
-independent code review. The full ordered pre/test gate and candidate CI were not run:
-quality acceptance failed, so the candidate was not applied. Software checks do not
-overrule the semantic result.
-
-Existing commit `dffdf8566a2293aa7bff991f14d810525b40cae3` had successful
-[CI](https://github.com/andgineer/phrase-gym/actions/runs/48383638840),
-[static checks](https://github.com/andgineer/phrase-gym/actions/runs/48383639080) and
-[documentation](https://github.com/andgineer/phrase-gym/actions/runs/48383638853) workflows,
-inspected separately on 2026-12-10. No implementation, release or learner-library publication
-was performed by the verification. Learning transfer, speech quality and attended device
-acceptance remain separate from this completed content assessment.
+The isolated measured candidate passed 158 focused tests, focused Ruff/Pyrefly checks and
+independent code review. Those checks are separate from the semantic measurements. The
+full ordered local and CI [implementation gate](../AGENTS.md#done-gate) applies to every implementation delivery;
+the measurement did not run that gate and its focused checks do not replace it.
+Software checks do not establish language correctness, learning transfer, speech quality
+or attended device acceptance.
 
 ## Evidence retention
 
@@ -194,8 +214,9 @@ ignored developer workspace under the privacy boundary; do not treat them as dis
 - `.phrase-gym-coach/quality-regression-20261206/`: original comparison and 132 judgments.
 - `.phrase-gym-coach/hint-contrast-trial-20261207/`: isolated patch, probes and replay.
 - `.phrase-gym-coach/quality-verification-20261210/`: final decision, complete comparisons,
-  88 paired judgments, conformance audit and artifact checksums.
+  88 paired judgments, conformance audit and artifact checksums. Its recorded rejection
+  verdict predates the user's accepted practical standard; the current decision is above.
 - `.phrase-gym-coach/quality-verification-20261210-resume1337/`: preserved continuation.
 
-Do not accumulate later run logs in this spec. Update the current decision when a qualified
-fix changes it; Git retains the superseded decision and its evidence.
+Do not accumulate later run logs in this spec. Update the current decision when accepted
+behavior changes it; Git retains superseded decisions and their evidence.

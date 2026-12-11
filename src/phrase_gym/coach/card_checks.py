@@ -9,11 +9,9 @@ from phrase_gym.coach.companion_checks import (
     repeated_gloss_problems,
 )
 from phrase_gym.coach.hint_checks import (
-    bold_expressions,
     contains_words,
     gloss_problems,
     hint_problems,
-    hint_set_problems,
     words,
 )
 from phrase_gym.coach.misspelling import mentions_typo
@@ -148,8 +146,6 @@ def card_problems(
     target_text = str(answer["target"])
     for index, hint in enumerate(phrase.recall_hints):
         problems += hint_problems(index, hint, target_text, phrase.cues, language)
-    contrasted = bold_expressions(phrase.explanation, phrase.detailed_explanation)
-    problems += hint_set_problems(phrase.recall_hints, target_text, contrasted, language)
     problems += companion_problems(
         phrase.recall_hints,
         target_text,
