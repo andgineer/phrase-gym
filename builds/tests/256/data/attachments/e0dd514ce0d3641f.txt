@@ -1,0 +1,2 @@
+WARNING  phrase_gym.coach.agents.antigravity:antigravity.py:82 Gemini recognize: antigravity rejected '--model gemini-4-hydrogen-medium' — trying available model '--model gemini-9-x-medium'
+WARNING  phrase_gym.coach.agents.antigravity:antigravity.py:98 Gemini recognize: using '--model gemini-9-x-medium' instead of '--model gemini-4-hydrogen-medium' from now on
