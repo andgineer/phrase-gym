@@ -1,0 +1,4 @@
+WARNING  phrase_gym.coach.agents.antigravity:antigravity.py:82 Gemini recognize: antigravity rejected '--model gemini-4-hydrogen-low' — trying available model '--model gemini-5-x-low'
+WARNING  phrase_gym.coach.agents.antigravity:antigravity.py:82 Gemini recognize: antigravity rejected '--model gemini-5-x-low' — trying available model '--model gemini-6-x-low'
+WARNING  phrase_gym.coach.agents.antigravity:antigravity.py:82 Gemini recognize: antigravity rejected '--model gemini-6-x-low' — trying available model '--model gemini-7-x-low'
+ERROR    phrase_gym.coach.agents.antigravity:antigravity.py:100 Gemini recognize: no free-tier Antigravity model replaced '--model gemini-4-hydrogen-low'
