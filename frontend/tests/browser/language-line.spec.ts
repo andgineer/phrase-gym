@@ -34,7 +34,7 @@ const line = (page: Page) => page.getByRole('navigation', { name: 'Learning lang
 const languageButton = (page: Page, name: string) => line(page).getByRole('button', { name })
 const tab = (page: Page, name: string) =>
   page.getByRole('navigation', { name: 'Pages' }).getByRole('button', { name, exact: true })
-const languages = (page: Page) => page.getByRole('group', { name: 'Learning languages' })
+const languages = (page: Page) => page.getByRole('region', { name: 'Languages' })
 const row = (page: Page, name: string) =>
   languages(page).getByRole('listitem').filter({ hasText: name })
 const hash = (page: Page) => page.evaluate(() => window.location.hash)

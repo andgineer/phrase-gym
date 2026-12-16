@@ -20,18 +20,19 @@ German practice, and `#de/library` and `#de/coach` open the other pages in Germa
 without a language, such as an older bookmark, opens the first language on the line. Switching
 languages or pages does not add entries to the browser's back history.
 
-**Learning languages** in Settings manages the line. **Add language** offers every language Coach
-can voice, 55 in all, such as Serbian, Spanish, French, Polish or Ukrainian; the first card Coach
-prepares in a new language downloads its voice once. Each language row has its own **Help in
-Russian** (your native language) checkbox: on, cue glosses and short help come in your native
-language; off, they stay in the language you learn. Longer explanations always use your native
-language. **Hide** removes a language's button but keeps its phrases, lessons, schedule and Coach
-results, and **Show** brings everything back. Choosing another lesson for a Coach result in a
-hidden language puts that language back on the line. **Delete** is offered only for a language
-without phrases or words still waiting in Coach; it removes its empty lessons and practice state,
-while your streak, weekly target and Progress keep its practice. One language always stays on the
-line, and every device shows the same line. More languages than fit a phone screen scroll
-sideways.
+The **Languages** panel in Settings manages the line. **I speak** sets your native language, and
+**I'm learning** lists your learning languages. **Add language**, the last row of that list, offers
+every language Coach can voice, 55 in all, such as Serbian, Spanish, French, Polish or Ukrainian;
+the first card Coach prepares in a new language downloads its voice once. Each language row has its
+own **Help in Russian** (your native language) checkbox: on, cue glosses and short help come in
+your native language; off, they stay in the language you learn. Longer explanations always use your
+native language. **Hide** removes a language's button but keeps its phrases, lessons, schedule and
+Coach results, and **Show** brings everything back. A hidden language's row is marked **Hidden**.
+Choosing another lesson for a Coach result in a hidden language puts that language back on the
+line. **Delete** is offered only for a language without phrases or words still waiting in Coach; it
+removes its empty lessons and practice state, while your streak, weekly target and Progress keep
+its practice. One language always stays on the line, and every device shows the same line. More
+languages than fit a phone screen scroll sideways.
 
 ## Daily and extra practice
 
@@ -61,8 +62,8 @@ Practice can show the next due date.
 
 ## Record and compare
 
-Turn on **Play reference on Reveal** in **Settings** to hear the reference whenever you
-press **Reveal** and hear only your take after recording. The setting starts off.
+Turn on **Play reference on Reveal** in **Settings** → **Daily practice** to hear the reference
+whenever you press **Reveal** and hear only your take after recording. The setting starts off.
 
 Tap the microphone to record, then tap it again to finish. Finishing a take on the front reveals
 the answer. With the setting off, finishing a take plays the reference followed by your
@@ -118,16 +119,17 @@ target count practice in every language.
 A day with at least one rating counts toward the streak. The current streak still shows
 yesterday's run until you practise today. Missing a full day resets the current streak. The
 best streak and practice history stay visible.
-Set a weekly target of one to six days in **Settings** and pause or change it any time. Each
-Monday starts a fresh week. The target affects only the progress display.
+Set a weekly target of one to six days in **Settings** → **Daily practice** and pause or change it
+any time. Each Monday starts a fresh week. The target affects only the progress display.
 
-**Settings** also holds your native language, learning timezone, daily limits, return pace and
-[Coach provider](installation.md#coach-provider). Every change applies at once; a typed value
-applies when you leave its field.
-The help choice in each language row starts off for English and Serbian and on for any other
-language, and it applies to phrases added afterwards.
-Pick **Often**, **Balanced**, or **Rarely**. The choices show how often a phrase rated **Good**
-each time would come back in its first month and year.
+**Settings** groups its choices into four panels: **Languages** (your native language and the
+languages you learn), **Daily practice** (daily limits, learning timezone, weekly target and **Play
+reference on Reveal**), **Spaced repetition** (return pace) and **Coach** ([Coach
+provider](installation.md#coach-provider) and English reference voice). Every change applies at
+once; a typed value applies when you leave its field. The help choice in each language row starts
+off for English and Serbian and on for any other language, and it applies to phrases added
+afterwards. Under **Spaced repetition**, pick **Often**, **Balanced**, or **Rarely**. The choices
+show how often a phrase rated **Good** each time would come back in its first month and year.
 
 ## Use another device
 

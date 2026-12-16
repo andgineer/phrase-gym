@@ -6,6 +6,7 @@ import './shell.css'
 import './practice.css'
 import './study.css'
 import './library.css'
+import './settings.css'
 import './card.css'
 import './theme.css'
 

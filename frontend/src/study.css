@@ -53,9 +53,6 @@
 .take span {
   min-width: 4rem;
 }
-.history {
-  margin-top: 36px;
-}
 .history-card + .history-card {
   border-top: 1px solid #deded1;
   margin-top: 16px;
@@ -65,43 +62,6 @@
     background: #25352e;
     color: #e9eee9;
   }
-}
-/* An autosave error stays in view while the learner edits a field far above it. */
-.settings-error {
-  position: sticky;
-  bottom: 12px;
-  padding: 8px 12px;
-  border-radius: 8px;
-  background: #fbe9e4;
-  color: #8a2b16;
-}
-.settings-group {
-  display: grid;
-  gap: 10px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  min-width: 0;
-}
-.settings-group legend {
-  font-weight: 600;
-  padding: 0;
-  margin-bottom: 6px;
-}
-.settings-group p {
-  margin: 0;
-}
-.settings-option {
-  display: flex;
-  gap: 10px;
-  align-items: flex-start;
-}
-.settings-option input {
-  margin-top: 4px;
-}
-.settings-option small {
-  display: block;
-  font-weight: 400;
 }
 
 @media (prefers-color-scheme: dark) {

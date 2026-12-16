@@ -1,0 +1,201 @@
+.settings-page {
+  display: grid;
+  gap: 20px;
+  margin-top: 36px;
+}
+.settings-page > p {
+  margin: 0;
+}
+.settings-panel {
+  display: grid;
+  gap: 16px;
+}
+.settings-panel h2 {
+  margin: 0;
+}
+.settings-description {
+  margin: -12px 0 4px;
+}
+.settings-divider {
+  width: 100%;
+  margin: 4px 0;
+  border: 0;
+  border-top: 1px solid #deded1;
+}
+.settings-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.settings-sublabel {
+  font-weight: 600;
+}
+/* An autosave error stays in view while the learner edits a field far above it. */
+.settings-error {
+  position: sticky;
+  bottom: 12px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: #fbe9e4;
+  color: #8a2b16;
+}
+.settings-group {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+.settings-group legend {
+  font-weight: 600;
+  padding: 0;
+  margin-bottom: 6px;
+}
+.settings-group p {
+  margin: 0;
+}
+.settings-option {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+}
+.settings-option input {
+  margin-top: 4px;
+}
+.language-box {
+  padding: 0 14px;
+  border: 1px solid #deded1;
+  border-radius: 12px;
+  background: #f7f4ec;
+}
+.language-choices {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.language-choices li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 12px 0;
+  border-bottom: 1px solid #deded1;
+}
+.language-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 8px;
+}
+.language-usage {
+  flex-basis: 100%;
+  font-weight: 400;
+}
+.language-hidden {
+  padding: 0 8px;
+  border-radius: 999px;
+  background: #eaece3;
+  color: #4d5f56;
+  font-size: 0.75rem;
+  font-weight: 600;
+}
+.language-choices .settings-option {
+  grid-column: 1 / -1;
+  font-weight: 400;
+}
+.language-choice-actions,
+.language-delete .actions {
+  display: flex;
+  gap: 8px;
+}
+.language-choice-actions button {
+  min-height: 36px;
+  padding: 4px 12px;
+  margin: 0;
+}
+.language-add {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 0;
+}
+.language-add-icon {
+  display: inline-flex;
+  flex: none;
+  justify-content: center;
+  align-items: center;
+  width: 28px;
+  height: 28px;
+  border: 1px solid #ccd2c7;
+  border-radius: 50%;
+  color: #294f43;
+  font-weight: 700;
+}
+.language-add select {
+  margin-top: 0;
+}
+.language-delete p {
+  margin: 0 0 8px;
+}
+.pace-tiles {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.pace-tile {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  min-height: 44px;
+  padding: 12px;
+  border: 1px solid #ccd2c7;
+  border-radius: 12px;
+  font-weight: 400;
+  cursor: pointer;
+}
+.pace-tile input {
+  margin-top: 5px;
+}
+.pace-tile small {
+  display: block;
+}
+.pace-tile.selected {
+  border-color: #294f43;
+  box-shadow: inset 0 0 0 1px #294f43;
+  background: #eef1e8;
+}
+@media (max-width: 540px) {
+  .settings-pair,
+  .pace-tiles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (prefers-color-scheme: dark) {
+  .settings-divider,
+  .language-box,
+  .language-choices li,
+  .language-add-icon,
+  .pace-tile {
+    border-color: #64776b;
+  }
+  .language-box {
+    background: #1e2d26;
+  }
+  .language-hidden {
+    background: #304339;
+    color: #c9d8cf;
+  }
+  .language-add-icon {
+    color: #a5d1b8;
+  }
+  .pace-tile.selected {
+    border-color: #a5d1b8;
+    box-shadow: inset 0 0 0 1px #a5d1b8;
+    background: #304339;
+  }
+  .settings-error {
+    background: #512e27;
+    color: #ffcec1;
+  }
+}

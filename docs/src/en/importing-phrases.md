@@ -42,8 +42,8 @@ Retrying from Coach or typing the same text again prepares it again. When the de
 lesson was deleted, **Choose another lesson…** fills in the original text so you can choose
 where to send it.
 
-German cards follow your German choices in **Settings**. With **Translation in native language**
-on, which is where German starts, a card asks in your native language for the German word or
+German cards follow German's row under **Settings** → **Languages**. With **Help in Russian**
+(your native language) on, which is where German starts, a card asks in your native language for the German word or
 phrase: its cue gives the meaning and its short help explains it in your native language, while
 the answer, the example sentence and the reference audio stay German. A noun is practised with its article, such as
 **die Tür**, and the help mentions gender and plural where useful. Capital letters count:

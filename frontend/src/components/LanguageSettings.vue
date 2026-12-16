@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
+import { computed, onMounted, ref, useId } from 'vue'
+import type { components } from '../api.generated'
 import { useLanguageLine } from '../composables/useLanguageLine'
 import {
   languageCatalog,
@@ -8,9 +9,11 @@ import {
   shownLanguages,
   type LearningLanguage,
 } from '../languages'
+import SettingsSection from './SettingsSection.vue'
 
-// The translation choices belong to the Settings draft, which saves each change.
-const props = defineProps<{ translation: Record<string, boolean>; nativeLanguage: string }>()
+// The native language and translation choices belong to the Settings draft, which saves each change.
+const props = defineProps<{ settings: components['schemas']['Settings'] }>()
+const learningId = useId()
 const { busy, error, refresh, change } = useLanguageLine()
 const confirming = ref<LearningLanguage | null>(null)
 const adding = ref('')
@@ -46,55 +49,77 @@ async function remove(language: LearningLanguage) {
 </script>
 
 <template>
-  <fieldset class="settings-group language-settings">
-    <legend>Learning languages</legend>
-    <ul class="language-choices" aria-label="Learning languages">
-      <li v-for="item in listedLanguages" :key="item.language">
-        <span>
-          <strong>{{ item.name }}</strong>
-          <span class="muted"> · {{ usage(item) }}</span>
-        </span>
-        <span class="language-choice-actions">
-          <button
-            v-if="isShown(item.language)"
-            :disabled="busy || lastShown"
-            @click="change(item.language, 'hide')"
-          >
-            Hide
-          </button>
-          <button v-else :disabled="busy" @click="change(item.language, 'show')">Show</button>
-          <button
-            class="danger"
-            :disabled="busy || !deletable(item)"
-            @click="confirming = item.language"
-          >
-            Delete…
-          </button>
-        </span>
-        <label v-if="item.language !== nativeLanguage" class="settings-option">
-          <input v-model="props.translation[item.language]" type="checkbox" />
-          <span>Help in {{ languageName(nativeLanguage) }}</span>
-        </label>
-      </li>
-    </ul>
-    <div v-if="confirming" class="language-delete" role="group" aria-label="Confirm deletion">
-      <p>
-        Delete {{ languageName(confirming) }}? Its empty lessons and practice state are removed. The
-        streak, weekly target and Progress keep its practice.
-      </p>
-      <div class="actions">
-        <button :disabled="busy" @click="confirming = null">Cancel</button>
-        <button class="danger" :disabled="busy" @click="remove(confirming)">
-          Delete permanently
-        </button>
+  <SettingsSection
+    title="Languages"
+    description="The language Coach explains in, and the languages you practise."
+  >
+    <label
+      >I speak
+      <select v-model="props.settings.native_language">
+        <option value="ru">Russian</option>
+        <option value="en">English</option>
+      </select></label
+    >
+    <div class="settings-group">
+      <span :id="learningId" class="settings-sublabel">I'm learning</span>
+      <div class="language-box" role="group" :aria-labelledby="learningId">
+        <ul class="language-choices" aria-label="Learning languages">
+          <li v-for="item in listedLanguages" :key="item.language">
+            <span class="language-name">
+              <strong>{{ item.name }}</strong>
+              <span v-if="!isShown(item.language)" class="language-hidden">Hidden</span>
+              <span class="muted language-usage">{{ usage(item) }}</span>
+            </span>
+            <span class="language-choice-actions">
+              <button
+                v-if="isShown(item.language)"
+                :disabled="busy || lastShown"
+                @click="change(item.language, 'hide')"
+              >
+                Hide
+              </button>
+              <button v-else :disabled="busy" @click="change(item.language, 'show')">Show</button>
+              <button
+                class="danger"
+                :disabled="busy || !deletable(item)"
+                @click="confirming = item.language"
+              >
+                Delete…
+              </button>
+            </span>
+            <label v-if="item.language !== settings.native_language" class="settings-option">
+              <input v-model="props.settings.translation[item.language]" type="checkbox" />
+              <span>Help in {{ languageName(settings.native_language) }}</span>
+            </label>
+          </li>
+        </ul>
+        <div class="language-add">
+          <span class="language-add-icon" aria-hidden="true">+</span>
+          <select v-model="adding" aria-label="Add language" :disabled="busy" @change="add">
+            <option value="" disabled>Add a language…</option>
+            <option v-for="item in addable" :key="item.language" :value="item.language">
+              {{ item.name }}
+            </option>
+          </select>
+        </div>
       </div>
+      <div v-if="confirming" class="language-delete" role="group" aria-label="Confirm deletion">
+        <p>
+          Delete {{ languageName(confirming) }}? Its empty lessons and practice state are removed.
+          The streak, weekly target and Progress keep its practice.
+        </p>
+        <div class="actions">
+          <button :disabled="busy" @click="confirming = null">Cancel</button>
+          <button class="danger" :disabled="busy" @click="remove(confirming)">
+            Delete permanently
+          </button>
+        </div>
+      </div>
+      <p class="muted">
+        Hidden languages leave the Practice tabs but keep their phrases. Only an empty language can
+        be deleted.
+      </p>
+      <p v-if="error" role="alert" class="error">{{ error }}</p>
     </div>
-    <select v-model="adding" aria-label="Add language" :disabled="busy" @change="add">
-      <option value="" disabled>Add language…</option>
-      <option v-for="item in addable" :key="item.language" :value="item.language">
-        {{ item.name }}
-      </option>
-    </select>
-    <p v-if="error" role="alert" class="error">{{ error }}</p>
-  </fieldset>
+  </SettingsSection>
 </template>

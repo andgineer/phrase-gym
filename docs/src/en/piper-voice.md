@@ -1,8 +1,8 @@
 # Coach’s voices
 
 Coach generates reference audio for the complete revealed wording of new cards. Start it with
-`phrase-gym-coach` (or `uv run phrase-gym-coach` in a source checkout). In **Settings** under
-**Coach speech**, choose the **English reference voice**. Settings apply as soon as you change them.
+`phrase-gym-coach` (or `uv run phrase-gym-coach` in a source checkout). In the **Coach** panel
+of **Settings**, choose the **English reference voice**. Settings apply as soon as you change them.
 
 - **Qwen** is the default. It uses the conversational American English voice Aiden on Apple
   silicon with macOS 14 or later and native Python 3.13. If Qwen is unsupported or fails to
