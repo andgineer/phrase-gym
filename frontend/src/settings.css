@@ -10,11 +10,13 @@
   display: grid;
   gap: 16px;
 }
-.settings-panel h2 {
-  margin: 0;
+.settings-header {
+  display: grid;
+  gap: 4px;
 }
+.settings-header h2,
 .settings-description {
-  margin: -12px 0 4px;
+  margin: 0;
 }
 .settings-divider {
   width: 100%;
@@ -127,9 +129,8 @@
   align-items: center;
   width: 28px;
   height: 28px;
-  border: 1px solid #ccd2c7;
-  border-radius: 50%;
   color: #294f43;
+  font-size: 1.25rem;
   font-weight: 700;
 }
 .language-add select {
@@ -163,7 +164,7 @@
 .pace-tile.selected {
   border-color: #294f43;
   box-shadow: inset 0 0 0 1px #294f43;
-  background: #eef1e8;
+  background: #f1f4ec;
 }
 @media (max-width: 540px) {
   .settings-pair,
@@ -175,7 +176,6 @@
   .settings-divider,
   .language-box,
   .language-choices li,
-  .language-add-icon,
   .pace-tile {
     border-color: #64776b;
   }

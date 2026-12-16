@@ -53,10 +53,6 @@
 .take span {
   min-width: 4rem;
 }
-.history-card + .history-card {
-  border-top: 1px solid #deded1;
-  margin-top: 16px;
-}
 @media (prefers-color-scheme: dark) {
   .intake-dialog {
     background: #25352e;

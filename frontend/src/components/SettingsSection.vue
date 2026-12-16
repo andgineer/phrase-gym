@@ -7,8 +7,10 @@ const headingId = useId()
 
 <template>
   <section class="card settings-panel" :aria-labelledby="headingId">
-    <h2 :id="headingId">{{ title }}</h2>
-    <p class="muted settings-description">{{ description }}</p>
+    <header class="settings-header">
+      <h2 :id="headingId">{{ title }}</h2>
+      <p class="muted settings-description">{{ description }}</p>
+    </header>
     <slot />
   </section>
 </template>

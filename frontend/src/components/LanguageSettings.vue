@@ -116,8 +116,8 @@ async function remove(language: LearningLanguage) {
         </div>
       </div>
       <p class="muted">
-        Hidden languages leave the Practice tabs but keep their phrases. Only an empty language can
-        be deleted.
+        Hidden languages leave the language buttons but keep their phrases. Only a language with no
+        phrases and nothing waiting in Coach can be deleted.
       </p>
       <p v-if="error" role="alert" class="error">{{ error }}</p>
     </div>

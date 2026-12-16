@@ -8,8 +8,11 @@ const panelNames = ['Languages', 'Daily practice', 'Spaced repetition', 'Coach']
 const panel = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
 const learning = (page: Page) =>
   panel(page, 'Languages').getByRole('group', { name: "I'm learning" })
+// A row is found by its language name, since another row's help label can name the same language.
 const row = (page: Page, name: string) =>
-  learning(page).getByRole('listitem').filter({ hasText: name })
+  learning(page)
+    .getByRole('listitem')
+    .filter({ has: page.locator('strong', { hasText: new RegExp(`^${name}$`) }) })
 const tile = (page: Page, name: string) => page.locator('.pace-tile').filter({ hasText: name })
 const pageOverflow = (page: Page) =>
   page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
@@ -46,6 +49,27 @@ test('Settings groups its choices into four labelled panels in order', async ({ 
   await expect(daily.getByRole('checkbox', { name: 'Play reference on Reveal' })).toBeVisible()
   await expect(panel(page, 'Coach').getByLabel('Coach provider')).toBeVisible()
   await expect(panel(page, 'Coach').getByLabel('English reference voice')).toBeVisible()
+})
+
+test('the native language chosen under I speak names each row’s help choice', async ({ page }) => {
+  await page.goto('/')
+  await openSettings(page)
+  await expect(panel(page, 'Languages')).toContainText(
+    'Hidden languages leave the language buttons but keep their phrases. Only a language with no phrases and nothing waiting in Coach can be deleted.',
+  )
+  await savingSettings(page, () =>
+    panel(page, 'Languages').getByLabel('I speak').selectOption({ label: 'English' }),
+  )
+  expect((await (await page.request.get('/api/settings')).json()).native_language).toBe('en')
+  await expect(row(page, 'English').getByRole('checkbox')).toHaveCount(0)
+  const germanHelp = row(page, 'German').getByRole('checkbox', { name: 'Help in English' })
+  await expect(germanHelp).toBeChecked()
+  await savingSettings(page, () => germanHelp.uncheck())
+  await page.reload()
+  await expect(panel(page, 'Languages').getByLabel('I speak')).toHaveValue('en')
+  await expect(germanHelp).not.toBeChecked()
+  const stored = await (await page.request.get('/api/settings')).json()
+  expect(stored).toMatchObject({ native_language: 'en', translation: { de: false } })
 })
 
 test('a hidden language is labelled Hidden in its row', async ({ page }) => {
