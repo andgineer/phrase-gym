@@ -1,21 +1,47 @@
 # Delivery ladder
 
-## Validate the next batch
+Work in order. A request to implement the next plan takes the first remaining checkpoint and stops there.
 
-Choose one of these checks based on what the learner wants to practise next.
+## 1. Fix Coach resubmission and correct the guides
 
-- **Serbian card quality** — Assess comprehension, cues and help on a held-out Serbian set under the [Coach measurement rules](../coach-measurement.md). Check one reference voice separately with the learner.
-- **Richer source material** — Try a representative course or video batch using the [complete-example format](../decision-targeted-drilling.md#phrases). Check [content quality and source coverage](../open-problems.md) while preserving the source examples and their matching audio.
+### Checkpoint 1.1 — Start fresh on every Coach submission
 
-Finish when one representative batch works from preparation through spoken practice and scheduled recall. Report [outstanding acceptance checks](../open-problems.md) separately. There is no requirement to qualify every language or platform.
+Each deliberate **Send** starts fresh with the current language choices and destination. Delete [finished Coach requests](../architecture.md#coach-request-lifetime) immediately. Apply the [exact card comparison](../decision-external-preparation-agent.md#results-in-coach) only at publication. Keep every distinct card for the same word.
 
-## Later work
+- Upgrade existing databases in place. Remove finished Coach requests, including those whose cards are gone. Preserve unfinished work, actionable failures, visible notices, external imports, lessons, cards, schedules, practice history and audio.
+- Cover the regression with a card prepared with **Help in Russian** off. Turn it on, delete the card, resend the same text and verify that Coach receives the new choice. Also check a native-language change, a different destination and deletion through a lesson.
+- Send the same word twice while work is pending and again with a card in the Library. Verify that even a change to one cue or explanation allows both cards to coexist with independent schedules and recordings.
+- Check exact matches across lessons and with different reference audio. Concurrent publication of identical cards must leave one copy and no orphaned audio. Never merge or remove existing cards.
+- Verify immediate cleanup, rollback, restart, corrections, rejections, retry after service failure and late results from a previous submission. Exercise the learner workflow in the browser with fake providers and silent audio. Update the contracts, tests and submission guidance for learners and external agents together.
 
-- Choose a launcher, simpler export/import, **Recreate** for a card or a [stopped-app backup and restore](../architecture.md#backup-and-restore) button only when actual use reveals a need.
-- Qualify Linux browser playback and recording separately from [server compatibility](../architecture.md#application-boundary).
-- Before hosting Phrase Gym in the cloud with Coach on the learner's laptop, design [remote access and authentication](../architecture.md#local-access-and-privacy) and choose a deployment provider. The [packaged `phrase-gym deploy` command](../architecture.md#package-and-commands) must use a versioned installed artifact without a source clone. Actual deployment requires the learner's explicit request.
+### Checkpoint 1.2 — Correct multilingual preparation guidance
 
-[Freer speaking](../decision-transfer-and-engagement.md#daily-and-extra-phrase-recall) needs its own activity design before scheduling. Slots or dialogues require a demonstrated learning use. Multi-device sync, automatic speech assessment, a live AI conversation partner, memorized full-dialogue rehearsal and broad distribution remain unscheduled.
+Update the [external-agent guide](../../docs/includes/agent-add-phrases.md#schema) and [learner guide](../../docs/src/en/importing-phrases.md). Use the catalog from `GET /api/languages` and the learner's current translation choices from `GET /api/settings`. Cover lesson selection and voice choice beyond English and German. Verify that an agent can determine the correct language fields for Serbian and for a learner who has changed the defaults.
+
+## 2. Verify Serbian cards and a real course import
+
+### Checkpoint 2.1 — Assess Serbian card quality
+
+Use a held-out set of Serbian words and expressions in Latin and Cyrillic under the [Coach measurement rules](../coach-measurement.md). Review comprehension, cues, corrections and help. Verify one batch through practice and scheduled recall. Assess the Piper voice separately with the learner. Address concrete defects found in the sample.
+
+### Checkpoint 2.2 — Validate the import guide on real material
+
+Use a fresh session and one authorized course lesson. Follow the revised guide from source through import and practice. Verify [chunk boundaries, cue completions, hints, coverage and audio associations](../open-problems.md) against the original lesson. Preserve the [complete examples](../decision-targeted-drilling.md#phrases) and leave the source unchanged. Report software, content and attended checks separately.
+
+## 3. Design a small freer-speaking exercise
+
+### Checkpoint 3.1 — Design one independent response
+
+Describe one situation in which the learner composes a reply in their own words. Specify what they see before speaking, how they can review the reply and how the activity ends. Include an example where a different expression fits better. Keep participation optional and outcomes separate from FSRS. Stop at a worked design for review. [Evidence and limits](../research/automatic-use.md#design-implication) guide the design.
+
+## 4. Choose further improvements from everyday use
+
+Schedule another checkpoint only when the learner identifies a concrete need. Candidates include **Recreate** for a card, per-language proficiency, a launcher, simpler export/import and a [stopped-app backup and restore](../architecture.md#backup-and-restore) button.
+
+- Qualify Linux browser playback and recording separately from [server compatibility](../architecture.md#application-boundary) when needed. Consider a Gemini subscription route only with access and [measured preparation quality](../decision-external-preparation-agent.md#preparation-by-provider).
+- If private access from the learner's machine proves insufficient, design [remote access and authentication](../architecture.md#local-access-and-privacy) and choose a cloud provider. Coach stays on the laptop. The [packaged `phrase-gym deploy` command](../architecture.md#package-and-commands) must use a versioned installed artifact without a source clone. Actual deployment requires the learner's explicit request.
+
+Multi-device sync, automatic speech assessment, a live AI conversation partner, slot systems, memorized full-dialogue rehearsal and broad distribution remain unscheduled.
 
 ## Standing authorization for the local English demo
 
