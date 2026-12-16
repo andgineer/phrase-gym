@@ -83,7 +83,7 @@ def submit(client: TestClient, language: LearningLanguage, choice: CoachSpeechBa
         ("en", "auto", False, "Piper"),
         ("en", "piper", True, "Piper"),
         ("en", "qwen", True, "Qwen"),
-        ("de", "auto", True, "Piper"),
+        ("de", "auto", True, "Qwen"),
         ("de", "qwen", False, "Piper"),
         ("sr", "auto", True, "Piper"),
         ("sr", "qwen", False, "Piper"),
@@ -125,26 +125,6 @@ def test_worker_routes_only_new_audio_and_publishes_once(
     assert client.get(reference).content == raw
 
 
-@pytest.mark.parametrize("failure", ["setup", "synthesis", "truncated"])
-def test_automatic_qwen_failure_falls_back_without_preparing_twice(
-    client: TestClient, capsys: pytest.CaptureFixture[str], failure: str
-) -> None:
-    calls: list[tuple[str, str]] = []
-    request = submit(client, "en", "auto")
-    speech = SpeechRouter(FakeVoice("Piper", calls), FakeVoice("Qwen", calls, QWEN_AUDIO, failure))
-
-    assert process_once(ClientCoachApi(client), FakePreparer(calls), speech)
-
-    assert calls.count(("prepare", request)) == 1
-    assert calls[-1] == ("Piper", ENGLISH_CARD.text)
-    assert request_status(client, request)["added_count"] == 1
-    [item] = client.get("/api/phrases?language=en").json()["items"]
-    assert client.get(f"/api/phrases/{item['id']}/reference").content == PIPER_AUDIO
-    assert f"using Piper after Qwen {'setup' if failure == 'setup' else 'synthesis'}" in (
-        capsys.readouterr().err
-    )
-
-
 @pytest.mark.parametrize(
     ("choice", "qwen_failure", "piper_failure", "prepared", "error"),
     [
@@ -152,8 +132,8 @@ def test_automatic_qwen_failure_falls_back_without_preparing_twice(
         ("qwen", "setup", "", False, "Qwen setup failed"),
         ("qwen", "synthesis", "", True, "Qwen synthesis failed"),
         ("qwen", "truncated", "", True, "reference audio is incomplete"),
-        ("auto", "setup", "setup", False, "Piper setup failed"),
-        ("auto", "synthesis", "synthesis", True, "Piper synthesis failed"),
+        ("auto", "setup", "setup", False, "Qwen setup failed"),
+        ("auto", "synthesis", "synthesis", True, "Qwen synthesis failed"),
     ],
 )
 def test_unavailable_speech_is_retryable_without_publishing(
@@ -176,7 +156,7 @@ def test_unavailable_speech_is_retryable_without_publishing(
     assert process_once(ClientCoachApi(client), FakePreparer(calls), speech)
 
     assert (("prepare", request) in calls) == prepared
-    assert (("Piper setup", "en") in calls) == (choice == "auto")
+    assert ("Piper setup", "en") not in calls
     [notice] = client.get("/api/coach/inbox").json()["items"]
     assert error in notice["reason"]
     assert notice["outcome"] == "failed"

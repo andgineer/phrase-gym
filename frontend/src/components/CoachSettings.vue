@@ -45,10 +45,11 @@ const englishVoice = computed({
         </select>
       </label>
       <p v-if="settings.coach_speech_backend === 'qwen'" class="muted">
-        Qwen is required for English. German uses Piper.
+        Qwen is required for English. Other languages choose automatically.
       </p>
       <p v-else class="muted">
-        Qwen uses Aiden on supported Macs and switches to Piper if needed. German uses Piper.
+        Qwen uses Aiden for English on supported Macs; failures require Retry. Other languages
+        choose automatically. Unsupported hosts use Piper.
       </p>
     </div>
   </SettingsSection>

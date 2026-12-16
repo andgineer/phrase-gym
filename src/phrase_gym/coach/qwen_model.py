@@ -32,7 +32,10 @@ class QwenModel:
             return self.directory
 
         megabytes = sum(file.size for file in files.values()) / 1_000_000
-        print(f"Coach is downloading the Qwen English voice ({megabytes:.0f} MB) once.", flush=True)
+        print(
+            f"Coach is downloading the Qwen multilingual voice ({megabytes:.0f} MB) once.",
+            flush=True,
+        )
         self.directory.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(dir=self.directory.parent, prefix=".qwen-") as temp:
             staging = Path(temp) / "model"

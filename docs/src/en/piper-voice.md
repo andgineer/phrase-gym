@@ -4,18 +4,43 @@ Coach generates reference audio for the complete revealed wording of new cards. 
 `phrase-gym-coach` (or `uv run phrase-gym-coach` in a source checkout). In the **Coach** panel
 of **Settings**, choose the **English reference voice**. Settings apply as soon as you change them.
 
-- **Qwen** is the default. It uses the conversational American English voice Aiden on Apple
-  silicon with macOS 14 or later and native Python 3.13. If Qwen is unsupported or fails to
-  set up or synthesize, Coach uses Piper for the same card.
-- **Piper** uses its installed English voice. Serbian uses StyleTTS2 on supported Macs, independently of this setting.
-  Other languages use their Piper voice.
+- **Qwen** is the English default, using Aiden on Apple silicon macOS 14+ with native Python
+  3.13. Unsupported hosts use Piper. A Qwen setup or synthesis failure on a supported host
+  appears in Coach with **Retry**.
+- **Piper** deliberately selects Piper for English. Other languages choose automatically,
+  independently of this setting.
+
+On supported Macs, Coach prefers the same pinned Qwen model for these catalog languages:
+
+| Language | Codec tag | Preset |
+|---|---|---|
+| English | `english` | Aiden |
+| German | `german` | Aiden |
+| Spanish | `spanish` | Aiden |
+| French | `french` | Aiden |
+| Italian | `italian` | Aiden |
+| Korean | `korean` | Sohee |
+| Portuguese | `portuguese` | Aiden |
+| Russian | `russian` | Aiden |
+| Chinese | `chinese` | Vivian |
+
+Vivian and Sohee are the model's native Chinese and Korean presets. The learner selected
+Aiden after comparing German Aiden, Ryan and Piper Thorsten. German keeps that audition's
+neutral Standard German delivery instruction. Aiden also serves the other five languages,
+which have no native preset in this model; their audible quality has not been accepted.
+The [model's preset descriptions](https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice)
+explain its multilingual voices. Each call explicitly names the language and keeps its
+transcript separate from delivery instructions. No new model is downloaded per language.
+
+Serbian uses StyleTTS2 on supported Macs. Other catalog languages, and hosts without Qwen
+support, retain Piper. Qwen failures on supported hosts require retry without Piper fallback.
 
 Coach uses the setting when it claims a request. Cards already in your library keep their
 saved references. Each backend runs locally, and cached voices can synthesize offline.
 
 ## Qwen setup
 
-The first English card that uses Qwen downloads about 3.08 GB of model files from Hugging Face
+The first card that uses Qwen downloads about 3.08 GB of model files from Hugging Face
 and about 104 MB of runtime wheels from PyPI. Coach prints a message during each step. MLX and
 its dependencies install in the private `qwen-mlx-audio-0.5.9` runtime in the same per-user
 application data folder as the Piper voice file below. The model is cached in
@@ -23,14 +48,14 @@ application data folder as the Piper voice file below. The model is cached in
 Coach limits download size and time, checks the pinned SHA-256 values, and activates the runtime
 and model only after verification. Qwen produces a mono 16-bit PCM WAV at its native 24 kHz.
 
-Coach logs why it falls back to Piper. If the log names a corrupt Qwen runtime or model folder,
-remove that folder so Coach can fetch it again. If neither voice works, the **Coach** page shows
-a service failure with **Retry**.
+If the log names a corrupt Qwen runtime or model folder,
+remove that folder so Coach can fetch it again. Qwen failures appear in the **Coach** page
+with **Retry**; no Piper audio is substituted on a supported host.
 
 To require Qwen for English, use the [Settings API](reference.md). Read `GET /api/settings`,
 set `coach_speech_backend` to `qwen`, and `PUT` the updated settings document to
 `/api/settings`. Qwen errors then appear as retryable failures. Set `coach_speech_backend` to
-`auto` to use Qwen with Piper fallback, or to `piper` to select Piper for English.
+`auto` to prefer Qwen where the host supports it, or to `piper` to select Piper for English.
 
 ## Serbian voice
 

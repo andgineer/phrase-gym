@@ -110,6 +110,8 @@ test('the English reference voice defaults to Qwen and persists both choices', a
   const voice = page.getByLabel('English reference voice')
   await expect(voice).toHaveValue('auto')
   await expect(voice.locator('option')).toHaveText(['Qwen', 'Piper'])
+  await expect(page.getByText(/failures require Retry/)).toBeVisible()
+  await expect(page.getByText(/Other languages choose automatically/)).toBeVisible()
   await savingSettings(page, () => voice.selectOption({ label: 'Piper' }))
 
   await page.reload()

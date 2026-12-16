@@ -71,9 +71,10 @@ gender and plural. Capitalization can distinguish words such as **essen** (to ea
 Essen** (food).
 
 The **English reference voice** in **Settings** → **Coach** selects Qwen or Piper for English.
-For Serbian and other learning languages, Coach uses the language's Piper voice and downloads
-it on first use if necessary. If the download fails, the **Coach** page shows **Retry** and the
-reason. [Coach’s voices](piper-voice.md) describes the defaults and how to configure another
+Other learning languages choose automatically: Qwen where the model and host support them,
+Serbian StyleTTS2 on supported Macs, and Piper elsewhere. A Qwen failure on a supported host
+shows **Retry** without substituting Piper. First use provisions the selected voice locally.
+[Coach’s voices](piper-voice.md) describes the defaults and how to configure another
 Piper voice locally.
 
 ## Ask your personal AI agent

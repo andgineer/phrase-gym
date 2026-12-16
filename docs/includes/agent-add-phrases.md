@@ -240,8 +240,10 @@ identical card existed. Report any rejection or failure.
 
 Coach prepares the cards and synthesizes their audio locally. The English reference voice in
 Settings covers English Coach cards. It defaults to Qwen’s Aiden on supported Apple silicon
-Macs with Piper fallback. Other learning languages use their own Piper voice, such as
-`sr_RS-serbski_institut-medium` by default for Serbian. Voice selection happens in Coach.
+Macs, with Piper on unsupported hosts. Coach automatically prefers Qwen for supported catalog
+languages, uses Serbian StyleTTS2 on supported Macs and Piper elsewhere. Qwen failures on
+supported hosts require an explicit retry. The English setting does not change other languages.
+Voice selection happens in Coach.
 See [Coach’s voices](piper-voice.md) for first-use downloads and local configuration. Use
 `POST /api/imports` to preserve external source attribution in a complete package with references.
 

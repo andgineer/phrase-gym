@@ -39,8 +39,9 @@ It needs two things on the same Mac:
   (`agy`, logged in once with a Google account). Coach uses your normal login and never an API
   key or paid API access.
 - Internet access for the first use of a new voice. Coach installs the speech runtime and voice
-  automatically. Choose Qwen or Piper for English in **Settings** → **Coach**. Other languages use Piper.
-  See [Coach’s voices](piper-voice.md) for requirements and download sizes.
+  automatically. Choose Qwen or Piper for English in **Settings** → **Coach**. Other languages
+  automatically prefer Qwen where supported, with Serbian StyleTTS2 on supported Macs and
+  Piper elsewhere. See [Coach’s voices](piper-voice.md) for requirements and download sizes.
 
 Coach is its own command, `phrase-gym-coach`, from the same package. Install the package with the
 `coach` extra, which carries anything Coach needs beyond the server:

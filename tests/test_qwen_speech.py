@@ -7,7 +7,8 @@ import pytest
 
 from phrase_gym.coach import qwen_speech
 from phrase_gym.coach.bounded_process import OutputLimitError, ProcessResult
-from phrase_gym.coach.qwen_speech import QwenSpeech, delivery_instruction, token_budget
+from phrase_gym.coach.qwen_profiles import delivery_instruction
+from phrase_gym.coach.qwen_speech import QwenSpeech, token_budget
 from phrase_gym.contracts.reference_wav import pcm_wav
 
 RELEASE = "How are things shaping up for the release?"
