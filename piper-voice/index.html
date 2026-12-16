@@ -348,6 +348,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#serbian-voice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Serbian voice
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#piper-setup" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -529,6 +540,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#serbian-voice" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Serbian voice
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#piper-setup" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -595,29 +617,115 @@
 <code>phrase-gym-coach</code> (or <code>uv run phrase-gym-coach</code> in a source checkout). In the <strong>Coach</strong> panel
 of <strong>Settings</strong>, choose the <strong>English reference voice</strong>. Settings apply as soon as you change them.</p>
 <ul>
-<li><strong>Qwen</strong> is the default. It uses the conversational American English voice Aiden on Apple
-  silicon with macOS 14 or later and native Python 3.13. If Qwen is unsupported or fails to
-  set up or synthesize, Coach uses Piper for the same card.</li>
-<li><strong>Piper</strong> uses its installed English voice. Every other language uses its Piper voice with
-  either setting.</li>
+<li><strong>Qwen</strong> is the English default, using Aiden on Apple silicon macOS 14+ with native Python
+  3.13. Unsupported hosts use Piper. A Qwen setup or synthesis failure on a supported host
+  appears in Coach with <strong>Retry</strong>.</li>
+<li><strong>Piper</strong> deliberately selects Piper for English. Other languages choose automatically,
+  independently of this setting.</li>
 </ul>
+<p>On supported Macs, Coach prefers the same pinned Qwen model for these catalog languages:</p>
+<table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Codec tag</th>
+<th>Preset</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>English</td>
+<td><code>english</code></td>
+<td>Aiden</td>
+</tr>
+<tr>
+<td>German</td>
+<td><code>german</code></td>
+<td>Aiden</td>
+</tr>
+<tr>
+<td>Spanish</td>
+<td><code>spanish</code></td>
+<td>Aiden</td>
+</tr>
+<tr>
+<td>French</td>
+<td><code>french</code></td>
+<td>Aiden</td>
+</tr>
+<tr>
+<td>Italian</td>
+<td><code>italian</code></td>
+<td>Aiden</td>
+</tr>
+<tr>
+<td>Korean</td>
+<td><code>korean</code></td>
+<td>Sohee</td>
+</tr>
+<tr>
+<td>Portuguese</td>
+<td><code>portuguese</code></td>
+<td>Aiden</td>
+</tr>
+<tr>
+<td>Russian</td>
+<td><code>russian</code></td>
+<td>Aiden</td>
+</tr>
+<tr>
+<td>Chinese</td>
+<td><code>chinese</code></td>
+<td>Vivian</td>
+</tr>
+</tbody>
+</table>
+<p>Vivian and Sohee are the model's native Chinese and Korean presets. The learner selected
+Aiden after comparing German Aiden, Ryan and Piper Thorsten. German keeps that audition's
+neutral Standard German delivery instruction. Aiden also serves the other five languages,
+which have no native preset in this model; their audible quality has not been accepted.
+The <a href="https://huggingface.co/Qwen/Qwen3-TTS-12Hz-1.7B-CustomVoice">model's preset descriptions</a>
+explain its multilingual voices. Each call explicitly names the language and keeps its
+transcript separate from delivery instructions. No new model is downloaded per language.</p>
+<p>Serbian uses StyleTTS2 on supported Macs. Other catalog languages, and hosts without Qwen
+support, retain Piper. Qwen failures on supported hosts require retry without Piper fallback.</p>
 <p>Coach uses the setting when it claims a request. Cards already in your library keep their
 saved references. Each backend runs locally, and cached voices can synthesize offline.</p>
 <h2 id="qwen-setup">Qwen setup</h2>
-<p>The first English card that uses Qwen downloads about 3.08 GB of model files from Hugging Face
+<p>The first card that uses Qwen downloads about 3.08 GB of model files from Hugging Face
 and about 104 MB of runtime wheels from PyPI. Coach prints a message during each step. MLX and
 its dependencies install in the private <code>qwen-mlx-audio-0.5.9</code> runtime in the same per-user
 application data folder as the Piper voice file below. The model is cached in
 <code>~/Library/Caches/io.github.andgineer.Phrase-Gym-Coach/qwen-41d3337e8b7f2843a75841595fc14e4b9a7a4b96/</code>.
 Coach limits download size and time, checks the pinned SHA-256 values, and activates the runtime
 and model only after verification. Qwen produces a mono 16-bit PCM WAV at its native 24 kHz.</p>
-<p>Coach logs why it falls back to Piper. If the log names a corrupt Qwen runtime or model folder,
-remove that folder so Coach can fetch it again. If neither voice works, the <strong>Coach</strong> page shows
-a service failure with <strong>Retry</strong>.</p>
+<p>If the log names a corrupt Qwen runtime or model folder,
+remove that folder so Coach can fetch it again. Qwen failures appear in the <strong>Coach</strong> page
+with <strong>Retry</strong>; no Piper audio is substituted on a supported host.</p>
 <p>To require Qwen for English, use the <a href="../reference/">Settings API</a>. Read <code>GET /api/settings</code>,
 set <code>coach_speech_backend</code> to <code>qwen</code>, and <code>PUT</code> the updated settings document to
 <code>/api/settings</code>. Qwen errors then appear as retryable failures. Set <code>coach_speech_backend</code> to
-<code>auto</code> to use Qwen with Piper fallback, or to <code>piper</code> to select Piper for English.</p>
+<code>auto</code> to prefer Qwen where the host supports it, or to <code>piper</code> to select Piper for English.</p>
+<h2 id="serbian-voice">Serbian voice</h2>
+<p>New Serbian Coach cards use the locally running StyleTTS2 male preset <code>businessman</code> on Apple
+silicon Macs with macOS 14+ and native Python 3.13. The learner accepted this voice after
+rejecting Piper's pronunciation and stress. Existing cards keep their saved audio. Linux,
+Windows and other unsupported hosts continue to use Serbian Piper.</p>
+<p>First use downloads about 304 MB (290 MiB) of model files and a separate CPU runtime from
+PyPI. The model, inference code, G2P and voice weights come from
+<a href="https://huggingface.co/adlinga/styletts2-76m-serbian/tree/5b451e8a938f94b4c38b6158fc72be74c67a0a09"><code>adlinga/styletts2-76m-serbian</code></a>
+at revision <code>5b451e8a938f94b4c38b6158fc72be74c67a0a09</code>. All files and dependency artifacts
+are pinned by size and SHA-256. All runtime packages use binary wheels except pure Python
+<code>docopt</code>, built locally from pinned source using pinned build tools without network resolution.
+No compiler is required. Nothing is added to Phrase Gym's web environment.</p>
+<p>The private runtime is <code>styletts2-serbian-1</code> beside the Piper runtime below. The model folder is
+<code>styletts-5b451e8a938f94b4c38b6158fc72be74c67a0a09</code> in the Coach cache folder. Setup activates
+only complete verified folders. Synthesis runs offline on CPU with a 180-second limit and
+produces mono 16-bit PCM WAV at 24 kHz. No audio plays during setup.</p>
+<p>If setup or synthesis fails on a supported Mac, Coach shows a service failure with <strong>Retry</strong>;
+it does not fall back to Serbian Piper. Check network access and disk space for setup errors.
+For a checksum or runtime-verification error, remove only the named runtime or cache folder
+and retry. Existing references, recordings and other voices remain in place.</p>
 <h2 id="piper-setup">Piper setup</h2>
 <p>The first card that uses Piper installs its runtime. The first card that uses it in each
 learning language downloads Piper's voice for that language. Coach prints its progress:</p>
