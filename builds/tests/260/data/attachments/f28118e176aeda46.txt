@@ -1,0 +1,2 @@
+ERROR    phrase_gym.coach.agents.antigravity_discovery:antigravity_discovery.py:36 Cannot verify Antigravity free-tier models: Antigravity closed discovery before returning account metadata
+ERROR    phrase_gym.coach.agents.antigravity:antigravity.py:100 Gemini recognize: no free-tier Antigravity model replaced '--model gemini-4-hydrogen-low'
