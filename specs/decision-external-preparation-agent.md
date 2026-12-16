@@ -9,7 +9,7 @@ The learner never handles packages or JSON: material comes either from an extern
 The external agent's submission is one documented UTF-8 JSON structure containing an input ID, source label/link, learning and meaning-layer languages and phrases with stable item IDs, `text` for the complete wording, short explanation, retrieval cues and optional detailed explanation. Phrases also identify their lesson and carry recall hints and usage contexts. Each phrase belongs to one source-scoped lesson with a stable identity. One submission may contain several lessons. `Phrase` is the complete typed record in `phrases`; `phrase.text` is its wording string. Prepared support, reference audio and scheduling fields belong to that same phrase. A Card is only its visual client component, not another data entity. Source links are opaque attribution. Define the exact generated schema and a working external-agent example with implementation; this document does not freeze prototype API fields. Plain unprepared words, URLs alone and slot/dialogue structures are rejected with an explanation of the supported input.
 
 External batches and Coach cards with authored examples follow the [chunk content decision](decision-targeted-drilling.md#phrases)
-and the worked preparation rules in the [external-agent guide](../docs/src/en/agent-add-phrases.md#content-preparation-rules).
+and the worked preparation rules in the [external-agent guide](../docs/includes/agent-add-phrases.md#content-preparation-rules).
 Cover every supplied source phrase. Select its transferable chunk first, then create natural
 gap cues and varied requested wording hints that help retrieve the exact studied expression.
 Keep the complete source example in `text` with matching audio;

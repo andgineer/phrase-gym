@@ -1,33 +1,30 @@
 # Delivery ladder
 
-The adult learner's goal is to bring useful expressions from courses and videos into their own speech. Daily and Extra provide repeatable bounded phrase recall with factual practice results, a streak and a forgiving weekly target. Coach prepares typed phrases and words into complete cards on the provider chosen in Settings. Richer content sources are planned below. The [practice and engagement decision](../decision-transfer-and-engagement.md) retains the behavior and evidence distinctions. Phrase recall is not freer speech; freer speech needs a distinct activity design before it can be scheduled or claimed.
+## Validate the next batch
 
-Every stage preserves the learner's existing database and upgrades it in place under the [data compatibility rule](../architecture.md#releases-and-data-compatibility); stages use current import packages and need no support for older import formats.
+Choose one of these checks based on what the learner wants to practise next.
 
-## Extend only the content the learner next needs
+- **Serbian card quality** — Assess comprehension, cues and help on a held-out Serbian set under the [Coach measurement rules](../coach-measurement.md). Check one reference voice separately with the learner.
+- **Richer source material** — Try a representative course or video batch using the [complete-example format](../decision-targeted-drilling.md#phrases). Check [content quality and source coverage](../open-problems.md) while preserving the source examples and their matching audio.
 
-**Learner outcome:** use the same workflow for another selected language or richer source material.
+Finish when one representative batch works from preparation through spoken practice and scheduled recall. Report [outstanding acceptance checks](../open-problems.md) separately. There is no requirement to qualify every language or platform.
 
-Choose one concrete need at a time: Serbian card quality, or richer source material. English and German, with Russian help, are verified; the learner can add any [catalog language](../decision-personal-preferences.md#separate-learning-languages), whose cards use the language-neutral rules until that language is verified. Retain the complete-example import format and [chunk content decision](../decision-targeted-drilling.md#phrases). Verify that language's comprehension, prompts and one voice separately under the [Coach measurement rules](coach-implementation.md#measurement-and-qualification). A slot system or full dialogues require a demonstrated learning use, not parity with the prototypes.
+## Later work
 
-**Exit:** one representative batch in the selected extension works through the existing complete loop. No all-language/platform matrix gates delivery.
+- Choose a launcher, simpler export/import, **Recreate** for a card or a [stopped-app backup and restore](../architecture.md#backup-and-restore) button only when actual use reveals a need.
+- Qualify Linux browser playback and recording separately from [server compatibility](../architecture.md#application-boundary).
+- Before hosting Phrase Gym in the cloud with Coach on the learner's laptop, design [remote access and authentication](../architecture.md#local-access-and-privacy) and choose a deployment provider. The [packaged `phrase-gym deploy` command](../architecture.md#package-and-commands) must use a versioned installed artifact without a source clone. Actual deployment requires the learner's explicit request.
 
-## Add convenience after actual use
-
-Choose improvements from observed friction: a launcher, simpler export/import, an explicit Recreate action for a card, or a button for the same stopped-app backup/restore. Keep the architecture small even in personal production use.
-
-Cloud placement of Phrase Gym with Coach on the learner's laptop is planned after the local MVP under the [access boundary](../architecture.md#local-access-and-privacy). The packaged `phrase-gym deploy` command must use a versioned installed artifact without a source clone, following the [package boundary](../architecture.md#package-and-commands). Design remote access, authentication and the cloud provider deployment before that work; actual deployment requires the learner's explicit request. Multi-device sync, automatic speech assessment, a live AI conversation partner, memorized full-dialogue rehearsal and broad distribution are not scheduled work. Add other stages only when a concrete user need justifies them.
-
-Qualify Linux browser media playback and recording under the [platform boundary](../architecture.md#application-boundary). Keep Linux server tests passing throughout; browser audio qualification is separate from server compatibility.
+[Freer speaking](../decision-transfer-and-engagement.md#daily-and-extra-phrase-recall) needs its own activity design before scheduling. Slots or dialogues require a demonstrated learning use. Multi-device sync, automatic speech assessment, a live AI conversation partner, memorized full-dialogue rehearsal and broad distribution remain unscheduled.
 
 ## Standing authorization for the local English demo
 
-Existing authorization for routine local English preparation and Piper runs continues. Use existing authenticated access under the [provider selection](../architecture.md#coach-provider-selection), the normal user home, existing voice cache and private attempt storage. No repeated budget, temporary authentication environment or login approval is needed. Do not copy tokens or read repository .env files. Preparation payloads exclude recordings and application data; CLI execution uses the normal global user environment under the [access decision](../architecture.md#local-access-and-privacy).
+Routine inspection of supplied external-AI material and local English preparation and synthesis remain authorized. The same authorization covers German preparation and Piper synthesis as requested on 2026-11-25 and Serbian preparation and Piper synthesis as requested on 2026-12-11. Use existing authenticated access under the [provider selection](../architecture.md#coach-provider-selection), the normal user home, existing voice cache and private attempt storage. No repeated budget, temporary authentication environment or login approval is needed.
 
-Routine inspection of supplied external-AI material and local English synthesis is within the demo. The same authorization covers German preparation runs and German Piper synthesis, which the learner requested on 2026-11-25, and Serbian preparation runs and Serbian Piper synthesis, which the learner requested on 2026-12-11. Use the existing runtime bounds when running the prototype. The replacement needs bounded execution, limited output and explicit retry, not the old distributed accounting machinery. Do not bypass current counters or spin on quota/authentication failures.
+Follow the [access and privacy rules](../architecture.md#local-access-and-privacy). Run CLIs in the normal global user environment. Do not copy tokens or read repository `.env` files. Exclude recordings and application data from preparation payloads. Respect runtime bounds, output limits and counters. Keep retries explicit and do not spin on quota or authentication failures.
 
-The first MVP does not require a provider call. If actual model preparation is measured, inspect every output and retain separate fresh semantic review; normal configuration/skills may load and customization isolation is not claimed. The [Coach measurement rules](coach-implementation.md#measurement-and-qualification) apply these rules. Billable API access, switching outside the routing policy, broader unrequested experiments, source mutation, login automation, native permission dialogs and deployment remain outside authorization. Repository pushes follow the [standing delivery authorization](../../AGENTS.md#git-secrets-and-deployment).
+For real model measurements, follow the [Coach measurement rules](../coach-measurement.md). Normal user configuration and skills may load. Billable API access, switching outside the routing policy, broader unrequested experiments, source mutation, login automation, native permission dialogs and deployment remain outside authorization. Repository pushes follow the [standing delivery authorization](../../AGENTS.md#git-secrets-and-deployment).
 
 ## Delivery discipline
 
-Use the [implementation handout](orchestration-handout.md) and the repository [done gate](../../AGENTS.md#done-gate). Tests establish software behavior, semantic review establishes the inspected content, and learner interaction establishes actual-device acceptance. Report these separately. Remove accepted work from this ladder; do not accumulate completed-stage logs or let optional later stages redefine the MVP.
+Follow the [implementation handout](orchestration-handout.md), [data compatibility rule](../architecture.md#releases-and-data-compatibility) and [done gate](../../AGENTS.md#done-gate). Preserve the learner's database in place and use the current import format. Remove accepted work from this ladder.

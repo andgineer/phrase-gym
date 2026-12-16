@@ -2,7 +2,7 @@
 
 Phrase Gym helps an adult bring useful expressions and word senses into their own speech. It complements courses, listening, reading and real communication. Retrieval on a phrase prompt is an intermediate outcome, not evidence that a phrase was used naturally.
 
-Phrase Gym accepts externally prepared English phrase batches, and Coach prepares typed phrases and words into complete cards. Further languages follow; freer speaking needs its own activity design first. The [delivery ladder](plan/implementation-plan.md) defines scope; the phrase and word-sense rules describe cards with authored examples. The planned basic wording exercise below covers confirmed Coach targets without authored examples.
+The phrase and word-sense rules apply to cards with authored examples across [learning languages](decision-personal-preferences.md#separate-learning-languages). Basic wording practice covers confirmed Coach targets without authored examples.
 
 ## Basic wording practice
 
@@ -82,7 +82,7 @@ attempt. A card's scheduling identity is shared across its cues; new contexts do
 duplicate cards. Daily and Extra use the same cues and hints. Phrase lookup searches the answer,
 explanations, cues and usage contexts, shown as **Used for** in details.
 
-The [external-agent guide](../docs/src/en/agent-add-phrases.md#content-preparation-rules) owns the
+The [external-agent guide](../docs/includes/agent-add-phrases.md#content-preparation-rules) owns the
 preparation procedure, worked examples, rejection checks and schema mapping. Review every card's
 source coverage, chunk boundaries, cue completions and varied wording hints before publication.
 A semantic review is separate from API acceptance; no fixed example establishes quality for an entire course.
@@ -96,7 +96,7 @@ incidental sentences. Contextual chunk gaps and varied partial-wording hints are
 choices informed by this evidence; no reviewed study establishes their superiority for this app
 or guarantees spontaneous conversational transfer.
 
-## Words after the phrase MVP
+## Word senses
 
 Each word-sense entry teaches one intended sense through comprehensible chunks, a short definition and two or three different contexts. Choose the intended sense from the supplied context. When the sense is unresolved but the form is confirmed, Coach uses [basic wording practice](#basic-wording-practice). Keep source identity so retrying the same entry does not duplicate it.
 
@@ -112,6 +112,6 @@ For troublesome near-synonyms or lookalikes, give a short accurate contrast, inc
 
 Spaced spoken retrieval is the MVP's contribution: make useful wording available from meaning, with feedback and varied cues. [Conversational-uptake evidence](research/automatic-use.md) supports instruction combined with meaningful speaking, including increased use in unscripted classroom conversations. It does not guarantee lasting everyday use or automatic speech for this app.
 
-The [practice and engagement decision](decision-transfer-and-engagement.md) defines repeatable bounded Extra phrase sessions and later adult engagement. Freer speech remains a separate design question; the phrase drill does not establish it. A future activity should not force expressions into unsuitable conversations or change FSRS from its outcomes.
+The [practice and engagement decision](decision-transfer-and-engagement.md) defines bounded Extra sessions, streaks and weekly targets. Freer speech remains a separate design question; the phrase drill does not establish it. A future activity should not force expressions into unsuitable conversations or change FSRS from its outcomes.
 
-No AI conversation partner, speech scoring, countdown, mandatory scripts, points, streak penalties or effectiveness experiment is part of the planned MVP. The learner can finish a short session and leave.
+No AI conversation partner, speech scoring, countdown, mandatory scripts, points, streak penalties or effectiveness experiment is scheduled in the [delivery ladder](plan/implementation-plan.md). The learner can finish a short session and leave.

@@ -6,7 +6,7 @@ The product goal is to expand the language an adult actually chooses while speak
 
 ## Daily and Extra phrase recall
 
-Use personally useful expressions with their meaning, communicative purpose, register and source. The first MVP represents complete examples. Daily and Extra use the same phrase card, randomly selected concise contextual gap cues, optional requested recall hints, answer reveal and recording/replay on both sides of the card.
+Use personally useful expressions with their meaning, communicative purpose, register and source. Course cards pair the complete source example with its reference audio. Daily and Extra use the same phrase card, randomly selected concise contextual gap cues, optional requested recall hints, answer reveal and recording/replay on both sides of the card.
 
 Daily and Extra take the longest-due phrases and randomly chosen new phrases within today's allowances and offer them one at a time in random order, as the [core trainer selection rule](decision-core-trainer.md#daily-allowance) describes. Settings hold live daily due/new limits, initially 20 and five; completed counts come from `practice_log`. **Daily** resumes the current view and can continue after a settings increase. Each explicit **Extra** press extends today’s allowance once completed count reaches that category's base limit and starts a fresh traversal; repeating it without further completions does not add more. Extra does not erase completed work. Automatic selection ends when allowances or eligible phrases run out; it does not cycle through not-due phrases. The same phrase's schedule can change at most once per configured learning day through an explicit rating, even in phrase-specific Practice before due. Hint use does not suppress rating; the learner rates recall before help. New cards rated in Extra initialize FSRS immediately and return when due, no earlier than the next learning day.
 
@@ -50,7 +50,7 @@ In Library, **Delete lesson** removes an empty selected lesson immediately. When
 
 ## Adult engagement
 
-Adults are the intended audience. [Motivation research](research/motivation.md) supports designing for choice, a sense of progress and meaningful activity, while separating enjoyment from persistence and learning. Engagement is planned product work, not an assumption that adult discipline makes repetitive drills sustainable.
+Adults are the intended audience. [Motivation research](research/motivation.md) supports designing for choice, a sense of progress and meaningful activity, while separating enjoyment from persistence and learning.
 
 Entry shows a visible **current practice streak** and a personal best, derived from the distinct learning dates of completed practice. A learning day counts when the learner completes a rating (or has a preserved historical first meeting) in Daily, Extra or phrase-detail Practice, regardless of rating or recording; opening, revealing, abandoning or leaving through a tab alone does not count. Each completion keeps the learning date of the timezone in force when it was completed, so a later timezone change affects only which day is today. Before today has practice, the current streak may still show the run ending yesterday; it resets after today ends without practice. Missing a day resets the current consecutive-day count but never erases the best streak or accumulated work. The streak has no effect on FSRS and is never used to shame the learner.
 

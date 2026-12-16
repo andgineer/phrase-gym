@@ -31,7 +31,7 @@ Completion requires an independent review with no unresolved blocker or major; o
 
 ## Completion and boundaries
 
-Every demo delivery states the observable new benefit to the learner and proves that workflow live with matching runnable components. Testing, refactoring, CI repairs or other internal checkpoints alone are not a demo. Use the reduced first-MVP scope in the delivery ladder; later word generation, languages and convenience work never become prerequisites. Report unverified content, listening and device acceptance explicitly. Do not expand the small local app for hypothetical distributed or high-load requirements.
+Every demo delivery states the observable new benefit to the learner and proves that workflow live with matching runnable components. Testing, refactoring, CI repairs or other internal checkpoints alone are not a demo. Keep later work outside the selected stage's acceptance criteria. Report unverified content, listening and device acceptance explicitly. Do not expand the small local app for hypothetical distributed or high-load requirements.
 
 Delegate verification under the complete-change [done gate](../../AGENTS.md#done-gate), including the full prescribed gates for implementation/mixed changes and documentation checks for prose-only changes. Inspect complete results before reporting completion; keep model/content, native and actual-device acceptance separate from software conformance.
 

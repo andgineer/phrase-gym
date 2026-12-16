@@ -30,7 +30,7 @@ In the evidence tables, “current” denotes this pre-fix arm and “candidate�
 accepted validator patch, so the measurements retain their original arm identities.
 
 Each route used the fixed 12 English and 10 German inputs under the
-[measurement rules](plan/coach-implementation.md#measurement-and-qualification).
+[measurement rules](coach-measurement.md).
 The original comparison contains 66 outcomes per version and all 132 blind judgments.
 The current sample comprises 44 new paid requests and 22 same-day free results, all inspected.
 The fix trial contains 44 outcomes per version and all 88 fresh blind judgments, plus
