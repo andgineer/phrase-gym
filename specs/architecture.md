@@ -36,11 +36,11 @@ Record the prompt, answer and support with each saved take so later edits cannot
 
 ### Coach request lifetime
 
-Give each deliberate **Send** a fresh request ID independent of the text. Reuse that ID for transport retries of the same operation. A late result, failure or dismissal for one request cannot affect another, even for identical input.
+Give each deliberate **Send** a fresh request ID independent of the text, capturing the current language choices and destination. Only an explicit repeat of a send whose answer was lost reuses its ID and frozen material; the page offers it as **Retry sending** beside the error and keeps the draft. A repeat is acknowledged from the waiting work or the live evidence of its finished request, with the destination it originally created or chose, even when an identical card in another lesson completed it. A repeat with nothing left is refused and queues nothing. Different material under a used ID conflicts, before or after the request finished. A late result, failure or dismissal for one request cannot affect another, even for identical input.
 
 Keep a typed Coach request only while work is pending, in progress or awaiting resolution of a service failure. In one write transaction, compare the [finished card](decision-external-preparation-agent.md#results-in-coach) with the live Library, publish it with its reference if distinct, and delete the request. An exact match completes successfully without writing another card or audio file. A terminal rejection also deletes the request when saving the notice. A rollback leaves the request recoverable.
 
-Use the live card or temporary inbox notice to acknowledge an identical result retry after a lost response. Reject conflicting or obsolete results without changing the Library or reviving work. Keep no archive of completed requests. Preserve external package identities, status and retry guarantees independently.
+The live card or temporary inbox notice keeps the request's original destination, a fingerprint of its submitted material and its accepted result identity. Use them to acknowledge an identical result retry after a lost response. Requests finished before the fingerprint was kept have none, so a repeat of one conflicts rather than guessing its material. Reject conflicting or obsolete results without changing the Library or reviving work. Keep no archive of completed requests. Preserve external package identities, status and retry guarantees independently.
 
 ## Database access
 

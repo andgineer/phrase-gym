@@ -5,7 +5,6 @@ import type { LearningLanguage } from '../languages'
 
 type CoachSubmission = components['schemas']['CoachSubmission']
 type CoachRequest = components['schemas']['CoachRequest']
-type Material = Omit<CoachRequest, 'request_id'>
 
 export const coachText = (text: string) => text.replace(/[\r\n]+/g, ' ').trim()
 
@@ -19,8 +18,8 @@ export function useCoachSubmission(
   const error = ref('')
   const unavailable = ref(false)
   let hideConfirmation: number | undefined
-  // A send the server may have saved without its answer arriving; repeating it reuses its ID.
-  let unanswered: { material: string; requestId: string } | null = null
+  // A send the server may have saved without its answer arriving; only Retry sending repeats it.
+  const unanswered = ref<CoachRequest | null>(null)
 
   function reset() {
     window.clearTimeout(hideConfirmation)
@@ -29,37 +28,22 @@ export function useCoachSubmission(
     unavailable.value = false
   }
 
-  async function submit(
-    text: string,
-    destination: CoachRequest['destination'],
-    replaces: string | null = null,
-  ): Promise<CoachSubmission | null> {
-    const typed = coachText(text)
-    if (!typed || sending.value) return null
+  async function post(request: CoachRequest): Promise<CoachSubmission | null> {
     sending.value = true
     reset()
-    const material: Material = {
-      text: typed,
-      learning_language: pageLanguage,
-      destination,
-      replaces,
-    }
-    const key = JSON.stringify(material)
-    const requestId =
-      unanswered?.material === key ? unanswered.requestId : `coach-${crypto.randomUUID()}`
-    unanswered = { material: key, requestId }
+    unanswered.value = request
     try {
       const saved = await api<CoachSubmission>('/coach/requests', {
         method: 'POST',
-        body: JSON.stringify({ ...material, request_id: requestId } satisfies CoachRequest),
+        body: JSON.stringify(request),
       })
-      unanswered = null
-      await acknowledge(saved, destination)
+      unanswered.value = null
+      await acknowledge(saved, request.destination)
       confirmation.value = 'Saved for Coach.'
       hideConfirmation = window.setTimeout(() => (confirmation.value = ''), 4000)
       return saved
     } catch (cause) {
-      if (cause instanceof ApiError) unanswered = null
+      if (cause instanceof ApiError) unanswered.value = null
       unavailable.value = cause instanceof ApiError && cause.status === 404
       error.value = cause instanceof Error ? cause.message : String(cause)
       return null
@@ -68,6 +52,30 @@ export function useCoachSubmission(
     }
   }
 
+  // Every deliberate send is a new request that captures the current choices.
+  async function submit(
+    text: string,
+    destination: CoachRequest['destination'],
+    replaces: string | null = null,
+  ): Promise<CoachSubmission | null> {
+    const typed = coachText(text)
+    if (!typed || sending.value) return null
+    return post({
+      request_id: `coach-${crypto.randomUUID()}`,
+      text: typed,
+      learning_language: pageLanguage,
+      destination,
+      replaces,
+      replay: false,
+    })
+  }
+
+  async function retry(): Promise<CoachRequest | null> {
+    const request = unanswered.value
+    if (!request || sending.value) return null
+    return (await post({ ...request, replay: true })) ? request : null
+  }
+
   onUnmounted(reset)
-  return { sending, confirmation, error, unavailable, submit, reset }
+  return { sending, confirmation, error, unavailable, unanswered, submit, retry, reset }
 }

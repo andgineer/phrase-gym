@@ -3,13 +3,14 @@ import sqlite3
 from phrase_gym.contracts.coach_contracts import CoachResult
 from phrase_gym.server.coach_cards import coach_card
 from phrase_gym.server.coach_notices import coach_notice, record_coach_notice
+from phrase_gym.server.coach_receipts import finished_receipts, published_card
 from phrase_gym.server.coach_requests import (
     PENDING,
     coach_row,
     destination_exists,
     find_request,
     missing_destination,
-    published_card,
+    receipt,
     record_failure,
     request_language,
     request_text,
@@ -54,15 +55,13 @@ def _acknowledged(
     identity: str,
 ) -> dict[str, object]:
     """Answers the same result delivered again after its request finished; others change nothing."""
-    notice = coach_notice(connection, package_id)
-    if notice is not None and notice.result_identity == identity:
-        return _added(package_id, 0 if notice.outcome == "in_library" else 1)
-    card = published_card(connection, package_id)
-    if card is not None and card["coach_result"] == identity:
-        return _added(package_id, 1)
-    if notice is None and card is None:
+    finished = finished_receipts(connection, package_id)
+    if not finished:
         raise KeyError(package_id)
-    raise ImportConflictError("A different result was already published for this request.")
+    if not any(item.result == identity for item in finished):
+        raise ImportConflictError("A different result was already published for this request.")
+    notice = coach_notice(connection, package_id)
+    return _added(package_id, 0 if notice and notice.outcome == "in_library" else 1)
 
 
 class CoachPublication:
@@ -86,6 +85,7 @@ class CoachPublication:
                 record_failure(connection, package_id, missing_destination(row))
                 return public_status(coach_row(connection, package_id))
             language = request_language(row)
+            finished = receipt(row, identity)
             # Comparing under the write lock lets only one of two identical cards publish.
             match = library_match(connection, language, prepared.content)
             if match is None:
@@ -104,8 +104,8 @@ class CoachPublication:
                     created,
                 )
                 connection.execute(
-                    "UPDATE phrases SET coach_result=? WHERE source_id=? AND item_id=?",
-                    (identity, COACH_SOURCE_ID, package_id),
+                    "UPDATE phrases SET coach_receipt=? WHERE source_id=? AND item_id=?",
+                    (finished.dump(), COACH_SOURCE_ID, package_id),
                 )
             card = published_card(connection, package_id)
             if match is not None or correction is not None:
@@ -119,7 +119,7 @@ class CoachPublication:
                         reason=None,
                         correction_json=correction.model_dump_json() if correction else None,
                         phrase_id=match or (card["id"] if card else None),
-                        result_identity=identity,
+                        receipt=finished.dump(),
                         created_at=now(),
                     ),
                 )

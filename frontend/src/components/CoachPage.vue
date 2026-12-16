@@ -28,7 +28,7 @@ const {
 } = useCoachDestination(props.language)
 const lessonSelect = ref<HTMLSelectElement | null>(null)
 const lessonName = ref<HTMLInputElement | null>(null)
-const { sending, confirmation, error, unavailable, submit } = useCoachSubmission(
+const { sending, confirmation, error, unavailable, unanswered, submit, retry } = useCoachSubmission(
   props.language,
   accepted,
 )
@@ -46,12 +46,21 @@ async function send() {
   const replaces =
     replacing.value?.text === coachText(text.value) ? replacing.value.requestId : null
   const saved = await submit(text.value, destination.value, replaces)
-  if (!saved) {
-    if (unavailable.value) await reload()
-    return
-  }
-  text.value = ''
-  replacing.value = null
+  if (saved) {
+    settled(text.value, replaces)
+    replacing.value = null
+  } else if (unavailable.value) await reload()
+}
+
+async function retrySending() {
+  const repeated = await retry()
+  if (repeated) settled(repeated.text, repeated.replaces ?? null)
+}
+
+// A draft edited while its send was unanswered stays for the learner.
+function settled(sent: string, replaces: string | null) {
+  if (coachText(text.value) === coachText(sent)) text.value = ''
+  if (replaces && replacing.value?.requestId === replaces) replacing.value = null
   // The replaced failure leaves the inbox.
   if (replaces) void inbox.load()
 }
@@ -121,7 +130,12 @@ function enter(event: KeyboardEvent) {
       Send
     </button>
     <p v-if="confirmation" role="status" class="muted">{{ confirmation }}</p>
-    <p v-if="error" role="alert" class="error">{{ error }}</p>
+    <p v-if="error" role="alert" class="error">
+      {{ error }}
+      <button v-if="unanswered" type="button" :disabled="sending" @click="retrySending">
+        Retry sending
+      </button>
+    </p>
   </form>
   <p class="muted">Coach prepares a card later and adds it to the selected lesson.</p>
   <CoachInbox

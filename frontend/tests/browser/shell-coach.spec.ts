@@ -58,6 +58,7 @@ test('Coach normalizes pasted lines, Enter sends, and errors preserve the draft'
     learning_language: 'en',
     destination: { kind: 'new', name: 'Coach practice' },
     replaces: null,
+    replay: false,
   })
   await expect(page.getByRole('status')).toContainText('Saved for Coach.')
   await expect(field).toHaveValue('')

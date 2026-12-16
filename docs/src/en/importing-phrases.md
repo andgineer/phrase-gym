@@ -36,6 +36,12 @@ that page, cannot be read, could be several different words or is too long for o
 **Coach** page lists the text, its learning language and the reason in your native language.
 Close it with **Dismiss**. Sending the text again asks Coach again.
 
+If Phrase Gym's answer to **Send** does not arrive, the text stays in the field with the error
+and **Retry sending**. It repeats that same send with the language choices and lesson it was sent
+with, so Coach never prepares it twice. **Send** instead makes a new request with the current
+choices. Once the card was deleted or the result dismissed, **Retry sending** reports that Phrase
+Gym has no record of the send; press **Send** to send it again.
+
 If a service problem stops Coach on every route your
 [Coach provider](installation.md#coach-provider) allows, for example because no CLI is logged in
 or each ran out of quota, Coach prints the reasons in its terminal, the **Coach** page offers

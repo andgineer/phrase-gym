@@ -1,3 +1,4 @@
+import json
 import sqlite3
 from contextlib import closing
 from pathlib import Path
@@ -72,6 +73,10 @@ INSERT INTO import_notices VALUES ('coach-failed', '2026-11-01T11:00:00+00:00'),
 """
 
 
+def migrated(result: str | None) -> dict[str, str | None]:
+    return {"lesson_id": "coach-lesson", "submission": None, "result": result}
+
+
 def schema_14_directory(path: Path) -> Path:
     path.mkdir()
     with closing(sqlite3.connect(path / "phrase-gym.sqlite3")) as connection:
@@ -94,7 +99,16 @@ def test_finished_requests_retire_while_work_notices_and_learning_stay(
             noticed = [
                 row[0] for row in connection.execute("SELECT package_id FROM import_notices")
             ]
-            cards = dict(connection.execute("SELECT id, coach_result FROM phrases"))
+            cards = {
+                card: json.loads(receipt) if receipt else None
+                for card, receipt in connection.execute("SELECT id, coach_receipt FROM phrases")
+            }
+            notices = {
+                request: json.loads(receipt)
+                for request, receipt in connection.execute(
+                    "SELECT request_id, receipt FROM coach_notices"
+                )
+            }
             kept = [
                 tuple(row)
                 for row in connection.execute(
@@ -111,11 +125,16 @@ def test_finished_requests_retire_while_work_notices_and_learning_stay(
             "course-v0": "error",
         }
         assert sorted(noticed) == ["coach-failed", "course-v0"]
+        # Earlier requests recorded no submission digest, so it stays unknown.
         assert cards == {
-            "card-plain": "coach-plain:digest-plain",
-            "card-fixed": "coach-fixed:digest-fixed",
-            "card-seen": "coach-seen-fix:digest-seen",
+            "card-plain": migrated("coach-plain:digest-plain"),
+            "card-fixed": migrated("coach-fixed:digest-fixed"),
+            "card-seen": migrated("coach-seen-fix:digest-seen"),
             "card-course": None,
+        }
+        assert notices == {
+            "coach-fixed": migrated("coach-fixed:digest-fixed"),
+            "coach-rejected": migrated(None),
         }
         assert kept == [
             ("card-course", "course-lesson", None, None),

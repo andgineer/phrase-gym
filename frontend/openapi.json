@@ -345,6 +345,11 @@
             ],
             "title": "Replaces"
           },
+          "replay": {
+            "default": false,
+            "title": "Replay",
+            "type": "boolean"
+          },
           "request_id": {
             "pattern": "^coach-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
             "title": "Request Id",

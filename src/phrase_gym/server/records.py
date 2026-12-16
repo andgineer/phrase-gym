@@ -48,8 +48,8 @@ class PhraseRecord(ScheduleRecord):
     # Set only on basic Coach cards, whose cue needs a generic instruction.
     instruction: str | None
     language: LearningLanguage
-    # The Coach result that created the card, so a repeated delivery is recognised exactly.
-    coach_result: str | None
+    # How the Coach request that created the card finished, so its replays are checked exactly.
+    coach_receipt: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,7 +149,7 @@ class CoachNoticeRecord:
     correction_json: str | None
     # The card a correction or an exact match points to; deleting it removes the notice.
     phrase_id: str | None
-    result_identity: str | None
+    receipt: str
     created_at: str
 
 

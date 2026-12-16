@@ -5,15 +5,24 @@ from phrase_gym.contracts.coach_contracts import CoachClaim, CoachWork
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.coach_api_contracts import CoachRequest, CoachSubmission
 from phrase_gym.server.coach_notices import coach_notice, record_coach_notice
+from phrase_gym.server.coach_receipts import Receipt, finished_receipts
 from phrase_gym.server.import_notices import clear_notice, record_notice
 from phrase_gym.server.importer import import_row, now, public_status, result_hash
-from phrase_gym.server.lesson_membership import COACH_SOURCE_ID, eligible, resolve_destination
+from phrase_gym.server.lesson_membership import eligible, resolve_destination
 from phrase_gym.server.records import CoachNoticeRecord, ImportRecord, fetch_one
 from phrase_gym.server.reference_audio import ImportConflictError
 from phrase_gym.server.settings_store import read_settings
 from phrase_gym.server.storage import Database
 
 PENDING = ("pending", "preparing")
+
+
+class ForgottenSendError(LookupError):
+    """A replayed send that left no waiting work, card or notice; nothing is queued for it."""
+
+
+def receipt(row: ImportRecord, result: str | None) -> Receipt:
+    return Receipt(lesson_id=row.destination_id, submission=row.content_hash, result=result)
 
 
 def request_language(row: ImportRecord) -> LearningLanguage:
@@ -46,13 +55,6 @@ def coach_row(connection: sqlite3.Connection, package_id: str) -> ImportRecord:
     if row is None:
         raise KeyError(package_id)
     return row
-
-
-def published_card(connection: sqlite3.Connection, request_id: str) -> sqlite3.Row | None:
-    return connection.execute(
-        "SELECT * FROM phrases WHERE source_id=? AND item_id=?",
-        (COACH_SOURCE_ID, request_id),
-    ).fetchone()
 
 
 def requeue(connection: sqlite3.Connection, package_id: str, lesson_id: str) -> None:
@@ -109,7 +111,7 @@ def _reject(connection: sqlite3.Connection, row: ImportRecord, reason: str) -> N
             reason=reason,
             correction_json=None,
             phrase_id=None,
-            result_identity=None,
+            receipt=receipt(row, None).dump(),
             created_at=now(),
         ),
     )
@@ -121,12 +123,16 @@ def _finished_failure(
     package_id: str,
     reason: str,
 ) -> dict[str, object]:
-    notice = coach_notice(connection, package_id)
-    if notice is None and published_card(connection, package_id) is None:
+    if not finished_receipts(connection, package_id):
         raise KeyError(package_id)
+    notice = coach_notice(connection, package_id)
     if notice is not None and notice.outcome == "rejected" and notice.reason == reason:
         return _rejected(package_id, reason)
     raise ImportConflictError("This request has already finished.")
+
+
+def _submission_digest(request: CoachRequest) -> str:
+    return result_hash(request.model_dump(mode="json", exclude={"replay"}))
 
 
 class CoachRequests:
@@ -137,22 +143,23 @@ class CoachRequests:
 
     def submit(self, request: CoachRequest) -> CoachSubmission:
         package_id = request.request_id
-        digest = result_hash(request.model_dump(mode="json"))
+        digest = _submission_digest(request)
+        other_material = ImportConflictError(
+            f"{package_id} already names other material; send it with a new ID.",
+        )
         with self.database.write() as connection:
             row = import_row(connection, package_id)
             if row is not None:
                 if row.kind != "coach" or row.content_hash != digest:
-                    raise ImportConflictError(
-                        f"{package_id} already names other material; send it with a new ID.",
-                    )
+                    raise other_material
                 return CoachSubmission(request_id=package_id, lesson_id=row.destination_id)
-            card = published_card(connection, package_id)
-            if card is not None or coach_notice(connection, package_id) is not None:
-                # The send already finished; its lost response must not prepare it twice.
-                return CoachSubmission(
-                    request_id=package_id,
-                    lesson_id=card["lesson_id"] if card else None,
-                )
+            # A finished send is answered from its live card or notice, never prepared twice.
+            if finished := finished_receipts(connection, package_id):
+                if any(item.submission != digest for item in finished):
+                    raise other_material
+                return CoachSubmission(request_id=package_id, lesson_id=finished[0].lesson_id)
+            if request.replay:
+                raise ForgottenSendError(package_id)
             created_at = now()
             lesson_id = resolve_destination(
                 connection,

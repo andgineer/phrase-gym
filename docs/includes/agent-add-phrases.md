@@ -186,10 +186,13 @@ For an existing lesson, send this shape with its ID and the phrase’s learning 
 To create the lesson the learner names, use
 `"destination": { "kind": "new", "name": "Release meetings" }` for the first request.
 Give every request a new `request_id`: `coach-` followed by a freshly generated lowercase
-UUID. Reuse an ID only to repeat the same request after its response was lost; the server then
-answers with the original request instead of preparing it twice, and rejects the ID for
-different material. Each request is prepared on its own, even for text sent before. The response
-returns the `lesson_id`. Reuse it as an existing destination for the remaining phrases. Check
+UUID. A new ID captures the learner's current language settings. When a response is lost,
+repeat that identical request with `"replay": true` added: the server answers with the original
+request and its `lesson_id`, even after it finished, instead of preparing it twice. Any change to
+the text, language, destination or `replaces` under a used ID gets `409`. A replay gets `410` once
+nothing of that request remains, for example after the learner deleted its card or dismissed its
+result; nothing is queued, so send the phrase again with a new ID if it is still wanted. Each
+request is prepared on its own, even for text sent before. The response returns the `lesson_id`. Reuse it as an existing destination for the remaining phrases. Check
 `GET /api/coach/inbox` for results: `pending` counts unfinished requests, and items report
 rejections, failures, corrections and cards that were **already in the Library** because an
 identical card existed. Report any rejection or failure.

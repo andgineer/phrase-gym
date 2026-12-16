@@ -6,7 +6,7 @@ from phrase_gym.contracts.import_contracts import ImportStatus
 from phrase_gym.server.coach_api_contracts import CoachInbox, CoachRequest, CoachSubmission
 from phrase_gym.server.coach_inbox import CoachResults
 from phrase_gym.server.coach_publication import CoachPublication
-from phrase_gym.server.coach_requests import CoachRequests
+from phrase_gym.server.coach_requests import CoachRequests, ForgottenSendError
 from phrase_gym.server.coach_wakeup import CoachWakeup
 from phrase_gym.server.lesson_membership import UnknownLessonError
 from phrase_gym.server.reference_audio import ImportConflictError
@@ -46,6 +46,24 @@ def coach_inbox_routes(results: CoachResults, wakeup: CoachWakeup) -> APIRouter:
     return router
 
 
+def _submitted(requests: CoachRequests, request: CoachRequest) -> CoachSubmission:
+    try:
+        return requests.submit(request)
+    except ForgottenSendError as error:
+        raise HTTPException(
+            410,
+            "Phrase Gym has no record of this send. Press Send to send it again.",
+        ) from error
+    except UnknownLessonError as error:
+        raise HTTPException(
+            404,
+            "This lesson is no longer available. Choose another lesson.",
+        ) from error
+    except ValueError as error:
+        status = 409 if isinstance(error, ImportConflictError) else 422
+        raise HTTPException(status, str(error)) from error
+
+
 def coach_routes(
     requests: CoachRequests,
     publication: CoachPublication,
@@ -55,16 +73,7 @@ def coach_routes(
 
     @router.post("/coach/requests")
     def submit_text(request: CoachRequest) -> CoachSubmission:
-        try:
-            submission = requests.submit(request)
-        except UnknownLessonError as error:
-            raise HTTPException(
-                404,
-                "This lesson is no longer available. Choose another lesson.",
-            ) from error
-        except ValueError as error:
-            status = 409 if isinstance(error, ImportConflictError) else 422
-            raise HTTPException(status, str(error)) from error
+        submission = _submitted(requests, request)
         wakeup.notify()
         return submission
 

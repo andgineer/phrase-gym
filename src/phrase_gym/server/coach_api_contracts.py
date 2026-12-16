@@ -19,6 +19,8 @@ class CoachRequest(StrictModel):
     destination: LessonDestination
     # A failed request whose material this send resubmits to another lesson.
     replaces: str | None = Field(default=None, max_length=80)
+    # Repeats an unanswered send: acknowledged from its live work, never queued anew.
+    replay: bool = False
 
 
 class CoachSubmission(StrictModel):

@@ -38,7 +38,7 @@ def test_upgrade_closes_old_study_view_and_preserves_history_retries_and_pending
         connection.execute("UPDATE meta SET value='6' WHERE key='schema_version'")
         connection.execute("DROP TABLE lesson_languages")
         connection.execute("DROP TABLE coach_notices")
-        connection.execute("ALTER TABLE phrases DROP COLUMN coach_result")
+        connection.execute("ALTER TABLE phrases DROP COLUMN coach_receipt")
         connection.execute("ALTER TABLE imports DROP COLUMN destination_id")
         # Schema 6 still kept one column per setting and had no submission kind.
         connection.execute("ALTER TABLE imports DROP COLUMN kind")

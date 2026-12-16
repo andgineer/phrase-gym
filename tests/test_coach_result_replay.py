@@ -1,5 +1,6 @@
 import base64
 import io
+import json
 import wave
 from typing import Any
 
@@ -102,10 +103,10 @@ def test_a_card_published_before_the_upgrade_recognises_its_original_result(
     deliver(client, request_id, original).raise_for_status()
     database = client.app.state.database
     with database.write() as connection:
-        identity = connection.execute("SELECT coach_result FROM phrases").fetchone()[0]
-        result_id, digest = identity.split(":")
+        receipt = connection.execute("SELECT coach_receipt FROM phrases").fetchone()[0]
+        result_id, digest = json.loads(receipt)["result"].split(":")
         connection.execute("DROP TABLE coach_notices")
-        connection.execute("ALTER TABLE phrases DROP COLUMN coach_result")
+        connection.execute("ALTER TABLE phrases DROP COLUMN coach_receipt")
         connection.execute("ALTER TABLE imports ADD COLUMN dismissed INTEGER NOT NULL DEFAULT 0")
         connection.execute("ALTER TABLE imports ADD COLUMN correction_json TEXT")
         connection.execute(

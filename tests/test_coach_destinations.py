@@ -171,7 +171,7 @@ def test_upgrade_keeps_old_destinations_and_external_identities(
     with database.write() as connection:
         connection.execute("DROP TABLE lesson_languages")
         connection.execute("DROP TABLE coach_notices")
-        connection.execute("ALTER TABLE phrases DROP COLUMN coach_result")
+        connection.execute("ALTER TABLE phrases DROP COLUMN coach_receipt")
         connection.execute("ALTER TABLE imports DROP COLUMN destination_id")
         connection.execute("ALTER TABLE imports ADD COLUMN dismissed INTEGER NOT NULL DEFAULT 0")
         connection.execute("ALTER TABLE imports ADD COLUMN correction_json TEXT")

@@ -823,6 +823,11 @@ export interface components {
             learning_language: string;
             /** Replaces */
             replaces?: string | null;
+            /**
+             * Replay
+             * @default false
+             */
+            replay: boolean;
             /** Request Id */
             request_id: string;
             /** Text */

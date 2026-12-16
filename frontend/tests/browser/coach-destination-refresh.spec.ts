@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import { extraPackage } from './extra-package'
 import { expect, test } from './fixtures'
-import { coachField, publishPackage } from './helpers'
+import { coachField, freshRequestId, publishPackage, silentReference } from './helpers'
 
 test.use({ coachEnabled: false })
 
@@ -62,16 +62,52 @@ test('a destination listing started before Send cannot roll back a newly accepte
   }
 })
 
-test('a send repeated after a lost response reuses its request and restores its lesson', async ({
-  page,
-}) => {
-  await page.goto('/#en/coach')
-  await name(page).fill('Recovered destination')
-  await coachField(page).fill('Stable duplicate outcome.')
-  const sent: string[] = []
+const typed = 'by and large'
+const card = (requestId: string) => ({
+  result_id: requestId,
+  reference: silentReference(),
+  phrase: {
+    item_id: requestId,
+    text: 'By and large, the plan worked.',
+    explanation: '**by and large** means “mostly” or “in general”.',
+    cues: [
+      { situation: '__________, the trip went well. (=On the whole)' },
+      { situation: '__________, people liked the change. (=Mostly)' },
+    ],
+    recall_hints: ['by / la...', 'and / large'],
+    usage_contexts: ['summing up'],
+  },
+})
+const retrySending = (page: Page) => page.getByRole('button', { name: 'Retry sending' })
+
+async function claim(page: Page) {
+  return (await page.request.post('/api/imports/coach/next')).json()
+}
+
+async function finish(page: Page, requestId: string, outcome: 'card' | 'rejection') {
+  const response =
+    outcome === 'card'
+      ? await page.request.post(`/api/imports/${requestId}/result`, { data: card(requestId) })
+      : await page.request.post(`/api/imports/${requestId}/failure`, {
+          data: { error: 'Not English', retry_helps: false },
+        })
+  return response.status()
+}
+
+async function lessonTitles(page: Page) {
+  const options = await page.request.get('/api/lessons/destinations?language=en')
+  return (await options.json()).map((lesson: { title: string }) => lesson.title)
+}
+
+// Sends from the page into a new lesson while the server's answer is lost on the way back.
+async function loseSend(page: Page, lesson: string, afterOthers = false) {
+  const sent: Array<{ request_id: string; replay: boolean }> = []
   page.on('request', (request) => {
-    if (request.url().endsWith('/api/coach/requests')) sent.push(request.postDataJSON().request_id)
+    if (request.url().endsWith('/api/coach/requests')) sent.push(request.postDataJSON())
   })
+  if (afterOthers) await lessons(page).selectOption({ label: 'Create new lesson…' })
+  await name(page).fill(lesson)
+  await coachField(page).fill(typed)
   await page.route(
     '**/api/coach/requests',
     async (route) => {
@@ -82,23 +118,107 @@ test('a send repeated after a lost response reuses its request and restores its 
     { times: 1 },
   )
   await send(page).click()
-  await expect(page.getByRole('alert')).toBeVisible()
-  await send(page).click()
-  await expect(confirmation(page)).toHaveText('Saved for Coach.')
-  await expect(lessons(page).locator('option:checked')).toHaveText('Recovered destination')
-  expect(sent).toHaveLength(2)
-  expect(sent[1]).toBe(sent[0])
-  const options = await page.request.get('/api/lessons/destinations?language=en')
-  expect((await options.json()).map((lesson: { title: string }) => lesson.title)).toEqual([
-    'Recovered destination',
-  ])
+  await expect(retrySending(page)).toBeVisible()
+  await expect(coachField(page)).toHaveValue(typed)
+  return sent
+}
 
-  // The next deliberate Send of the same text is a new request.
-  await coachField(page).fill('Stable duplicate outcome.')
+for (const outcome of ['waiting', 'rejected', 'already in another lesson'] as const) {
+  test(`Retry sending answers a lost send ${outcome} with its own new lesson`, async ({ page }) => {
+    const earlier = freshRequestId()
+    const created = await page.request.post('/api/coach/requests', {
+      data: {
+        request_id: earlier,
+        text: typed,
+        learning_language: 'en',
+        destination: { kind: 'new', name: 'Earlier' },
+      },
+    })
+    expect(created.ok()).toBeTruthy()
+    expect((await claim(page)).package_id).toBe(earlier)
+    expect(await finish(page, earlier, 'card')).toBe(200)
+    await page.goto('/#en/coach')
+    const sent = await loseSend(page, 'Recovered destination', true)
+    const lost = sent[0].request_id
+    if (outcome !== 'waiting') {
+      expect((await claim(page)).package_id).toBe(lost)
+      expect(await finish(page, lost, outcome === 'rejected' ? 'rejection' : 'card')).toBe(200)
+      const inbox = await (await page.request.get('/api/coach/inbox')).json()
+      expect(inbox.items.map((item: { outcome: string }) => item.outcome)).toEqual([
+        outcome === 'rejected' ? 'rejected' : 'in_library',
+      ])
+    }
+
+    await retrySending(page).click()
+    await expect(confirmation(page)).toHaveText('Saved for Coach.')
+    await expect(retrySending(page)).toHaveCount(0)
+    await expect(coachField(page)).toHaveValue('')
+    await expect(lessons(page).locator('option:checked')).toHaveText('Recovered destination')
+    expect(sent.map((body) => [body.request_id, body.replay])).toEqual([
+      [lost, false],
+      [lost, true],
+    ])
+
+    await coachField(page).fill('The next phrase.')
+    await send(page).click()
+    await expect(confirmation(page)).toHaveText('Saved for Coach.')
+    expect(sent[2].request_id).not.toBe(lost)
+    expect(sent[2]).toMatchObject({ replay: false, destination: { kind: 'existing' } })
+    expect((await lessonTitles(page)).sort()).toEqual(['Earlier', 'Recovered destination'])
+  })
+}
+
+test('a Send after a lost answer is a new request with the current choices', async ({ page }) => {
+  await page.goto('/#en/coach')
+  const sent = await loseSend(page, 'First lesson')
+  const settings = await (await page.request.get('/api/settings')).json()
+  const changed = await page.request.put('/api/settings', {
+    data: { ...settings, translation: { ...settings.translation, en: true } },
+  })
+  expect(changed.ok()).toBeTruthy()
+  await name(page).fill('Second lesson')
   await send(page).click()
   await expect(confirmation(page)).toHaveText('Saved for Coach.')
-  expect(sent).toHaveLength(3)
-  expect(sent[2]).not.toBe(sent[0])
-  const inbox = await (await page.request.get('/api/coach/inbox')).json()
-  expect(inbox.pending).toBe(2)
+  await expect(retrySending(page)).toHaveCount(0)
+  const [lost, fresh] = sent
+  expect(fresh.request_id).not.toBe(lost.request_id)
+  expect(fresh).toMatchObject({
+    replay: false,
+    destination: { kind: 'new', name: 'Second lesson' },
+  })
+
+  const first = await claim(page)
+  expect([first.package_id, first.translation]).toEqual([lost.request_id, false])
+  expect(await finish(page, lost.request_id, 'rejection')).toBe(200)
+  const second = await claim(page)
+  expect([second.package_id, second.translation]).toEqual([fresh.request_id, true])
 })
+
+for (const evidence of ['card deleted', 'rejection dismissed'] as const) {
+  test(`Retry sending after the ${evidence} revives nothing`, async ({ page }) => {
+    await page.goto('/#en/coach')
+    const sent = await loseSend(page, 'Short-lived lesson')
+    const lost = sent[0].request_id
+    expect((await claim(page)).package_id).toBe(lost)
+    if (evidence === 'card deleted') {
+      expect(await finish(page, lost, 'card')).toBe(200)
+      const phrases = await (await page.request.get('/api/phrases?language=en')).json()
+      expect((await page.request.delete(`/api/phrases/${phrases.items[0].id}`)).ok()).toBeTruthy()
+    } else {
+      expect(await finish(page, lost, 'rejection')).toBe(200)
+      expect((await page.request.post(`/api/coach/requests/${lost}/dismiss`)).ok()).toBeTruthy()
+    }
+
+    await retrySending(page).click()
+    await expect(page.getByRole('alert')).toContainText('Phrase Gym has no record of this send.')
+    await expect(retrySending(page)).toHaveCount(0)
+    await expect(coachField(page)).toHaveValue(typed)
+    expect(sent[1]).toMatchObject({ request_id: lost, replay: true })
+    expect(await finish(page, lost, 'card')).toBe(404)
+    expect(await finish(page, lost, 'rejection')).toBe(404)
+    const phrases = await (await page.request.get('/api/phrases?language=en')).json()
+    expect(phrases.items).toEqual([])
+    const inbox = await (await page.request.get('/api/coach/inbox')).json()
+    expect(inbox).toEqual({ items: [], pending: 0 })
+  })
+}
