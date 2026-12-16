@@ -1,0 +1,2 @@
+ERROR    phrase_gym.coach.agents.antigravity:antigravity.py:155 No free-tier Gemini with effort 'low' is available. agy lists: gemini-9-new-family-high, claude-opus-5-5-low
+ERROR    phrase_gym.coach.agents.antigravity:antigravity.py:100 Gemini recognize: no free-tier Antigravity model replaced '--model gemini-4-hydrogen-low'
