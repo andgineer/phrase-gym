@@ -5,7 +5,7 @@ from pathlib import Path
 
 import pytest
 
-from phrase_gym.coach import qwen_runtime
+from phrase_gym.coach import qwen_runtime, speech_platform
 from phrase_gym.coach.bounded_process import ProcessResult
 from phrase_gym.coach.paths import runtime_python
 from phrase_gym.coach.qwen_model import QwenModel
@@ -165,7 +165,7 @@ def test_a_wrong_runtime_cannot_activate(
 def test_qwen_needs_native_apple_silicon(
     system: str, arch: str, version: str, supported: bool, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.setattr(qwen_runtime.sys, "platform", system)
-    monkeypatch.setattr(qwen_runtime.platform, "machine", lambda: arch)
-    monkeypatch.setattr(qwen_runtime.platform, "mac_ver", lambda: (version, ("", "", ""), arch))
-    assert qwen_runtime.supports_qwen() is supported
+    monkeypatch.setattr(speech_platform.sys, "platform", system)
+    monkeypatch.setattr(speech_platform.platform, "machine", lambda: arch)
+    monkeypatch.setattr(speech_platform.platform, "mac_ver", lambda: (version, ("", "", ""), arch))
+    assert speech_platform.supports_native_speech() is supported

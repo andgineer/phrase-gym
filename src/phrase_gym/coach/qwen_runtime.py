@@ -1,6 +1,5 @@
 import json
 import os
-import platform
 import sys
 import tempfile
 from collections.abc import Callable
@@ -18,20 +17,7 @@ RUNTIME_FOLDER = f"qwen-mlx-audio-{MLX_AUDIO_VERSION}"
 INSTALL_TIMEOUT = 300
 CHECK_TIMEOUT = 30
 OUTPUT_LIMIT = 64 * 1024
-PYTHON_VERSION = (3, 13)
-MIN_MACOS_MAJOR = 14
 PIP = ["-I", "-m", "pip", "--isolated", "--disable-pip-version-check", "--no-input"]
-
-
-def supports_qwen() -> bool:
-    macos_major = platform.mac_ver()[0].partition(".")[0]
-    return (
-        sys.platform == "darwin"
-        and platform.machine() == "arm64"
-        and sys.version_info[:2] == PYTHON_VERSION
-        and macos_major.isdecimal()
-        and int(macos_major) >= MIN_MACOS_MAJOR
-    )
 
 
 async def _run(program: Path, args: list[str], cwd: Path, timeout: float) -> ProcessResult:

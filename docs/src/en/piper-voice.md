@@ -7,8 +7,8 @@ of **Settings**, choose the **English reference voice**. Settings apply as soon 
 - **Qwen** is the default. It uses the conversational American English voice Aiden on Apple
   silicon with macOS 14 or later and native Python 3.13. If Qwen is unsupported or fails to
   set up or synthesize, Coach uses Piper for the same card.
-- **Piper** uses its installed English voice. Every other language uses its Piper voice with
-  either setting.
+- **Piper** uses its installed English voice. Serbian uses StyleTTS2 on supported Macs, independently of this setting.
+  Other languages use their Piper voice.
 
 Coach uses the setting when it claims a request. Cards already in your library keep their
 saved references. Each backend runs locally, and cached voices can synthesize offline.
@@ -31,6 +31,31 @@ To require Qwen for English, use the [Settings API](reference.md). Read `GET /ap
 set `coach_speech_backend` to `qwen`, and `PUT` the updated settings document to
 `/api/settings`. Qwen errors then appear as retryable failures. Set `coach_speech_backend` to
 `auto` to use Qwen with Piper fallback, or to `piper` to select Piper for English.
+
+## Serbian voice
+
+New Serbian Coach cards use the locally running StyleTTS2 male preset `businessman` on Apple
+silicon Macs with macOS 14+ and native Python 3.13. The learner accepted this voice after
+rejecting Piper's pronunciation and stress. Existing cards keep their saved audio. Linux,
+Windows and other unsupported hosts continue to use Serbian Piper.
+
+First use downloads about 304 MB (290 MiB) of model files and a separate CPU runtime from
+PyPI. The model, inference code, G2P and voice weights come from
+[`adlinga/styletts2-76m-serbian`](https://huggingface.co/adlinga/styletts2-76m-serbian/tree/5b451e8a938f94b4c38b6158fc72be74c67a0a09)
+at revision `5b451e8a938f94b4c38b6158fc72be74c67a0a09`. All files and dependency artifacts
+are pinned by size and SHA-256. All runtime packages use binary wheels except pure Python
+`docopt`, built locally from pinned source using pinned build tools without network resolution.
+No compiler is required. Nothing is added to Phrase Gym's web environment.
+
+The private runtime is `styletts2-serbian-1` beside the Piper runtime below. The model folder is
+`styletts-5b451e8a938f94b4c38b6158fc72be74c67a0a09` in the Coach cache folder. Setup activates
+only complete verified folders. Synthesis runs offline on CPU with a 180-second limit and
+produces mono 16-bit PCM WAV at 24 kHz. No audio plays during setup.
+
+If setup or synthesis fails on a supported Mac, Coach shows a service failure with **Retry**;
+it does not fall back to Serbian Piper. Check network access and disk space for setup errors.
+For a checksum or runtime-verification error, remove only the named runtime or cache folder
+and retry. Existing references, recordings and other voices remain in place.
 
 ## Piper setup
 
