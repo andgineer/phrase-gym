@@ -2,12 +2,6 @@
 
 Work in order. A request to implement the next plan takes the first remaining checkpoint and stops there.
 
-## 1. Correct the guides
-
-### Checkpoint 1.2 — Correct multilingual preparation guidance
-
-Update the [external-agent guide](../../docs/includes/agent-add-phrases.md#schema) and [learner guide](../../docs/src/en/importing-phrases.md). Use the catalog from `GET /api/languages` and the learner's current translation choices from `GET /api/settings`. Cover lesson selection and voice choice beyond English and German. Verify that an agent can determine the correct language fields for Serbian and for a learner who has changed the defaults.
-
 ## 2. Verify Serbian cards and a real course import
 
 ### Checkpoint 2.1 — Assess Serbian card quality

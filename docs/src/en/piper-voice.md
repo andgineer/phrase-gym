@@ -39,7 +39,7 @@ learning language downloads Piper's voice for that language. Coach prints its pr
 
 ```text
 Coach is installing its Piper speech runtime once; this card takes a few minutes.
-Coach is downloading the German voice de_DE-thorsten-medium (63 MB) once; this card takes longer.
+Coach is downloading the Serbian voice sr_RS-serbski_institut-medium (77 MB) once; this card takes longer.
 ```
 
 A language you never practise is never downloaded. Later cards reuse everything. Each language
@@ -64,9 +64,9 @@ and arm64 Linux with glibc, and x86_64 Windows. `onnxruntime` 1.31.0 publishes n
 for Intel Macs or older macOS, so automatic setup fails there. Proxy settings in `HTTPS_PROXY`
 still apply. The runtime is built in a temporary folder and moved into place only when complete.
 
-Voices come from Piper's voice collection at revision `v1.0.0`. Each file is downloaded to a
-temporary file, limited to its expected size and to ten minutes, and kept only when its SHA-256
-matches:
+Coach downloads each voice from its pinned revision of Piper's voice collection. Downloads
+are limited to the expected file size and to ten minutes. Coach keeps each file only when its
+SHA-256 matches. The English and German files below use revision `v1.0.0`.
 
 | Language | File | SHA-256 |
 |---|---|---|
@@ -139,12 +139,12 @@ python3.13 -m venv "$PIPER"
 "$PIPER/bin/python" -I -m pip check
 ```
 
-Coach still adds a missing English or German voice to that file, using the voice cache above.
+Coach adds the pinned voice for a learning language missing from that file when it first needs it.
 
 ## Piper synthesis checks
 
 Coach verifies the exact installed `piper-tts` version against `runtime_version`, each voice's
-model/config hashes, and that the voice's locale matches its learning language: `en-US` for
-English and `de-DE` for German. Coach streams the selected interpreter's output under hard 8 MiB
-audio, 64 KiB diagnostic, and 60-second limits, terminates a process that exceeds a bound, and
-sends WAV references to the Phrase Gym API for atomic publication.
+model/config hashes, and that the voice's locale matches the catalog locale for its learning
+language, such as `sr-RS` for Serbian. Coach streams the selected interpreter's output under
+hard 8 MiB audio, 64 KiB diagnostic, and 60-second limits, terminates a process that exceeds a
+bound, and sends WAV references to the Phrase Gym API for atomic publication.

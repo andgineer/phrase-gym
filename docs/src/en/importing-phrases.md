@@ -5,13 +5,17 @@ filling in individual phrase cards or handling any file.
 
 ## Type a phrase or word for Coach
 
-Open the **Coach** tab and type a phrase or word, optionally followed by the sentence it came
-from. Coach reads it in the language whose pages you are on, such as German at `#de/coach`. Pasted line breaks become spaces. For example, try
+Open the **Coach** tab and select the language of your material above it. If the language is
+missing, open **Settings** → **Languages** and use **Add language** or **Show**. For example,
+select **Serbian** to send Serbian text, whether it is written in Latin or Cyrillic script.
+Type a phrase or word, optionally followed by the sentence it came from. Pasted line breaks become
+spaces. For English, try
 `take it with a grain of salt — I'd take his estimate with a grain of salt`. The sentence helps
 Coach choose the right meaning; without it, Coach uses the most common useful one.
 
-Choose a **Lesson**, then press **Send** or Enter. Coach remembers your lesson for each learning
-language in this browser and chooses the newest available lesson when it cannot restore your choice.
+Choose a **Lesson** available in the selected language, then press **Send** or Enter. Coach
+remembers your lesson for each learning language in this browser and chooses the newest
+available lesson when it cannot restore your choice.
 To start a lesson, choose **Create new lesson…** and enter a **Lesson name**. If you have no lessons
 in this language, enter the name directly.
 
@@ -51,25 +55,41 @@ or each ran out of quota, Coach prints the reasons in its terminal, the **Coach*
 **Choose another lesson…** fills in the original text so you can choose where to send it; sending
 it replaces the failed request.
 
-German cards follow German's row under **Settings** → **Languages**. With **Help in Russian**
-(your native language) on, which is where German starts, a card asks in your native language for the German word or
-phrase: its cue gives the meaning and its short help explains it in your native language, while
-the answer, the example sentence and the reference audio stay German. A noun is practised with its article, such as
-**die Tür**, and the help mentions gender and plural where useful. Capital letters count:
-**essen** (to eat) and **das Essen** (food) are different words, and Coach keeps the one you typed.
-English cards keep their English cues and short help; the longer explanation behind **More
-explanation** is in your native language for every language. Coach downloads the German
-reference voice with the first German card, as described in [Coach’s voices](piper-voice.md); if
-that download fails, German text waits in the **Coach** page with **Retry** and the reason.
+### Choose the language of help and speech
+
+In **Settings** → **Languages**, **I speak** sets your native language. Each learning language
+has its own **Help in …** choice when it differs from your native language. For new cards, turn
+it on to get cue glosses and short help in your native language, or off to keep them in the
+language you are learning. For example, with **I speak** set to English, turning **Help in
+English** on for Serbian gives English glosses and short help. Turning it off gives Serbian
+glosses and short help. In both cases, the answer, example and reference audio are Serbian.
+**More explanation**, when available, uses your native language. Existing cards keep their help
+when you change these choices.
+
+In a full German card, practise a noun with its article, such as **die Tür**. The help can cover
+gender and plural. Capitalization can distinguish words such as **essen** (to eat) and **das
+Essen** (food).
+
+The **English reference voice** in **Settings** → **Coach** selects Qwen or Piper for English.
+For Serbian and other learning languages, Coach uses the language's Piper voice and downloads
+it on first use if necessary. If the download fails, the **Coach** page shows **Retry** and the
+reason. [Coach’s voices](piper-voice.md) describes the defaults and how to configure another
+Piper voice locally.
 
 ## Ask your personal AI agent
 
 Pass [the agent instructions](https://andgineer.github.io/phrase-gym/agent-add-phrases/) to your AI agent; you do not need to read them.
-Tell it where to find your material and give it your Phrase Gym server address. It prepares the
-text, reuses suitable source recordings or generates missing audio, and submits the complete
-material directly to Phrase Gym. Once the server confirms the import, the phrases are immediately
-available for learning. Ask the agent to report what was added and any material it could not
-finish.
+Tell it where to find your material, which course lesson to prepare and your Phrase Gym server
+address. Set your language and help preferences before it starts. The agent reads your saved
+choices, prepares the text, reuses suitable source recordings or generates missing audio in
+the language you're learning, and submits the complete lessons. Once the server confirms the
+import, select that language in **Library** or **Practice** and choose the lesson. If the language
+is missing from the tabs, add or show it in **Settings** → **Languages**. Ask the agent to report
+what was added and any material it could not finish.
 
-The agent must be able to reach your server and prepare audio. If either is unavailable, resolve
-that prerequisite with the agent before continuing.
+The agent needs access to your server and a suitable recording or voice for each phrase. If
+it can reach Phrase Gym but lacks a suitable voice for text without recordings, it can send
+that text to Coach for local preparation. Tell it which existing lesson in that language to
+use or what to call the new one. For a complete import, the agent supplies the audio and can
+choose a suitable voice independently of the English Coach setting. If you want to hear a new
+voice before a large import, ask the agent for a sample.

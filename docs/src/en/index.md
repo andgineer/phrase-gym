@@ -1,8 +1,8 @@
 # Phrase Gym
 
-Practise saying useful English or German phrases from your lessons, videos, and conversations. Each card
-starts with a situation and a hidden answer. Say the phrase from memory, hear the reference,
-and rate your recall to schedule the next review.
+Practise saying useful phrases from lessons, videos and conversations in the languages you learn.
+Each card starts with a situation and a hidden answer. Say the phrase from memory, hear the
+reference, and rate your recall to schedule the next review.
 
 Start with [installation](installation.md), then [add your phrases](importing-phrases.md).
 The **Practice**, **Library**, **Coach**, and **Settings** tabs switch pages. The Phrase Gym name
@@ -24,10 +24,11 @@ The **Languages** panel in Settings manages the line. **I speak** sets your nati
 **I'm learning** lists your learning languages. **Add language**, the last row of that list, offers
 every language Coach can voice, 55 in all, such as Serbian, Spanish, French, Polish or Ukrainian;
 the first card Coach prepares in a new language downloads its voice once. Each language row has its
-own **Help in Russian** (your native language) checkbox: on, cue glosses and short help come in
-your native language; off, they stay in the language you learn. Longer explanations always use your
-native language. **Hide** removes a language's button but keeps its phrases, lessons, schedule and
-Coach results, and **Show** brings everything back. A hidden language's row is marked **Hidden**.
+own **Help in …** checkbox when it differs from your native language. Turn it on for cue glosses
+and short help in your native language, or off to keep them in the language you learn. Longer
+explanations always use your native language. **Hide** removes a language's button but keeps its
+phrases, lessons, schedule and Coach results, and **Show** brings everything back. A hidden
+language's row is marked **Hidden**.
 Choosing another lesson for a Coach result in a hidden language puts that language back on the
 line. **Delete** is offered only for a language without phrases or words still waiting in Coach; it
 removes its empty lessons and practice state, while your streak, weekly target and Progress keep
