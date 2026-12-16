@@ -33,14 +33,20 @@
 | src/phrase\_gym/coach/piper\_wheels.py                 |        1 |        0 |    100% |           |
 | src/phrase\_gym/coach/preparation.py                   |       69 |        2 |     97% |    44, 51 |
 | src/phrase\_gym/coach/prompt\_text.py                  |       31 |        0 |    100% |           |
-| src/phrase\_gym/coach/qwen\_generate.py                |       32 |       32 |      0% |      3-55 |
-| src/phrase\_gym/coach/qwen\_model.py                   |       41 |        4 |     90% |     45-49 |
-| src/phrase\_gym/coach/qwen\_runtime.py                 |       81 |        8 |     90% |38, 62-64, 129-132 |
-| src/phrase\_gym/coach/qwen\_speech.py                  |       53 |        1 |     98% |        52 |
+| src/phrase\_gym/coach/qwen\_generate.py                |       30 |       30 |      0% |      3-67 |
+| src/phrase\_gym/coach/qwen\_model.py                   |       41 |        4 |     90% |     48-52 |
+| src/phrase\_gym/coach/qwen\_profiles.py                |       15 |        0 |    100% |           |
+| src/phrase\_gym/coach/qwen\_runtime.py                 |       75 |        8 |     89% |24, 48-50, 115-118 |
+| src/phrase\_gym/coach/qwen\_speech.py                  |       47 |        1 |     98% |        43 |
 | src/phrase\_gym/coach/recognition.py                   |       45 |        0 |    100% |           |
 | src/phrase\_gym/coach/routing.py                       |      107 |        1 |     99% |        47 |
 | src/phrase\_gym/coach/speech\_backend.py               |        6 |        0 |    100% |           |
-| src/phrase\_gym/coach/speech\_routing.py               |       45 |        0 |    100% |           |
+| src/phrase\_gym/coach/speech\_platform.py              |        7 |        0 |    100% |           |
+| src/phrase\_gym/coach/speech\_routing.py               |       37 |        0 |    100% |           |
+| src/phrase\_gym/coach/styletts\_generate.py            |       28 |       28 |      0% |      3-40 |
+| src/phrase\_gym/coach/styletts\_model.py               |       41 |        4 |     90% |     48-52 |
+| src/phrase\_gym/coach/styletts\_runtime.py             |       66 |        5 |     92% |89, 98-101 |
+| src/phrase\_gym/coach/styletts\_speech.py              |       42 |        4 |     90% |     32-35 |
 | src/phrase\_gym/coach/voice\_download.py               |       61 |        1 |     98% |        59 |
 | src/phrase\_gym/coach/voice\_file.py                   |       42 |        3 |     93% |     57-59 |
 | src/phrase\_gym/coach/voice\_provisioning.py           |       70 |        2 |     97% |    72, 87 |
@@ -119,7 +125,7 @@
 | src/phrase\_gym/server/storage.py                      |      102 |        1 |     99% |        74 |
 | src/phrase\_gym/server/streak.py                       |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py                |       53 |        0 |    100% |           |
-| **TOTAL**                                              | **5221** |  **238** | **95%** |           |
+| **TOTAL**                                              | **5398** |  **277** | **95%** |           |
 
 
 ## Setup coverage badge
