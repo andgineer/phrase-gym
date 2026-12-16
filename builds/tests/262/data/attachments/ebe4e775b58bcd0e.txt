@@ -1,0 +1,2 @@
+ERROR    phrase_gym.coach.agents.antigravity:antigravity.py:138 Automatic Antigravity fallback requires verified free-tier access; got tier 'g1-pro-tier'
+ERROR    phrase_gym.coach.agents.antigravity:antigravity.py:100 Gemini recognize: no free-tier Antigravity model replaced '--model gemini-4-hydrogen-low'
