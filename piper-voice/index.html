@@ -622,7 +622,7 @@ set <code>coach_speech_backend</code> to <code>qwen</code>, and <code>PUT</code>
 <p>The first card that uses Piper installs its runtime. The first card that uses it in each
 learning language downloads Piper's voice for that language. Coach prints its progress:</p>
 <div class="highlight"><pre><span></span><code>Coach is installing its Piper speech runtime once; this card takes a few minutes.
-Coach is downloading the German voice de_DE-thorsten-medium (63 MB) once; this card takes longer.
+Coach is downloading the Serbian voice sr_RS-serbski_institut-medium (77 MB) once; this card takes longer.
 </code></pre></div>
 <p>A language you never practise is never downloaded. Later cards reuse everything. Each language
 has one voice chosen from Piper's published voices and pinned by checksum; languages whose voices
@@ -663,9 +663,9 @@ already knows: the files PyPI publishes for Python 3.13 on Apple Silicon macOS 1
 and arm64 Linux with glibc, and x86_64 Windows. <code>onnxruntime</code> 1.31.0 publishes no Python 3.13 wheel
 for Intel Macs or older macOS, so automatic setup fails there. Proxy settings in <code>HTTPS_PROXY</code>
 still apply. The runtime is built in a temporary folder and moved into place only when complete.</p>
-<p>Voices come from Piper's voice collection at revision <code>v1.0.0</code>. Each file is downloaded to a
-temporary file, limited to its expected size and to ten minutes, and kept only when its SHA-256
-matches:</p>
+<p>Coach downloads each voice from its pinned revision of Piper's voice collection. Downloads
+are limited to the expected file size and to ten minutes. Coach keeps each file only when its
+SHA-256 matches. The English and German files below use revision <code>v1.0.0</code>.</p>
 <table>
 <thead>
 <tr>
@@ -749,13 +749,13 @@ python3.13<span class="w"> </span>-m<span class="w"> </span>venv<span class="w">
 <span class="w">  </span><span class="nv">packaging</span><span class="o">==</span><span class="m">25</span>.0<span class="w"> </span><span class="nv">pathvalidate</span><span class="o">==</span><span class="m">3</span>.3.1<span class="w"> </span><span class="nv">protobuf</span><span class="o">==</span><span class="m">7</span>.36.2
 <span class="s2">"</span><span class="nv">$PIPER</span><span class="s2">/bin/python"</span><span class="w"> </span>-I<span class="w"> </span>-m<span class="w"> </span>pip<span class="w"> </span>check
 </code></pre></div>
-<p>Coach still adds a missing English or German voice to that file, using the voice cache above.</p>
+<p>Coach adds the pinned voice for a learning language missing from that file when it first needs it.</p>
 <h2 id="piper-synthesis-checks">Piper synthesis checks</h2>
 <p>Coach verifies the exact installed <code>piper-tts</code> version against <code>runtime_version</code>, each voice's
-model/config hashes, and that the voice's locale matches its learning language: <code>en-US</code> for
-English and <code>de-DE</code> for German. Coach streams the selected interpreter's output under hard 8 MiB
-audio, 64 KiB diagnostic, and 60-second limits, terminates a process that exceeds a bound, and
-sends WAV references to the Phrase Gym API for atomic publication.</p>
+model/config hashes, and that the voice's locale matches the catalog locale for its learning
+language, such as <code>sr-RS</code> for Serbian. Coach streams the selected interpreter's output under
+hard 8 MiB audio, 64 KiB diagnostic, and 60-second limits, terminates a process that exceeds a
+bound, and sends WAV references to the Phrase Gym API for atomic publication.</p>
 
 
 
