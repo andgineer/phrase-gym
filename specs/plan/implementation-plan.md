@@ -2,11 +2,7 @@
 
 Work in order. A request to implement the next plan takes the first remaining checkpoint and stops there.
 
-## 2. Verify Serbian cards and a real course import
-
-### Checkpoint 2.1 — Assess Serbian card quality
-
-Use a held-out set of Serbian words and expressions in Latin and Cyrillic under the [Coach measurement rules](../coach-measurement.md). Review comprehension, cues, corrections and help. Verify one batch through practice and scheduled recall. Assess the Piper voice separately with the learner. Address concrete defects found in the sample.
+## 2. Validate a real course import
 
 ### Checkpoint 2.2 — Validate the import guide on real material
 

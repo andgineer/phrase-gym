@@ -17,7 +17,38 @@ does not make every sampled output correct or establish learning effectiveness.
 Exact-form cues, correction handling, language separation and Russian help for German
 remain in place. [Learning and attended device acceptance](open-problems.md) stay separate.
 
-## Scope and method
+## Serbian content assessment
+
+**Accept the sampled Serbian cards and retain the current behavior.** The 2026-12-16
+assessment used unchanged code at `81ec3490f8349658b72f7c1d5d4f524b5fee7cb7` and ten
+held-out inputs spanning words, expressions, reflexive inflection, unique spelling
+corrections and rejection controls in Latin and Cyrillic. Serbian meaning layers and
+optional Russian detailed help followed the learner's translation-off choice under the
+[measurement rules](coach-measurement.md).
+
+Codex subscription (`gpt-6.1-sol`, medium) completed all ten inputs: eight enriched
+cards and two appropriate rejections. Claude subscription (`claude-opus-5-5`, medium)
+hit its five-hour usage limit on the first input; the other nine were unrun. Gemini free
+(`gemini-4-hydrogen-low`, low) delivered five basic cards, then hit weekly quota on the
+sixth input; the remaining four were unrun. Neither quota failure was retried, and no
+model was switched. These limits leave partial-route coverage explicit; full route
+qualification is outside this assessment's acceptance.
+
+The implementer inspected every outcome. Fresh independent blind review of all 17
+outcomes found zero material errors in the 13 final cards, two appropriate rejections,
+two quota failures and no unresolved semantic blocker or major. Modest cues and disputed
+intermediate review judgments did not establish a production defect. Basic source gaps
+retain the [permitted inflected wording](decision-targeted-drilling.md#basic-wording-practice):
+`se snađe` correctly fills the supplied sentence for `snaći se`. No runtime or prompt
+change is warranted by this sample.
+
+The eight measured Codex cards were published with real Piper references into isolated
+app data and exercised through the matching built Vue client and real Python server.
+Muted practice, synthetic recording and controlled scheduled recall passed in Chromium
+and WebKit. Software conformance and semantic acceptance remain separate from
+[attended Serbian listening and device acceptance](open-problems.md).
+
+## English/German scope and method
 
 The pre-fix current behavior was measured at `91534ec388366e6bfa99e4c35d53c9720cba3e98`
 (`v0.5.0`); Coach source is unchanged at `dffdf8566a2293aa7bff991f14d810525b40cae3`.
