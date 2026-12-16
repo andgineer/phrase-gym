@@ -20,9 +20,12 @@ It clears the field and confirms the request. Coach later adds the card and its 
 to the lesson you chose when you sent it. A phrase becomes a card for its reusable chunk. A single
 word becomes a card for one of its meanings. Your existing practice stays available while Coach works.
 
-Typing the same text again never adds a second card. The field tells you when the text is
-**Already waiting for Coach** or **Already in your Library**. Text whose card you deleted is
-prepared again.
+Every **Send** is prepared on its own with your current language choices and the lesson you
+picked, even when you sent the same text before. If the finished card is exactly the same as one
+already in your Library, Coach keeps the existing card with its schedule and recordings and
+lists **Already in your Library** on the **Coach** page instead of adding a copy. A card that
+differs in any cue, hint, explanation or example is added beside the first one with its own
+schedule. To change a card, delete it and send the text again.
 
 When Coach fixes an obvious typo, such as **definately → definitely**, the **Coach** page lists
 the change. The card itself shows only the corrected wording, never your misspelling. A valid
@@ -31,16 +34,16 @@ variant, such as **colour**, keeps its form.
 If Coach cannot use the text, for example because it is not in the language you are learning on
 that page, cannot be read, could be several different words or is too long for one card, the
 **Coach** page lists the text, its learning language and the reason in your native language.
-Close it with **Dismiss**. Typing the same text again shows that result instead of preparing it
-again, so change the text to try something else.
+Close it with **Dismiss**. Sending the text again asks Coach again.
 
 If a service problem stops Coach on every route your
 [Coach provider](installation.md#coach-provider) allows, for example because no CLI is logged in
 or each ran out of quota, Coach prints the reasons in its terminal, the **Coach** page offers
 **Retry**, and the Practice page shows a notice below **Total**. Close the notice with **×** once you have read it.
-Retrying from Coach or typing the same text again prepares it again. When the destination
-lesson was deleted, **Choose another lesson…** fills in the original text so you can choose
-where to send it.
+**Retry** prepares that request again with the language choices and lesson it was sent with;
+**Dismiss** on the **Coach** page gives it up. When the destination lesson was deleted,
+**Choose another lesson…** fills in the original text so you can choose where to send it; sending
+it replaces the failed request.
 
 German cards follow German's row under **Settings** → **Languages**. With **Help in Russian**
 (your native language) on, which is where German starts, a card asks in your native language for the German word or

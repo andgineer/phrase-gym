@@ -53,9 +53,11 @@ test('Coach normalizes pasted lines, Enter sends, and errors preserve the draft'
   const request = page.waitForRequest('**/api/coach/requests')
   await field.press('Enter')
   expect((await request).postDataJSON()).toEqual({
+    request_id: expect.stringMatching(/^coach-[0-9a-f-]{36}$/),
     text: 'by and large The plan worked.',
     learning_language: 'en',
     destination: { kind: 'new', name: 'Coach practice' },
+    replaces: null,
   })
   await expect(page.getByRole('status')).toContainText('Saved for Coach.')
   await expect(field).toHaveValue('')

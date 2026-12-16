@@ -5,8 +5,15 @@ import pytest
 from fastapi.testclient import TestClient
 
 from phrase_gym.server.app import create_app
-from phrase_gym.server.coach_requests import request_id
-from tests.phrase_packages import coach_card, prepare_typed, publish, silent_reference, submit_coach
+from tests.phrase_packages import (
+    coach_card,
+    coach_payload,
+    fresh_request_id,
+    prepare_typed,
+    publish,
+    silent_reference,
+    submit_coach,
+)
 from tests.practice_client import Practice
 
 TYPED = "strongly believe — We strongly believe this will help."
@@ -35,16 +42,19 @@ def coach_lesson(client: TestClient) -> dict[str, object]:
     return item
 
 
+def stored_requests(client: TestClient) -> list[str]:
+    with client.app.state.database.read() as connection:
+        return [row[0] for row in connection.execute("SELECT package_id FROM imports")]
+
+
 def test_typed_text_waits_offline_and_survives_restart(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setenv("PHRASE_GYM_DATA_DIR", str(tmp_path))
     with TestClient(create_app()) as client:
-        saved = submit(client, f"  {TYPED}  ")
-        assert {key: value for key, value in saved.items() if key != "lesson_id"} == {
-            "request_id": request_id(TYPED, "en"),
-            "outcome": "saved",
-        }
+        payload = coach_payload(f"  {TYPED}  ")
+        saved = client.post("/api/coach/requests", json=payload).json()
+        assert saved == {"request_id": payload["request_id"], "lesson_id": saved["lesson_id"]}
         assert client.get(f"/api/imports/{saved['request_id']}").json()["status"] == "pending"
         assert client.post("/api/imports/coach/next").json()["text"] == TYPED
     with TestClient(create_app()) as client:
@@ -58,53 +68,79 @@ def test_typed_text_waits_offline_and_survives_restart(
             "provider": "autodetect",
             "speech_backend": "auto",
         }
-        first = client.post(
-            f"/api/imports/{work['package_id']}/result", json=result(saved["request_id"])
-        )
+        url = f"/api/imports/{work['package_id']}/result"
+        first = client.post(url, json=result(saved["request_id"]))
         assert first.json() == {
             "package_id": saved["request_id"],
             "status": "added",
             "error": None,
             "added_count": 1,
         }
-        again = client.post(
-            f"/api/imports/{work['package_id']}/result", json=result(saved["request_id"])
-        )
-        assert again.json() == first.json()
+        # The finished request is gone at once; a lost response is answered from the live card.
+        assert stored_requests(client) == []
+        assert client.post(url, json=result(saved["request_id"])).json() == first.json()
         changed = result(saved["request_id"], explanation="Another explanation of the chunk.")
-        assert (
-            client.post(f"/api/imports/{work['package_id']}/result", json=changed).status_code
-            == 409
-        )
+        assert client.post(url, json=changed).status_code == 409
         assert client.post("/api/imports/coach/next").json() is None
         assert coach_lesson(client)["phrase_count"] == 1
+        assert client.get("/api/coach/inbox").json() == {"items": [], "pending": 0}
 
 
-def test_resubmitting_the_same_text_reports_its_state_without_duplicates(
-    client: TestClient,
-) -> None:
-    package_id = submit(client)["request_id"]
-    assert submit(client, TYPED.upper().replace(" ", "  "))["outcome"] == "waiting"
+def test_every_send_of_the_same_text_is_prepared(client: TestClient) -> None:
+    first = submit(client)["request_id"]
+    second = submit(client, TYPED.upper().replace(" ", "  "))["request_id"]
+    assert first != second
+    assert client.post("/api/imports/coach/next").json()["package_id"] == first
+    third = submit(client)["request_id"]
+    client.post(f"/api/imports/{first}/result", json=result(first)).raise_for_status()
+    fourth = submit(client)["request_id"]
+    assert sorted(stored_requests(client)) == sorted([second, third, fourth])
+    assert client.get("/api/coach/inbox").json()["pending"] == 3
+
+
+def test_a_send_repeated_after_a_lost_response_is_saved_once(client: TestClient) -> None:
+    payload = coach_payload(TYPED)
+    first = client.post("/api/coach/requests", json=payload).json()
+    again = client.post("/api/coach/requests", json=payload).json()
+    assert again == first
+    assert [
+        lesson["title"] for lesson in client.get("/api/lessons/destinations?language=en").json()
+    ] == ["Coach practice"]
+    assert stored_requests(client) == [payload["request_id"]]
+    other = payload | {"text": "keep going"}
+    assert client.post("/api/coach/requests", json=other).status_code == 409
+
+    request_id = str(payload["request_id"])
     client.post("/api/imports/coach/next")
-    assert submit(client)["outcome"] == "waiting"
-    client.post(f"/api/imports/{package_id}/result", json=result(package_id))
-    assert {key: value for key, value in submit(client).items() if key != "lesson_id"} == {
-        "request_id": package_id,
-        "outcome": "in_library",
-    }
-    assert client.post("/api/imports/coach/next").json() is None
+    client.post(f"/api/imports/{request_id}/result", json=result(request_id)).raise_for_status()
+    finished = client.post("/api/coach/requests", json=payload).json()
+    assert finished == first
+    assert stored_requests(client) == []
     assert coach_lesson(client)["phrase_count"] == 1
 
 
-def test_deleted_card_is_prepared_again_when_its_text_is_resubmitted(client: TestClient) -> None:
-    prepare_typed(client, TYPED)
-    [phrase] = client.get("/api/phrases", params={"language": "en", "query": "strongly"}).json()[
-        "items"
-    ]
-    assert client.delete(f"/api/phrases/{phrase['id']}").status_code == 200
-    assert submit(client)["outcome"] == "saved"
-    assert prepare_typed(client, TYPED)["added_count"] == 1
-    assert coach_lesson(client)["phrase_count"] == 1
+def test_a_request_id_must_be_a_fresh_coach_identifier(client: TestClient) -> None:
+    for request_id in (
+        None,
+        "",
+        "strongly-believe",
+        "coach-" + "a" * 32,
+        fresh_request_id().upper(),
+    ):
+        payload = coach_payload(TYPED) | {"request_id": request_id}
+        assert client.post("/api/coach/requests", json=payload).status_code == 422
+
+
+def test_an_external_package_identity_cannot_become_a_coach_request(
+    client: TestClient, package: dict[str, object]
+) -> None:
+    publish(client, package)
+    with client.app.state.database.write() as connection:
+        request_id = fresh_request_id()
+        connection.execute("UPDATE imports SET package_id=?", (request_id,))
+    payload = coach_payload(TYPED) | {"request_id": request_id}
+    assert client.post("/api/coach/requests", json=payload).status_code == 409
+    assert client.get(f"/api/imports/{request_id}").json()["status"] == "added"
 
 
 def test_typed_phrase_and_word_share_one_coach_lesson_apart_from_courses(
@@ -174,6 +210,8 @@ def test_coach_routes_ignore_external_packages(
         client.post(f"/api/imports/{package_id}/result", json=result(str(package_id))).status_code
         == 404
     )
+    assert client.post(f"/api/coach/requests/{package_id}/dismiss").status_code == 404
+    assert client.get(f"/api/imports/{package_id}").json()["status"] == "added"
 
 
 def test_a_short_accurate_translation_is_a_complete_explanation(client: TestClient) -> None:

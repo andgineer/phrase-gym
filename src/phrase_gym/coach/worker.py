@@ -159,7 +159,11 @@ def process_once(api: CoachApi, preparer: Preparer, speech: SpeechRouter, wait: 
             retry_helps = error.retry_helps
             details = f" (details: {error.attempt})" if error.attempt else ""
     print(f"Coach could not prepare “{work['text']}”: {reason}{details}", flush=True)
-    api.post(f"{package_id}/failure", {"error": reason, "retry_helps": retry_helps})
+    try:
+        api.post(f"{package_id}/failure", {"error": reason, "retry_helps": retry_helps})
+    except urllib.error.HTTPError as error:
+        # The request finished or was dismissed meanwhile; the server keeps what it has.
+        print(f"Phrase Gym kept “{work['text']}” as it was: {refusal(error)}", flush=True)
     return True
 
 

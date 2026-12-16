@@ -39,23 +39,13 @@ export function useCoachDestination(language: LearningLanguage) {
     const id = saved.lesson_id
     if (submitted.kind !== 'new' || !id) return
     // Any list started before the send could omit the lesson the server just saved.
-    const fresh = lessons.reload()
-    if (saved.outcome === 'saved') {
-      lessons.items.value = [
-        { id, title: submitted.name, source_label: '' },
-        ...(lessons.items.value ?? []).filter((lesson) => lesson.id !== id),
-      ]
-      remember(id)
-      name.value = ''
-      return
-    }
-
-    // A retry can acknowledge a created lesson after its original response was lost.
-    const options = await fresh
-    if (options?.some((lesson) => lesson.id === id && lesson.title === submitted.name)) {
-      remember(id)
-      name.value = ''
-    }
+    void lessons.reload()
+    lessons.items.value = [
+      { id, title: submitted.name, source_label: '' },
+      ...(lessons.items.value ?? []).filter((lesson) => lesson.id !== id),
+    ]
+    remember(id)
+    name.value = ''
   }
 
   usePageReturn(lessons.reload)

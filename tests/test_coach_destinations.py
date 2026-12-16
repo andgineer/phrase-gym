@@ -6,10 +6,12 @@ from fastapi.testclient import TestClient
 from phrase_gym.server.app import create_app
 from tests.phrase_packages import (
     coach_card,
+    fresh_request_id,
     lesson,
     make_package,
     phrase,
     publish,
+    request_status,
     silent_reference,
 )
 
@@ -17,7 +19,12 @@ from tests.phrase_packages import (
 def send(client: TestClient, text: str, destination: dict[str, str], language: str = "en"):
     return client.post(
         "/api/coach/requests",
-        json={"text": text, "learning_language": language, "destination": destination},
+        json={
+            "request_id": fresh_request_id(),
+            "text": text,
+            "learning_language": language,
+            "destination": destination,
+        },
     )
 
 
@@ -64,18 +71,21 @@ def test_submission_requires_an_available_lesson_or_nonblank_name(client: TestCl
     )
 
 
-def test_duplicate_does_not_create_lesson_or_change_saved_destination(client: TestClient) -> None:
+def test_each_send_keeps_its_own_destination(client: TestClient) -> None:
     accepted = send(client, "Strongly believe", new("First")).json()
-    later = send(client, "strongly believe", new("Ignored")).json()
-    assert later == {**accepted, "outcome": "waiting"}
-    assert [item["title"] for item in destinations(client)] == ["First"]
-    send(client, "keep going", new("Second")).raise_for_status()
+    later = send(client, "strongly believe", new("Second")).json()
+    assert later["request_id"] != accepted["request_id"]
     assert [item["title"] for item in destinations(client)] == ["Second", "First"]
     prepared(client, accepted["request_id"]).raise_for_status()
-    later = send(client, "strongly believe", new("Ignored")).json()
-    assert later == {**accepted, "outcome": "in_library"}
-    [found] = client.get("/api/phrases?language=en").json()["items"]
-    assert found["lesson_title"] == "First"
+    prepared(
+        client,
+        later["request_id"],
+        phrase=coach_card(later["request_id"], text="Strongly believe it."),
+    ).raise_for_status()
+    titles = sorted(
+        item["lesson_title"] for item in client.get("/api/phrases?language=en").json()["items"]
+    )
+    assert titles == ["First", "Second"]
 
 
 def test_creation_and_enqueue_roll_back_together(client: TestClient) -> None:
@@ -96,7 +106,7 @@ def test_publication_failure_rolls_back_cards_references_and_status(client: Test
     database = client.app.state.database
     with database.write() as connection:
         connection.execute(
-            "CREATE TRIGGER stop_publication BEFORE UPDATE OF correction_json ON imports "
+            "CREATE TRIGGER stop_publication AFTER INSERT ON phrases "
             "BEGIN SELECT RAISE(ABORT, 'publication failed'); END",
         )
     request_id = accepted["request_id"]
@@ -104,7 +114,11 @@ def test_publication_failure_rolls_back_cards_references_and_status(client: Test
         prepared(client, request_id)
     assert client.get("/api/phrases?language=en").json()["items"] == []
     assert list((database.data_dir / "references").iterdir()) == []
-    assert client.get(f"/api/imports/{request_id}").json()["status"] == "pending"
+    assert request_status(client, request_id)["status"] == "pending"
+    with database.write() as connection:
+        connection.execute("DROP TRIGGER stop_publication")
+    assert prepared(client, request_id).json()["added_count"] == 1
+    assert len(list((database.data_dir / "references").iterdir())) == 1
 
 
 @pytest.mark.parametrize("claim", [False, True])
@@ -125,11 +139,21 @@ def test_deleted_destination_requires_a_new_choice(client: TestClient, claim: bo
     assert "Выбранный урок удалён" in item["reason"]
     assert client.post(f"/api/coach/requests/{request_id}/retry").status_code == 409
 
-    reclaimed = send(client, item["text"], new("Replacement")).json()
-    assert reclaimed["request_id"] == request_id
-    assert reclaimed["lesson_id"] != accepted["lesson_id"]
+    replacement = client.post(
+        "/api/coach/requests",
+        json={
+            "request_id": fresh_request_id(),
+            "text": item["text"],
+            "learning_language": "en",
+            "destination": new("Replacement"),
+            "replaces": request_id,
+        },
+    ).json()
+    assert replacement["request_id"] != request_id
+    assert replacement["lesson_id"] != accepted["lesson_id"]
     assert client.get("/api/coach/inbox").json()["items"] == []
-    assert prepared(client, request_id).json()["status"] == "added"
+    assert prepared(client, request_id).status_code == 404
+    assert prepared(client, replacement["request_id"]).json()["status"] == "added"
     [found] = client.get("/api/phrases?language=en").json()["items"]
     assert found["lesson_title"] == "Replacement"
 
@@ -146,7 +170,11 @@ def test_upgrade_keeps_old_destinations_and_external_identities(
     database = client.app.state.database
     with database.write() as connection:
         connection.execute("DROP TABLE lesson_languages")
+        connection.execute("DROP TABLE coach_notices")
+        connection.execute("ALTER TABLE phrases DROP COLUMN coach_result")
         connection.execute("ALTER TABLE imports DROP COLUMN destination_id")
+        connection.execute("ALTER TABLE imports ADD COLUMN dismissed INTEGER NOT NULL DEFAULT 0")
+        connection.execute("ALTER TABLE imports ADD COLUMN correction_json TEXT")
         connection.execute("UPDATE meta SET value='13' WHERE key='schema_version'")
         if old_lesson_exists:
             connection.execute(

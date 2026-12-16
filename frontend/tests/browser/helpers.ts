@@ -5,6 +5,17 @@ export async function importStatus(page: Page, packageId: string) {
   return (await page.request.get(`/api/imports/${packageId}`)).json()
 }
 
+export const freshRequestId = () => `coach-${crypto.randomUUID()}`
+
+// A finished Coach request is gone; its rejection notice or its absence tells how it ended.
+export async function coachOutcome(page: Page, requestId: string): Promise<string> {
+  const response = await page.request.get(`/api/imports/${requestId}`)
+  if (response.ok()) return (await response.json()).status
+  const inbox = await (await page.request.get('/api/coach/inbox')).json()
+  const item = inbox.items.find((entry: { request_id: string }) => entry.request_id === requestId)
+  return item?.outcome === 'rejected' ? 'error' : 'added'
+}
+
 export function silentReference(): string {
   const samples = 2205
   const wav = Buffer.alloc(44 + samples * 2)

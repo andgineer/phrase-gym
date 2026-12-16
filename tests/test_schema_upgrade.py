@@ -210,6 +210,7 @@ INSERT INTO imports (package_id, content_hash, payload, status, error, created_a
           '2026-11-01T10:00:00+00:00', 'package'),
          ('coach-1', 'h2', '{"text": "by and large"}', 'error', 'Codex is not logged in',
           '2026-11-01T10:01:00+00:00', 'coach');
+INSERT INTO import_notices VALUES ('coach-1', '2026-11-01T10:02:00+00:00');
 """
     with closing(sqlite3.connect(directory / "phrase-gym.sqlite3")) as connection:
         script = "".join(STEPS[version] for version in range(5, 10)) + rows
@@ -234,6 +235,7 @@ INSERT INTO meta VALUES ('schema_version', '10');
 INSERT INTO imports (package_id, content_hash, payload, status, error, created_at, kind)
   VALUES ('coach-1', 'h', '{"text": "by and large"}', 'error', 'Codex is not logged in',
           '2026-11-01T10:01:00+00:00', 'coach');
+INSERT INTO import_notices VALUES ('coach-1', '2026-11-01T10:02:00+00:00');
 """
     with closing(sqlite3.connect(directory / "phrase-gym.sqlite3")) as connection:
         script = "".join(STEPS[version] for version in range(5, 11)) + rows
@@ -270,16 +272,13 @@ INSERT INTO import_notices VALUES ('coach-rejected', '2026-11-01T11:00:00+00:00'
         connection.commit()
     with Database(directory).read() as connection:
         noticed = [row[0] for row in connection.execute("SELECT package_id FROM import_notices")]
-        kept = list(connection.execute("SELECT package_id, error, dismissed FROM imports"))
+        kept = list(connection.execute("SELECT package_id, error FROM imports"))
+        rejected = list(connection.execute("SELECT request_id, outcome, reason FROM coach_notices"))
         columns = {row[1] for row in connection.execute("PRAGMA table_info(phrases)")}
     assert noticed == ["coach-failed"]
-    # A result whose notice was already dismissed stays dismissed in the Coach inbox.
-    assert sorted(tuple(row) for row in kept) == [
-        ("coach-failed", "Codex is not logged in", 0),
-        ("coach-rejected", "Not English", 0),
-        ("coach-seen", "Several words fit", 1),
-        ("coach-seen-failure", "Timed out", 1),
-    ]
+    # A result whose notice was already dismissed is gone; a visible rejection stays in Coach.
+    assert [tuple(row) for row in kept] == [("coach-failed", "Codex is not logged in")]
+    assert [tuple(row) for row in rejected] == [("coach-rejected", "rejected", "Not English")]
     assert "instruction" in columns
 
 

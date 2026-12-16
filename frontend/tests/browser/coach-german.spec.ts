@@ -3,6 +3,7 @@ import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
 import {
   nameFirstCoachLesson,
+  coachOutcome,
   importStatus,
   libraryPhrase,
   phraseSearch,
@@ -30,9 +31,7 @@ async function send(page: Page, address: string, typed: string) {
 }
 
 async function settled(page: Page, requestId: string, status: string) {
-  await expect
-    .poll(async () => (await importStatus(page, requestId)).status, { timeout: 20_000 })
-    .toBe(status)
+  await expect.poll(() => coachOutcome(page, requestId), { timeout: 20_000 }).toBe(status)
 }
 
 async function startGerman(page: Page) {

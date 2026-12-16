@@ -23,6 +23,14 @@ def _basic_content(card: BasicCard) -> dict[str, object]:
     }
 
 
+def card_content(result: CoachResult) -> dict[str, object]:
+    if result.phrase is not None:
+        return phrase_content(result.phrase)
+    if result.basic is not None:
+        return _basic_content(result.basic)
+    raise ImportConflictError("A Coach result needs a card.")
+
+
 def coach_card(work: CoachWork, result: CoachResult) -> PreparedCard:
     package_id = work.package_id
     correction = result.corrected()
@@ -30,12 +38,7 @@ def coach_card(work: CoachWork, result: CoachResult) -> PreparedCard:
         raise ImportConflictError(
             "The corrected original must be whole words of the submitted text.",
         )
-    if result.phrase is not None:
-        if result.phrase.item_id != package_id:
-            raise ImportConflictError(f"phrases.item_id must be {package_id}.")
-        content = phrase_content(result.phrase)
-    elif result.basic is not None:
-        content = _basic_content(result.basic)
-    else:
-        raise ImportConflictError("A Coach result needs a card.")
+    if result.phrase is not None and result.phrase.item_id != package_id:
+        raise ImportConflictError(f"phrases.item_id must be {package_id}.")
+    content = card_content(result)
     return PreparedCard(package_id, content, decode_reference(package_id, result.reference))

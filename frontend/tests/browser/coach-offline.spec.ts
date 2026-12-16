@@ -43,11 +43,13 @@ test('typed text waits for offline Coach; failures arrive with the facts and can
   await expect(field).toHaveValue('')
   await page.clock.runFor(5_000)
   await expect(saved).toHaveCount(0)
+  // A second deliberate Send of the same text is its own request.
+  const second = page.waitForResponse('**/api/coach/requests')
   await field.fill(typed.toUpperCase())
   await coach.click()
-  await expect(
-    page.getByRole('status').filter({ hasText: 'Already waiting for Coach.' }),
-  ).toBeVisible()
+  const { request_id: secondId } = await (await second).json()
+  expect(secondId).not.toBe(requestId)
+  await expect(saved).toBeVisible()
   await page.clock.runFor(60_000)
   expect(await importStatus(page, requestId)).toMatchObject({ status: 'pending' })
 
@@ -61,29 +63,30 @@ test('typed text waits for offline Coach; failures arrive with the facts and can
   await expect(notices).toContainText(
     'Coach could not prepare “by and large”: Codex is not logged in',
   )
-  await expect(notices).toContainText('Send the same text from the Coach page to retry.')
+  await expect(notices).toContainText('Retry it from the Coach page.')
   await page.getByRole('button', { name: `Dismiss notice about ${typed}` }).click()
   await expect(notices).toHaveCount(0)
   const facts = await (await page.request.get('/api/practice/facts?language=en')).json()
   expect(facts.notices).toEqual([])
 
+  // Closing the Practice notice leaves the retry in Coach.
   await page.getByRole('navigation').getByRole('button', { name: 'Coach', exact: true }).click()
-  await field.fill(typed)
-  await coach.click()
-  await expect(saved).toBeVisible()
+  const results = page.getByRole('list', { name: 'Coach results' }).getByRole('listitem')
+  await expect(results).toContainText('English · Coach could not finish')
+  await results.getByRole('button', { name: 'Retry', exact: true }).click()
+  await expect(results).toHaveCount(0)
   expect(await importStatus(page, requestId)).toMatchObject({ status: 'pending', error: null })
-  await page.request.post('/api/imports/coach/next')
-  await page.request.post(`/api/imports/${requestId}/result`, {
-    data: { result_id: requestId, phrase: card(requestId), reference: silentReference() },
-  })
+  for (const id of [requestId, secondId]) {
+    expect((await (await page.request.post('/api/imports/coach/next')).json()).package_id).toBe(id)
+    await page.request.post(`/api/imports/${id}/result`, {
+      data: { result_id: id, phrase: card(id), reference: silentReference() },
+    })
+  }
   await page.getByRole('navigation').getByRole('button', { name: 'Practice' }).click()
   await expect(page.getByTestId('lesson-counts')).toHaveText('0 due · 1 new')
-  await page.getByRole('navigation').getByRole('button', { name: 'Coach', exact: true }).click()
-  await field.fill(typed)
-  await coach.click()
-  await expect(
-    page.getByRole('status').filter({ hasText: 'Already in your Library.' }),
-  ).toBeVisible()
+  await reloadFresh(page, '/#en/coach')
+  await expect(results).toHaveCount(1)
+  await expect(results).toContainText('English · Already in your Library')
   expect(statusReads).toEqual([])
 })
 

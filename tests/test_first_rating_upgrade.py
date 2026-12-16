@@ -37,12 +37,12 @@ def test_upgrade_closes_old_study_view_and_preserves_history_retries_and_pending
     with practice.database.write() as connection:
         connection.execute("UPDATE meta SET value='6' WHERE key='schema_version'")
         connection.execute("DROP TABLE lesson_languages")
+        connection.execute("DROP TABLE coach_notices")
+        connection.execute("ALTER TABLE phrases DROP COLUMN coach_result")
         connection.execute("ALTER TABLE imports DROP COLUMN destination_id")
         # Schema 6 still kept one column per setting and had no submission kind.
         connection.execute("ALTER TABLE imports DROP COLUMN kind")
         connection.execute("ALTER TABLE imports DROP COLUMN retry_helps")
-        connection.execute("ALTER TABLE imports DROP COLUMN dismissed")
-        connection.execute("ALTER TABLE imports DROP COLUMN correction_json")
         connection.execute("ALTER TABLE phrases DROP COLUMN instruction")
         # Schema 6 had no learning languages: one view and one Extra target per day.
         connection.execute("DROP INDEX phrases_by_language")

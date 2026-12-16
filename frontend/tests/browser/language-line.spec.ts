@@ -1,7 +1,13 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
 import { extraPackage, texts as englishTexts } from './extra-package'
-import { publishPackage, reloadFresh, revealAnswer, savingSettings } from './helpers'
+import {
+  publishPackage,
+  reloadFresh,
+  revealAnswer,
+  savingSettings,
+  freshRequestId,
+} from './helpers'
 
 test.use({ coachEnabled: false })
 
@@ -139,6 +145,7 @@ test('an empty language can be deleted and one with phrases or waiting requests 
   await publishPackage(page, extraPackage, englishTexts.length)
   const lesson = await page.request.post('/api/coach/requests', {
     data: {
+      request_id: freshRequestId(),
       text: 'Tisch',
       learning_language: 'de',
       destination: { kind: 'new', name: 'Leere Lektion' },
@@ -296,9 +303,14 @@ test('choosing another lesson for a hidden language’s Coach result shows it ag
 }) => {
   await page.goto('/')
   const submitted = await page.request.post('/api/coach/requests', {
-    data: { text: 'Tisch', learning_language: 'de', destination: { kind: 'new', name: 'Weg' } },
+    data: {
+      request_id: freshRequestId(),
+      text: 'Tisch',
+      learning_language: 'de',
+      destination: { kind: 'new', name: 'Weg' },
+    },
   })
-  const { lesson_id } = await submitted.json()
+  const { lesson_id, request_id: requestId } = await submitted.json()
   const deleted = await page.request.delete(`/api/lessons/${lesson_id}`)
   expect(deleted.ok()).toBe(true)
   expect(await (await page.request.post('/api/imports/coach/next')).json()).toBeNull()
@@ -312,4 +324,14 @@ test('choosing another lesson for a hidden language’s Coach result shows it ag
   await expect(page.getByRole('textbox', { name: 'Phrase or word for Coach' })).toHaveValue('Tisch')
   expect(await hash(page)).toBe('#de/coach')
   expect(await shown(page)).toEqual(['en', 'de'])
+
+  // Sending the unchanged text to a new lesson replaces the failed request in the inbox.
+  await page.getByRole('textbox', { name: 'Lesson name', exact: true }).fill('Neu')
+  const requested = page.waitForRequest('**/api/coach/requests')
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
+  const replaced = (await requested).postDataJSON()
+  expect(replaced.replaces).toBe(requestId)
+  expect(replaced.request_id).not.toBe(requestId)
+  await expect(page.getByRole('status').filter({ hasText: 'Saved for Coach.' })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'Coach results' })).toHaveCount(0)
 })

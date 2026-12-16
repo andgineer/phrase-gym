@@ -124,7 +124,9 @@ test('deleting an empty destination refreshes Coach and allows the same request 
   await page.getByRole('button', { name: 'Choose another lesson…' }).click()
   await expect(coachField(page)).toHaveValue('Hold the pace.')
   const recovered = await send(page, 'Hold the pace.')
-  expect(recovered.request_id).toBe(queued.request_id)
+  expect(recovered.request_id).not.toBe(queued.request_id)
   expect(recovered.lesson_id).not.toBe(queued.lesson_id)
+  // The resend replaces the failed request, so its notice leaves the inbox.
+  await expect(page.getByRole('list', { name: 'Coach results' })).toHaveCount(0)
   await complete(page, recovered.request_id, 'Hold the pace.')
 })

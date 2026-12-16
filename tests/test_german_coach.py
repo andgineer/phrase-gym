@@ -18,7 +18,7 @@ from phrase_gym.contracts.coach_contracts import CoachWork
 from phrase_gym.contracts.languages import LearningLanguage
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
-from tests.phrase_packages import submit_coach
+from tests.phrase_packages import request_status, submit_coach
 from tests.practice_client import Practice
 
 NO_VOICE = "У Coach пока нет голоса для этого языка. Повторите, когда он появится."
@@ -53,7 +53,7 @@ def send(
     assert process_once(
         ClientCoachApi(client), preparer, SpeechRouter(speech or PiperSpeech(None, fake=True))
     )
-    return client.get(f"/api/imports/{request_id}").json()
+    return request_status(client, request_id)
 
 
 def revealed(client: TestClient, language: str = "de") -> tuple[dict, dict]:
@@ -130,7 +130,7 @@ def test_a_missing_german_voice_is_a_retryable_failure_while_english_keeps_worki
     assert send(client, preparer, "colour", "en", english_only)["status"] == "added"
     assert preparer.languages == ["en"]
     retried = client.post(f"/api/coach/requests/{notice['package_id']}/retry").json()
-    assert retried["outcome"] == "saved"
+    assert retried["request_id"] == notice["package_id"]
     assert process_once(
         ClientCoachApi(client), preparer, SpeechRouter(PiperSpeech(None, fake=True))
     )

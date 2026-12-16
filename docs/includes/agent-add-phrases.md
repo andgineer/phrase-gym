@@ -176,6 +176,7 @@ For an existing lesson, send this shape with its ID and the phrase’s learning 
 
 ```json
 {
+  "request_id": "coach-3f2c8a1e-5b7d-4c9a-8e21-6d4b0f9a7c35",
   "text": "How are things shaping up for the release?",
   "learning_language": "en",
   "destination": { "kind": "existing", "lesson_id": "the-selected-lesson-id" }
@@ -184,10 +185,14 @@ For an existing lesson, send this shape with its ID and the phrase’s learning 
 
 To create the lesson the learner names, use
 `"destination": { "kind": "new", "name": "Release meetings" }` for the first request.
-A `saved` response returns the assigned `lesson_id`. Reuse it as an existing destination for
-the remaining phrases. A `waiting` or `in_library` response identifies an earlier submission
-and does not create a lesson. Record the returned request ID,
-check the Coach inbox for results, and report any rejection or failure.
+Give every request a new `request_id`: `coach-` followed by a freshly generated lowercase
+UUID. Reuse an ID only to repeat the same request after its response was lost; the server then
+answers with the original request instead of preparing it twice, and rejects the ID for
+different material. Each request is prepared on its own, even for text sent before. The response
+returns the `lesson_id`. Reuse it as an existing destination for the remaining phrases. Check
+`GET /api/coach/inbox` for results: `pending` counts unfinished requests, and items report
+rejections, failures, corrections and cards that were **already in the Library** because an
+identical card existed. Report any rejection or failure.
 
 Coach prepares the cards and synthesizes their audio locally. New English references default
 to Qwen’s Aiden on supported Apple silicon Macs, with Piper fallback. The learner can select

@@ -31,6 +31,7 @@ const startupError = ref('')
 const lessonId = ref('')
 const entryKey = ref(0)
 const coachDraft = ref('')
+const coachReplaces = ref('')
 const pendingDelete = ref<DeletionTarget | null>(null)
 // Owned here so the library, remounted after a finished Practice card, reopens its details.
 const detailsPhrase = ref<string | null>(null)
@@ -65,6 +66,7 @@ async function navigate(next: Page, nextLanguage: LearningLanguage) {
   void takeTransfers.flush()
   detailsPhrase.value = null
   coachDraft.value = ''
+  coachReplaces.value = ''
   // A lesson choice, a failed Extra and every mounted page belong to their language.
   if (nextLanguage !== language.value) {
     lessonId.value = ''
@@ -78,9 +80,10 @@ async function navigate(next: Page, nextLanguage: LearningLanguage) {
   practice.closeCard()
 }
 
-async function openCoach(text: string, nextLanguage = language.value) {
+async function openCoach(text: string, nextLanguage = language.value, replaces = '') {
   await showLanguage(nextLanguage).catch(() => null)
   await select('coach', nextLanguage)
+  coachReplaces.value = replaces
   coachDraft.value = text
 }
 
@@ -133,6 +136,7 @@ usePageReturn(() => Promise.all([loadPreferences(), loadLanguageLine().catch(() 
       :key="entryKey"
       :language="language"
       :draft="coachDraft"
+      :replaces="coachReplaces"
       @choose-lesson="openCoach"
     />
     <SettingsPanel

@@ -6,9 +6,16 @@ import { coachText, useCoachSubmission } from '../composables/useCoachSubmission
 import { newLesson, useCoachDestination } from '../composables/useCoachDestination'
 import type { LearningLanguage } from '../languages'
 
-const props = defineProps<{ language: LearningLanguage; draft: string }>()
-const emit = defineEmits<{ chooseLesson: [text: string, language: LearningLanguage] }>()
+const props = defineProps<{ language: LearningLanguage; draft: string; replaces?: string }>()
+const emit = defineEmits<{
+  chooseLesson: [text: string, language: LearningLanguage, replaces: string]
+}>()
 const text = ref(props.draft)
+// The failed request whose unchanged material the next send takes to another lesson.
+const replacing = ref<{ requestId: string; text: string } | null>(null)
+const replace = (requestId: string | undefined, material: string) =>
+  (replacing.value = requestId ? { requestId, text: coachText(material) } : null)
+replace(props.replaces, props.draft)
 const {
   selected,
   name,
@@ -30,27 +37,32 @@ watch(
   () => props.draft,
   (draft) => {
     text.value = draft
+    replace(props.replaces, draft)
   },
 )
 
 async function send() {
   if (!destination.value) return
-  const saved = await submit(text.value, destination.value)
+  const replaces =
+    replacing.value?.text === coachText(text.value) ? replacing.value.requestId : null
+  const saved = await submit(text.value, destination.value, replaces)
   if (!saved) {
     if (unavailable.value) await reload()
     return
   }
   text.value = ''
-  // A repeated rejection or a resubmitted failure changes what the inbox shows.
-  if (saved.outcome === 'rejected' || saved.outcome === 'saved') void inbox.load()
+  replacing.value = null
+  // The replaced failure leaves the inbox.
+  if (replaces) void inbox.load()
 }
 
 async function chooseLesson(item: CoachOutcome) {
   if (item.learning_language !== props.language) {
-    emit('chooseLesson', item.text, item.learning_language)
+    emit('chooseLesson', item.text, item.learning_language, item.request_id)
     return
   }
   text.value = item.text
+  replace(item.request_id, item.text)
   await reload()
   await nextTick()
   if (lessonSelect.value) lessonSelect.value.focus()

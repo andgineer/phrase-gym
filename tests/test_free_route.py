@@ -11,7 +11,7 @@ from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.worker import configured_preparer, process_once
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
-from tests.phrase_packages import submit_coach
+from tests.phrase_packages import request_status, submit_coach
 from tests.practice_client import Practice
 
 
@@ -25,10 +25,9 @@ def recognizer(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Recognizer:
 
 def send(client: TestClient, recognizer: Recognizer, text: str) -> dict[str, object]:
     request = submit_coach(client, text).json()
-    assert request["outcome"] == "saved"
     api = ClientCoachApi(client)
     assert process_once(api, recognizer, SpeechRouter(PiperSpeech(None, fake=True)))
-    return client.get(f"/api/imports/{request['request_id']}").json()
+    return request_status(client, request["request_id"])
 
 
 def practised(client: TestClient) -> tuple[dict[str, object], dict[str, object]]:
@@ -128,7 +127,7 @@ def test_an_obvious_typo_is_corrected_and_shown_only_in_coach(
         ("fom", "«fom» может быть разными английскими словами, например from или form."),
     ],
 )
-def test_rejected_input_explains_itself_in_coach_and_is_not_restarted(
+def test_rejected_input_explains_itself_in_coach_and_is_prepared_again_when_resent(
     client: TestClient, recognizer: Recognizer, typed: str, reason: str
 ) -> None:
     status = send(client, recognizer, typed)
@@ -145,11 +144,13 @@ def test_rejected_input_explains_itself_in_coach_and_is_not_restarted(
         }
     ]
     assert client.get("/api/practice/facts?language=en").json()["notices"] == []
-    again = submit_coach(client, typed).json()
-    assert again["outcome"] == "rejected"
-    assert not process_once(
-        ClientCoachApi(client), recognizer, SpeechRouter(PiperSpeech(None, fake=True))
-    )
+    again = send(client, recognizer, typed)
+    assert again["package_id"] != status["package_id"]
+    assert (again["status"], again["error"]) == ("error", reason)
+    assert [item["request_id"] for item in inbox(client)] == [
+        again["package_id"],
+        status["package_id"],
+    ]
 
 
 @pytest.mark.parametrize(
@@ -171,7 +172,7 @@ def test_a_service_failure_is_a_separate_retryable_result_with_a_practice_notice
     [notice] = client.get("/api/practice/facts?language=en").json()["notices"]
     assert (notice["label"], notice["retry_helps"]) == (typed, True)
     retried = client.post(f"/api/coach/requests/{status['package_id']}/retry").json()
-    assert retried["outcome"] == "saved"
+    assert retried["request_id"] == status["package_id"]
     assert client.get("/api/practice/facts?language=en").json()["notices"] == []
 
 

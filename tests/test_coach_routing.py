@@ -18,7 +18,7 @@ from phrase_gym.coach.worker import process_once, routed_preparer
 from phrase_gym.contracts.coach_contracts import BasicCard, CoachClaim
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
-from tests.phrase_packages import submit_coach
+from tests.phrase_packages import request_status, submit_coach
 
 VENDORS = ("codex", "claude", "gemini")
 
@@ -74,7 +74,7 @@ def run(client: TestClient, preparer: object, text: str) -> dict[str, object]:
     assert process_once(
         ClientCoachApi(client), preparer, SpeechRouter(PiperSpeech(None, fake=True))
     )
-    return client.get(f"/api/imports/{request_id}").json()
+    return request_status(client, request_id)
 
 
 def card_kind(client: TestClient) -> list[str]:
@@ -246,9 +246,9 @@ def test_a_reclaimed_request_skips_failed_routes_and_publishes_once(
     api = ClientCoachApi(client)
     with pytest.raises(KeyboardInterrupt):
         process_once(api, preparer, SpeechRouter(PiperSpeech(None, fake=True)))
-    assert client.get(f"/api/imports/{request_id}").json()["status"] == "preparing"
+    assert request_status(client, request_id)["status"] == "preparing"
     assert process_once(api, preparer, SpeechRouter(PiperSpeech(None, fake=True)))
-    status = client.get(f"/api/imports/{request_id}").json()
+    status = request_status(client, request_id)
     assert (status["status"], status["added_count"]) == ("added", 1)
     # The second pass skipped the route that had already failed for this request.
     assert coach.launches()["codex"] == ["status", "prepare"]
@@ -293,6 +293,6 @@ def test_an_unreadable_route_trail_reads_as_a_fresh_start(
     assert process_once(
         ClientCoachApi(client), coach.preparer, SpeechRouter(PiperSpeech(None, fake=True))
     )
-    assert client.get(f"/api/imports/{request_id}").json()["status"] == "added"
+    assert request_status(client, request_id)["status"] == "added"
     assert coach.launches()["codex"] == ["status", *PREPARED]
     assert list(coach.attempts.glob("active/*")) == []

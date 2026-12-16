@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from tests.phrase_packages import submit_coach
+from tests.phrase_packages import request_status, submit_coach
 
 TYPED = "by and large"
 
@@ -33,26 +33,25 @@ def test_failure_notice_arrives_with_practice_facts_until_dismissed(client: Test
     assert notices(client) == []
     client.post(f"/api/imports/{package_id}/failure", json={"error": "Codex is not logged in"})
     assert notices(client) == []
-    status = client.get(f"/api/imports/{package_id}").json()
+    status = request_status(client, package_id)
     assert (status["status"], status["error"]) == ("error", "Codex is not logged in")
 
 
-def test_resubmission_clears_the_notice_and_a_new_failure_shows_again(client: TestClient) -> None:
+def test_a_coach_retry_clears_the_notice_and_a_new_failure_shows_again(client: TestClient) -> None:
     submit_coach(client, TYPED)
     package_id = fail_preparation(client, "Piper unavailable")
-    resubmitted = submit_coach(client, TYPED).json()
-    assert {key: value for key, value in resubmitted.items() if key != "lesson_id"} == {
-        "request_id": package_id,
-        "outcome": "saved",
-    }
-    assert client.get(f"/api/imports/{package_id}").json() == {
+    resent = submit_coach(client, TYPED).json()["request_id"]
+    assert resent != package_id
+    assert [notice["package_id"] for notice in notices(client)] == [package_id]
+    client.post(f"/api/coach/requests/{package_id}/retry").raise_for_status()
+    assert request_status(client, package_id) == {
         "package_id": package_id,
         "status": "pending",
         "error": None,
         "added_count": None,
     }
     assert notices(client) == []
-    fail_preparation(client, "The input is not English")
+    assert fail_preparation(client, "The input is not English") == package_id
     assert [notice["error"] for notice in notices(client)] == ["The input is not English"]
 
 
@@ -61,7 +60,7 @@ def test_dismissing_an_absent_notice_changes_nothing(client: TestClient) -> None
     assert notices(client) == []
 
 
-def test_a_language_decision_stays_in_coach_and_repeating_the_text_does_not_restart_it(
+def test_a_language_decision_stays_in_coach_and_repeating_the_text_starts_afresh(
     client: TestClient,
 ) -> None:
     package_id = submit_coach(client, TYPED).json()["request_id"]
@@ -71,9 +70,7 @@ def test_a_language_decision_stays_in_coach_and_repeating_the_text_does_not_rest
         json={"error": "No English word or expression was found.", "retry_helps": False},
     )
     assert notices(client) == []
-    again = submit_coach(client, TYPED).json()
-    assert {key: value for key, value in again.items() if key != "lesson_id"} == {
-        "request_id": package_id,
-        "outcome": "rejected",
-    }
-    assert client.post("/api/imports/coach/next").json() is None
+    again = submit_coach(client, TYPED).json()["request_id"]
+    assert again != package_id
+    assert client.post("/api/imports/coach/next").json()["package_id"] == again
+    assert notices(client) == []

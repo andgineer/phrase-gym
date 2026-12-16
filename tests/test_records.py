@@ -4,6 +4,7 @@ from pathlib import Path
 import pytest
 
 from phrase_gym.server.records import (
+    CoachNoticeRecord,
     ImportRecord,
     LessonRecord,
     PhraseRecord,
@@ -25,6 +26,7 @@ from phrase_gym.server.storage import Database
         ("recordings", RecordingRecord),
         ("practice_log", PracticeLogRecord),
         ("imports", ImportRecord),
+        ("coach_notices", CoachNoticeRecord),
     ],
 )
 def test_whole_table_record_matches_a_fresh_database(

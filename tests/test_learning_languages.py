@@ -1,3 +1,4 @@
+import json
 from datetime import UTC, datetime
 from typing import Any
 
@@ -5,7 +6,6 @@ import pytest
 from fastapi.testclient import TestClient
 
 from phrase_gym.contracts.languages import LEARNING_LANGUAGES
-from phrase_gym.server.coach_requests import request_id
 from tests.phrase_packages import (
     Package,
     lesson,
@@ -264,15 +264,23 @@ def test_a_german_submission_snapshots_its_translation_choice_and_keeps_capitals
         assert response.status_code == 200, response.text
         return response.json()
 
-    morning, tomorrow = send("Morgen", "de"), send("morgen", "de")
-    assert morning["outcome"] == tomorrow["outcome"] == "saved"
-    assert morning["request_id"] != tomorrow["request_id"]
-    assert send("Morgen", "de") == morning | {"outcome": "waiting"}
-    assert send("by  and large", "en")["request_id"] == request_id("By and large", "en")
-    assert send("Morgen", "en")["request_id"] != morning["request_id"]
-    work = client.post("/api/imports/coach/next").json()
-    assert work == {
-        "package_id": morning["request_id"],
+    sent = [send("Morgen", "de"), send("morgen", "de"), send("Morgen", "de"), send("Morgen", "en")]
+    assert len({item["request_id"] for item in sent}) == len(sent)
+    with client.app.state.database.read() as connection:
+        payloads = [
+            json.loads(row[0])
+            for row in connection.execute("SELECT payload FROM imports ORDER BY created_at")
+        ]
+    assert [
+        (item["text"], item["learning_language"], item["translation"]) for item in payloads
+    ] == [
+        ("Morgen", "de", True),
+        ("morgen", "de", True),
+        ("Morgen", "de", True),
+        ("Morgen", "en", False),
+    ]
+    assert client.post("/api/imports/coach/next").json() == {
+        "package_id": sent[0]["request_id"],
         "text": "Morgen",
         "learning_language": "de",
         "native_language": "ru",

@@ -29,6 +29,8 @@ def coach_inbox_routes(results: CoachResults, wakeup: CoachWakeup) -> APIRouter:
             results.dismiss(request_id)
         except KeyError as error:
             raise HTTPException(404, NOT_FOUND) from error
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
 
     @router.post("/coach/requests/{request_id}/retry")
     def retry(request_id: str) -> CoachSubmission:
@@ -63,8 +65,7 @@ def coach_routes(
         except ValueError as error:
             status = 409 if isinstance(error, ImportConflictError) else 422
             raise HTTPException(status, str(error)) from error
-        if submission.outcome == "saved":
-            wakeup.notify()
+        wakeup.notify()
         return submission
 
     @router.post("/imports/{package_id}/result")
@@ -84,6 +85,8 @@ def coach_routes(
             )
         except KeyError as error:
             raise HTTPException(404, NOT_FOUND) from error
+        except ImportConflictError as error:
+            raise HTTPException(409, str(error)) from error
 
     return router
 

@@ -807,7 +807,7 @@ export interface components {
              * Outcome
              * @enum {string}
              */
-            outcome: "corrected" | "rejected" | "failed";
+            outcome: "corrected" | "in_library" | "rejected" | "failed";
             /** Reason */
             reason: string | null;
             /** Request Id */
@@ -821,6 +821,10 @@ export interface components {
             destination: components["schemas"]["ExistingLesson"] | components["schemas"]["NewLesson"];
             /** Learning Language */
             learning_language: string;
+            /** Replaces */
+            replaces?: string | null;
+            /** Request Id */
+            request_id: string;
             /** Text */
             text: string;
         };
@@ -840,11 +844,6 @@ export interface components {
         CoachSubmission: {
             /** Lesson Id */
             lesson_id: string | null;
-            /**
-             * Outcome
-             * @enum {string}
-             */
-            outcome: "saved" | "waiting" | "in_library" | "rejected";
             /** Request Id */
             request_id: string;
         };

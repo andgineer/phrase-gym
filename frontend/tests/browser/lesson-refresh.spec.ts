@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { extraPackage } from './extra-package'
 import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
-import { phraseId, publishPackage, rateNew, revealAnswer } from './helpers'
+import { phraseId, publishPackage, rateNew, revealAnswer, freshRequestId } from './helpers'
 
 test.use({ coachEnabled: false })
 
@@ -120,6 +120,7 @@ test('lesson pagination cannot supersede the replacement that clears a deleted f
   for (let index = 1; index <= 21; index++) {
     const response = await page.request.post('/api/coach/requests', {
       data: {
+        request_id: freshRequestId(),
         text: `Temporary request ${index}.`,
         learning_language: 'en',
         destination: { kind: 'new', name: `Temporary lesson ${index}` },

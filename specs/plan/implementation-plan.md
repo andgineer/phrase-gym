@@ -2,17 +2,7 @@
 
 Work in order. A request to implement the next plan takes the first remaining checkpoint and stops there.
 
-## 1. Fix Coach resubmission and correct the guides
-
-### Checkpoint 1.1 — Start fresh on every Coach submission
-
-Each deliberate **Send** starts fresh with the current language choices and destination. Delete [finished Coach requests](../architecture.md#coach-request-lifetime) immediately. Apply the [exact card comparison](../decision-external-preparation-agent.md#results-in-coach) only at publication. Keep every distinct card for the same word.
-
-- Upgrade existing databases in place. Remove finished Coach requests, including those whose cards are gone. Preserve unfinished work, actionable failures, visible notices, external imports, lessons, cards, schedules, practice history and audio.
-- Cover the regression with a card prepared with **Help in Russian** off. Turn it on, delete the card, resend the same text and verify that Coach receives the new choice. Also check a native-language change, a different destination and deletion through a lesson.
-- Send the same word twice while work is pending and again with a card in the Library. Verify that even a change to one cue or explanation allows both cards to coexist with independent schedules and recordings.
-- Check exact matches across lessons and with different reference audio. Concurrent publication of identical cards must leave one copy and no orphaned audio. Never merge or remove existing cards.
-- Verify immediate cleanup, rollback, restart, corrections, rejections, retry after service failure and late results from a previous submission. Exercise the learner workflow in the browser with fake providers and silent audio. Update the contracts, tests and submission guidance for learners and external agents together.
+## 1. Correct the guides
 
 ### Checkpoint 1.2 — Correct multilingual preparation guidance
 

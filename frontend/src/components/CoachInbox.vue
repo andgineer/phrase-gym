@@ -14,7 +14,7 @@ const emit = defineEmits<{
   <section v-if="items.length || error" class="card coach-inbox" aria-label="Coach results">
     <ul v-if="items.length" class="coach-results" aria-label="Coach results">
       <li v-for="item in items" :key="item.request_id" :data-outcome="item.outcome">
-        <p v-if="item.outcome === 'corrected' && item.correction">
+        <p v-if="item.correction">
           <s :lang="item.learning_language">{{ item.correction.original }}</s> →
           <strong :lang="item.learning_language">{{ item.correction.corrected }}</strong>
         </p>
@@ -24,6 +24,7 @@ const emit = defineEmits<{
         <p class="muted">
           {{ languageName(item.learning_language) }} ·
           <template v-if="item.outcome === 'corrected'">Corrected and added to Library</template>
+          <template v-else-if="item.outcome === 'in_library'">Already in your Library</template>
           <template v-else-if="item.outcome === 'rejected'">Not added</template>
           <template v-else>Coach could not finish</template>
         </p>

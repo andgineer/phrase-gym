@@ -269,6 +269,7 @@
           "outcome": {
             "enum": [
               "corrected",
+              "in_library",
               "rejected",
               "failed"
             ],
@@ -332,6 +333,23 @@
             "title": "Learning Language",
             "type": "string"
           },
+          "replaces": {
+            "anyOf": [
+              {
+                "maxLength": 80,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Replaces"
+          },
+          "request_id": {
+            "pattern": "^coach-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$",
+            "title": "Request Id",
+            "type": "string"
+          },
           "text": {
             "maxLength": 1000,
             "minLength": 1,
@@ -340,6 +358,7 @@
           }
         },
         "required": [
+          "request_id",
           "text",
           "learning_language",
           "destination"
@@ -424,16 +443,6 @@
             ],
             "title": "Lesson Id"
           },
-          "outcome": {
-            "enum": [
-              "saved",
-              "waiting",
-              "in_library",
-              "rejected"
-            ],
-            "title": "Outcome",
-            "type": "string"
-          },
           "request_id": {
             "title": "Request Id",
             "type": "string"
@@ -441,7 +450,6 @@
         },
         "required": [
           "request_id",
-          "outcome",
           "lesson_id"
         ],
         "title": "CoachSubmission",

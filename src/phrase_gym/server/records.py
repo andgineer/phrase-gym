@@ -1,10 +1,13 @@
 import sqlite3
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Literal
 
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.contracts import ActiveCardKind, CardKind, PracticeMode
 from phrase_gym.server.practice_contracts import Rating
+
+CoachNoticeOutcome = Literal["corrected", "in_library", "rejected"]
 
 
 @dataclass(frozen=True, slots=True)
@@ -45,6 +48,8 @@ class PhraseRecord(ScheduleRecord):
     # Set only on basic Coach cards, whose cue needs a generic instruction.
     instruction: str | None
     language: LearningLanguage
+    # The Coach result that created the card, so a repeated delivery is recognised exactly.
+    coach_result: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -131,9 +136,21 @@ class ImportRecord:
     result_hash: str | None
     kind: str
     retry_helps: int
-    dismissed: int
-    correction_json: str | None
     destination_id: str | None
+
+
+@dataclass(frozen=True, slots=True)
+class CoachNoticeRecord:
+    request_id: str
+    outcome: CoachNoticeOutcome
+    text: str
+    learning_language: LearningLanguage
+    reason: str | None
+    correction_json: str | None
+    # The card a correction or an exact match points to; deleting it removes the notice.
+    phrase_id: str | None
+    result_identity: str | None
+    created_at: str
 
 
 # The record's fields must equal the query's columns; a mismatch raises instead of dropping data.

@@ -7,7 +7,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from phrase_gym.server import publication
-from tests.phrase_packages import coach_card, silent_reference, submit_coach
+from tests.phrase_packages import coach_card, request_status, silent_reference, submit_coach
 from tests.practice_client import Practice
 
 SENTENCE = "We strongly believe this will work"
@@ -102,11 +102,11 @@ def test_replaying_a_completed_result_creates_no_duplicate(client: TestClient) -
     other = post_result(client, request_id, basic(cue="st____ly be___ve"), reference)
     assert other.status_code == 409
     assert len(coach_phrases(client)) == 1
-    resubmitted = submit_coach(client, SENTENCE).json()
-    assert {key: value for key, value in resubmitted.items() if key != "lesson_id"} == {
-        "request_id": request_id,
-        "outcome": "in_library",
-    }
+    # Sending the same sentence again prepares it; the identical card is not added twice.
+    resubmitted = submit_coach(client, SENTENCE).json()["request_id"]
+    assert resubmitted != request_id
+    assert post_result(client, resubmitted, basic(), reference).json()["added_count"] == 0
+    assert len(coach_phrases(client)) == 1
 
 
 def test_failed_audio_publishes_no_card(client: TestClient, tmp_path: Path) -> None:
@@ -117,7 +117,7 @@ def test_failed_audio_publishes_no_card(client: TestClient, tmp_path: Path) -> N
     assert "invalid reference audio" in response.text
     assert coach_phrases(client) == []
     assert reference_files(tmp_path) == []
-    assert client.get(f"/api/imports/{request_id}").json()["status"] == "preparing"
+    assert request_status(client, request_id)["status"] == "preparing"
 
 
 def test_a_failed_publication_leaves_no_partial_card(
@@ -134,7 +134,7 @@ def test_a_failed_publication_leaves_no_partial_card(
     monkeypatch.undo()
     assert reference_files(tmp_path) == []
     assert client.get("/api/lessons?language=en").json()["all_lessons"]["phrase_count"] == 0
-    assert client.get(f"/api/imports/{request_id}").json()["status"] == "preparing"
+    assert request_status(client, request_id)["status"] == "preparing"
     assert post_result(client, request_id, basic()).json()["status"] == "added"
 
 

@@ -1,6 +1,6 @@
 import type { Page } from '@playwright/test'
 import { expect, test } from './fixtures'
-import { reloadFresh, savingSettings } from './helpers'
+import { reloadFresh, savingSettings, freshRequestId } from './helpers'
 
 test.use({ coachEnabled: false })
 
@@ -76,7 +76,12 @@ test('a hidden language is labelled Hidden in its row', async ({ page }) => {
   await page.goto('/')
   // A request waiting in Coach keeps the hidden language listed.
   const waiting = await page.request.post('/api/coach/requests', {
-    data: { text: 'Tisch', learning_language: 'de', destination: { kind: 'new', name: 'Alltag' } },
+    data: {
+      request_id: freshRequestId(),
+      text: 'Tisch',
+      learning_language: 'de',
+      destination: { kind: 'new', name: 'Alltag' },
+    },
   })
   expect(waiting.ok()).toBe(true)
   await page.request.post('/api/languages/de/hide')

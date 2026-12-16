@@ -3,10 +3,12 @@ import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
 import {
   nameFirstCoachLesson,
+  coachOutcome,
   importStatus,
   libraryPhrase,
   phraseSearch,
   playedMedia,
+  reloadFresh,
   revealAnswer,
 } from './helpers'
 
@@ -31,9 +33,7 @@ async function sendFromCoach(page: Page, typed: string, confirmation = 'Saved fo
 }
 
 async function settled(page: Page, requestId: string, status: string) {
-  await expect
-    .poll(async () => (await importStatus(page, requestId)).status, { timeout: 20_000 })
-    .toBe(status)
+  await expect.poll(() => coachOutcome(page, requestId), { timeout: 20_000 }).toBe(status)
 }
 
 test.beforeEach(async ({ page }) => installFakeMedia(page))
@@ -71,9 +71,18 @@ test('a sent sentence becomes one basic card with its gap and matching reference
       expect.stringMatching(new RegExp(`/api/phrases/${current.phrase_id}/reference$`)),
     )
 
-  await sendFromCoach(page, sentence, 'Already in your Library.')
+  // Sending it again prepares it afresh; the identical card is reported instead of added.
+  await settled(page, await sendFromCoach(page, sentence), 'added')
   const again = await (await page.request.get('/api/lessons?language=en')).json()
   expect(again.items[0].phrase_count).toBe(1)
+  await page.reload()
+  await expect(results(page)).toHaveCount(1)
+  await expect(results(page)).toContainText(`“${sentence}”`)
+  await expect(results(page)).toContainText('English · Already in your Library')
+  // Removing the card also removes the notice that points to it.
+  await page.request.delete(`/api/phrases/${current.phrase_id}`)
+  await reloadFresh(page)
+  await expect(page.getByRole('list', { name: 'Coach results' })).toHaveCount(0)
 })
 
 test('a phrase sent alone is recalled from a partial form of every word', async ({ page }) => {
@@ -115,8 +124,14 @@ test('Coach and Library sends show corrections and rejections in the Coach inbox
   await expect(rejection).toContainText('English · Not added')
   await expect(rejection).toContainText('Это немецкий текст, а не английский.')
 
-  await sendFromCoach(page, 'Guten Morgen', 'Already checked: Coach could not add this.')
-  expect(await importStatus(page, rejected)).toMatchObject({ status: 'error' })
+  // Sending rejected text again checks it again as a new request.
+  const repeated = await sendFromCoach(page, 'Guten Morgen')
+  expect(repeated).not.toBe(rejected)
+  await settled(page, repeated, 'error')
+  await page.reload()
+  await expect(rejection).toHaveCount(2)
+  await rejection.first().getByRole('button', { name: 'Dismiss “Guten Morgen”' }).click()
+  await expect(rejection).toHaveCount(1)
   await rejection.getByRole('button', { name: 'Dismiss “Guten Morgen”' }).click()
   await results(page)
     .filter({ hasText: 'definately' })

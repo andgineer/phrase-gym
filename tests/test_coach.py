@@ -24,7 +24,7 @@ from tests import fake_cli
 from tests.coach_client import ClientCoachApi
 from tests.coach_environment import assert_only_the_login_is_used, set_learner_environment
 from tests.executables import process_running
-from tests.phrase_packages import submit_coach
+from tests.phrase_packages import request_status, submit_coach
 
 
 @pytest.mark.parametrize(
@@ -89,7 +89,7 @@ def run_coach_once(
     assert process_once(
         ClientCoachApi(client), preparer, SpeechRouter(speech or PiperSpeech(None, fake=True))
     )
-    return client.get(f"/api/imports/{package_id}").json()
+    return request_status(client, package_id)
 
 
 def attempts(cli: Cli) -> list[Path]:

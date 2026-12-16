@@ -15,7 +15,7 @@ from phrase_gym.contracts.coach_contracts import BasicCard, CoachClaim, CoachSpe
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.reference_wav import pcm_wav
 from tests.coach_client import ClientCoachApi
-from tests.phrase_packages import submit_coach
+from tests.phrase_packages import request_status, submit_coach
 
 ENGLISH_CARD = BasicCard(
     target="sign off",
@@ -106,7 +106,7 @@ def test_worker_routes_only_new_audio_and_publishes_once(
     assert not process_once(api, prep, speech)
     card = ENGLISH_CARD if language == "en" else GERMAN_CARD
     assert calls == [(f"{chosen} setup", language), ("prepare", request), (chosen, card.text)]
-    assert client.get(f"/api/imports/{request}").json()["added_count"] == 1
+    assert request_status(client, request)["added_count"] == 1
     [item] = client.get(f"/api/phrases?language={language}").json()["items"]
     reference = f"/api/phrases/{item['id']}/reference"
     raw = client.get(reference).content
@@ -116,10 +116,12 @@ def test_worker_routes_only_new_audio_and_publishes_once(
     opposite = "auto" if choice == "piper" else "piper"
     changed = client.put("/api/settings", json=settings | {"coach_speech_backend": opposite})
     assert changed.json()["coach_speech_backend"] == opposite
-    resubmitted = submit_coach(client, card.target, language)
-    receipt = resubmitted.json()
-    assert (receipt["request_id"], receipt["outcome"]) == (request, "in_library")
-    assert not process_once(api, prep, speech)
+    resubmitted = submit_coach(client, card.target, language).json()["request_id"]
+    assert resubmitted != request
+    # The repeated card matches the first exactly, so the first keeps its original reference.
+    assert process_once(api, prep, speech)
+    assert request_status(client, resubmitted)["added_count"] == 0
+    assert len(client.get(f"/api/phrases?language={language}").json()["items"]) == 1
     assert client.get(reference).content == raw
 
 
@@ -135,7 +137,7 @@ def test_automatic_qwen_failure_falls_back_without_preparing_twice(
 
     assert calls.count(("prepare", request)) == 1
     assert calls[-1] == ("Piper", ENGLISH_CARD.text)
-    assert client.get(f"/api/imports/{request}").json()["added_count"] == 1
+    assert request_status(client, request)["added_count"] == 1
     [item] = client.get("/api/phrases?language=en").json()["items"]
     assert client.get(f"/api/phrases/{item['id']}/reference").content == PIPER_AUDIO
     assert f"using Piper after Qwen {'setup' if failure == 'setup' else 'synthesis'}" in (
@@ -179,7 +181,7 @@ def test_unavailable_speech_is_retryable_without_publishing(
     assert error in notice["reason"]
     assert notice["outcome"] == "failed"
     assert not client.get("/api/phrases?language=en").json()["items"]
-    assert client.post(f"/api/coach/requests/{request}/retry").json()["outcome"] == "saved"
+    assert client.post(f"/api/coach/requests/{request}/retry").json()["request_id"] == request
 
 
 @pytest.mark.parametrize(
@@ -218,7 +220,7 @@ def test_qwen_installer_failure_is_acknowledged_before_a_deliberate_retry(
     speech = SpeechRouter(FakeVoice("Piper", calls), QwenSpeech(runtime=runtime))
 
     assert process_once(api, prep, speech)
-    assert client.get(f"/api/imports/{request}").json()["status"] == "error"
+    assert request_status(client, request)["status"] == "error"
     [notice] = client.get("/api/coach/inbox").json()["items"]
     assert notice["outcome"] == "failed" and reason in notice["reason"]
     assert not process_once(api, prep, speech)
@@ -229,8 +231,7 @@ def test_qwen_installer_failure_is_acknowledged_before_a_deliberate_retry(
     settings = client.get("/api/settings").json()
     assert client.put("/api/settings", json=settings | {"coach_speech_backend": "piper"}).is_success
     retry = client.post(f"/api/coach/requests/{request}/retry")
-    receipt = retry.json()
-    assert (receipt["request_id"], receipt["outcome"]) == (request, "saved")
+    assert retry.json()["request_id"] == request
     assert process_once(api, prep, speech)
     assert calls == [("Piper setup", "en"), ("prepare", request), ("Piper", ENGLISH_CARD.text)]
-    assert client.get(f"/api/imports/{request}").json()["added_count"] == 1
+    assert request_status(client, request)["added_count"] == 1

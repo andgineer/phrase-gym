@@ -128,7 +128,7 @@ defineExpose({ refresh })
           {{ notice.error }}
         </p>
         <p v-if="notice.kind === 'coach' && notice.retry_helps" class="muted">
-          Send the same text from the Coach page to retry.
+          Retry it from the Coach page.
         </p>
         <button
           class="quiet"

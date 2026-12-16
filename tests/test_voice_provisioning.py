@@ -24,7 +24,7 @@ from phrase_gym.contracts.languages import LEARNING_LANGUAGES, LearningLanguage
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
 from tests.fake_piper import voice_setup
-from tests.phrase_packages import submit_coach
+from tests.phrase_packages import request_status, submit_coach
 
 APP = "io.github.andgineer.Phrase-Gym-Coach"
 
@@ -305,7 +305,7 @@ def test_a_failed_download_is_retryable_while_the_other_language_keeps_working(
     def send(text: str, language: str) -> str:
         sent = submit_coach(client, text, language)
         assert process_once(api, recognizer, SpeechRouter(speech))
-        return client.get(f"/api/imports/{sent.json()['request_id']}").json()["status"]
+        return request_status(client, sent.json()["request_id"])["status"]
 
     assert send("Tisch", "de") == "error"
     [item] = client.get("/api/coach/inbox").json()["items"]
@@ -316,7 +316,7 @@ def test_a_failed_download_is_retryable_while_the_other_language_keeps_working(
     assert send("colour", "en") == "added"
     client.post(f"/api/coach/requests/{notice['package_id']}/retry")
     assert process_once(api, recognizer, SpeechRouter(speech))
-    assert client.get(f"/api/imports/{notice['package_id']}").json()["status"] == "added"
+    assert request_status(client, notice["package_id"])["status"] == "added"
     assert client.get("/api/coach/inbox").json()["items"] == []
     assert (
         json.loads(voice_file.read_text(encoding="utf-8"))["voices"]["de"]["voice"] == "de_DE-test"

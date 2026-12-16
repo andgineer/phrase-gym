@@ -3,6 +3,7 @@ import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
 import {
   nameFirstCoachLesson,
+  coachOutcome,
   importStatus,
   libraryPhrase,
   playedMedia,
@@ -35,9 +36,7 @@ async function submitToCoach(page: Page, typed: string): Promise<string> {
 }
 
 async function awaitPublished(page: Page, requestId: string) {
-  await expect
-    .poll(() => importStatus(page, requestId), { timeout: 20_000 })
-    .toMatchObject({ status: 'added', added_count: 1 })
+  await expect.poll(() => coachOutcome(page, requestId), { timeout: 20_000 }).toBe('added')
 }
 
 test.beforeEach(async ({ page }) => installFakeMedia(page))

@@ -1,6 +1,7 @@
 import asyncio
 import base64
 from typing import Any
+from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
@@ -94,8 +95,13 @@ def coach_card(item_id: str, **changes: object) -> dict[str, object]:
 COACH_TEST_LESSON = "Coach practice"
 
 
+def fresh_request_id() -> str:
+    return f"coach-{uuid4()}"
+
+
 def coach_payload(text: str, language: str = "en") -> dict[str, object]:
     return {
+        "request_id": fresh_request_id(),
         "text": text,
         "learning_language": language,
         "destination": {"kind": "new", "name": COACH_TEST_LESSON},
@@ -162,3 +168,23 @@ def upload_take(
             **snapshot,
         },
     )
+
+
+def request_status(client: TestClient, request_id: str) -> dict[str, Any]:
+    """A Coach request's import status; a finished request reads from its notice or card."""
+    response = client.get(f"/api/imports/{request_id}")
+    if response.status_code != 404:  # noqa: PLR2004
+        return response.json()
+    finished = {"package_id": request_id, "status": "added", "error": None, "added_count": 1}
+    for item in client.get("/api/coach/inbox").json()["items"]:
+        if item["request_id"] == request_id and item["outcome"] == "rejected":
+            return finished | {"status": "error", "error": item["reason"], "added_count": None}
+        if item["request_id"] == request_id and item["outcome"] == "in_library":
+            return finished | {"added_count": 0}
+    with client.app.state.database.read() as connection:
+        published = connection.execute(
+            "SELECT COUNT(*) FROM phrases WHERE source_id='phrase-gym-coach' AND item_id=?",
+            (request_id,),
+        ).fetchone()[0]
+    assert published, f"{request_id} is neither waiting nor finished"
+    return finished
