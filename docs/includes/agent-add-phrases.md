@@ -122,7 +122,9 @@ request structure. No variable-slot engine, dialogue graph, audio URL or extra f
    Write the cue glosses, `explanation` and `usage_contexts` in that meaning language. Use the
    learning language for `text`, cue frames, wording hints and audio. If you provide
    `detailed_explanation`, use `native_language` with either translation setting.
-3. Re-read settings before submitting a new package. The server validates the declared codes
+3. Re-read settings before submitting a new package. If `native_language` has changed since
+   preparation, rewrite any `detailed_explanation` in the new native language even when
+   `meaning_language` stays the same. The server validates the declared codes
    and compares `meaning_language` with the saved choice at import time. A mismatch returns
    `422` with the expected code. Update the meaning-layer text as well as its field before
    retrying. Review the actual language of the prose yourself.
