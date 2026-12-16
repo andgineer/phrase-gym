@@ -1130,6 +1130,7 @@ or preparing an import package. Ask where the learner wants the prepared cards. 
 and source label. Submit each complete source phrase through <code>POST /api/coach/requests</code>.
 For an existing lesson, send this shape with its ID and the phrase’s learning language.</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"request_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"coach-3f2c8a1e-5b7d-4c9a-8e21-6d4b0f9a7c35"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"How are things shaping up for the release?"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"learning_language"</span><span class="p">:</span><span class="w"> </span><span class="s2">"en"</span><span class="p">,</span>
 <span class="w">  </span><span class="nt">"destination"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"kind"</span><span class="p">:</span><span class="w"> </span><span class="s2">"existing"</span><span class="p">,</span><span class="w"> </span><span class="nt">"lesson_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"the-selected-lesson-id"</span><span class="w"> </span><span class="p">}</span>
@@ -1137,10 +1138,17 @@ For an existing lesson, send this shape with its ID and the phrase’s learning 
 </code></pre></div>
 <p>To create the lesson the learner names, use
 <code>"destination": { "kind": "new", "name": "Release meetings" }</code> for the first request.
-A <code>saved</code> response returns the assigned <code>lesson_id</code>. Reuse it as an existing destination for
-the remaining phrases. A <code>waiting</code> or <code>in_library</code> response identifies an earlier submission
-and does not create a lesson. Record the returned request ID,
-check the Coach inbox for results, and report any rejection or failure.</p>
+Give every request a new <code>request_id</code>: <code>coach-</code> followed by a freshly generated lowercase
+UUID. A new ID captures the learner's current language settings. When a response is lost,
+repeat that identical request with <code>"replay": true</code> added: the server answers with the original
+request and its <code>lesson_id</code>, even after it finished, instead of preparing it twice. Any change to
+the text, language, destination or <code>replaces</code> under a used ID gets <code>409</code>. A replay gets <code>410</code> once
+nothing of that request remains, for example after the learner deleted its card or dismissed its
+result; nothing is queued, so send the phrase again with a new ID if it is still wanted. Each
+request is prepared on its own, even for text sent before. The response returns the <code>lesson_id</code>. Reuse it as an existing destination for the remaining phrases. Check
+<code>GET /api/coach/inbox</code> for results: <code>pending</code> counts unfinished requests, and items report
+rejections, failures, corrections and cards that were <strong>already in the Library</strong> because an
+identical card existed. Report any rejection or failure.</p>
 <p>Coach prepares the cards and synthesizes their audio locally. New English references default
 to Qwen’s Aiden on supported Apple silicon Macs, with Piper fallback. The learner can select
 Piper in Settings, and German uses Piper. The Coach request carries no external source
