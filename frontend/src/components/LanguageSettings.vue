@@ -49,10 +49,7 @@ async function remove(language: LearningLanguage) {
 </script>
 
 <template>
-  <SettingsSection
-    title="Languages"
-    description="The language Coach explains in, and the languages you practise."
-  >
+  <SettingsSection title="Languages">
     <label
       >I speak
       <select v-model="props.settings.native_language">

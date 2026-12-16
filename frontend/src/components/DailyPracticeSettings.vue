@@ -16,10 +16,7 @@ const weeklyTarget = computed({
 </script>
 
 <template>
-  <SettingsSection
-    title="Daily practice"
-    description="How many phrases you see each day, your weekly goal, and what plays on the card."
-  >
+  <SettingsSection title="Daily practice">
     <div class="settings-pair">
       <label
         >Due phrases per day
@@ -62,18 +59,9 @@ const weeklyTarget = computed({
       <p class="muted">Any rating counts the day. A missed day or week owes nothing.</p>
     </fieldset>
     <hr class="settings-divider" />
-    <div class="settings-group">
-      <label class="settings-option">
-        <input
-          v-model="props.settings.autoplay_reference_on_reveal"
-          type="checkbox"
-          aria-describedby="reveal-playback-help"
-        />
-        <span>Play reference on Reveal</span>
-      </label>
-      <p id="reveal-playback-help" class="muted">
-        When enabled, only your take plays after recording.
-      </p>
-    </div>
+    <label class="settings-option">
+      <input v-model="props.settings.autoplay_reference_on_reveal" type="checkbox" />
+      <span>Play reference on Reveal</span>
+    </label>
   </SettingsSection>
 </template>

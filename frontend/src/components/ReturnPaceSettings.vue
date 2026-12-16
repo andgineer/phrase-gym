@@ -25,10 +25,7 @@ const summary = (choice: PaceChoice) =>
 </script>
 
 <template>
-  <SettingsSection
-    title="Spaced repetition"
-    description="How far apart each phrase's returns are spaced. Daily practice sets how many you see; this sets when each one comes back."
-  >
+  <SettingsSection title="Spaced repetition">
     <fieldset class="settings-group">
       <legend>How often a phrase you keep answering Good comes back</legend>
       <div class="pace-tiles">
@@ -52,7 +49,6 @@ const summary = (choice: PaceChoice) =>
           >
         </label>
       </div>
-      <p class="muted">Again or Hard bring it back sooner; each button shows when.</p>
     </fieldset>
   </SettingsSection>
 </template>

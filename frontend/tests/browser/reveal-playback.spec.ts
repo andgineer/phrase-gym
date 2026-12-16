@@ -92,9 +92,7 @@ test('reopening Settings during a save waits for a fresh draft before the next c
   await importPackage(page, extraPackage, 3)
   await settings(page).click()
   const preference = page.getByRole('checkbox', { name: 'Play reference on Reveal', exact: true })
-  await expect(preference).toHaveAccessibleDescription(
-    'When enabled, only your take plays after recording.',
-  )
+  await expect(preference).toHaveAccessibleDescription('')
   const practice = page.getByRole('button', { name: 'Practice', exact: true })
   let release!: () => void
   const held = new Promise<void>((resolve) => (release = resolve))

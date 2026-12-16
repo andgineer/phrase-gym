@@ -10,12 +10,7 @@
   display: grid;
   gap: 16px;
 }
-.settings-header {
-  display: grid;
-  gap: 4px;
-}
-.settings-header h2,
-.settings-description {
+.settings-panel h2 {
   margin: 0;
 }
 .settings-divider {

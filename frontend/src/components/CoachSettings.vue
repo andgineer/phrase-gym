@@ -20,7 +20,7 @@ const englishVoice = computed({
 </script>
 
 <template>
-  <SettingsSection title="Coach" description="Who prepares your cards and which voice reads them.">
+  <SettingsSection title="Coach">
     <div class="settings-group">
       <label
         >Coach provider
