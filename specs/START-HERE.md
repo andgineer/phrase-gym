@@ -12,6 +12,6 @@ Read in this order:
 6. [Preparation and speech](decision-external-preparation-agent.md), [provider selection](architecture.md#coach-provider-selection) and [Coach measurement rules](coach-measurement.md). Read the [current Coach quality release decision](decision-coach-quality.md) before changing or releasing Coach.
 7. [Language choices](decision-personal-preferences.md) and [application availability](decision-online-only.md).
 8. [Small application architecture](architecture.md): lightweight Phrase Gym, separate Coach, SQLite and stopped-app backup/restore.
-9. [Remaining work](plan/implementation-plan.md) and [unverified acceptance](open-problems.md).
+9. [Remaining work](plan/implementation-plan.md) and [unscheduled improvements](plan/improvement-backlog.md).
 
 [Agent instructions](../AGENTS.md) and the [implementation handout](plan/orchestration-handout.md) govern delivery. [README](../README.md) introduces the project. The [installation guide](../docs/src/en/installation.md) covers launch and setup. Keep decisions and [development operations](development.md) here, user and external-agent guidance in `docs/src/`, and only remaining work in the plan.

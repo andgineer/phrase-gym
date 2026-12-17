@@ -2,7 +2,7 @@
 
 Work in order. A request to implement the next plan takes the first remaining checkpoint and stops there. The [improvement backlog](improvement-backlog.md) is outside this sequence.
 
-## 2. Check practice counts and validate a real course import
+## 2. Verify practice counts, course imports and Coach input
 
 ### Checkpoint 2.1 — Test practice counts after a missed week
 
@@ -16,19 +16,31 @@ Prefer an already imported lesson with access to the original course material. O
 
 Check every source phrase for a useful target chunk, natural completed cues, competing answers and varied hints that help recall the exact wording. Verify complete coverage, preserve the [full examples](../decision-targeted-drilling.md#phrases) and confirm that each supplied recording stays with its original example. Report software, content and attended checks separately.
 
+### Checkpoint 2.3 — Check a word from echo-words in Coach
+
+Enter one word from echo-words with its original context in the [Coach field](../decision-external-preparation-agent.md#coach-page-typed-phrases-and-words). Check that the resulting card teaches the intended sense. Use an isolated library and leave echo-words unchanged.
+
 ## 3. Deploy only the Phrase Gym server alongside echo-words
 
-### Checkpoint 3.1 — Enable private access to the server
+### Checkpoint 3.1 — Support the existing Tailscale setup
 
-Design and implement [private access to the hosted server](../architecture.md#shared-host-with-echo-words). Keep the existing Coach service on the learner's laptop and allow it to connect securely to the server from there. Preserve local use. In an isolated setup, verify that an authorized browser can practise and queue text while Coach is offline, that the laptop Coach completes the request on reconnect and that unauthorized access fails.
+Allow the laptop Coach to connect to the [configured Tailscale HTTPS address](../architecture.md#shared-host-with-echo-words). Update the server's Host and Origin checks to accept that exact address including its port. Preserve local use. Test rejection of an unexpected host, port or origin.
 
-### Checkpoint 3.2 — Package the server and preserve the library
+In an isolated setup, verify that the browser can practise and queue text while Coach is offline and that the existing laptop service processes the request on reconnect.
 
-Implement [`phrase-gym deploy`](../architecture.md#package-and-commands) for the server and its built Vue client only. Use a versioned installed artifact without a source clone. Verify that deployment leaves Coach, its service registration, provider credentials and speech models on the laptop.
+### Checkpoint 3.2 — Adapt the echo-words deployment code and rehearse migration
+
+For [`phrase-gym deploy`](../architecture.md#package-and-commands), **copy and adapt the working code from [`../echo-words/tasks.py`](../../../echo-words/tasks.py) and its [deployment tests](../../../echo-words/tests/test_tasks.py)**. Do not reimplement the deployment workflow. Port the SSH helper, systemd unit and upload logic, Tailscale readiness check, service restart and bounded health check into `src/phrase_gym/deploy/`. Keep the packaged command independent of Invoke and the echo-words checkout.
+
+Use Phrase Gym's own service, directories and ports. Add only its Tailscale Serve route. Skip host provisioning on the existing VM. Replace the remote checkout and build with installation of the versioned server, shared contracts, runtime dependencies and built Vue client. Verify that Coach, its service registration, provider credentials and speech models stay on the laptop.
 
 Rehearse moving a [stopped-app backup](../architecture.md#backup-and-restore) to a different data directory, including stored audio paths, and verify schedules, references and saved takes. Keep the original as a fallback.
 
-Live deployment requires the learner's explicit request. Check memory and disk capacity before deploying. Afterwards, verify Phrase Gym's health and private access and confirm that echo-words still works at its original address.
+### Checkpoint 3.3 — Deploy and verify on the shared VM
+
+**Live deployment requires the learner's explicit request.** Check available memory, disk space and ports. Confirm that Tailscale policy limits access to trusted devices. Deploy the server and migrate the library using the rehearsed procedure.
+
+Verify server health, private access from the laptop and iPhone, and access to the migrated schedules and audio. Confirm that the laptop Coach connects and that echo-words still works at its original address.
 
 ## 4. Pronunciation error visualization
 

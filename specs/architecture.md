@@ -80,9 +80,11 @@ External course extraction happens outside the app. Imported source links are at
 
 ## Shared host with echo-words
 
-Deploy only the Phrase Gym server to the existing Oracle Cloud VM that runs [echo-words](../../echo-words/spec/decision-deployment.md). It hosts the Vue client and API and stores the database, finished reference audio and learner recordings. Give Phrase Gym its own loopback port, private HTTPS origin and data directory. The default Tailscale Serve address already belongs to echo-words. Preserve its route, service and data.
+Deploy only the Phrase Gym server to the existing Oracle Cloud VM that runs [echo-words](../../echo-words/spec/decision-deployment.md). It hosts the Vue client and API and stores the database, finished reference audio and learner recordings. Give Phrase Gym its own service, loopback port and data directory. Preserve the echo-words route, service and data.
 
-Coach prepares cards and synthesizes speech on the learner's laptop. The Phrase Gym server needs no TTS runtime or access to echo-words files. The laptop service initiates all communication with Phrase Gym through the API. Its current URL check allows only loopback. Define how the private route authenticates the browser and the laptop service before enabling remote connections. Keep the backend off the public internet.
+Use the VM's existing Tailscale Serve setup for HTTPS and tailnet policy for access control. The default HTTPS port belongs to echo-words. Choose a free HTTPS port for Phrase Gym so each app has its own browser origin, for example `https://<vm>.<tailnet>.ts.net:8443` if available. Keep the backend on loopback. The browser and laptop Coach use the same private address without separate application logins or API keys.
+
+Coach prepares cards and synthesizes speech on the learner's laptop. The laptop service initiates all communication with Phrase Gym through the API. The server needs no TTS runtime or access to echo-words files.
 
 ## Coach provider selection
 
