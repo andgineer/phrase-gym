@@ -8,20 +8,27 @@ Work in order. A request to implement the next plan takes the first remaining ch
 
 Use a fresh session and one authorized course lesson. Follow the revised guide from source through import and practice. Verify [chunk boundaries, cue completions, hints, coverage and audio associations](../open-problems.md) against the original lesson. Preserve the [complete examples](../decision-targeted-drilling.md#phrases) and leave the source unchanged. Report software, content and attended checks separately.
 
-## 3. Design a small freer-speaking exercise
+## 3. Deploy only the Phrase Gym server alongside echo-words
 
-### Checkpoint 3.1 — Design one independent response
+### Checkpoint 3.1 — Enable private access to the server
 
-Describe one situation in which the learner composes a reply in their own words. Specify what they see before speaking, how they can review the reply and how the activity ends. Include an example where a different expression fits better. Keep participation optional and outcomes separate from FSRS. Stop at a worked design for review. [Evidence and limits](../research/automatic-use.md#design-implication) guide the design.
+Design and implement [private access to the hosted server](../architecture.md#shared-host-with-echo-words). Keep the existing Coach service on the learner's laptop and allow it to connect securely to the server from there. Preserve local use. In an isolated setup, verify that an authorized browser can practise and queue text while Coach is offline, that the laptop Coach completes the request on reconnect and that unauthorized access fails.
+
+### Checkpoint 3.2 — Package the server and preserve the library
+
+Implement [`phrase-gym deploy`](../architecture.md#package-and-commands) for the server and its built Vue client only. Use a versioned installed artifact without a source clone. Verify that deployment leaves Coach, its service registration, provider credentials and speech models on the laptop.
+
+Rehearse moving a [stopped-app backup](../architecture.md#backup-and-restore) to a different data directory, including stored audio paths, and verify schedules, references and saved takes. Keep the original as a fallback.
+
+Live deployment requires the learner's explicit request. Check memory and disk capacity before deploying. Afterwards, verify Phrase Gym's health and private access and confirm that echo-words still works at its original address.
 
 ## 4. Choose further improvements from everyday use
 
-Schedule another checkpoint only when the learner identifies a concrete need. Candidates include **Recreate** for a card, per-language proficiency, a launcher, simpler export/import and a [stopped-app backup and restore](../architecture.md#backup-and-restore) button.
+Schedule another checkpoint only when the learner identifies a concrete need. Candidates include **Recreate** for a card, per-language proficiency and a [stopped-app backup and restore](../architecture.md#backup-and-restore) button.
 
-- Qualify Linux browser playback and recording separately from [server compatibility](../architecture.md#application-boundary) when needed. Consider a Gemini subscription route only with access and [measured preparation quality](../decision-external-preparation-agent.md#preparation-by-provider).
-- If private access from the learner's machine proves insufficient, design [remote access and authentication](../architecture.md#local-access-and-privacy) and choose a cloud provider. Coach stays on the laptop. The [packaged `phrase-gym deploy` command](../architecture.md#package-and-commands) must use a versioned installed artifact without a source clone. Actual deployment requires the learner's explicit request.
+Qualify Linux browser playback and recording separately from [server compatibility](../architecture.md#application-boundary) when needed. Consider a Gemini subscription route only with access and [measured preparation quality](../decision-external-preparation-agent.md#preparation-by-provider).
 
-Multi-device sync, automatic speech assessment, a live AI conversation partner, slot systems, memorized full-dialogue rehearsal and broad distribution remain unscheduled.
+Multi-device sync, automatic speech assessment, slot systems, memorized full-dialogue rehearsal and broad distribution remain unscheduled.
 
 ## Standing authorization for the local English demo
 

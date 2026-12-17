@@ -10,7 +10,7 @@ Read in this order:
 4. [Extra practice and adult engagement](decision-transfer-and-engagement.md) covers bounded recall, streaks and a forgiving weekly target.
 5. [Recording and saved replay](decision-recording-and-comparison.md): preserve the working Vue audio behavior.
 6. [Preparation and speech](decision-external-preparation-agent.md), [provider selection](architecture.md#coach-provider-selection) and [Coach measurement rules](coach-measurement.md). Read the [current Coach quality release decision](decision-coach-quality.md) before changing or releasing Coach.
-7. [Language choices](decision-personal-preferences.md) and [local availability](decision-online-only.md).
+7. [Language choices](decision-personal-preferences.md) and [application availability](decision-online-only.md).
 8. [Small application architecture](architecture.md): lightweight Phrase Gym, separate Coach, SQLite and stopped-app backup/restore.
 9. [Remaining work](plan/implementation-plan.md) and [unverified acceptance](open-problems.md).
 

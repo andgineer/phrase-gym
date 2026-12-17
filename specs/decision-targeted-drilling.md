@@ -112,6 +112,4 @@ For troublesome near-synonyms or lookalikes, give a short accurate contrast, inc
 
 Spaced spoken retrieval is the MVP's contribution: make useful wording available from meaning, with feedback and varied cues. [Conversational-uptake evidence](research/automatic-use.md) supports instruction combined with meaningful speaking, including increased use in unscripted classroom conversations. It does not guarantee lasting everyday use or automatic speech for this app.
 
-The [practice and engagement decision](decision-transfer-and-engagement.md) defines bounded Extra sessions, streaks and weekly targets. Freer speech remains a separate design question; the phrase drill does not establish it. A future activity should not force expressions into unsuitable conversations or change FSRS from its outcomes.
-
-No AI conversation partner, speech scoring, countdown, mandatory scripts, points, streak penalties or effectiveness experiment is scheduled in the [delivery ladder](plan/implementation-plan.md). The learner can finish a short session and leave.
+The [practice and engagement decision](decision-transfer-and-engagement.md) keeps sessions short and focused on recall. The learner can stop after Daily or choose Extra for more practice. A rating describes how well the learner recalled the expression from the cue.

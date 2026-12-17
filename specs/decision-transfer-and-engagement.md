@@ -2,7 +2,7 @@
 
 The product goal is to expand the language an adult actually chooses while speaking, including useful expressions encountered in courses and videos. Independent card recall is an intermediate outcome. The app complements listening, reading and real conversation; richer language means appropriate expressive choices, not a quota of impressive phrases.
 
-[Research on conversational uptake](research/automatic-use.md) supports deliberate phrase instruction combined with speaking practice, including gains in unscripted classroom conversations. It does not establish durable everyday transfer for this app or isolate one necessary exercise. Daily and Extra are repeatable bounded phrase sessions, not an unscripted speaking activity; the [delivery ladder](plan/implementation-plan.md) orders later work.
+Phrase Gym focuses on spoken phrase recall. Daily, Extra and phrase-specific Practice give the learner a cue, an opportunity to speak and a way to check the answer. Open-ended speaking and live conversation stay outside the app. The learner already uses ChatGPT for conversation practice.
 
 ## Daily and Extra phrase recall
 
@@ -16,8 +16,6 @@ The learner recalls the missing chunk, optionally says the completed cue sentenc
 the chunk before requested help. The card back identifies it within the original source example.
 Varied requested words or word fragments can nudge recall of the exact expression without
 supplying the whole chunk; the cue gloss already supplies its meaning.
-
-This is phrase retrieval in varied contexts. Reusing the cue and requesting a hint can help practise recall, but neither demonstrates freer speaking or natural use outside the app. A distinct freer-speaking activity needs its own functional design before scheduling it. No AI conversation partner, countdown, memorized whole script or compulsory target insertion is required.
 
 ## Evidence and history
 
@@ -69,4 +67,4 @@ The target is a default to refine from actual use, not a scientifically optimal 
 
 ### Not planned
 
-There are no missions, points, achievements or other rewards. Expected rewards for completing a task can reduce intrinsic motivation while informative progress feedback does not; points raised enjoyment without reducing dropout; and gamification effects faded within weeks. A mission would only rename the existing lesson choice, so it is worth adding only as the vehicle for a designed freer-speaking activity. There is likewise no public leaderboard, competition, child-oriented presentation, virtual economy or streak-based penalty.
+There are no missions, points, achievements or other rewards. Expected rewards for completing a task can reduce intrinsic motivation while informative progress feedback does not; points raised enjoyment without reducing dropout; and gamification effects faded within weeks. A mission would only rename the existing lesson choice. There is likewise no public leaderboard, competition, child-oriented presentation, virtual economy or streak-based penalty.

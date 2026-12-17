@@ -1,6 +1,6 @@
-# Local application availability
+# Application availability
 
-In the current local deployment, the browser needs the running Phrase Gym service for library, practice, imports, settings and saved takes. It does not need an internet connection or a running Coach to practise already prepared material. A provider connection is needed only when Coach performs preparation that calls that provider; first-MVP phrase text is externally prepared and reference speech is synthesized locally by Coach. Later cloud placement would require its own access and connectivity design.
+The browser needs a connection to Phrase Gym for library, practice, imports, settings and saved takes. In the current local setup, the learner can practise prepared material without internet access. After [deployment alongside echo-words](architecture.md#shared-host-with-echo-words), the browser will need private network access to that server. Practice will still work with the laptop off. Text submitted for preparation will wait for Coach to reconnect.
 
 If the application stops, show a clear connection message and Retry. Keep active media stoppable, preserve already captured pending takes and avoid confirming unsaved work. On reconnection, resend the same pending writes and reload the confirmed card/session state. Retrying must not duplicate a review or recording.
 
