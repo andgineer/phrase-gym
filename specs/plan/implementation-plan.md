@@ -1,6 +1,6 @@
 # Delivery ladder
 
-Work in order. A request to implement the next plan takes the first remaining checkpoint and stops there.
+Work in order. A request to implement the next plan takes the first remaining checkpoint and stops there. The [improvement backlog](improvement-backlog.md) is outside this sequence.
 
 ## 2. Validate a real course import
 
@@ -22,13 +22,9 @@ Rehearse moving a [stopped-app backup](../architecture.md#backup-and-restore) to
 
 Live deployment requires the learner's explicit request. Check memory and disk capacity before deploying. Afterwards, verify Phrase Gym's health and private access and confirm that echo-words still works at its original address.
 
-## 4. Choose further improvements from everyday use
+## 4. Pronunciation error visualization
 
-Schedule another checkpoint only when the learner identifies a concrete need. Candidates include **Recreate** for a card, per-language proficiency and a [stopped-app backup and restore](../architecture.md#backup-and-restore) button.
-
-Qualify Linux browser playback and recording separately from [server compatibility](../architecture.md#application-boundary) when needed. Consider a Gemini subscription route only with access and [measured preparation quality](../decision-external-preparation-agent.md#preparation-by-provider).
-
-Automatic speech assessment and slot systems remain unscheduled.
+Follow the [pronunciation plan](pronunciation-error-visualization.md). First evaluate whether on-device analysis can reliably highlight a sound worth practising. Keep feedback optional and independent of recall ratings.
 
 ## Standing authorization for the local English demo
 
