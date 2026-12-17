@@ -1,0 +1,1 @@
+Upgraded the Phrase Gym database from schema 14 to 15; the previous version is saved as /tmp/pytest-of-runner/pytest-0/test_a_card_published_before_t0/phrase-gym-schema-14-20261217-080907-763440.sqlite3
