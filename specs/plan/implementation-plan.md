@@ -2,11 +2,19 @@
 
 Work in order. A request to implement the next plan takes the first remaining checkpoint and stops there. The [improvement backlog](improvement-backlog.md) is outside this sequence.
 
-## 2. Validate a real course import
+## 2. Check practice counts and validate a real course import
+
+### Checkpoint 2.1 — Test practice counts after a missed week
+
+Add a silent browser regression test against the real server and built client in Chromium and WebKit. Start with six new phrases and daily limits of one due and two new. Finish Daily by rating both new cards **Again**. Leave the Practice tab open in the background and advance the browser and server clocks by 14 days.
+
+Return to the tab without reloading or pressing **Sync**. Verify that the old completion message clears and **Start** becomes available. The library has two due and four new phrases. The [counts above Start](../decision-transfer-and-engagement.md#practice-entry-and-todays-facts) should show **1 due** and **2 new**. Complete Daily and verify that it offers exactly those counts in any order.
 
 ### Checkpoint 2.2 — Validate the import guide on real material
 
-Use a fresh session and one authorized course lesson. Follow the revised guide from source through import and practice. Verify [chunk boundaries, cue completions, hints, coverage and audio associations](../open-problems.md) against the original lesson. Preserve the [complete examples](../decision-targeted-drilling.md#phrases) and leave the source unchanged. Report software, content and attended checks separately.
+Prefer an already imported lesson with access to the original course material. Otherwise use another authorized real lesson. In a fresh session, follow the [preparation guide](../../docs/includes/agent-add-phrases.md) from the original lesson through import and practice in an isolated Phrase Gym data directory. Leave the source and live library unchanged.
+
+Check every source phrase for a useful target chunk, natural completed cues, competing answers and varied hints that help recall the exact wording. Verify complete coverage, preserve the [full examples](../decision-targeted-drilling.md#phrases) and confirm that each supplied recording stays with its original example. Report software, content and attended checks separately.
 
 ## 3. Deploy only the Phrase Gym server alongside echo-words
 
