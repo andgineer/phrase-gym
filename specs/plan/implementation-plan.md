@@ -28,7 +28,7 @@ Schedule another checkpoint only when the learner identifies a concrete need. Ca
 
 Qualify Linux browser playback and recording separately from [server compatibility](../architecture.md#application-boundary) when needed. Consider a Gemini subscription route only with access and [measured preparation quality](../decision-external-preparation-agent.md#preparation-by-provider).
 
-Multi-device sync, automatic speech assessment, slot systems, memorized full-dialogue rehearsal and broad distribution remain unscheduled.
+Automatic speech assessment and slot systems remain unscheduled.
 
 ## Standing authorization for the local English demo
 
