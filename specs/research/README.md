@@ -32,6 +32,6 @@ The first four sources have primary-source abstract or text support; their detai
 
 No reviewed study identifies a best personal app for making phrases spontaneous in conversation. Card recall, elicited oral production and natural opportunity/use are different outcomes. Recording/reference comparison provides a practical self-check; it is not a validated pronunciation score or proof of transfer. Forced mock dialogues, whole-script memorization, timers, dependency graphs and elaborate hint/repair machinery do not follow as necessary features.
 
-[Extra practice and adult engagement](../decision-transfer-and-engagement.md) support repeated spoken retrieval with feedback. Do not make a learner effectiveness experiment a delivery requirement.
+Better card recall alone cannot establish whether an expression enters [everyday speech](automatic-use.md#design-implication). Practice counts show how often the learner returned. They cannot tell us whether the learner enjoys the [weekly target](../decision-transfer-and-engagement.md#weekly-target) or whether the target, streak or progress display helps sustain practice over time. These limits do not require a learner effectiveness experiment.
 
 Excluded: Fang, Elgort & Chen (2024) is retracted ([publisher record](https://www.cambridge.org/core/product/201FABD72088A7F590598A5973E5B499)). Vendor and blog descriptions (Pimsleur, EPI) and community anecdotes are not evidence.

@@ -32,6 +32,6 @@ The [WebKit capture-interruption notes](https://webkit.org/blog/18194/release-no
 
 ## Acceptance boundary
 
-Automated browser tests must be silent and cover final encoder data, ownership, retry and saved replay against the real backend. They do not certify audible microphone capture or headset routing. The learner checks variable-length speech through its final words, comparison and saved replay on the MacBook used for the MVP. Retain iPhone fixes, but new phone access/setup and headset/platform qualification do not block the local desktop MVP.
+Automated browser tests must be silent and cover final encoder data, ownership, retry and saved replay against the real backend. The learner has manually checked iPhone use, headset routing, recording and listening on their own setup. Recheck the affected path when a change or reported issue calls for it. Synthetic audio cannot establish how a device sounds or routes playback.
 
 Playback comparison is a learner aid, not a validated automatic pronunciation assessment or proof of conversational transfer. Backups include every saved take under the [stopped-app procedure](architecture.md#backup-and-restore).

@@ -15,7 +15,7 @@ subjective score differences do not establish a causal regression. Accepting thi
 does not make every sampled output correct or establish learning effectiveness.
 
 Exact-form cues, correction handling, language separation and Russian help for German
-remain in place. [Learning and attended device acceptance](open-problems.md) stay separate.
+remain in place. The [limits of the learning evidence](research/README.md#what-this-does-not-establish) apply independently of card quality.
 
 ## Serbian content assessment
 
@@ -45,8 +45,7 @@ change is warranted by this sample.
 The eight measured Codex cards were published with real Piper references into isolated
 app data and exercised through the matching built Vue client and real Python server.
 Muted practice, synthetic recording and controlled scheduled recall passed in Chromium
-and WebKit. Software conformance and semantic acceptance remain separate from
-[attended Serbian listening and device acceptance](open-problems.md).
+and WebKit. The muted checks provide no evidence about [audible playback or pronunciation](decision-recording-and-comparison.md#acceptance-boundary).
 
 ## English/German scope and method
 

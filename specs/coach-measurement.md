@@ -2,6 +2,8 @@
 
 Use the [preparation rules for each provider](decision-external-preparation-agent.md#preparation-by-provider) and the [standing authorization](plan/implementation-plan.md#standing-authorization-for-the-local-english-demo). Real calls use subscription or free access only, with no API keys or paid fallback. Specify the exact model ID and supported effort for every call.
 
+Scope live checks to the providers, platforms and voices relevant to a requested change, a reported issue or the learner's actual use. Report which combinations the evidence covers. Keep the required software checks and content reviews independent of this on-demand testing.
+
 ## Held-out inputs
 
 Keep evaluation inputs separate from prompt editing. For English, use the 12 inputs in `.phrase-gym-coach/compare-20261125/harness.py`. For German, use the set fixed on 2026-11-26 in `.phrase-gym-coach/german-step-20261126/held-out-set.json`. Verify each additional language separately with its own held-out set.
