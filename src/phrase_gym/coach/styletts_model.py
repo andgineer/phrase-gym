@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from phrase_gym.coach.paths import coach_cache_dir
+from phrase_gym.coach.paths import coach_models_dir
 from phrase_gym.coach.voice_download import PinnedFile, download, verified_file
 
 MODEL = "adlinga/styletts2-76m-serbian"
@@ -14,7 +14,7 @@ MANIFEST = Path(__file__).with_name("styletts_model_files.json")
 
 @dataclass
 class StyleTTSModel:
-    directory: Path = field(default_factory=lambda: coach_cache_dir() / f"styletts-{REVISION}")
+    directory: Path = field(default_factory=lambda: coach_models_dir() / f"styletts-{REVISION}")
     manifest: Path = MANIFEST
     fetch: Callable[[PinnedFile, Path], None] = download
 
@@ -70,5 +70,5 @@ class StyleTTSModel:
         ):
             raise RuntimeError(
                 f"StyleTTS2 model files failed verification in {directory}. "
-                "Remove that cache folder and retry to download verified files.",
+                "Remove that folder and retry to download verified files.",
             )

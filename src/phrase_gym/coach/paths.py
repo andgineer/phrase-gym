@@ -16,6 +16,10 @@ def coach_cache_dir() -> Path:
     return user_cache_path(COACH_APP, appauthor=False)
 
 
+def coach_models_dir() -> Path:
+    return coach_data_dir() / "models"
+
+
 def coach_workspace() -> Path:
     if configured := os.environ.get(WORKSPACE_ENV):
         return Path(configured)

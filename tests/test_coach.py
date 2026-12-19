@@ -308,12 +308,12 @@ def test_a_windows_folder_is_written_in_claudes_rule_form() -> None:
     assert rule_path(Path("/tmp/tmp1")) == "/tmp/tmp1"
 
 
-def test_attempts_live_in_the_per_user_coach_folder_with_the_voices_unless_overridden(
+def test_attempts_live_in_the_per_user_coach_folder_unless_overridden(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("PHRASE_GYM_COACH_WORKSPACE", raising=False)
     assert attempts_root() == paths.coach_cache_dir() / "attempts"
-    assert voice_file.voice_cache_dir().parent == paths.coach_cache_dir()
+    assert voice_file.voice_dir().parent == paths.coach_models_dir()
     assert not attempts_root().is_relative_to(Path(__file__).resolve().parents[1])
     assert CodexCli().attempts == ClaudeCli().attempts == GeminiCli().attempts == attempts_root()
     monkeypatch.setenv("PHRASE_GYM_COACH_WORKSPACE", str(tmp_path / "chosen"))

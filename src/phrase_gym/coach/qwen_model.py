@@ -4,7 +4,7 @@ from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from phrase_gym.coach.paths import coach_cache_dir
+from phrase_gym.coach.paths import coach_models_dir
 from phrase_gym.coach.voice_download import PinnedFile, download, verified_file
 
 MODEL = "mlx-community/Qwen3-TTS-12Hz-1.7B-CustomVoice-8bit"
@@ -14,7 +14,7 @@ MANIFEST = Path(__file__).with_name("qwen_model_files.json")
 
 @dataclass
 class QwenModel:
-    directory: Path = field(default_factory=lambda: coach_cache_dir() / f"qwen-{REVISION}")
+    directory: Path = field(default_factory=lambda: coach_models_dir() / f"qwen-{REVISION}")
     manifest: Path = MANIFEST
     fetch: Callable[[PinnedFile, Path], None] = download
 
@@ -65,5 +65,5 @@ class QwenModel:
         ):
             raise RuntimeError(
                 f"Qwen model files failed verification in {directory}. "
-                "Remove that cache folder and retry to download verified files.",
+                "Remove that folder and retry to download verified files.",
             )

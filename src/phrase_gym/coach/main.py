@@ -1,6 +1,7 @@
 import argparse
 import sys
 
+from phrase_gym.coach.model_folder import move_cached_models
 from phrase_gym.coach.routing import CLI_PINS
 from phrase_gym.coach.worker import CoachApi, run_coach
 from phrase_gym.deploy.coach_service import install_coach_service, uninstall_coach_service
@@ -39,6 +40,7 @@ def main() -> None:
     commands.add_parser("uninstall", help="Remove the background service; Coach data stays")
     args = parser.parse_args()
     if not args.command:
+        move_cached_models()
         run_coach(args.url, once=args.once, cli=args.cli)
         return
     if args.once:

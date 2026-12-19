@@ -143,7 +143,7 @@ elsewhere. Each call uses your normal subscription login and runs in its own emp
 folder. Cards need no tools, so Coach keeps each call small: Claude may only read the call's own
 task file and loads no MCP servers or project settings, and Codex skips project instructions,
 plugins, apps and other tools the card does not need. Coach keeps each attempt's prompts, answers
-and logs in an `attempts` folder inside its per-user cache folder, which also holds its voices,
+and logs in an `attempts` folder inside its per-user cache folder,
 or inside the folder named by `PHRASE_GYM_COACH_WORKSPACE` when that is set. A successful
 attempt's folder is removed.
 

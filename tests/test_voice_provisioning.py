@@ -8,15 +8,19 @@ from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
-from platformdirs import user_cache_path, user_data_path
+from platformdirs import user_data_path
 
 from phrase_gym.coach import voice_provisioning
 from phrase_gym.coach.agents import antigravity
 from phrase_gym.coach.gemini_cli import GeminiCli
 from phrase_gym.coach.paths import runtime_python
 from phrase_gym.coach.piper_speech import PiperSpeech, configured_piper
+from phrase_gym.coach.qwen_model import QwenModel
+from phrase_gym.coach.qwen_runtime import QwenRuntime
 from phrase_gym.coach.recognition import Recognizer
 from phrase_gym.coach.speech_routing import SpeechRouter
+from phrase_gym.coach.styletts_model import StyleTTSModel
+from phrase_gym.coach.styletts_runtime import StyleTTSRuntime
 from phrase_gym.coach.voice_download import DownloadError, PinnedFile
 from phrase_gym.coach.voice_provisioning import PINNED_VOICES, PinnedVoice, VoiceProvisioner
 from phrase_gym.coach.worker import process_once
@@ -92,29 +96,28 @@ def provide(subject: VoiceProvisioner, language: LearningLanguage) -> None:
     asyncio.run(subject.provide(language))
 
 
-def test_coach_defaults_to_the_per_user_data_and_cache_folders(
+def test_coach_keeps_runtimes_and_models_in_one_per_user_folder(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.delenv("PHRASE_GYM_PIPER_CONFIG", raising=False)
     monkeypatch.setenv("HOME", str(tmp_path))
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "share"))
-    monkeypatch.setenv("XDG_CACHE_HOME", str(tmp_path / "cached"))
     if sys.platform == "win32":
         # platformdirs asks Windows for its known folders, so they cannot be redirected here.
         data = user_data_path(APP, appauthor=False)
-        cache = user_cache_path(APP, appauthor=False)
     else:
-        data, cache = {
-            "darwin": (tmp_path / "Library/Application Support", tmp_path / "Library/Caches"),
-            "linux": (tmp_path / "share", tmp_path / "cached"),
-        }[sys.platform]
-        data, cache = data / APP, cache / APP
+        folders = {"darwin": "Library/Application Support", "linux": "share"}
+        data = tmp_path / folders[sys.platform] / APP
     speech = configured_piper()
     assert speech.provisioner is not None
     assert speech.config_path == data / "piper-voice.json"
     assert speech.provisioner.voice_file == speech.config_path
     assert speech.provisioner.runtime_dir == data / "piper-1.8.0"
-    assert speech.provisioner.cache_dir == cache / "voices"
+    assert speech.provisioner.cache_dir == data / "models" / "voices"
+    assert QwenModel().directory.parent == data / "models"
+    assert StyleTTSModel().directory.parent == data / "models"
+    assert QwenRuntime().directory.parent == data
+    assert StyleTTSRuntime().directory.parent == data
 
 
 def test_the_environment_names_another_voice_file(

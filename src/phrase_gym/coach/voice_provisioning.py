@@ -9,7 +9,7 @@ from phrase_gym.coach.piper_runtime import PIPER_VERSION, install_runtime
 from phrase_gym.coach.voice_download import PinnedFile, download, verified_file
 from phrase_gym.coach.voice_file import (
     read_voice_file,
-    voice_cache_dir,
+    voice_dir,
     write_voice_file,
 )
 from phrase_gym.contracts.languages import CATALOG, LearningLanguage
@@ -76,7 +76,7 @@ def announce_line(line: str) -> None:
 class VoiceProvisioner:
     voice_file: Path
     runtime_dir: Path = field(default_factory=lambda: coach_data_dir() / RUNTIME_DIR)
-    cache_dir: Path = field(default_factory=voice_cache_dir)
+    cache_dir: Path = field(default_factory=voice_dir)
     installer: Installer = install_runtime
     downloader: Downloader = download
     announce: Callable[[str], None] = announce_line

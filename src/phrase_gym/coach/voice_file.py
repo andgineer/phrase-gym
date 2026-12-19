@@ -4,7 +4,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, cast
 
-from phrase_gym.coach.paths import coach_cache_dir, coach_data_dir
+from phrase_gym.coach.paths import coach_data_dir, coach_models_dir
 
 RUNTIME_FIELDS = ("executable", "runtime_version")
 VOICE_FIELDS = ("model", "model_sha256", "config", "config_sha256")
@@ -14,8 +14,8 @@ OLD_FORMAT = (
 )
 
 
-def voice_cache_dir() -> Path:
-    return coach_cache_dir() / "voices"
+def voice_dir() -> Path:
+    return coach_models_dir() / "voices"
 
 
 def configured_voice_file() -> Path:
