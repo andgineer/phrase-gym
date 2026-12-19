@@ -1,6 +1,12 @@
-# HTTP API reference
+---
+search:
+  exclude: true
+---
 
-A running Phrase Gym server exposes its generated HTTP contract at
-[/openapi.json](http://127.0.0.1:8000/openapi.json) and interactive API documentation at
-[/docs](http://127.0.0.1:8000/docs). Adjust the host and port if your server uses another address.
-External agents can read that contract to validate requests against the running version.
+# Connect an AI agent
+
+To bring in a lesson, [give your agent the import instructions](importing-phrases.md#ask-your-personal-ai-agent)
+and the address of your running Phrase Gym server.
+
+The [HTTP API reference](https://github.com/andgineer/phrase-gym/blob/main/specs/development.md#http-api)
+has moved to the developer guide.

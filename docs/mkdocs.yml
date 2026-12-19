@@ -29,10 +29,14 @@ markdown_extensions:
         - src/phrase_gym/coach/prompts
       check_paths: true
 nav:
-  - Overview: index.md
-  - Installation: installation.md
-  - Add phrases: importing-phrases.md
-  - Coach voices: piper-voice.md
-  - Private access: private-access.md
+  - Getting started: index.md
+  - Install and launch: installation.md
+  - Add phrases and lessons: importing-phrases.md
+  - Daily practice: practice.md
+  - Record and compare: recordings.md
+  - Library: library.md
+  - Settings: settings.md
+  - Set up Coach: coach.md
+  - Coach’s voices: piper-voice.md
+  - Use your phone: private-access.md
   - Backup and restore: backup-and-restore.md
-  - API reference: reference.md

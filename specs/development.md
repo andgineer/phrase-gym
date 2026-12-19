@@ -1,18 +1,65 @@
 # Development and releases
 
-Install Node 22.12+ and uv, then activate the pinned Python environment and install client tools:
+For the installed package, see the [learner guide](../docs/src/en/index.md).
+For a checkout, install uv and Node 22.12+ on an LTS release (see [`.nvmrc`](../.nvmrc)).
+Use the pinned Python 3.13 environment and install the client tools and hooks.
 
 ```bash
-. ./activate.sh
+uv sync --frozen
 npm --prefix frontend ci
-pre-commit install
-cd frontend
-npx playwright install chromium webkit
-cd ..
-inv --list
+uv run pre-commit install
+(cd frontend && npx playwright install chromium webkit)
+uv run inv --list
 ```
 
-If migrating from the temporary custom hook, first run `git config --unset core.hooksPath`.
+Run `. ./activate.sh` to use the unprefixed `inv` commands below. If migrating from the
+temporary custom hook, first run `git config --unset core.hooksPath` before installing hooks.
+
+## Run from a checkout
+
+`uv run inv run --build` builds the Vue client and starts Phrase Gym at
+<http://127.0.0.1:8000>. `uv run inv run` reuses the built client. To start the server
+directly, run `npm --prefix frontend run build` followed by `uv run phrase-gym run`.
+Use `--data-dir` with the direct command for an isolated library outside the checkout.
+Keep real recordings and learner data out of development fixtures.
+
+With Tailscale connected, `uv run inv run --build --tailscale` sets the machine’s default
+HTTPS Serve route to `127.0.0.1:8000` and passes the exact origin to the server. Check
+`tailscale serve status` first to avoid replacing another app’s route. Subsequent `inv run`
+calls reuse a matching route automatically. Without one they stay local. The packaged
+command takes an explicit origin as described in [private access](../docs/src/en/private-access.md).
+
+### Running Coach from source
+
+Use `uv run phrase-gym-coach` in a second terminal for local integration.
+`uv run phrase-gym-coach install` registers the executable from this checkout and therefore
+runs the code checked out here. Restart it after edits. The install report and `--version`
+identify the checkout. For installed service behaviour, see the
+[service boundary](architecture.md#package-and-commands).
+
+Keep [speech runtimes and models](coach-speech.md) in Coach’s user data folder.
+The service writes `logs/coach-service.log` there by default. Preparation attempts use
+`attempts/` in the per-user Coach cache. Successful attempt directories are removed.
+`PHRASE_GYM_COACH_WORKSPACE` overrides attempt storage and, when set at service
+registration, the service log root. Failed attempts can contain prompts, answers and logs.
+Keep these private and separate from [developer measurements](coach-measurement.md).
+
+## HTTP API
+
+The running server exposes its [OpenAPI schema](http://127.0.0.1:8000/openapi.json) and
+[interactive reference](http://127.0.0.1:8000/docs). Adjust the address for a different
+port. An integration should use the contract of the running version. For the external
+import workflow, see the [agent handoff](../docs/includes/agent-add-phrases.md#api-handoff).
+
+Python owns the contract. After changing API shapes, regenerate and review both
+[OpenAPI](../frontend/openapi.json) and the [TypeScript types](../frontend/src/api.generated.ts).
+
+```bash
+uv run python scripts/generate_api.py && npm --prefix frontend run api-types
+```
+
+## Verification
+
 `inv pre` runs the pre-commit framework, including Ruff, Pyrefly, generated-contract drift,
 module sizes and client formatting. Run `uv run inv test` for the full
 macOS gate. CI also runs the Python tests and the real Coach background-service check on Linux and Windows. Tests use fake speech and silent browser audio.
@@ -33,8 +80,7 @@ both engines' browser-specific coverage; moving assertions to faster layers must
 behavior they protect.
 
 `inv reqs` upgrades the dependency lock and pre-commit hook revisions. Review and commit both
-changes. `inv uv` installs or upgrades uv. `inv docs-en` serves a local documentation preview at
-<http://127.0.0.1:8001>; `inv build-docs` builds the site in `build/docs/site/`.
+changes. `inv uv` installs or upgrades uv.
 Documentation and Allure reports are published to the `gh-pages` branch by their workflows.
 Configure GitHub Pages to serve the root of that branch. CI provides coverage comments and
 integrations with [Codecov](https://app.codecov.io/gh/andgineer/phrase-gym) and
@@ -42,15 +88,17 @@ integrations with [Codecov](https://app.codecov.io/gh/andgineer/phrase-gym) and
 services require their repository setup. The repository scaffold originated with
 [cookiecutter-python-package](https://github.com/andgineer/cookiecutter-python-package).
 
-User launch, Coach setup, private access and backups are documented in the
-[user guide](../docs/src/en/installation.md).
-
 ## Documentation sources
 
-Keep user and external-agent pages in `docs/src/<language>/` and list navigable pages in
-`docs/mkdocs.yml`. The build copies each language directory into `build/docs/src/`;
-`pymdownx.snippets` resolves shared includes from `docs/includes/` when rendering the pages.
-Development and release guidance belongs in `specs/`, outside the user site.
+`inv docs-en` serves a local preview at <http://127.0.0.1:8001>. `inv build-docs`
+builds the site in `build/docs/site/` with strict checks.
+
+Write `docs/src/<language>/` for learners using the installed application. Link the
+[overview](../docs/src/en/index.md) to task pages and list them in the
+[site navigation](../docs/mkdocs.yml). Keep the shareable agent handoff out of learner
+navigation and search. Put checkout commands, API integration, runtime constraints,
+evidence and release operations in `specs/`. The build copies each language directory into
+`build/docs/src/` and resolves shared includes with `pymdownx.snippets`.
 
 The AI agent instructions have one English source: `docs/includes/agent-add-phrases.md`.
 Every language's `agent-add-phrases.md` page must include it with
@@ -76,9 +124,7 @@ A database schema change adds the next numbered SQL step under the server's sche
 and a test that upgrades a database from the previous version while keeping its rows. Never edit
 a step that has reached `main`; correct it with a new step.
 
-`inv build-frontend` rebuilds only the Vue client. `inv run --build` builds the client and starts
-the server; `inv run` starts the server with the existing client build. Pre-commit contains the
-Ruff configuration and runs Pyrefly directly. Invoke provides the build, test and server tasks.
+`inv build-frontend` rebuilds only the Vue client.
 
 ## Publish a release
 

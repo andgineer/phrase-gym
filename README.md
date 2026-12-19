@@ -33,6 +33,7 @@ and generates audio where it’s missing. The finished lesson goes straight into
 
 [Install Phrase Gym](https://andgineer.github.io/phrase-gym/installation/) ·
 [User guide](https://andgineer.github.io/phrase-gym/) ·
+[Set up Coach](https://andgineer.github.io/phrase-gym/coach/) ·
 [Use it on your phone](https://andgineer.github.io/phrase-gym/private-access/)
 
 ## Built on second-language learning research
@@ -91,6 +92,7 @@ uv run inv pre          # Run static checks
 uv run inv test         # Run the test suite
 ```
 
+[Developer guide](specs/START-HERE.md) ·
 [Development and releases](specs/development.md) ·
 [Architecture](specs/architecture.md) ·
 [Remaining work](specs/plan/implementation-plan.md) ·

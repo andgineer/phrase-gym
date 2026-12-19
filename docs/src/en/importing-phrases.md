@@ -1,96 +1,73 @@
-# Add your phrases
+# Add phrases and lessons
 
-You can add phrases and words from your courses, notes or other learning material without
-filling in individual phrase cards or handling any file.
+Use **Coach** for a word or expression. For a whole lesson with its original recordings,
+[ask your AI agent](#ask-your-personal-ai-agent). Check your [language and help choices](settings.md#languages)
+before you start.
 
 ## Type a phrase or word for Coach
 
-Open the **Coach** tab and select the language of your material above it. If the language is
-missing, open **Settings** → **Languages** and use **Add language** or **Show**. For example,
-select **Serbian** to send Serbian text, whether it is written in Latin or Cyrillic script.
-Type a phrase or word, optionally followed by the sentence it came from. Pasted line breaks become
-spaces. For English, try
-`take it with a grain of salt — I'd take his estimate with a grain of salt`. The sentence helps
-Coach choose the right meaning; without it, Coach uses the most common useful one.
+1. Open **Coach** and select the language of your material. For Serbian, you can type
+   in either Latin or Cyrillic script.
+2. In **Phrase or word**, type the expression. Add the sentence you heard it in to help
+   Coach pick the right meaning. For example, try
+   `take it with a grain of salt — I'd take his estimate with a grain of salt.`
+   Pasted line breaks become spaces.
+3. Pick a **Lesson** or choose **Create new lesson…**. If this is your first lesson
+   in that language, type the **Lesson name** directly.
+4. Press **Send** or Enter. **Saved for Coach** confirms that Phrase Gym has your text.
+   You can keep practising while you wait.
 
-Choose a **Lesson** available in the selected language, then press **Send** or Enter. Coach
-remembers your lesson for each learning language in this browser and chooses the newest
-available lesson when it cannot restore your choice.
-To start a lesson, choose **Create new lesson…** and enter a **Lesson name**. If you have no lessons
-in this language, enter the name directly.
+For German words, keep the capitalisation. **essen** means “to eat” and **das Essen** means
+“food”. [Your provider](coach.md#coach-provider) determines how much help a card includes.
 
-Phrase Gym saves the text and its destination at once, even if [Coach is offline](installation.md#preparation-with-coach).
-It clears the field and confirms the request. Coach later adds the card and its reference audio
-to the lesson you chose when you sent it. A phrase becomes a card for its reusable chunk. A single
-word becomes a card for one of its meanings. Your existing practice stays available while Coach works.
+Your browser remembers the last lesson you used in each language. If that lesson is gone,
+it selects the newest available one. Check the destination before sending.
 
-Every **Send** is prepared on its own with your current language choices and the lesson you
-picked, even when you sent the same text before. If the finished card is exactly the same as one
-already in your Library, Coach keeps the existing card with its schedule and recordings and
-lists **Already in your Library** on the **Coach** page instead of adding a copy. A card that
-differs in any cue, hint, explanation or example is added beside the first one with its own
-schedule. To change a card, delete it and send the text again.
+[Coach](coach.md) adds the card and its example audio to the lesson you chose, even if
+you switch languages while it works. If Coach is off, the request waits until you start it.
+Check [Library](library.md) for the new card. Press **Sync** to refresh the page.
 
-When Coach fixes an obvious typo, such as **definately → definitely**, the **Coach** page lists
-the change. The card itself shows only the corrected wording, never your misspelling. A valid
-variant, such as **colour**, keeps its form.
+## Check a Coach result
 
-If Coach cannot use the text, for example because it is not in the language you are learning on
-that page, cannot be read, could be several different words or is too long for one card, the
-**Coach** page lists the text, its learning language and the reason in your native language.
-Close it with **Dismiss**. Sending the text again asks Coach again.
+| Message or action | What to do |
+|---|---|
+| **Corrected and added to Library** | Review the change, such as **definately → definitely**. The card uses only the corrected form. Valid variants like **colour** keep their spelling. |
+| **Already in your Library** | Find the existing card in Library. It keeps its lesson, schedule and recordings. |
+| **Not added** | Read the reason. Check the selected language, shorten the text or add context, then send it again. |
+| **Coach could not finish** | Check [Coach setup](coach.md#if-a-card-is-missing) or [voice downloads](piper-voice.md#if-a-voice-fails), then press **Retry** to keep the original lesson and language choices. |
+| **Choose another lesson…** | The original lesson was deleted. Choose another destination and send the same text to replace the failed request. |
 
-If Phrase Gym's answer to **Send** does not arrive, the text stays in the field with the error
-and **Retry sending**. It repeats that same send with the language choices and lesson it was sent
-with, so Coach never prepares it twice. **Send** instead makes a new request with the current
-choices. Once the card was deleted or the result dismissed, **Retry sending** reports that Phrase
-Gym has no record of the send; press **Send** to send it again.
+**Dismiss** clears a notice across devices. Dismissing a failed request also abandons it.
+Closing a warning on **Practice** with **×** leaves the request available in Coach.
 
-If a service problem stops Coach on every route your
-[Coach provider](installation.md#coach-provider) allows, for example because no CLI is logged in
-or each ran out of quota, Coach prints the reasons in its terminal, the **Coach** page offers
-**Retry**, and the Practice page shows a notice below **Total**. Close the notice with **×** once you have read it.
-**Retry** prepares that request again with the language choices and lesson it was sent with;
-**Dismiss** on the **Coach** page gives it up. When the destination lesson was deleted,
-**Choose another lesson…** fills in the original text so you can choose where to send it; sending
-it replaces the failed request.
+If you didn’t get a confirmation and the text is still in the field, use **Retry sending**.
+It repeats the original request safely. If Phrase Gym no longer has a record of it, use
+**Send** to make a new request.
 
-### Choose the language of help and speech
-
-In **Settings** → **Languages**, **I speak** sets your native language. Each learning language
-has its own **Help in …** choice when it differs from your native language. For new cards, turn
-it on to get cue glosses and short help in your native language, or off to keep them in the
-language you are learning. For example, with **I speak** set to English, turning **Help in
-English** on for Serbian gives English glosses and short help. Turning it off gives Serbian
-glosses and short help. In both cases, the answer, example and reference audio are Serbian.
-**More explanation**, when available, uses your native language. Existing cards keep their help
-when you change these choices.
-
-In a full German card, practise a noun with its article, such as **die Tür**. The help can cover
-gender and plural. Capitalization can distinguish words such as **essen** (to eat) and **das
-Essen** (food).
-
-The **English reference voice** in **Settings** → **Coach** selects Qwen or Piper for English.
-Other learning languages choose automatically: Qwen where the model and host support them,
-Serbian StyleTTS2 on supported Macs, and Piper elsewhere. A Qwen failure on a supported host
-shows **Retry** without substituting Piper. First use provisions the selected voice locally.
-[Coach’s voices](piper-voice.md) describes the defaults and how to configure another
-Piper voice locally.
+Each deliberate **Send** asks Coach to prepare the text again. It keeps an existing card
+when the study content matches exactly. Different examples, hints or explanations can
+produce a separate card with its own schedule. To replace an incorrect card,
+[delete it](library.md#delete-a-phrase-or-lesson) and send the corrected material.
 
 ## Ask your personal AI agent
 
-Pass [the agent instructions](https://andgineer.github.io/phrase-gym/agent-add-phrases/) to your AI agent; you do not need to read them.
-Tell it where to find your material, which course lesson to prepare and your Phrase Gym server
-address. Set your language and help preferences before it starts. The agent reads your saved
-choices, prepares the text, reuses suitable source recordings or generates missing audio in
-the language you're learning, and submits the complete lessons. Once the server confirms the
-import, select that language in **Library** or **Practice** and choose the lesson. If the language
-is missing from the tabs, add or show it in **Settings** → **Languages**. Ask the agent to report
-what was added and any material it could not finish.
+Give your agent the [import instructions](agent-add-phrases.md), the location of the
+lesson and your Phrase Gym address. It needs access to both the source material and the
+running server. The default address works for an agent running on the same computer.
 
-The agent needs access to your server and a suitable recording or voice for each phrase. If
-it can reach Phrase Gym but lacks a suitable voice for text without recordings, it can send
-that text to Coach for local preparation. Tell it which existing lesson in that language to
-use or what to call the new one. For a complete import, the agent supplies the audio and can
-choose a suitable voice independently of the English Coach setting. If you want to hear a new
-voice before a large import, ask the agent for a sample.
+You can copy this request and replace the lesson name and location.
+
+```text
+Follow https://andgineer.github.io/phrase-gym/agent-add-phrases/
+to add Lesson 3 from my course folder to http://127.0.0.1:8000.
+Keep the originals unchanged and reuse the recordings.
+Tell me what you added and which phrases you couldn’t finish.
+```
+
+Your agent can generate missing audio with a suitable voice. Ask for a sample before
+a large import if you’d like to hear the voice first. It can choose a different voice
+from the one in your Coach settings. If it can’t generate missing audio, it can send
+that text to Coach instead. Tell it which lesson to use or what to call a new one.
+
+After the agent confirms the import, press **Sync**, select the language in **Library**
+or **Practice** and choose the lesson. If the language is missing, [add or show it](settings.md#languages).

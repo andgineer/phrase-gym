@@ -1,12 +1,19 @@
 # Material preparation and reference speech
 
-## First input: externally prepared phrases
+## Externally prepared phrases
 
-Start with bulk English phrases prepared by an external AI from a course the learner already uses. Extraction, source browsing/login and any source-specific tools remain outside Phrase Gym. The app accepts the result; it does not implement a course importer or host a browsing agent. This gives a useful learning set before internal AI generation is needed.
+Course extraction, source login and source-specific tooling belong to the learner’s
+external agent. The browser needs neither a package editor nor a file picker. The agent
+delivers text and complete reference audio together through the [HTTP API](development.md#http-api)
+for immediate publication. Raw words and sentences go through the
+[Coach request flow](#coach-page-typed-phrases-and-words).
 
-The learner never handles packages or JSON: material comes either from an external agent or from the [Coach page](#coach-page-typed-phrases-and-words). An external agent prepares both text and complete reference audio and submits them together through the Phrase Gym API for immediate publication. Its instructions describe material preparation, review and submission; Coach execution details remain in this spec. The browser has no package import, file picker or paste dialog. No manual per-phrase form filling, Coach window or hidden automatic submission is needed.
-
-The external agent's submission is one documented UTF-8 JSON structure containing an input ID, source label/link, learning and meaning-layer languages and phrases with stable item IDs, `text` for the complete wording, short explanation, retrieval cues and optional detailed explanation. Phrases also identify their lesson and carry recall hints and usage contexts. Each phrase belongs to one source-scoped lesson with a stable identity. One submission may contain several lessons. `Phrase` is the complete typed record in `phrases`; `phrase.text` is its wording string. Prepared support, reference audio and scheduling fields belong to that same phrase. A Card is only its visual client component, not another data entity. Source links are opaque attribution. Define the exact generated schema and a working external-agent example with implementation; this document does not freeze prototype API fields. Plain unprepared words, URLs alone and slot/dialogue structures are rejected with an explanation of the supported input.
+The generated contract defines the UTF-8 JSON envelope. The
+[agent guide](../docs/includes/agent-add-phrases.md#schema) maps source material to fields.
+Each phrase belongs to one source-scoped lesson. A submission can cover several lessons.
+Source links are opaque attribution. The stored phrase owns the complete wording in `text`,
+its support, reference and schedule. A card is the client view of that record. Reject
+unprepared text, bare URLs and slot or dialogue structures in complete imports.
 
 External batches and Coach cards with authored examples follow the [chunk content decision](decision-targeted-drilling.md#phrases)
 and the worked preparation rules in the [external-agent guide](../docs/includes/agent-add-phrases.md#content-preparation-rules).
@@ -26,44 +33,52 @@ Validate the whole submission before adding it. The preparation agent corrects v
 
 Coach sends the complete revealed wording to a local voice. Prefer Qwen for the current catalog's supported codec languages: English, German, Spanish, French, Italian, Korean, Portuguese, Russian and Chinese. Apple silicon macOS 14+ with native Python 3.13 is the supported Qwen host boundary. Automatic routing uses Piper where Qwen cannot run or does not support the language; a Qwen setup or synthesis failure on a supported host is retryable and never silently changes to Piper. Settings chooses the English voice only: the deliberate Piper override stays available, and the Settings API can require Qwen for English even on an unsupported host (where it fails clearly). Non-English routing ignores that English choice. Serbian uses the accepted StyleTTS2 `businessman` preset on supported Macs and Piper elsewhere. No additional catalog languages or models are implied.
 
-The pinned Qwen model supplies native Vivian for Chinese and Sohee for Korean. Aiden remains English's conversational preset and is the learner's audibly compared choice for German over Piper Thorsten and Ryan. The same multilingual Aiden preset serves Spanish, French, Italian, Portuguese and Russian, which have no native preset in this model; this selection does not establish attended speech quality. Each request names its codec language explicitly and separates transcript from language-appropriate delivery. German uses the audition's neutral Standard German instruction at conversational pace; it never receives the American English instruction. The [voice guide](../docs/src/en/piper-voice.md) names the exact profiles.
+The pinned Qwen model supplies native Vivian for Chinese and Sohee for Korean. Aiden remains English's conversational preset and is the learner's audibly compared choice for German over Piper Thorsten and Ryan. The same multilingual Aiden preset serves Spanish, French, Italian, Portuguese and Russian, which have no native preset in this model; this selection does not establish attended speech quality. Each request names its codec language explicitly and separates transcript from language-appropriate delivery. German uses the audition's neutral Standard German instruction at conversational pace; it never receives the American English instruction. The [profiles](../src/phrase_gym/coach/qwen_profiles.py) define the precise delivery instructions.
 
 Coach captures the English backend choice at claim time and prepares once per attempt. An unavailable voice is detected in preflight before card preparation. A synthesis failure publishes nothing and requires explicit retry of the same request. Practice plays the saved reference; changed routing applies only to new references.
 
-Coach keeps pinned runtime dependencies in private per-user environments and pinned weights in a `models` folder beside them, so one per-user folder holds everything speech needs, the system never clears it as a cache, and other local programs such as lexiflux can read the models in place. Coach moves weights left in its cache folder there at start instead of downloading them again. It provisions only the backend and language a card needs. Downloads run under size and time bounds, and verified files are activated atomically. Downloaded weights synthesize offline. For English, Qwen uses the [Aiden conversational profile](../docs/includes/agent-add-phrases.md#recommended-local-voice-for-conversational-english) at the model's native 24 kHz and keeps the transcript separate from the delivery instruction. A take that hits the token limit gets one retry within the synthesis bounds. The [voice guide](../docs/src/en/piper-voice.md) documents the runtime paths and how to recover from corrupt files.
+The learner rejected Serbian Piper for misplaced stress and an affricate-like `t` in
+`vidimo se sutra`, and accepted the male StyleTTS2 audition. Keep Piper on other platforms
+until their dependency artifacts and real synthesis are verified.
 
-The learner rejected Serbian Piper for wrong stress and an affricate-like `t` in `vidimo se sutra`, and accepted the male StyleTTS2 audition. New Serbian references on supported hosts use `adlinga/styletts2-76m-serbian` revision `5b451e8a938f94b4c38b6158fc72be74c67a0a09`, its unchanged inference code and Serbian G2P, and the `businessman` style weights. CPU synthesis uses two threads and produces mono 16-bit PCM at 24 kHz. Coach lazily installs a separate pinned runtime and validates every local model/code artifact before execution in a bounded isolated subprocess. A supported-host failure requires an explicit retry, with no Piper fallback. Existing saved references and learner data remain unchanged. The English setting remains English-only. Other platforms keep Piper until their dependency artifacts and real synthesis are verified.
+The [speech runtime constraints](coach-speech.md) cover model storage, provisioning,
+synthesis bounds, delivery and the Piper catalog. The [voice guide](../docs/src/en/piper-voice.md)
+covers downloads and recovery for learners.
 
-Piper uses a locale-matched voice for each language it serves. The language catalog pins one voice per language from Piper's published voice list at a fixed commit, by file size and SHA-256, preferring medium quality, a single speaker and the language's own country. English and German keep the voices they had. Coach's Piper runtime converts text with espeak-ng only, so a language whose voices all need another converter, such as Japanese, is left out of the catalog. A development script regenerates the catalog; a learner's first card in a language downloads that voice once. Coach preserves an existing Piper voice file, adds missing languages and reports unreadable configuration. A voice file named in the environment overrides the default, including when Piper is used as fallback. Piper's espeak-ng data path must stay under 160 bytes, so the runtime sits directly in the data folder. A longer home path needs a manually named voice file.
+### External reference audio
 
-An external agent supplies validated audio with its batch for immediate publication and can read the result by submission ID. It reuses supplied recordings or chooses an available authorized TTS tool and natural voice for missing audio.
+The [agent audio procedure](../docs/includes/agent-add-phrases.md#audio-preparation)
+owns reuse, conversion and synthesis instructions. Preserve the source’s association
+between each complete example and its recording. Only an explicit learner request
+authorizes content edits, always on a copy. Missing audio can come from an authorized
+external voice. Phrase Gym accepts finished references and never fetches remote audio URLs.
 
-External agents trust the supplied source's phrase-to-recording association and preserve attribution.
-No listening, transcription, ASR or speech-quality analysis is required for routine preparation.
-Do not treat their absence as an import acceptance gap. Preserve supplied recordings without
-trimming, denoising or other content changes unless the learner explicitly requests an edit;
-work on copies and retain the originals. Convert only when necessary for the current mono 16-bit
-PCM WAV contract, preserving duration and an accepted sample rate. A compliant file is reused
-unchanged. Technical format/size checks remain necessary; they are not semantic audio analysis.
-Remote audio URLs are not automatically fetched by Phrase Gym. External-agent TTS selection
-needs no application voice marketplace or general provider framework.
-
-For missing audio, the external agent aims for natural speech of the complete source example
-using its chosen authorized tool and voice. Routine imports do not require a separate audio-analysis
-stage. Technical decoding cannot certify speech quality, and choosing a voice does not establish
-learner preference. Attended listening can be requested separately; automated tests remain silent.
+Technical validation covers format, decoding and request size. It cannot establish
+pronunciation or learner preference. Routine imports need no listening, transcription,
+ASR or semantic audio review. Attended listening can be requested separately. Automated
+tests remain silent.
 
 ## Coach page: typed phrases and words
 
-The learner pastes a word, phrase or source sentence into **Phrase or word**, chooses a **Lesson**, and presses **Send** or Enter. Library’s **Send to Coach** opens this form with the search text filled in. Pasted line breaks become spaces. The selector remembers the last available choice per browser and learning language, falling back to the newest eligible lesson. **Create new lesson…** takes a nonblank name. If there are no lessons in the language, the form shows **Lesson name** directly. Sending a new lesson creates it and queues the request together. An empty lesson remains selectable while preparation runs or after a rejection.
+The [learner workflow](../docs/src/en/importing-phrases.md#type-a-phrase-or-word-for-coach)
+has one submission point. Both matching and empty Library searches can prefill Coach with
+the trimmed query. Opening the form never queues work. Keep the learning language on
+navigation and preserve the [current practice view](decision-core-trainer.md#current-views-and-retries)
+and its recordings. Material from echo-words uses this flow or an external package.
+Its source remains read-only.
 
-Phrase Gym saves the destination with the request. New complete and basic cards publish to that lesson, independent of subsequent choices in the browser. If the lesson is deleted before publication, Coach offers **Choose another lesson…** to prefill the same material for resubmission. Opening Coach retains the open card's media as usual. Returning to Practice and opening Daily resumes its server view.
+Normalise pasted line breaks to spaces. Remember the last eligible lesson per browser
+and learning language, falling back to the newest. Require a nonblank lesson name for
+a new destination and show the name field directly when no lesson exists. Create the
+lesson and request atomically. The empty lesson remains selectable even after rejection.
 
-A Library search with no match says **Not in your Library yet.** and offers **Send “…” to Coach**. Matching results end with **Not it? Send “…” to Coach**. Both submit the trimmed search through the same route and show confirmation or an error. An empty library links to Coach. Words from echo-words can be submitted this way or in an external agent's package. Its storage and code stay read-only.
+Bind publication of both basic and complete cards to the destination at send time.
+Later browser choices cannot redirect pending work. A deleted destination requires
+explicit resubmission through the [Coach results](#results-in-coach) flow.
 
 ### Input decisions
 
-Submissions from both Coach and Library capture the learning language of the page in use when the learner presses Send. Coach judges the text in that language. The meaning layer follows [the learner's translation choice](decision-personal-preferences.md), and detailed help uses the native language. Every learning language applies it.
+Capture the learning language when the learner presses Send, including for a draft from Library. Coach judges the text in that language. The meaning layer follows [the learner's translation choice](decision-personal-preferences.md), and detailed help uses the native language. Every learning language applies it.
 
 | Submitted text | Coach outcome |
 |---|---|

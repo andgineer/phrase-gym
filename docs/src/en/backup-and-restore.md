@@ -1,12 +1,25 @@
-# Back up and restore local learning data
+# Back up and restore your library
 
-Stop Coach if it is running, finish any pending browser recording saves, and quit Phrase Gym before copying files.
-Use the complete data directory, including `phrase-gym.sqlite3`, any `-wal` and `-shm` files,
-`references/`, and `recordings/`. The default is the OS user data directory for `phrase-gym`;
-on macOS it is `~/Library/Application Support/phrase-gym`. If you launched with `--data-dir`, use
-that exact directory instead. Keep backups private because they contain learner recordings.
+A full backup keeps your phrases, schedules, settings, waiting Coach requests, example
+audio and saved recordings together. Store it somewhere private.
 
-With the application and any preparation process stopped, run these commands after setting `DATA_DIR` to the correct path:
+## Before you copy anything
+
+1. Finish recording. Check each device you used for [pending uploads](recordings.md#if-a-recording-wont-save)
+   and let them finish. A recording saved only on a phone won’t be in the server backup.
+2. Stop Coach. Press **Ctrl+C** in its terminal, or run `phrase-gym-coach uninstall`
+   if you [installed the background service](coach.md#run-coach-in-the-background).
+   This keeps your data and voices.
+3. Note the data folder printed when Phrase Gym started. Stop the server with **Ctrl+C**.
+   If you used `--data-dir`, use that exact folder.
+
+## Make a backup
+
+Copy the **entire data folder** to a new, dated folder. You can use your file manager.
+The default folder is `~/Library/Application Support/phrase-gym` on macOS and
+`~/.local/share/phrase-gym` on Linux. Use the path from the terminal if it differs.
+
+For example, these commands make a dated copy on a Mac with the default folder.
 
 ```bash
 DATA_DIR="$HOME/Library/Application Support/phrase-gym"
@@ -15,27 +28,32 @@ mkdir -p "$(dirname "$BACKUP_DIR")"
 cp -Rp "$DATA_DIR" "$BACKUP_DIR"
 ```
 
-Check that the backup contains the database, `references/` and `recordings/`. To restore, stop
-the application and any preparation process again and keep the current directory as a fallback. Copy the entire dated backup
-back into place; do not overwrite a live database or copy only its main file.
+Check that the copy contains `phrase-gym.sqlite3`, any accompanying `-wal` and `-shm`
+files, and the `references/` and `recordings/` folders if present. Keep a separate copy
+on another drive if you want protection against loss of this computer.
 
-```bash
-mv "$DATA_DIR" "$DATA_DIR.before-restore-$(date +%Y%m%d-%H%M%S)"
-cp -Rp "$BACKUP_DIR" "$DATA_DIR"
-```
+If you’re upgrading, leave both programs stopped until the upgrade finishes. Otherwise,
+[restart Phrase Gym](installation.md#start-and-stop) and, if you use it, [Coach](coach.md#start-coach).
+For a background Coach, repeat `phrase-gym-coach install` with your original options.
 
-Start the same compatible Phrase Gym version. In the Library, check lesson and phrase counts and
-open representative phrase details for due dates and saved recordings. Play a representative
-reference and each saved take you need to confirm.
-If a copy fails, keep the fallback and backup untouched and retry while the app is stopped.
+## Restore a backup
+
+1. [Stop Coach and Phrase Gym](#before-you-copy-anything) again.
+2. Rename the current data folder and keep it as a fallback. Copy the entire dated backup
+   into the original location under the original name. If the copy fails, keep both the
+   backup and the fallback untouched.
+3. Start the same compatible Phrase Gym version. Check your lessons, phrase counts and
+   progress. Open a few phrases in **Library** and check due dates, example playback and
+   saved recordings. Start Coach again when you’re satisfied with the restored library.
 
 ## Automatic copy before an upgrade
 
-When a new Phrase Gym version needs a newer database layout, it upgrades your database in place
-on startup. An unknown or newer database version stops startup with an explanation and leaves
-the data directory unchanged. Before a supported upgrade, Phrase Gym saves a copy of the
-database beside it, named
-`phrase-gym-schema-<old version>-<date and time>.sqlite3`. Your references and recordings are not
-changed by an upgrade. To go back to the previous Phrase Gym version, stop the application, move
-`phrase-gym.sqlite3` and any `-wal` and `-shm` files aside, copy the saved file to
-`phrase-gym.sqlite3`, and start the previous version.
+When an upgrade needs to change the database, Phrase Gym first saves a copy beside it
+named `phrase-gym-schema-<old version>-<date and time>.sqlite3`. This copy covers the
+database alone. Keep a full backup for the audio files. If Phrase Gym can’t read the
+database version, it stops and leaves the data in place.
+
+To return to the previous version immediately after an upgrade, stop both programs and
+keep a full copy of the current folder. Move `phrase-gym.sqlite3` and any `-wal` and
+`-shm` files aside together. Copy the automatic backup to `phrase-gym.sqlite3` and start
+the previous version. Changes made since the backup won’t appear in that copy.
