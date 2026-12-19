@@ -24,10 +24,11 @@
 | src/phrase\_gym/coach/companion\_checks.py             |       53 |        0 |    100% |           |
 | src/phrase\_gym/coach/gemini\_cli.py                   |       54 |        0 |    100% |           |
 | src/phrase\_gym/coach/hint\_checks.py                  |       96 |        1 |     99% |        35 |
-| src/phrase\_gym/coach/main.py                          |       36 |        1 |     97% |        58 |
+| src/phrase\_gym/coach/main.py                          |       38 |        1 |     97% |        60 |
 | src/phrase\_gym/coach/messages.py                      |        5 |        0 |    100% |           |
 | src/phrase\_gym/coach/misspelling.py                   |       20 |        0 |    100% |           |
-| src/phrase\_gym/coach/paths.py                         |       16 |        0 |    100% |           |
+| src/phrase\_gym/coach/model\_folder.py                 |       53 |        2 |     96% |    56, 61 |
+| src/phrase\_gym/coach/paths.py                         |       18 |        0 |    100% |           |
 | src/phrase\_gym/coach/piper\_runtime.py                |       59 |        2 |     97% |    30, 37 |
 | src/phrase\_gym/coach/piper\_speech.py                 |      101 |        5 |     95% |131, 139, 148, 171-172 |
 | src/phrase\_gym/coach/piper\_wheels.py                 |        1 |        0 |    100% |           |
@@ -125,7 +126,7 @@
 | src/phrase\_gym/server/storage.py                      |      102 |        1 |     99% |        74 |
 | src/phrase\_gym/server/streak.py                       |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py                |       53 |        0 |    100% |           |
-| **TOTAL**                                              | **5398** |  **277** | **95%** |           |
+| **TOTAL**                                              | **5455** |  **279** | **95%** |           |
 
 
 ## Setup coverage badge
