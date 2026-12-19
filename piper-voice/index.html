@@ -337,6 +337,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#where-the-voices-live" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where the voices live
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#qwen-setup" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -529,6 +540,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#where-the-voices-live" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Where the voices live
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#qwen-setup" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -690,13 +712,70 @@ transcript separate from delivery instructions. No new model is downloaded per l
 <p>Serbian uses StyleTTS2 on supported Macs. Other catalog languages, and hosts without Qwen
 support, retain Piper. Qwen failures on supported hosts require retry without Piper fallback.</p>
 <p>Coach uses the setting when it claims a request. Cards already in your library keep their
-saved references. Each backend runs locally, and cached voices can synthesize offline.</p>
+saved references. Each backend runs locally, and downloaded voices can synthesize offline.</p>
+<h2 id="where-the-voices-live">Where the voices live</h2>
+<p>Everything Coach downloads for speech is in one folder:</p>
+<table>
+<thead>
+<tr>
+<th>System</th>
+<th>Folder</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>macOS</td>
+<td><code>~/Library/Application Support/io.github.andgineer.Phrase-Gym-Coach/</code></td>
+</tr>
+<tr>
+<td>Linux</td>
+<td><code>~/.local/share/io.github.andgineer.Phrase-Gym-Coach/</code></td>
+</tr>
+<tr>
+<td>Windows</td>
+<td><code>%LOCALAPPDATA%\io.github.andgineer.Phrase-Gym-Coach\</code></td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Inside it</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>models/qwen-…</code></td>
+<td>Qwen model</td>
+</tr>
+<tr>
+<td><code>models/styletts-…</code></td>
+<td>Serbian StyleTTS2 model</td>
+</tr>
+<tr>
+<td><code>models/voices/</code></td>
+<td>Piper voices, one folder per voice</td>
+</tr>
+<tr>
+<td><code>qwen-mlx-audio-…</code>, <code>styletts2-serbian-…</code>, <code>piper-…</code></td>
+<td>private runtimes</td>
+</tr>
+<tr>
+<td><code>piper-voice.json</code></td>
+<td>Piper voice file</td>
+</tr>
+</tbody>
+</table>
+<p>Other programs on the computer can read the models from there instead of downloading their own
+copy. When Coach starts, it moves models from its cache folder, where earlier versions kept them,
+into <code>models</code>, so nothing is downloaded again.</p>
 <h2 id="qwen-setup">Qwen setup</h2>
 <p>The first card that uses Qwen downloads about 3.08 GB of model files from Hugging Face
 and about 104 MB of runtime wheels from PyPI. Coach prints a message during each step. MLX and
 its dependencies install in the private <code>qwen-mlx-audio-0.5.9</code> runtime in the same per-user
-application data folder as the Piper voice file below. The model is cached in
-<code>~/Library/Caches/io.github.andgineer.Phrase-Gym-Coach/qwen-41d3337e8b7f2843a75841595fc14e4b9a7a4b96/</code>.
+application data folder as the Piper voice file below. The model is in
+<code>models/qwen-41d3337e8b7f2843a75841595fc14e4b9a7a4b96</code>.
 Coach limits download size and time, checks the pinned SHA-256 values, and activates the runtime
 and model only after verification. Qwen produces a mono 16-bit PCM WAV at its native 24 kHz.</p>
 <p>If the log names a corrupt Qwen runtime or model folder,
@@ -719,12 +798,12 @@ are pinned by size and SHA-256. All runtime packages use binary wheels except pu
 <code>docopt</code>, built locally from pinned source using pinned build tools without network resolution.
 No compiler is required. Nothing is added to Phrase Gym's web environment.</p>
 <p>The private runtime is <code>styletts2-serbian-1</code> beside the Piper runtime below. The model folder is
-<code>styletts-5b451e8a938f94b4c38b6158fc72be74c67a0a09</code> in the Coach cache folder. Setup activates
+<code>styletts-5b451e8a938f94b4c38b6158fc72be74c67a0a09</code> in <code>models</code>. Setup activates
 only complete verified folders. Synthesis runs offline on CPU with a 180-second limit and
 produces mono 16-bit PCM WAV at 24 kHz. No audio plays during setup.</p>
 <p>If setup or synthesis fails on a supported Mac, Coach shows a service failure with <strong>Retry</strong>;
 it does not fall back to Serbian Piper. Check network access and disk space for setup errors.
-For a checksum or runtime-verification error, remove only the named runtime or cache folder
+For a checksum or runtime-verification error, remove only the named runtime or model folder
 and retry. Existing references, recordings and other voices remain in place.</p>
 <h2 id="piper-setup">Piper setup</h2>
 <p>The first card that uses Piper installs its runtime. The first card that uses it in each
@@ -756,12 +835,12 @@ need more than Piper's built-in espeak-ng text conversion, such as Japanese, are
 </tr>
 <tr>
 <td>Voices (about 64 MB each)</td>
-<td><code>~/Library/Caches/io.github.andgineer.Phrase-Gym-Coach/voices/</code></td>
-<td><code>~/.cache/io.github.andgineer.Phrase-Gym-Coach/voices/</code></td>
+<td><code>models/voices/</code> in the same folder</td>
+<td><code>models/voices/</code> in the same folder</td>
 </tr>
 </tbody>
 </table>
-<p>Windows uses its standard per-user application data and cache folders.</p>
+<p>Windows uses the folder listed in <a href="#where-the-voices-live">Where the voices live</a>.</p>
 <p>The runtime is a private Python environment with the same Python minor version as Phrase Gym and
 exactly these packages, installed from binary wheels without dependency resolution and then checked
 with <code>pip check</code>: <code>piper-tts==1.8.0</code>, <code>onnxruntime==1.31.0</code>, <code>flatbuffers==25.12.19</code>,
@@ -805,7 +884,7 @@ SHA-256 matches. The English and German files below use revision <code>v1.0.0</c
 </tr>
 </tbody>
 </table>
-<p>If the system clears the cache folder, or a cached voice no longer matches its SHA-256, Coach
+<p>If a downloaded voice is missing or no longer matches its SHA-256, Coach
 downloads that file again on its next card.</p>
 <h2 id="piper-troubleshooting">Piper troubleshooting</h2>
 <p>A failed download or installation is never used. Coach removes its temporary file or folder; only a
