@@ -57,6 +57,21 @@ it('takes the line each change returns', async () => {
   expect(requests).toEqual(['POST /api/languages/de/hide'])
 })
 
+it('keeps a language hidden when the opening Settings request finishes last', async () => {
+  const { refresh, change } = useLanguageLine()
+  const original = line(['en', 'de'], 2)
+  languageLine.value = original
+  let finishRefresh!: (response: Response) => void
+  vi.mocked(fetch).mockReturnValueOnce(new Promise((resolve) => (finishRefresh = resolve)))
+  const opening = refresh()
+
+  answers = [json(line(['en'], 2))]
+  expect(await change('de', 'hide')).toBe(true)
+  finishRefresh(json(original))
+  await opening
+  expect(shownLanguages.value).toEqual(['en'])
+})
+
 it('reports a refusal and rereads the counts that caused it', async () => {
   languageLine.value = line(['en', 'de'])
   const { change, error, busy } = useLanguageLine()

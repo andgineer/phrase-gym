@@ -29,9 +29,13 @@ export function useLanguageLine() {
 
   // Settings needs current phrase counts to offer deletion.
   async function refresh() {
+    const previous = languageLine.value
     try {
-      languageLine.value = await api<LanguageLine>('/languages')
+      const updated = await api<LanguageLine>('/languages')
+      // A language change can finish before this read returns.
+      if (languageLine.value === previous) languageLine.value = updated
     } catch (cause) {
+      if (languageLine.value !== previous) return
       error.value = String(cause instanceof Error ? cause.message : cause)
     }
   }
