@@ -2,7 +2,7 @@
 
 The [reference speech decision](decision-external-preparation-agent.md#reference-speech)
 defines voice selection and when publication can proceed. The
-[learner guide](../docs/src/en/piper-voice.md) covers voice choices, user data locations and
+[learner guide](../docs/src/en/piper-voice.md) covers voice choices, download sizes and
 download recovery. This document covers reproducible provisioning and synthesis.
 
 ## Isolation and storage

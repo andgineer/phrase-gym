@@ -1,41 +1,39 @@
-# Phrase Gym
+---
+title: Phrase Gym
+description: Turn phrases from your lessons, videos and conversations into speaking practice. Record your reply and compare it with the original.
+hide:
+  - navigation
+  - toc
+---
 
-Turn expressions you hear in lessons, videos and conversations into speaking practice.
-Try a reply from memory, listen to an example, then decide how easy it was to recall.
+<div class="gym-hero" markdown="1">
+<div class="gym-intro" markdown="1">
 
-## Your first phrase
+# You know it. *Can you say it?*
 
-1. [Install and open Phrase Gym](installation.md). In **Settings** → **Languages**, choose
-   [the languages you speak and study](settings.md#languages).
-2. [Set up Coach](coach.md) and open **Coach**. Select **English**, type
-   “So far, so good” and name your first lesson. Press **Send**.
-3. Once the phrase appears in **Library**, open **Practice** and press **Start**.
-   Say the answer aloud. You can [record yourself](recordings.md) or practise without a microphone.
-4. If the answer is still hidden, press **Reveal**. Listen with **Ref**. If you needed help, choose **Again**.
-   Your [rating](practice.md#rate-your-recall) sets the next review.
+Turn phrases from your lessons and videos into speaking practice.
+Reply from memory, then compare your voice with the example.
 
-Already have a course? [Ask your AI agent to import a lesson](importing-phrases.md#ask-your-personal-ai-agent)
-with its recordings. You can practise a complete import without setting up Coach.
+[Install Phrase Gym](installation.md){ .gym-install }
 
-## What would you like to do?
+macOS or Linux · [Practise on your phone](private-access.md)
 
-| I want to… | Open |
-|---|---|
-| Add a phrase or check a request | [Add phrases](importing-phrases.md) |
-| Review what’s due or understand my progress | [Daily practice](practice.md) |
-| Compare my voice with the example | [Record and compare](recordings.md) |
-| Find a phrase or move it to another lesson | [Library](library.md) |
-| Choose a help language or set a weekly target | [Settings](settings.md) |
-| Change the voice on new cards | [Coach’s voices](piper-voice.md) |
-| Use the same library on my phone | [Private access](private-access.md) |
-| Keep a copy of my lessons and recordings | [Backup and restore](backup-and-restore.md) |
+</div>
+<div class="gym-shots" markdown="1">
 
-## Find your way around
+[![A prompt asks “How’s the report coming along?” with the hint “far / good”.](images/practice-cue.png)](images/practice-cue.png)
+[![The answer “So far, so good” appears with playback controls for the example and your recording.](images/practice-compare.png)](images/practice-compare.png)
 
-Use the **Practice**, **Library**, **Coach** and **Settings** tabs. Press the Phrase Gym name
-to return to Practice. Switch languages above any tab except Settings. Each language has its
-own cards and daily allowance. Reloading keeps your tab. Use the tabs to move between
-pages because these switches don’t add entries to your browser history.
+</div>
+</div>
 
-After an import or a change on another device, press **Sync** next to the version number.
-Reloading the page can keep the previous counts for up to a day.
+<div class="gym-highlights" markdown="1">
+
+- **Bring your own material.**
+  Give Coach a line you liked or [import a lesson](importing-phrases.md) with its original recordings.
+- **Try a different conversation.**
+  Recall “So far, so good” when asked about a report, then again about a new job.
+- **Hear your progress.**
+  Listen back to earlier takes and hear what’s changed. Your recordings stay on your devices.
+
+</div>

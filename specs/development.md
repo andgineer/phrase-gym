@@ -93,10 +93,10 @@ services require their repository setup. The repository scaffold originated with
 `inv docs-en` serves a local preview at <http://127.0.0.1:8001>. `inv build-docs`
 builds the site in `build/docs/site/` with strict checks.
 
-Write `docs/src/<language>/` for learners using the installed application. Link the
-[overview](../docs/src/en/index.md) to task pages and list them in the
-[site navigation](../docs/mkdocs.yml). Keep the shareable agent handoff out of learner
-navigation and search. Put checkout commands, API integration, runtime constraints,
+Use the [homepage](../docs/src/en/index.md) to show the app in action with current screenshots,
+a few highlights and a prominent install link. Keep the [site navigation](../docs/mkdocs.yml)
+for brief help with setup and tasks outside the app. Skip walkthroughs of visible controls.
+Keep the shareable agent handoff out of learner navigation and search. Put checkout commands, API integration, runtime constraints,
 evidence and release operations in `specs/`. The build copies each language directory into
 `build/docs/src/` and resolves shared includes with `pymdownx.snippets`.
 

@@ -1,6 +1,6 @@
 # Phrase Gym — agent instructions
 
-Read [specs/START-HERE.md](specs/START-HERE.md) and [remaining work](specs/plan/implementation-plan.md). Specs retain current decisions and hard-to-infer design constraints; code and tests describe implemented behavior. The application is a small local Python service with the retained Vue client in `frontend/`. Earlier Python and Rust code in Git are prototypes, not parity requirements.
+Read the [implementation plan](specs/plan/implementation-plan.md) and the decisions relevant to your task. Before changing or releasing Coach, read the [Coach quality decision](specs/decision-coach-quality.md). Specs retain current decisions and hard-to-infer design constraints; code and tests describe implemented behavior. The application is a small local Python service with the retained Vue client in `frontend/`. Earlier Python and Rust code in Git are prototypes, not parity requirements.
 
 For a root-session request to implement the next stage, follow the [orchestration handout](specs/plan/orchestration-handout.md) before making changes or delegating. Delegated agents follow their assigned scope and the regular rules below.
 
@@ -82,7 +82,7 @@ Fix findings even when they appear pre-existing. Deferral requires evidence that
 
 ## Specs and plans
 
-- `specs/` contains current decisions, their rationale and substantial design constraints that are difficult to infer from code. Code, tests and generated contracts document implemented behavior. Write `docs/src/` for learners using the installed app. Keep the shareable import instructions for their AI agents separate from learner navigation. Put checkout instructions, API integration, runtime details and release operations in `specs/`. README links to user guides use rendered GitHub Pages URLs. Links in agent instructions and specs use repository files; links between documentation pages stay relative so the site renderer resolves them.
+- `specs/` contains current decisions, their rationale and substantial design constraints that are difficult to infer from code. Code, tests and generated contracts document implemented behavior. Keep `docs/src/` brief. Lead with screenshots, highlights and installation. Explain only what learners cannot discover in the app. Keep the shareable import instructions for their AI agents separate from learner navigation. Put checkout instructions, API integration, runtime details and release operations in `specs/`. README links to user guides use rendered GitHub Pages URLs. Links in agent instructions and specs use repository files; links between documentation pages stay relative so the site renderer resolves them.
 - Keep one authoritative home per decision. Do not retain historical references, superseded sketches, review logs, implementation inventories or completed plans in specs. Git preserves earlier versions.
 - The implementation plan contains only remaining work. Delete completed entries and plans; retain any lasting decision in its focused spec. Correct contradictory text in the same commit and keep acceptance gaps concise.
 

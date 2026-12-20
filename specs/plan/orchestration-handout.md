@@ -1,6 +1,6 @@
 # Fresh-session orchestration handout
 
-Read [AGENTS.md](../../AGENTS.md), [START-HERE](../START-HERE.md) and the whole [implementation plan](implementation-plan.md). The implementation plan owns remaining stage order and links to any detailed stage plan; the selected stage plan owns its scope and acceptance. Follow links to focused decisions and operational documentation; do not duplicate task lists here.
+Read [AGENTS.md](../../AGENTS.md) and the whole [implementation plan](implementation-plan.md). The implementation plan owns remaining stage order and links to any detailed stage plan; the selected stage plan owns its scope and acceptance. Follow links to focused decisions and operational documentation; do not duplicate task lists here.
 
 ## Role and workflow
 

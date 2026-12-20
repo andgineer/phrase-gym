@@ -15,8 +15,8 @@ and generates audio where it’s missing. The finished lesson goes straight into
 
 <table>
 <tr>
-<td align="center" valign="top"><b>Say it from a situation</b><br><img src="docs/images/practice-cue.png" width="300" alt="Practice card with a fill-in-the-blank cue, parenthetical meaning, partner line, and hint"></td>
-<td align="center" valign="top"><b>Reveal and compare</b><br><img src="docs/images/practice-compare.png" width="300" alt="The same card revealed as So far, so good, with reference and recording playback controls"></td>
+<td align="center" valign="top"><b>Say it from a situation</b><br><img src="docs/src/en/images/practice-cue.png" width="300" alt="Practice card with a fill-in-the-blank cue, parenthetical meaning, partner line, and hint"></td>
+<td align="center" valign="top"><b>Reveal and compare</b><br><img src="docs/src/en/images/practice-compare.png" width="300" alt="The same card revealed as So far, so good, with reference and recording playback controls"></td>
 </tr>
 </table>
 
@@ -32,8 +32,7 @@ and generates audio where it’s missing. The finished lesson goes straight into
 [Import a lesson with your AI agent](https://andgineer.github.io/phrase-gym/importing-phrases/#ask-your-personal-ai-agent)
 
 [Install Phrase Gym](https://andgineer.github.io/phrase-gym/installation/) ·
-[User guide](https://andgineer.github.io/phrase-gym/) ·
-[Set up Coach](https://andgineer.github.io/phrase-gym/coach/) ·
+[Highlights](https://andgineer.github.io/phrase-gym/) ·
 [Use it on your phone](https://andgineer.github.io/phrase-gym/private-access/)
 
 ## Built on second-language learning research
@@ -92,7 +91,6 @@ uv run inv pre          # Run static checks
 uv run inv test         # Run the test suite
 ```
 
-[Developer guide](specs/START-HERE.md) ·
 [Development and releases](specs/development.md) ·
 [Architecture](specs/architecture.md) ·
 [Remaining work](specs/plan/implementation-plan.md) ·
