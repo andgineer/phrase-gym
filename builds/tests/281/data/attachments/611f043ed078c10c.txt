@@ -1,0 +1,4 @@
+Coach is preparing “Tisch” (it).
+Coach could not prepare “Tisch”: Qwen setup failed
+Coach is preparing “Tisch” (it).
+Coach published “Tisch” after 0 s.
