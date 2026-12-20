@@ -256,7 +256,7 @@ test.describe('on a phone', () => {
   test.use({ viewport: { width: 375, height: 812 }, hasTouch: true, isMobile: true })
 
   const names = ['English', 'German', 'Serbian', 'Spanish', 'Italian', 'Croatian']
-  // Phrase Gym supports two languages; the layout is checked with a longer line from the server.
+  // Install the fixture before startup can cache the server's default two languages.
   async function serveLine(page: Page, count: number) {
     const languages = names.map((name, index) => ({
       language: index < 2 ? ['en', 'de'][index] : name.slice(0, 2).toLowerCase(),
@@ -274,7 +274,8 @@ test.describe('on a phone', () => {
         },
       }),
     )
-    await reloadFresh(page)
+    if (page.url() === 'about:blank') await page.goto('/#en')
+    else await reloadFresh(page)
     await expect(line(page).getByRole('button')).toHaveText(names.slice(0, count))
   }
   const overflow = (page: Page) =>
@@ -283,7 +284,6 @@ test.describe('on a phone', () => {
     page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
 
   test('four languages fit and more scroll sideways', async ({ page }) => {
-    await page.goto('/#en')
     await serveLine(page, 4)
     expect(await overflow(page)).toBeLessThanOrEqual(0)
     expect(await pageOverflow(page)).toBeLessThanOrEqual(0)
