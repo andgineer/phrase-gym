@@ -6,6 +6,8 @@
       <meta charset="utf-8">
       <meta name="viewport" content="width=device-width,initial-scale=1">
       
+        <meta name="description" content="Turn phrases from your lessons, videos and conversations into speaking practice. Record your reply and compare it with the original.">
+      
       
         <meta name="author" content="Andrey Sorokin">
       
@@ -20,7 +22,7 @@
         
       
       
-      <link rel="icon" href="./assets/images/favicon.png">
+      <link rel="icon" href="./images/icon.svg">
       <meta name="generator" content="zensical-0.0.41">
     
     
@@ -51,6 +53,8 @@
       
     
     
+      <link rel="stylesheet" href="./home.css">
+    
     <script>__md_scope=new URL(".",location),__md_scope.pathname.endsWith("/")||(__md_scope=new URL(__md_scope.pathname+"/",location)),__md_hash=e=>[...e].reduce(((e,t)=>(e<<5)-e+t.charCodeAt(0)),0),__md_get=(e,t=localStorage,_=__md_scope)=>JSON.parse(t.getItem(_.pathname+"."+e)),__md_set=(e,t,_=localStorage,a=__md_scope)=>{try{_.setItem(a.pathname+"."+e,JSON.stringify(t))}catch(e){}},document.documentElement.setAttribute("data-platform",navigator.platform)</script>
     
       
@@ -69,7 +73,7 @@
     <div data-md-component="skip">
       
         
-        <a href="#phrase-gym" class="md-skip">
+        <a href="#you-know-it-can-you-say-it" class="md-skip">
           Skip to content
         </a>
       
@@ -87,8 +91,7 @@
   <nav class="md-header__inner md-grid" aria-label="Header">
     <a href="" title="Phrase Gym" class="md-header__button md-logo" aria-label="Phrase Gym" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+  <img src="./images/icon.svg" alt="Phrase Gym">
 
     </a>
     <label class="md-header__button md-icon" for="__drawer" aria-label="Navigation">
@@ -159,7 +162,9 @@
           
             
               
-              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" >
+                
+              
+              <div class="md-sidebar md-sidebar--primary" data-md-component="sidebar" data-md-type="navigation" hidden>
                 <div class="md-sidebar__scrollwrap">
                   <div class="md-sidebar__inner">
                     
@@ -170,8 +175,7 @@
   <label class="md-nav__title" for="__drawer">
     <a href="" title="Phrase Gym" class="md-nav__button md-logo" aria-label="Phrase Gym" data-md-component="logo">
       
-  
-  <svg xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" class="lucide lucide-book-open" viewBox="0 0 24 24"><path d="M12 7v14M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+  <img src="./images/icon.svg" alt="Phrase Gym">
 
     </a>
     Phrase Gym
@@ -207,23 +211,6 @@
         
       
       
-        <label class="md-nav__link md-nav__link--active" for="__toc">
-          
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Getting started
-
-    
-  </span>
-  
-  
-
-          <span class="md-nav__icon md-icon"></span>
-        </label>
-      
       <a href="" class="md-nav__link md-nav__link--active">
         
   
@@ -231,7 +218,7 @@
   <span class="md-ellipsis">
     
   
-  Getting started
+  Phrase Gym
 
     
   </span>
@@ -239,59 +226,6 @@
   
 
       </a>
-      
-        
-
-
-<nav class="md-nav md-nav--secondary" aria-label="On this page">
-  
-  
-  
-    
-  
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#your-first-phrase" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Your first phrase
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-would-you-like-to-do" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What would you like to do?
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#find-your-way-around" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Find your way around
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
-  
-</nav>
       
     </li>
   
@@ -311,7 +245,7 @@
   <span class="md-ellipsis">
     
   
-  Install and launch
+  Install
 
     
   </span>
@@ -337,137 +271,7 @@
   <span class="md-ellipsis">
     
   
-  Add phrases and lessons
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="./practice/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Daily practice
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="./recordings/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Record and compare
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="./library/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Library
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="./settings/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Settings
-
-    
-  </span>
-  
-  
-
-      </a>
-    </li>
-  
-
-    
-      
-      
-  
-  
-  
-  
-    <li class="md-nav__item">
-      <a href="./coach/" class="md-nav__link">
-        
-  
-  
-  <span class="md-ellipsis">
-    
-  
-  Set up Coach
+  Import a lesson
 
     
   </span>
@@ -493,7 +297,7 @@
   <span class="md-ellipsis">
     
   
-  Coach’s voices
+  Voice downloads
 
     
   </span>
@@ -519,7 +323,7 @@
   <span class="md-ellipsis">
     
   
-  Use your phone
+  Phone access
 
     
   </span>
@@ -545,7 +349,7 @@
   <span class="md-ellipsis">
     
   
-  Backup and restore
+  Backups
 
     
   </span>
@@ -565,7 +369,9 @@
             
             
               
-              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" >
+                
+              
+              <div class="md-sidebar md-sidebar--secondary" data-md-component="sidebar" data-md-type="toc" hidden>
                 <div class="md-sidebar__scrollwrap">
                   
                     
@@ -573,11 +379,6 @@
                     
                       
                     
-                    
-                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
-                      <div class="md-sidebar-button__wrapper">
-                        <label class="md-sidebar-button" for="__toc"></label>
-                      </div>
                     
                   
                   <div class="md-sidebar__inner">
@@ -590,47 +391,6 @@
   
     
   
-  
-    <label class="md-nav__title" for="__toc">
-      <span class="md-nav__icon md-icon"></span>
-      On this page
-    </label>
-    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
-      
-        <li class="md-nav__item">
-  <a href="#your-first-phrase" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Your first phrase
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#what-would-you-like-to-do" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        What would you like to do?
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#find-your-way-around" class="md-nav__link">
-    <span class="md-ellipsis">
-      <span class="md-typeset">
-        Find your way around
-      </span>
-    </span>
-  </a>
-  
-</li>
-      
-    </ul>
   
 </nav>
                   </div>
@@ -648,72 +408,31 @@
   
 
 
-<h1 id="phrase-gym">Phrase Gym</h1>
-<p>Turn expressions you hear in lessons, videos and conversations into speaking practice.
-Try a reply from memory, listen to an example, then decide how easy it was to recall.</p>
-<h2 id="your-first-phrase">Your first phrase</h2>
-<ol>
-<li><a href="installation/">Install and open Phrase Gym</a>. In <strong>Settings</strong> → <strong>Languages</strong>, choose
-   <a href="settings/#languages">the languages you speak and study</a>.</li>
-<li><a href="coach/">Set up Coach</a> and open <strong>Coach</strong>. Select <strong>English</strong>, type
-   “So far, so good” and name your first lesson. Press <strong>Send</strong>.</li>
-<li>Once the phrase appears in <strong>Library</strong>, open <strong>Practice</strong> and press <strong>Start</strong>.
-   Say the answer aloud. You can <a href="recordings/">record yourself</a> or practise without a microphone.</li>
-<li>If the answer is still hidden, press <strong>Reveal</strong>. Listen with <strong>Ref</strong>. If you needed help, choose <strong>Again</strong>.
-   Your <a href="practice/#rate-your-recall">rating</a> sets the next review.</li>
-</ol>
-<p>Already have a course? <a href="importing-phrases/#ask-your-personal-ai-agent">Ask your AI agent to import a lesson</a>
-with its recordings. You can practise a complete import without setting up Coach.</p>
-<h2 id="what-would-you-like-to-do">What would you like to do?</h2>
-<table>
-<thead>
-<tr>
-<th>I want to…</th>
-<th>Open</th>
-</tr>
-</thead>
-<tbody>
-<tr>
-<td>Add a phrase or check a request</td>
-<td><a href="importing-phrases/">Add phrases</a></td>
-</tr>
-<tr>
-<td>Review what’s due or understand my progress</td>
-<td><a href="practice/">Daily practice</a></td>
-</tr>
-<tr>
-<td>Compare my voice with the example</td>
-<td><a href="recordings/">Record and compare</a></td>
-</tr>
-<tr>
-<td>Find a phrase or move it to another lesson</td>
-<td><a href="library/">Library</a></td>
-</tr>
-<tr>
-<td>Choose a help language or set a weekly target</td>
-<td><a href="settings/">Settings</a></td>
-</tr>
-<tr>
-<td>Change the voice on new cards</td>
-<td><a href="piper-voice/">Coach’s voices</a></td>
-</tr>
-<tr>
-<td>Use the same library on my phone</td>
-<td><a href="private-access/">Private access</a></td>
-</tr>
-<tr>
-<td>Keep a copy of my lessons and recordings</td>
-<td><a href="backup-and-restore/">Backup and restore</a></td>
-</tr>
-</tbody>
-</table>
-<h2 id="find-your-way-around">Find your way around</h2>
-<p>Use the <strong>Practice</strong>, <strong>Library</strong>, <strong>Coach</strong> and <strong>Settings</strong> tabs. Press the Phrase Gym name
-to return to Practice. Switch languages above any tab except Settings. Each language has its
-own cards and daily allowance. Reloading keeps your tab. Use the tabs to move between
-pages because these switches don’t add entries to your browser history.</p>
-<p>After an import or a change on another device, press <strong>Sync</strong> next to the version number.
-Reloading the page can keep the previous counts for up to a day.</p>
+<div class="gym-hero">
+<div class="gym-intro">
+<h1 id="you-know-it-can-you-say-it">You know it. <em>Can you say it?</em></h1>
+<p>Turn phrases from your lessons and videos into speaking practice.
+Reply from memory, then compare your voice with the example.</p>
+<p><a class="gym-install" href="installation/">Install Phrase Gym</a></p>
+<p>macOS or Linux · <a href="private-access/">Practise on your phone</a></p>
+</div>
+<div class="gym-shots">
+<p><a href="images/practice-cue.png"><img alt="A prompt asks “How’s the report coming along?” with the hint “far / good”." src="images/practice-cue.png" /></a>
+<a href="images/practice-compare.png"><img alt="The answer “So far, so good” appears with playback controls for the example and your recording." src="images/practice-compare.png" /></a></p>
+</div>
+</div>
+<div class="gym-highlights">
+<ul>
+<li><strong>Bring your own material.</strong>
+  Give Coach a line you liked or <a href="importing-phrases/">import a lesson</a> with its original recordings.</li>
+<li><strong>Try a different conversation.</strong>
+  Recall “So far, so good” when asked about a report, then again about a new job.</li>
+<li><strong>Hear your progress.</strong>
+  Listen back to earlier takes and hear what’s changed. Your recordings stay on your devices.</li>
+</ul>
+</div>
+
+  
 
 
 
@@ -723,8 +442,13 @@ Reloading the page can keep the previous counts for up to a day.</p>
 
 
 
+  
+  
 
 
+
+
+  
 
 
 
@@ -765,7 +489,7 @@ Reloading the page can keep the previous counts for up to a day.</p>
     
       
       
-      <script id="__config" type="application/json">{"annotate":null,"base":".","features":[],"search":"./assets/javascripts/workers/search.e2d2d235.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
+      <script id="__config" type="application/json">{"annotate":null,"base":".","features":["content.code.copy"],"search":"./assets/javascripts/workers/search.e2d2d235.min.js","tags":null,"translations":{"clipboard.copied":"Copied to clipboard","clipboard.copy":"Copy to clipboard","search.result.more.one":"1 more on this page","search.result.more.other":"# more on this page","search.result.none":"No matching documents","search.result.one":"1 matching document","search.result.other":"# matching documents","search.result.placeholder":"Type to start searching","search.result.term.missing":"Missing","select.version":"Select version"},"version":null}</script>
     
     
       <script src="./assets/javascripts/bundle.dbc0afdc.min.js"></script>
