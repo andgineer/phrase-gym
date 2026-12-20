@@ -47,6 +47,32 @@ def test_documentation_rendering_uses_each_language_source_without_injected_page
     assert Path("build/docs/src/en/index.md").read_text(encoding="utf-8") == "English overview"
 
 
+def test_docs_share_images_and_build_localized_urls(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    docs = Path("docs")
+    images = docs / "common/images"
+    images.mkdir(parents=True)
+    (images / "cue.png").write_bytes(b"shared screenshot")
+    (docs / "mkdocs.yml").write_text(
+        "site_url: https://example.org/phrase-gym/SITE_PREFIX\n"
+        "site_dir: SITE_DIR\ntheme:\n  language: LANGUAGE\n",
+        encoding="utf-8",
+    )
+    for language, prefix, output in [("en", "", "site"), ("ru", "ru/", "site/ru")]:
+        source = docs / "src" / language
+        source.mkdir(parents=True)
+        (source / "index.md").write_text(language, encoding="utf-8")
+        with tasks.docs_rendered(language) as config:
+            rendered = config.read_text(encoding="utf-8")
+            assert f"site_url: https://example.org/phrase-gym/{prefix}\n" in rendered
+            assert f"site_dir: {output}\n" in rendered
+            assert f"language: {language}\n" in rendered
+            staged = config.parent / "src" / language
+            assert (staged / "images/cue.png").read_bytes() == b"shared screenshot"
+            assert (staged / "index.md").read_text(encoding="utf-8") == language
+            assert not (source / "images").exists()
+
+
 def test_scaffold_commands_remain_available() -> None:
     assert {
         "version",
@@ -57,6 +83,7 @@ def test_scaffold_commands_remain_available() -> None:
         "reqs",
         "uv",
         "docs-en",
+        "docs-ru",
         "build-docs",
         "build",
         "build-frontend",

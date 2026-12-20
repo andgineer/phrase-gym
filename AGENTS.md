@@ -75,14 +75,14 @@ Fix findings even when they appear pre-existing. Deferral requires evidence that
 ## Code conventions
 
 - Python passes Ruff and Pyrefly; Vue passes Prettier and TypeScript checking. The executable pre gate enforces the handwritten production module-size boundary and generated-contract drift.
-- English only in comments, docstrings, plans and repository documentation. Follow the project's English communication rule. Learning data, language names and voice IDs retain their original language/script as quoted, searchable literals.
+- Use English for comments, docstrings, plans and developer documentation. Write learner pages in the language of their `docs/src/<language>/` directory. Follow the project's English communication rule. Learning data, language names and voice IDs retain their original language/script as quoted, searchable literals.
 - All imports at module top level, none inside functions and none to break cycles; fix the dependency structure.
 - No re-export shims when moving symbols. Import shared helpers directly from their owner.
 - Comments/docstrings explain a non-obvious why in one or two lines: a hidden constraint, library workaround or invariant. Do not restate the code, argue architectural decisions there, or cite phase/plan names; decisions belong in `specs/`.
 
 ## Specs and plans
 
-- `specs/` contains current decisions, their rationale and substantial design constraints that are difficult to infer from code. Code, tests and generated contracts document implemented behavior. Keep `docs/src/` brief. Lead with screenshots, highlights and installation. Explain only what learners cannot discover in the app. Keep the shareable import instructions for their AI agents separate from learner navigation. Put checkout instructions, API integration, runtime details and release operations in `specs/`. README links to user guides use rendered GitHub Pages URLs. Links in agent instructions and specs use repository files; links between documentation pages stay relative so the site renderer resolves them.
+- `specs/` contains current decisions, their rationale and substantial design constraints that are difficult to infer from code. Code, tests and generated contracts document implemented behavior. Keep `docs/src/` brief. Keep shared images in `docs/common/images/`. Use Zensical’s built-in components without custom CSS. Lead with screenshots, highlights and installation. Explain only what learners cannot discover in the app. Keep the shareable import instructions for their AI agents separate from learner navigation. Put checkout instructions, API integration, runtime details and release operations in `specs/`. README links to user guides use rendered GitHub Pages URLs. Links in agent instructions and specs use repository files; links between documentation pages stay relative so the site renderer resolves them.
 - Keep one authoritative home per decision. Do not retain historical references, superseded sketches, review logs, implementation inventories or completed plans in specs. Git preserves earlier versions.
 - The implementation plan contains only remaining work. Delete completed entries and plans; retain any lasting decision in its focused spec. Correct contradictory text in the same commit and keep acceptance gaps concise.
 

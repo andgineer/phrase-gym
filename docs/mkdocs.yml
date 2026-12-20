@@ -1,5 +1,5 @@
 site_name: Phrase Gym
-site_url: https://andgineer.github.io/phrase-gym/
+site_url: https://andgineer.github.io/phrase-gym/SITE_PREFIX
 site_author: Andrey Sorokin
 repo_name: andgineer/phrase-gym
 repo_url: https://github.com/andgineer/phrase-gym
@@ -8,12 +8,22 @@ docs_dir: src/LANGUAGE
 site_dir: SITE_DIR
 theme:
   name: material
+  language: LANGUAGE
+  palette:
+    primary: teal
+    accent: teal
   logo: images/icon.svg
   favicon: images/icon.svg
   features:
     - content.code.copy
-extra_css:
-  - home.css
+extra:
+  alternate:
+    - name: English
+      link: /phrase-gym/
+      lang: en
+    - name: Русский
+      link: /phrase-gym/ru/
+      lang: ru
 plugins:
   - awesome-pages
   - search:
@@ -29,6 +39,9 @@ markdown_extensions:
   - md_in_html
   - admonition
   - pymdownx.details
+  - pymdownx.emoji:
+      emoji_index: zensical.extensions.emoji.twemoji
+      emoji_generator: zensical.extensions.emoji.to_svg
   - pymdownx.superfences
   - pymdownx.tabbed:
       alternate_style: true
@@ -38,9 +51,9 @@ markdown_extensions:
         - src/phrase_gym/coach/prompts
       check_paths: true
 nav:
-  - Phrase Gym: index.md
-  - Install: installation.md
-  - Import a lesson: importing-phrases.md
-  - Voice downloads: piper-voice.md
-  - Phone access: private-access.md
-  - Backups: backup-and-restore.md
+  - index.md
+  - installation.md
+  - importing-phrases.md
+  - piper-voice.md
+  - private-access.md
+  - backup-and-restore.md

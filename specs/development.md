@@ -90,15 +90,20 @@ services require their repository setup. The repository scaffold originated with
 
 ## Documentation sources
 
-`inv docs-en` serves a local preview at <http://127.0.0.1:8001>. `inv build-docs`
-builds the site in `build/docs/site/` with strict checks.
+`inv docs-en` and `inv docs-ru` preview one language at <http://127.0.0.1:8001>.
+`inv build-docs` builds both languages into `build/docs/site/` with strict checks.
+English lives at the site root and Russian under `ru/`. Keep the same page filenames
+in each language. The [language menu](../docs/mkdocs.yml) uses the published site paths.
 
 Use the [homepage](../docs/src/en/index.md) to show the app in action with current screenshots,
 a few highlights and a prominent install link. Keep the [site navigation](../docs/mkdocs.yml)
 for brief help with setup and tasks outside the app. Skip walkthroughs of visible controls.
-Keep the shareable agent handoff out of learner navigation and search. Put checkout commands, API integration, runtime constraints,
-evidence and release operations in `specs/`. The build copies each language directory into
-`build/docs/src/` and resolves shared includes with `pymdownx.snippets`.
+Keep the shareable agent handoff out of learner navigation and search. Put checkout commands,
+API integration, runtime constraints, evidence and release operations in `specs/`.
+
+Keep each screenshot and icon once in `docs/common/images/`. The build merges `docs/common/`
+into each language’s staged source under `build/docs/src/`. Reference images as local files,
+for example `images/practice-cue.png`. Use Zensical’s built-in grids and buttons for layout.
 
 The AI agent instructions have one English source: `docs/includes/agent-add-phrases.md`.
 Every language's `agent-add-phrases.md` page must include it with

@@ -49,14 +49,22 @@ def docs_rendered(language: str):
     build_path = Path("build/docs")
     config_path = build_path / "mkdocs.yml"
     source_path = build_path / "src" / language
-    site_dir = "site" if language == "en" else f"site/{language}"
+    site_prefix = "" if language == "en" else f"{language}/"
+    site_dir = f"site/{site_prefix}".rstrip("/")
     build_path.mkdir(parents=True, exist_ok=True)
     config_path.write_text(
-        config.replace("LANGUAGE", language).replace("SITE_DIR", site_dir),
+        config.replace("LANGUAGE", language)
+        .replace("SITE_DIR", site_dir)
+        .replace("SITE_PREFIX", site_prefix),
         encoding="utf-8",
     )
+    # Zensical can reuse a cached page when only an included file changed.
+    shutil.rmtree(build_path / ".cache", ignore_errors=True)
     shutil.rmtree(source_path, ignore_errors=True)
     shutil.copytree(DOCS_SRC_PATH / language, source_path)
+    common = DOCS_PATH / "common"
+    if common.is_dir():
+        shutil.copytree(common, source_path, dirs_exist_ok=True)
     yield config_path
 
 

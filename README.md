@@ -15,8 +15,8 @@ and generates audio where it’s missing. The finished lesson goes straight into
 
 <table>
 <tr>
-<td align="center" valign="top"><b>Say it from a situation</b><br><img src="docs/src/en/images/practice-cue.png" width="300" alt="Practice card with a fill-in-the-blank cue, parenthetical meaning, partner line, and hint"></td>
-<td align="center" valign="top"><b>Reveal and compare</b><br><img src="docs/src/en/images/practice-compare.png" width="300" alt="The same card revealed as So far, so good, with reference and recording playback controls"></td>
+<td align="center" valign="top"><b>Say it from a situation</b><br><img src="docs/common/images/practice-cue.png" width="300" alt="Practice card with a fill-in-the-blank cue, parenthetical meaning, partner line, and hint"></td>
+<td align="center" valign="top"><b>Reveal and compare</b><br><img src="docs/common/images/practice-compare.png" width="300" alt="The same card revealed as So far, so good, with reference and recording playback controls"></td>
 </tr>
 </table>
 
@@ -33,6 +33,7 @@ and generates audio where it’s missing. The finished lesson goes straight into
 
 [Install Phrase Gym](https://andgineer.github.io/phrase-gym/installation/) ·
 [Highlights](https://andgineer.github.io/phrase-gym/) ·
+[Русский](https://andgineer.github.io/phrase-gym/ru/) ·
 [Use it on your phone](https://andgineer.github.io/phrase-gym/private-access/)
 
 ## Built on second-language learning research
