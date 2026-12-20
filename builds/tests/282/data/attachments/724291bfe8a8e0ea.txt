@@ -1,0 +1,4 @@
+Coach is preparing “Tisch” (es).
+Coach could not prepare “Tisch”: reference audio is incomplete
+Coach is preparing “Tisch” (es).
+Coach published “Tisch” after 0 s.
