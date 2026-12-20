@@ -1,0 +1,6 @@
+Coach is preparing “stubborn” (en).
+Coach prepared “stubborn” with Gemini free (gemini-4-hydrogen-low, low) after: The prepared card failed its checks: recall_hints.0: the hint gives the complete target; recall_hints.0: the hint leaves only 0 of the target's 8 letters hidden; keep more than a quarter hidden; The prepared card failed its checks: recall_hints.0: the hint gives the complete target; recall_hints.0: the hint leaves only 0 of the target's 8 letters hidden; keep more than a quarter hidden (details: /tmp/pytest-of-runner/pytest-0/test_failed_card_checks_leave_0/attempts/20261220-130952-301825-coach-3fd1790c-da94-4d60-8354-00659884acc6-routes.json)
+Coach published “stubborn” after 1 s.
+Coach is preparing “stubborn again” (en).
+Coach prepared “stubborn again” with Gemini free (gemini-4-hydrogen-low, low) after: The prepared card failed its checks: card: Value error, recall hints cannot repeat the complete phrase; The prepared card failed its checks: card: Value error, recall hints cannot repeat the complete phrase (details: /tmp/pytest-of-runner/pytest-0/test_failed_card_checks_leave_0/attempts/20261220-130953-455267-coach-cf39193b-803c-481b-a590-3a99cd3f2306-routes.json)
+Coach published “stubborn again” after 1 s.
