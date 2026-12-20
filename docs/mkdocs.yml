@@ -47,7 +47,7 @@ markdown_extensions:
       alternate_style: true
   - pymdownx.snippets:
       base_path:
-        - docs/includes
+        - docs/common
         - src/phrase_gym/coach/prompts
       check_paths: true
 nav:

@@ -41,7 +41,7 @@ A rejected or incomplete take must never become a reference.
 
 Use the [language profiles](../src/phrase_gym/coach/qwen_profiles.py) for codec tags,
 speakers and delivery. Keep instructions separate from the complete transcript. The
-[English conversational example](../docs/includes/agent-add-phrases.md#recommended-local-voice-for-conversational-english)
+[English conversational example](../docs/common/agent-add-phrases.md#recommended-local-voice-for-conversational-english)
 illustrates the intended delivery. Preserve native 24 kHz mono 16-bit PCM. A take that fills
 the token budget may be truncated. Retry it once with a larger bounded budget and fail if
 the second take also reaches the limit.

@@ -49,7 +49,7 @@ Keep these private and separate from [developer measurements](coach-measurement.
 The running server exposes its [OpenAPI schema](http://127.0.0.1:8000/openapi.json) and
 [interactive reference](http://127.0.0.1:8000/docs). Adjust the address for a different
 port. An integration should use the contract of the running version. For the external
-import workflow, see the [agent handoff](../docs/includes/agent-add-phrases.md#api-handoff).
+import workflow, see the [agent handoff](../docs/common/agent-add-phrases.md#api-handoff).
 
 Python owns the contract. After changing API shapes, regenerate and review both
 [OpenAPI](../frontend/openapi.json) and the [TypeScript types](../frontend/src/api.generated.ts).
@@ -101,18 +101,14 @@ for brief help with setup and tasks outside the app. Skip walkthroughs of visibl
 Keep the shareable agent handoff out of learner navigation and search. Put checkout commands,
 API integration, runtime constraints, evidence and release operations in `specs/`.
 
-Keep each screenshot and icon once in `docs/common/images/`. The build merges `docs/common/`
-into each language’s staged source under `build/docs/src/`. Reference images as local files,
-for example `images/practice-cue.png`. Use Zensical’s built-in grids and buttons for layout.
+Keep shared files in `docs/common/`. The build copies assets into each language’s staged
+source and reads shared Markdown through `pymdownx.snippets`. Reference images as local
+files, for example `images/practice-cue.png`. Use Zensical’s built-in grids and buttons.
 
-The AI agent instructions have one English source: `docs/includes/agent-add-phrases.md`.
-Every language's `agent-add-phrases.md` page must include it with
-`--8<-- "agent-add-phrases.md"`. Translate only the page title and learner-facing introduction;
-do not copy or translate the shared instructions. Keep the shared file outside `docs/src/`
-so the build does not treat it as another language directory. The card content rules inside it
-come from `src/phrase_gym/coach/prompts/content-rules.md`, which the Coach prompts also use;
-the snippets base path includes that package folder so the installed Coach and the guide read
-one file.
+Translate only the title and introduction of each `agent-add-phrases.md` page. Include
+the [shared English instructions](../docs/common/agent-add-phrases.md) with
+`--8<-- "agent-add-phrases.md"`. The guide and Coach use the same card rules from
+`src/phrase_gym/coach/prompts/`.
 
 ## Build a distributable
 

@@ -5,7 +5,7 @@ import pytest
 from phrase_gym.coach.prompt_text import language_values, render, resource
 from phrase_gym.contracts.coach_contracts import CoachWork
 
-GUIDE = Path(__file__).parents[1] / "docs" / "includes" / "agent-add-phrases.md"
+GUIDE = Path(__file__).parents[1] / "docs" / "common" / "agent-add-phrases.md"
 
 
 def work(language: str = "en", *, translation: bool = False, native: str = "ru") -> CoachWork:

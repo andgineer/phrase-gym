@@ -64,7 +64,13 @@ def docs_rendered(language: str):
     shutil.copytree(DOCS_SRC_PATH / language, source_path)
     common = DOCS_PATH / "common"
     if common.is_dir():
-        shutil.copytree(common, source_path, dirs_exist_ok=True)
+        # Snippets can share a filename with the localized page that includes them.
+        shutil.copytree(
+            common,
+            source_path,
+            dirs_exist_ok=True,
+            ignore=shutil.ignore_patterns("*.md"),
+        )
     yield config_path
 
 

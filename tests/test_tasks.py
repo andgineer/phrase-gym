@@ -47,12 +47,14 @@ def test_documentation_rendering_uses_each_language_source_without_injected_page
     assert Path("build/docs/src/en/index.md").read_text(encoding="utf-8") == "English overview"
 
 
-def test_docs_share_images_and_build_localized_urls(tmp_path, monkeypatch):
+def test_docs_share_images_and_preserve_localized_pages_and_urls(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
     docs = Path("docs")
     images = docs / "common/images"
     images.mkdir(parents=True)
     (images / "cue.png").write_bytes(b"shared screenshot")
+    (docs / "common/index.md").write_text("Shared snippet", encoding="utf-8")
+    (docs / "common/fragment.md").write_text("Included text", encoding="utf-8")
     (docs / "mkdocs.yml").write_text(
         "site_url: https://example.org/phrase-gym/SITE_PREFIX\n"
         "site_dir: SITE_DIR\ntheme:\n  language: LANGUAGE\n",
@@ -70,6 +72,7 @@ def test_docs_share_images_and_build_localized_urls(tmp_path, monkeypatch):
             staged = config.parent / "src" / language
             assert (staged / "images/cue.png").read_bytes() == b"shared screenshot"
             assert (staged / "index.md").read_text(encoding="utf-8") == language
+            assert not (staged / "fragment.md").exists()
             assert not (source / "images").exists()
 
 

@@ -9,14 +9,14 @@ for immediate publication. Raw words and sentences go through the
 [Coach request flow](#coach-page-typed-phrases-and-words).
 
 The generated contract defines the UTF-8 JSON envelope. The
-[agent guide](../docs/includes/agent-add-phrases.md#schema) maps source material to fields.
+[agent guide](../docs/common/agent-add-phrases.md#schema) maps source material to fields.
 Each phrase belongs to one source-scoped lesson. A submission can cover several lessons.
 Source links are opaque attribution. The stored phrase owns the complete wording in `text`,
 its support, reference and schedule. A card is the client view of that record. Reject
 unprepared text, bare URLs and slot or dialogue structures in complete imports.
 
 External batches and Coach cards with authored examples follow the [chunk content decision](decision-targeted-drilling.md#phrases)
-and the worked preparation rules in the [external-agent guide](../docs/includes/agent-add-phrases.md#content-preparation-rules).
+and the worked preparation rules in the [external-agent guide](../docs/common/agent-add-phrases.md#content-preparation-rules).
 Cover every supplied source phrase. Select its transferable chunk first, then create natural
 gap cues and varied requested wording hints that help retrieve the exact studied expression.
 Keep the complete source example in `text` with matching audio;
@@ -47,7 +47,7 @@ covers downloads and recovery for learners.
 
 ### External reference audio
 
-The [agent audio procedure](../docs/includes/agent-add-phrases.md#audio-preparation)
+The [agent audio procedure](../docs/common/agent-add-phrases.md#audio-preparation)
 owns reuse, conversion and synthesis instructions. Preserve the source’s association
 between each complete example and its recording. Only an explicit learner request
 authorizes content edits, always on a copy. Missing audio can come from an authorized

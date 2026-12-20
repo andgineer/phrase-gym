@@ -82,7 +82,7 @@ attempt. Rotating through the cues on one card always uses that card's schedule.
 Daily and Extra use the same cues and hints. Phrase lookup searches the answer,
 explanations, cues and usage contexts, shown as **Used for** in details.
 
-The [external-agent guide](../docs/includes/agent-add-phrases.md#content-preparation-rules) owns the
+The [external-agent guide](../docs/common/agent-add-phrases.md#content-preparation-rules) owns the
 preparation procedure, worked examples, rejection checks and schema mapping. Review every card's
 source coverage, chunk boundaries, cue completions and varied wording hints before publication.
 A semantic review is separate from API acceptance; no fixed example establishes quality for an entire course.
