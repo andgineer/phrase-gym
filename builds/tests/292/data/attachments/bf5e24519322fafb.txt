@@ -1,0 +1,1 @@
+rmdir: failed to remove '/tmp/pytest-of-runner/pytest-0/test_a_library_already_on_the_0/vm/phrase-gym/data': Directory not empty
