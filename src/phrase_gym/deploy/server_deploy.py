@@ -5,7 +5,9 @@ import os
 import shlex
 import urllib.request
 from datetime import datetime
+from functools import partial
 from pathlib import Path
+from typing import IO
 
 from platformdirs import user_data_path
 
@@ -36,13 +38,41 @@ def add_deploy_options(parser: argparse.ArgumentParser) -> None:
         help="Loopback port on the server (default: %(default)s)",
     )
     parser.add_argument(
+        "--wheel",
+        type=Path,
+        help="Deploy this package file instead of the published release",
+    )
+    parser.add_argument(
         "--library",
         type=Path,
         help="Data folder on this computer to copy to a server that has no library yet",
     )
 
 
-def install_script(install: ServerInstall) -> str:
+def wheel_version(wheel: Path) -> str:
+    name, _, rest = wheel.name.partition("-")
+    if name != "phrase_gym" or wheel.suffix != ".whl" or not wheel.is_file():
+        raise ServiceError(f"{wheel} is not a phrase-gym package file (phrase_gym-….whl).")
+    return rest.partition("-")[0]
+
+
+def receive_wheel_script(install: ServerInstall, wheel: Path) -> str:
+    folder = shlex.quote(f"{install.root}/package")
+    return f"""\
+rm -rf {folder}
+mkdir -p {folder}
+cat > {folder}/{shlex.quote(wheel.name)}
+"""
+
+
+def install_script(install: ServerInstall, wheel: Path | None = None) -> str:
+    package = (
+        shlex.quote(f"{install.root}/package/{wheel.name}")
+        if wheel
+        else f"phrase-gym=={install.version}"
+    )
+    # A rebuilt package file may keep its version, which pip would otherwise treat as installed.
+    fresh = "--reinstall-package" if wheel else "--refresh-package"
     return f"""\
 export PATH="$HOME/.local/bin:$PATH"
 command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | sh
@@ -51,8 +81,8 @@ install -d -m 700 {shlex.quote(install.data)}
 export UV_PYTHON_INSTALL_DIR={shlex.quote(f"{install.root}/python")}
 uv venv --quiet --allow-existing --managed-python --python {PYTHON_VERSION} \
 {shlex.quote(install.release)}
-uv pip install --compile-bytecode --refresh-package phrase-gym \
---python {shlex.quote(f"{install.release}/bin/python")} phrase-gym=={install.version}
+uv pip install --compile-bytecode {fresh} phrase-gym \
+--python {shlex.quote(f"{install.release}/bin/python")} {package}
 """
 
 
@@ -125,19 +155,27 @@ def reachable_from_here(install: ServerInstall) -> bool:
         return False
 
 
+def _send(output: IO[bytes], content: bytes) -> None:
+    output.write(content)
+
+
 def deploy_server(args: argparse.Namespace, backups: Path | None = None) -> str:
+    version = wheel_version(args.wheel) if args.wheel else __version__
     host = RemoteHost(args.host)
     print(f"Checking {args.host}", flush=True)
     user, home = host.capture('id -un; echo "$HOME"').splitlines()
     origin = machine_origin(host, args.https_port)
     check_route(host, origin, args.https_port, args.port)
-    install = ServerInstall(user, home, __version__, args.port, origin)
+    install = ServerInstall(user, home, version, args.port, origin)
     if args.library:
         require_no_library(host, install)
-    if source_checkout():
+    if source_checkout() and not args.wheel:
         print("Only the published release is deployed, not this source checkout.", flush=True)
-    print(f"Installing phrase-gym {__version__}", flush=True)
-    host.run(install_script(install))
+    print(f"Installing phrase-gym {version}", flush=True)
+    if args.wheel:
+        content = args.wheel.read_bytes()
+        host.upload(receive_wheel_script(install, args.wheel), partial(_send, content=content))
+    host.run(install_script(install, args.wheel))
     folder = backups or user_data_path("phrase-gym-deploy") / "backups"
     backup = back_up_database(host, install, folder)
     print(f"Database backup: {backup or 'none, the server has no library yet'}", flush=True)
@@ -150,7 +188,7 @@ def deploy_server(args: argparse.Namespace, backups: Path | None = None) -> str:
     publish_route(host, args.https_port, args.port)
     host.run(prune_script(install))
     lines = [
-        f"Phrase Gym {__version__} runs at {origin}",
+        f"Phrase Gym {version} runs at {origin}",
         f"Connect Coach on this computer: phrase-gym-coach install --url {origin}",
     ]
     if args.library:

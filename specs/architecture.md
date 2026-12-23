@@ -99,7 +99,7 @@ Coach prepares cards and synthesizes speech on the learner's laptop. The laptop 
 
 ### Deployment
 
-The deploy command runs from the installed package and needs only SSH access, passwordless sudo and a connected Tailscale on the server. It adapts dinary's deployment code. It installs the published release with the same version as the command, so upgrading means upgrading the package and deploying again. It does not provision or harden the host.
+The deploy command runs from the installed package and needs only SSH access, passwordless sudo and a connected Tailscale on the server. It adapts dinary's deployment code. It installs the published release with the same version as the command, so upgrading means upgrading the package and deploying again. It can instead send a package file built from committed code, for a deployment ahead of a release; Coach then needs the same package. It does not provision or harden the host.
 
 A deployment refuses an HTTPS port used by another app or open to the public before it changes anything. The new release is installed beside the running one, and the database is copied to the learner's computer before the service restarts. The private address is published and the previous release removed only after the new version answers. A failed start is reported with the service log and is not rolled back automatically, because the database may already be upgraded.
 

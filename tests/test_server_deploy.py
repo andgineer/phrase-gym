@@ -1,5 +1,6 @@
 import argparse
 import base64
+import io
 import json
 import os
 import socket
@@ -46,6 +47,11 @@ class FakeHost:
         if self.fail_on and self.fail_on in script:
             raise ServiceError("failed")
 
+    def upload(self, script, write):
+        self.scripts.append(script)
+        self.sent = io.BytesIO()
+        write(self.sent)
+
     def download(self, script, output):
         self.scripts.append(script)
         if self.fail_on == "download":
@@ -53,10 +59,12 @@ class FakeHost:
         output.write(self.database)
 
 
-def deploy(monkeypatch, tmp_path, host, reachable=True, https_port=8443):
+def deploy(monkeypatch, tmp_path, host, reachable=True, https_port=8443, wheel=None):
     monkeypatch.setattr(server_deploy, "RemoteHost", lambda destination: host)
     monkeypatch.setattr(server_deploy, "reachable_from_here", lambda install: reachable)
-    args = argparse.Namespace(host="ubuntu@vm", https_port=https_port, port=8020, library=None)
+    args = argparse.Namespace(
+        host="ubuntu@vm", https_port=https_port, port=8020, library=None, wheel=wheel
+    )
     return server_deploy.deploy_server(args, tmp_path / "backups")
 
 
@@ -82,6 +90,28 @@ def test_deploy_installs_this_release_and_publishes_it_only_when_healthy(monkeyp
     assert backup.read_bytes() == b"library"
     if os.name == "posix":
         assert backup.stat().st_mode & 0o777 == 0o600
+
+
+def test_a_package_file_replaces_the_published_release(monkeypatch, tmp_path):
+    wheel = tmp_path / "phrase_gym-9.1.0.dev2-py3-none-any.whl"
+    wheel.write_bytes(b"package")
+    host = FakeHost()
+    report = deploy(monkeypatch, tmp_path, host, wheel=wheel)
+    assert host.sent.getvalue() == b"package"
+    installed = host.scripts[step(host, "uv pip install")]
+    assert f"/home/ubuntu/phrase-gym/package/{wheel.name}" in installed
+    assert "phrase-gym==" not in installed
+    assert '"version":"9.1.0.dev2"' in host.scripts[step(host, "/api/health")]
+    assert "Phrase Gym 9.1.0.dev2 runs at" in report
+
+
+@pytest.mark.parametrize("name", ["other-1.0-py3-none-any.whl", "phrase_gym-1.0.tar.gz"])
+def test_another_file_is_refused_before_the_server_is_contacted(monkeypatch, tmp_path, name):
+    (tmp_path / name).write_bytes(b"")
+    host = FakeHost()
+    with pytest.raises(ServiceError, match="not a phrase-gym package file"):
+        deploy(monkeypatch, tmp_path, host, wheel=tmp_path / name)
+    assert host.scripts == []
 
 
 def test_the_first_deploy_leaves_no_empty_backup(monkeypatch, tmp_path):

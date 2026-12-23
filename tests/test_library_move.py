@@ -182,7 +182,9 @@ def test_deploy_refuses_a_second_library_before_any_change(monkeypatch, tmp_path
     monkeypatch.setattr(server_deploy, "RemoteHost", lambda destination: Occupied())
     monkeypatch.setattr(server_deploy, "machine_origin", lambda host, port: "https://vm.ts.net")
     monkeypatch.setattr(server_deploy, "check_route", lambda *args: None)
-    args = argparse.Namespace(host="ubuntu@vm", https_port=8443, port=8020, library=tmp_path)
+    args = argparse.Namespace(
+        host="ubuntu@vm", https_port=8443, port=8020, library=tmp_path, wheel=None
+    )
     with pytest.raises(ServiceError, match="already has a library"):
         server_deploy.deploy_server(args)
 
