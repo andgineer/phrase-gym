@@ -154,12 +154,12 @@ is trusted to keep what it stored. Whole archives are not uploaded either, becau
 from Oracle Cloud to Yandex are slow and get interrupted: 294 MB did not get through in 35
 minutes.
 
-The learner's computer builds the complete archive of database and audio from Yandex Disk.
 A packaged command checks a data folder, the current library by default: the database and
 every audio file it refers to, recordings against their stored checksums. Each morning the
-computer unpacks the newest archive, runs this check on it and reports a broken or outdated
-backup by email. An unpacked archive is a normal data folder
-that the [deploy command](#deployment) can load onto an empty server.
+learner's computer copies the backup from Yandex Disk, runs this check on it and packs the
+database and audio into one archive. It reports a broken or outdated backup by email. An
+unpacked archive is a normal data folder that the [deploy command](#deployment) can load onto
+an empty server.
 
 ## Releases and data compatibility
 
