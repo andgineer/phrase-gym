@@ -1,0 +1,2 @@
+Coach is preparing “malformed” (en).
+Coach could not prepare “malformed”: Gemini returned no JSON object during recognize (details: /tmp/pytest-of-runner/pytest-0/test_a_service_failure_is_a_se3/attempts/20261223-095136-175437-coach-d2cfd5f9-bc0a-4a24-bfae-c8faf0292628)
