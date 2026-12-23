@@ -1,4 +1,0 @@
-Coach is preparing “Guten Morgen” (en).
-Coach could not prepare “Guten Morgen”: Это немецкий текст, а не английский. (details: /tmp/pytest-of-runner/pytest-0/test_rejected_input_explains_i1/attempts/20261216-165402-088123-coach-6f606898-1a04-4a3d-933f-ab33a7d9062a)
-Coach is preparing “Guten Morgen” (en).
-Coach could not prepare “Guten Morgen”: Это немецкий текст, а не английский. (details: /tmp/pytest-of-runner/pytest-0/test_rejected_input_explains_i1/attempts/20261216-165402-215861-coach-b2471de0-19df-4148-91b3-790838fd53c5)

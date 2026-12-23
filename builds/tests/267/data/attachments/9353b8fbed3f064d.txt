@@ -1,2 +1,0 @@
-Coach is preparing “subscription-limit” (en).
-Coach could not prepare “subscription-limit”: Gemini: Antigravity weekly quota exhausted — resets in 4d 7h 45m, around 2026-12-21 00:39 UTC; retrying today will not help. Switch Coach (--cli claude|codex) or upgrade the Antigravity plan (during recognize) (details: /tmp/pytest-of-runner/pytest-0/test_a_service_failure_is_a_se1/attempts/20261216-165403-016709-coach-dd29cc18-9bb9-498d-b920-8800d5a8e7d4)
