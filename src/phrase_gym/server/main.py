@@ -7,6 +7,7 @@ import uvicorn
 from platformdirs import user_data_path
 
 from phrase_gym.contracts.private_origin import tailscale_host
+from phrase_gym.deploy.server_backup import add_backup_options, install_backup
 from phrase_gym.deploy.server_deploy import add_deploy_options, deploy_server
 from phrase_gym.deploy.service import ServiceError
 from phrase_gym.installation import version_text
@@ -60,14 +61,17 @@ def main() -> None:
     add_deploy_options(
         commands.add_parser("deploy", help="Install or upgrade the server on a private machine"),
     )
+    add_backup_options(
+        commands.add_parser("backup", help="Back up the deployed server's library every night"),
+    )
     args = parser.parse_args()
     if args.command == "run":
         run(args, run_parser)
         return
     try:
-        print(deploy_server(args))
+        print(deploy_server(args) if args.command == "deploy" else install_backup(args))
     except ServiceError as error:
-        sys.exit(f"phrase-gym deploy: {error}")
+        sys.exit(f"phrase-gym {args.command}: {error}")
 
 
 if __name__ == "__main__":

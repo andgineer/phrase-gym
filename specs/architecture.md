@@ -139,7 +139,16 @@ server snapshot. Treat backups as private learner data.
 
 A restore must preserve the original until the replacement has been verified with a
 compatible application version. Keep the [pre-upgrade database copy](#releases-and-data-compatibility)
-distinct from a full backup. Live restore and concurrent snapshots are outside scope.
+distinct from a full backup. Live restore is outside scope.
+
+The deployed server backs itself up every night without stopping. One archive holds a
+checked database snapshot and every audio file it refers to, because neither is useful
+alone. It goes to the learner's Yandex Disk, separate from the cloud provider that hosts
+the server. Seven daily, four weekly, twelve monthly and all yearly archives are kept, as
+for dinary. An archive gets its final name only after the upload completes, so another
+copy job never takes a partial one. The learner's computer copies each new archive onward.
+An unpacked archive is a normal data folder that the [deploy command](#deployment) can
+load onto an empty server.
 
 ## Releases and data compatibility
 
