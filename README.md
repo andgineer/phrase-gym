@@ -15,7 +15,7 @@
 | src/phrase\_gym/coach/agents/prompt\_delivery.py       |       25 |        0 |    100% |           |
 | src/phrase\_gym/coach/agents/subprocess.py             |       94 |       22 |     77% |119-134, 137-146, 149-151, 157-158, 174, 179-180, 194-195, 198-203 |
 | src/phrase\_gym/coach/basic\_card.py                   |       71 |        1 |     99% |       118 |
-| src/phrase\_gym/coach/bounded\_process.py              |       46 |        2 |     96% |     79-80 |
+| src/phrase\_gym/coach/bounded\_process.py              |       46 |        3 |     93% | 28, 79-80 |
 | src/phrase\_gym/coach/card\_checks.py                  |       83 |        1 |     99% |       130 |
 | src/phrase\_gym/coach/check\_words.py                  |        5 |        0 |    100% |           |
 | src/phrase\_gym/coach/claude\_cli.py                   |       44 |        2 |     95% |     90-91 |
@@ -64,7 +64,7 @@
 | src/phrase\_gym/deploy/launchd.py                      |       45 |        0 |    100% |           |
 | src/phrase\_gym/deploy/library\_move.py                |       79 |        1 |     99% |        96 |
 | src/phrase\_gym/deploy/remote\_host.py                 |       39 |        4 |     90% |26-27, 36, 55 |
-| src/phrase\_gym/deploy/server\_deploy.py               |       84 |        8 |     90% |121-125, 145-146, 157 |
+| src/phrase\_gym/deploy/server\_deploy.py               |      103 |        8 |     92% |151-155, 183-184, 195 |
 | src/phrase\_gym/deploy/server\_unit.py                 |       20 |        0 |    100% |           |
 | src/phrase\_gym/deploy/service.py                      |       19 |        4 |     79% |     22-25 |
 | src/phrase\_gym/deploy/systemd.py                      |       35 |        0 |    100% |           |
@@ -133,7 +133,7 @@
 | src/phrase\_gym/server/storage.py                      |      102 |        1 |     99% |        74 |
 | src/phrase\_gym/server/streak.py                       |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py                |       53 |        0 |    100% |           |
-| **TOTAL**                                              | **5766** |  **295** | **95%** |           |
+| **TOTAL**                                              | **5785** |  **296** | **95%** |           |
 
 
 ## Setup coverage badge
