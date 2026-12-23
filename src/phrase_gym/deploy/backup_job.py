@@ -17,7 +17,14 @@ SNAPSHOT_NAME = re.compile(r"^phrase-gym-(\d{4}-\d{2}-\d{2})T\d{4}Z\.sqlite3\.zs
 DAILY, WEEKLY, MONTHLY = 7, 4, 12
 
 
-def snapshot(data: Path, copy: Path) -> list[str]:
+def audio_of(connection: sqlite3.Connection, data: Path) -> set[str]:
+    rows = connection.execute(
+        "SELECT reference_path FROM phrases UNION SELECT path FROM recordings",
+    )
+    return {Path(row[0]).relative_to(data).as_posix() for row in rows}
+
+
+def snapshot(data: Path, copy: Path) -> set[str]:
     with (
         closing(sqlite3.connect(data / DATABASE_NAME)) as live,
         closing(sqlite3.connect(copy)) as saved,
@@ -26,8 +33,7 @@ def snapshot(data: Path, copy: Path) -> list[str]:
         saved.execute("PRAGMA journal_mode=DELETE")
         if saved.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
             raise RuntimeError("The database snapshot is damaged; nothing was uploaded")
-        rows = saved.execute("SELECT reference_path FROM phrases UNION SELECT path FROM recordings")
-        return [Path(row[0]).relative_to(data).as_posix() for row in rows]
+        return audio_of(saved, data)
 
 
 def keepers(names: list[str]) -> set[str]:
@@ -58,23 +64,62 @@ def rclone(*arguments: str) -> str:
     ).stdout
 
 
-def upload_audio(data: Path, workspace: Path, remote: str, audio: list[str]) -> None:
-    """Sends only new files: saved audio never changes, and the link to the disk is slow."""
-    present = [name for name in audio if (data / name).is_file()]
-    listing = workspace / "audio.txt"
-    listing.write_text("".join(f"{name}\n" for name in present), encoding="utf-8")
-    rclone("copy", "--size-only", "--files-from", str(listing), str(data), remote)
+def saved_snapshots(remote: str) -> list[str]:
+    names = rclone("lsf", "--files-only", remote).splitlines()
+    return sorted(name for name in names if SNAPSHOT_NAME.match(name))
 
 
-def missing_audio(data: Path, workspace: Path, audio: list[str]) -> list[str]:
-    missing = {name for name in audio if not (data / name).is_file()}
-    # A phrase deleted during the backup takes its audio along, which a newer snapshot shows.
-    return sorted(missing.intersection(snapshot(data, workspace / "recheck"))) if missing else []
+def zstd(*arguments: str) -> None:
+    subprocess.run(["zstd", "-q", *arguments], check=True)  # noqa: S603, S607
+
+
+def audio_on_disk(data: Path, workspace: Path, remote: str) -> set[str]:
+    """Yandex limits requests, so the last snapshot tells what is there instead of the disk."""
+    snapshots = saved_snapshots(remote)
+    if not snapshots:
+        return set()
+    compressed, database = workspace / "previous.zst", workspace / "previous"
+    try:
+        rclone("copyto", f"{remote}/{snapshots[-1]}", str(compressed))
+        zstd("-d", str(compressed), "-o", str(database))
+        with closing(sqlite3.connect(database)) as connection:
+            return audio_of(connection, data)
+    except (sqlite3.Error, subprocess.CalledProcessError, ValueError) as error:
+        print(f"Checking every audio file, because {snapshots[-1]} cannot be read: {error}")
+        return set()
+
+
+def upload_audio(data: Path, workspace: Path, remote: str, audio: set[str]) -> None:
+    if audio:
+        listing = workspace / "audio.txt"
+        listing.write_text("".join(f"{name}\n" for name in sorted(audio)), encoding="utf-8")
+        rclone("copy", "--size-only", "--files-from", str(listing), str(data), remote)
+
+
+def missing_audio(data: Path, audio: set[str]) -> list[str]:
+    return sorted(name for name in audio if not (data / name).is_file())
+
+
+def save_audio(data: Path, workspace: Path, remote: str) -> str:
+    uploaded = audio_on_disk(data, workspace, remote)
+    database = workspace / DATABASE_NAME
+    missing: list[str] = []
+    # A phrase deleted during the upload takes its audio along; a new snapshot omits both.
+    for _ in range(2):
+        database.unlink(missing_ok=True)
+        audio = snapshot(data, database)
+        new = audio - uploaded
+        missing = missing_audio(data, audio)
+        if not missing:
+            upload_audio(data, workspace, remote, new)
+            missing = missing_audio(data, new)
+        if not missing:
+            return f"{len(new)} new of {len(audio)} audio files"
+    raise RuntimeError(f"{len(missing)} audio files are missing, such as {missing[0]}")
 
 
 def prune(remote: str) -> int:
-    names = rclone("lsf", "--files-only", remote).splitlines()
-    snapshots = [name for name in names if SNAPSHOT_NAME.match(name)]
+    snapshots = saved_snapshots(remote)
     kept = keepers(snapshots)
     for name in snapshots:
         if name not in kept:
@@ -86,21 +131,14 @@ def back_up(data: Path, remote: str) -> str:
     name = time.strftime("phrase-gym-%Y-%m-%dT%H%MZ.sqlite3.zst", time.gmtime())
     with tempfile.TemporaryDirectory(prefix="phrase-gym-backup-") as folder:
         workspace = Path(folder)
-        database, compressed = workspace / DATABASE_NAME, workspace / name
-        audio = snapshot(data, database)
-        upload_audio(data, workspace, remote, audio)
-        missing = missing_audio(data, workspace, audio)
-        if missing:
-            raise RuntimeError(f"{len(missing)} audio files are missing, such as {missing[0]}")
-        subprocess.run(  # noqa: S603
-            ["zstd", "-q", "-10", str(database), "-o", str(compressed)],  # noqa: S607
-            check=True,
-        )
+        saved = save_audio(data, workspace, remote)
+        compressed = workspace / name
+        zstd("-10", str(workspace / DATABASE_NAME), "-o", str(compressed))
         # The database goes last, so every snapshot on the disk already has its audio there.
         rclone("copyto", str(compressed), f"{remote}/uploading.partial")
         rclone("moveto", f"{remote}/uploading.partial", f"{remote}/{name}")
     kept = prune(remote)
-    return f"Saved {name} and its {len(audio)} audio files; {kept} database snapshots kept"
+    return f"Saved {name} and {saved}; {kept} database snapshots kept"
 
 
 def main() -> None:

@@ -142,17 +142,24 @@ compatible application version. Keep the [pre-upgrade database copy](#releases-a
 distinct from a full backup. Live restore is outside scope.
 
 The deployed server backs itself up every night without stopping to the learner's Yandex
-Disk, separate from the cloud provider that hosts the server. It uploads the audio files
-that are not there yet and then a checked database snapshot, so every snapshot on the disk
-has all its audio beside it. Seven daily, four weekly, twelve monthly and all yearly
-snapshots are kept, as for dinary. Audio is never removed from the backup, which keeps
-older snapshots complete and also keeps recordings the learner deleted.
+Disk, separate from the cloud provider that hosts the server. It uploads new audio and then
+a checked database snapshot, so every snapshot on the disk has all its audio beside it.
+Seven daily, four weekly, twelve monthly and all yearly snapshots are kept, as for dinary.
+Audio is never removed from the backup, which keeps older snapshots complete and also keeps
+recordings the learner deleted.
 
-The server sends only new audio because uploads from Oracle Cloud to Yandex are slow and
-get interrupted. On 2026-12-23 a full archive of 294 MB did not get through in 35 minutes,
-and the other VM was no faster. The learner's computer builds the
-complete archive of database and audio from Yandex Disk instead. An unpacked archive is a
-normal data folder that the [deploy command](#deployment) can load onto an empty server.
+The last snapshot on the disk tells which audio is already there. The disk is not asked,
+because Yandex limits requests: checking 2,762 files took five minutes on 2026-12-23. Yandex
+is trusted to keep what it stored. Whole archives are not uploaded either, because uploads
+from Oracle Cloud to Yandex are slow and get interrupted: 294 MB did not get through in 35
+minutes.
+
+The learner's computer builds the complete archive of database and audio from Yandex Disk.
+A packaged command checks a data folder, the current library by default: the database and
+every audio file it refers to, recordings against their stored checksums. Each morning the
+computer unpacks the newest archive, runs this check on it and reports a broken or outdated
+backup by email. An unpacked archive is a normal data folder
+that the [deploy command](#deployment) can load onto an empty server.
 
 ## Releases and data compatibility
 

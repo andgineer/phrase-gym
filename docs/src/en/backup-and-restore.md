@@ -10,6 +10,13 @@ To restore, stop both programs again. Rename the current folder so you can go ba
 Copy the backup into its place and [restart Phrase Gym](installation.md) with the same version.
 Check your lessons and audio before restarting Coach.
 
+To check a library or an unpacked backup, run the command below. It confirms that the database
+and all its audio are intact. Without a folder it checks the library on this computer.
+
+```bash
+phrase-gym check-library "/path/to/phrase-gym"
+```
+
 ## Phrase Gym on a server
 
 [A server you deployed](private-access.md) can back itself up every night while it runs.

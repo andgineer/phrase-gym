@@ -39,12 +39,14 @@ class Disk:
     """Acts as rclone and zstd on a local folder and records the order of the changes."""
 
     def __init__(self, folder, on_copy=lambda: None):
-        self.folder, self.on_copy, self.changes = folder, on_copy, []
+        self.folder, self.on_copy = folder, on_copy
+        self.changes, self.asked = [], []
         folder.mkdir()
 
     def rclone(self, command, *arguments):
         if command == "copy":
             data, listing = Path(arguments[3]), Path(arguments[2])
+            self.asked.append(listing.read_text(encoding="utf-8").splitlines())
             for name in listing.read_text(encoding="utf-8").splitlines():
                 target = self.folder / name
                 if not target.exists():
@@ -52,6 +54,8 @@ class Disk:
                     shutil.copy(data / name, target)
                     self.changes.append(name)
             self.on_copy()
+        elif command == "copyto" and arguments[0].startswith("remote:"):
+            shutil.copy(self.folder / Path(arguments[0]).name, arguments[1])
         elif command == "copyto":
             shutil.copy(arguments[0], self.folder / Path(arguments[1]).name)
             self.changes.append(Path(arguments[1]).name)
@@ -85,7 +89,7 @@ def delete_take(data, *, from_library):
 
 
 def test_a_backup_holds_the_audio_before_the_database_that_needs_it(data, disk):
-    assert "its 2 audio files" in backup_job.back_up(data, "remote:b")
+    assert "2 new of 2 audio files" in backup_job.back_up(data, "remote:b")
     assert set(disk.changes[:2]) == {"references/p1.wav", "recordings/p1/t1"}
     assert disk.changes[2] == "uploading.partial"
     snapshot = disk.changes[3]
@@ -95,23 +99,47 @@ def test_a_backup_holds_the_audio_before_the_database_that_needs_it(data, disk):
         assert connection.execute("SELECT id FROM phrases").fetchall() == [("p1",)]
 
 
-def test_audio_already_on_the_disk_is_not_sent_again(data, disk):
+def add_take(data, name):
+    (data / "recordings/p1" / name).write_bytes(b"another take")
+    with closing(sqlite3.connect(data / backup_job.DATABASE_NAME)) as connection:
+        connection.execute(
+            "INSERT INTO recordings VALUES (?, ?)", (name, str(data / "recordings/p1" / name))
+        )
+        connection.commit()
+
+
+def test_the_disk_is_asked_only_about_audio_newer_than_the_last_snapshot(data, disk):
     backup_job.back_up(data, "remote:b")
-    disk.changes.clear()
+    disk.asked.clear()
+    assert "0 new of 2" in backup_job.back_up(data, "remote:b")
+    assert not disk.asked
+    add_take(data, "t2")
+    assert "1 new of 3" in backup_job.back_up(data, "remote:b")
+    assert disk.asked == [["recordings/p1/t2"]]
+
+
+def test_an_unreadable_last_snapshot_makes_the_backup_check_every_file(data, disk):
+    (disk.folder / archive_name(date(2026, 1, 1))).write_bytes(b"not a database" * 100)
     backup_job.back_up(data, "remote:b")
-    assert not [name for name in disk.changes if name.startswith(("references", "recordings"))]
+    assert disk.asked == [["recordings/p1/t1", "references/p1.wav"]]
 
 
 def test_missing_audio_fails_the_backup_without_a_new_snapshot(data, disk):
     delete_take(data, from_library=False)
     with pytest.raises(RuntimeError, match="recordings/p1/t1"):
         backup_job.back_up(data, "remote:b")
-    assert disk.changes == ["references/p1.wav"]
+    assert not disk.changes
 
 
-def test_a_recording_deleted_during_the_backup_does_not_fail_it(data, disk):
-    disk.on_copy = lambda: delete_take(data, from_library=True)
-    assert "Saved phrase-gym-" in backup_job.back_up(data, "remote:b")
+def test_a_recording_deleted_during_the_backup_is_left_out_of_its_snapshot(data, disk):
+    def delete_once():
+        disk.on_copy = lambda: None
+        delete_take(data, from_library=True)
+
+    disk.on_copy = delete_once
+    assert "1 new of 1 audio files" in backup_job.back_up(data, "remote:b")
+    with closing(sqlite3.connect(disk.folder / disk.changes[-1])) as connection:
+        assert not connection.execute("SELECT id FROM recordings").fetchall()
 
 
 def test_retention_keeps_recent_weekly_monthly_and_yearly_archives():

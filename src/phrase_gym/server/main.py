@@ -7,6 +7,7 @@ import uvicorn
 from platformdirs import user_data_path
 
 from phrase_gym.contracts.private_origin import tailscale_host
+from phrase_gym.deploy.library_check import add_check_options, check_library
 from phrase_gym.deploy.server_backup import add_backup_options, install_backup
 from phrase_gym.deploy.server_deploy import add_deploy_options, deploy_server
 from phrase_gym.deploy.service import ServiceError
@@ -64,12 +65,16 @@ def main() -> None:
     add_backup_options(
         commands.add_parser("backup", help="Back up the deployed server's library every night"),
     )
+    add_check_options(
+        commands.add_parser("check-library", help="Check the database and all its audio"),
+    )
     args = parser.parse_args()
     if args.command == "run":
         run(args, run_parser)
         return
+    actions = {"deploy": deploy_server, "backup": install_backup, "check-library": check_library}
     try:
-        print(deploy_server(args) if args.command == "deploy" else install_backup(args))
+        print(actions[args.command](args))
     except ServiceError as error:
         sys.exit(f"phrase-gym {args.command}: {error}")
 
