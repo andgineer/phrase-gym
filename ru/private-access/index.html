@@ -365,6 +365,23 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Занятия на телефоне
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="././" class="md-nav__link md-nav__link--active">
         
   
@@ -380,6 +397,37 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Запуск на сервере
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -428,6 +476,11 @@
                       
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -439,6 +492,25 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#_2" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Запуск на сервере
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -465,12 +537,20 @@
 <div class="highlight"><pre><span></span><code>tailscale<span class="w"> </span>serve<span class="w"> </span>--bg<span class="w"> </span>http://127.0.0.1:8000
 </code></pre></div>
 <p>Для запуска или перезапуска Phrase Gym подставьте в команду HTTPS-адрес, который
-показал Tailscale. Укажите его без порта, пути и косой черты в конце.</p>
+показал Tailscale. Укажите его без пути и косой черты в конце.</p>
 <div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>run<span class="w"> </span>--tailscale-origin<span class="w"> </span>https://my-laptop.example.ts.net
 </code></pre></div>
 <p>Откройте этот адрес на телефоне. Пока занимаетесь, компьютер должен оставаться включённым
 и не переходить в спящий режим. На iPhone в Safari выберите <strong>Поделиться → На экран «Домой»</strong>,
 чтобы добавить значок приложения.</p>
+<h2 id="_2">Запуск на сервере</h2>
+<p>Чтобы заниматься при выключенном компьютере, установите Phrase Gym на сервер с Linux.
+Нужны доступ по SSH, <code>sudo</code> без пароля и подключённый на сервере Tailscale.</p>
+<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>deploy<span class="w"> </span>ubuntu@203.0.113.10
+</code></pre></div>
+<p>Команда покажет адрес, который нужно открыть на телефоне, и команду для подключения Coach
+на компьютере. <strong>Библиотека на сервере сначала будет пустой.</strong></p>
+<p>Для обновления <a href="../installation/">обновите Phrase Gym</a> на компьютере и повторите команду.</p>
 
 
 

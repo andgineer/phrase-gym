@@ -365,6 +365,23 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Practise on your phone
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="././" class="md-nav__link md-nav__link--active">
         
   
@@ -380,6 +397,37 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#run-it-on-a-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Run it on a server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -428,6 +476,11 @@
                       
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -439,6 +492,25 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#run-it-on-a-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Run it on a server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -465,11 +537,19 @@ set up this route once.</p>
 <div class="highlight"><pre><span></span><code>tailscale<span class="w"> </span>serve<span class="w"> </span>--bg<span class="w"> </span>http://127.0.0.1:8000
 </code></pre></div>
 <p>Start or restart Phrase Gym with the HTTPS address Tailscale printed.
-Replace the example and omit the trailing slash, path and port.</p>
+Replace the example and omit the trailing slash and path.</p>
 <div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>run<span class="w"> </span>--tailscale-origin<span class="w"> </span>https://my-laptop.example.ts.net
 </code></pre></div>
 <p>Keep the computer awake and open that HTTPS address on your phone.
 On iPhone, Safari’s <strong>Share → Add to Home Screen</strong> gives you an app icon.</p>
+<h2 id="run-it-on-a-server">Run it on a server</h2>
+<p>To practise while your computer is off, install Phrase Gym on a Linux server.
+You need SSH access with passwordless <code>sudo</code> and Tailscale connected on the server.</p>
+<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>deploy<span class="w"> </span>ubuntu@203.0.113.10
+</code></pre></div>
+<p>The command prints the private address to open on your phone and the command that
+connects Coach on your computer. <strong>The server starts with an empty library.</strong></p>
+<p>To upgrade, <a href="../installation/">upgrade Phrase Gym</a> on your computer and run the command again.</p>
 
 
 
