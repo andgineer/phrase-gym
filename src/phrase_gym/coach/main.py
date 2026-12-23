@@ -3,7 +3,8 @@ import sys
 
 from phrase_gym.coach.model_folder import move_cached_models
 from phrase_gym.coach.routing import CLI_PINS
-from phrase_gym.coach.worker import CoachApi, run_coach
+from phrase_gym.coach.server_api import CoachApi
+from phrase_gym.coach.worker import run_coach
 from phrase_gym.deploy.coach_service import install_coach_service, uninstall_coach_service
 from phrase_gym.deploy.service import ServiceError
 from phrase_gym.installation import version_text

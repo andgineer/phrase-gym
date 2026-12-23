@@ -3,7 +3,7 @@ import shutil
 
 from invoke import Context
 
-from phrase_gym.server.boundary import tailscale_host
+from phrase_gym.contracts.private_origin import tailscale_host
 
 
 def existing_tailscale_origin(context: Context) -> str:

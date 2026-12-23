@@ -3,22 +3,9 @@ from urllib.parse import urlsplit
 from starlette.responses import JSONResponse
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from phrase_gym.contracts.private_origin import tailscale_host
+
 MAX_REQUEST_BYTES = 16 * 1024 * 1024
-
-
-def tailscale_host(origin: str) -> str:
-    parsed = urlsplit(origin)
-    hostname = parsed.hostname or ""
-    if (
-        parsed.scheme != "https"
-        or not hostname.endswith(".ts.net")
-        or parsed.netloc != hostname
-        or parsed.path
-        or parsed.query
-        or parsed.fragment
-    ):
-        raise ValueError("Tailscale origin must be https://<machine>.<tailnet>.ts.net")
-    return hostname
 
 
 def trusted_hosts(tailscale_origin: str) -> list[str]:
@@ -48,28 +35,39 @@ class LocalBoundary:
     def __init__(self, app: ASGIApp, tailscale_origin: str = "") -> None:
         self.app = app
         self.tailscale_origin = tailscale_origin
+        self.remote_authority = tailscale_origin.removeprefix("https://")
+
+    def wrong_remote_port(self, host: str) -> bool:
+        """TrustedHostMiddleware compares host names only and ignores the port."""
+        remote_name = self.remote_authority.partition(":")[0]
+        return (
+            bool(remote_name)
+            and host.partition(":")[0] == remote_name
+            and host != self.remote_authority
+        )
+
+    def refusal(self, method: str, headers: dict[bytes, bytes]) -> JSONResponse | None:
+        origin = headers.get(b"origin", b"").decode()
+        host = headers.get(b"host", b"").decode()
+        if self.wrong_remote_port(host):
+            return JSONResponse({"detail": "Unexpected host"}, 400)
+        invalid_remote_origin = (
+            bool(origin) and host == self.remote_authority and origin != self.tailscale_origin
+        )
+        if cross_origin_mutation(method, headers) or invalid_remote_origin:
+            return JSONResponse({"detail": "Cross-origin mutations are not allowed"}, 403)
+        if oversized_content_length(headers):
+            return JSONResponse({"detail": "Request exceeds 16 MiB"}, 413)
+        return None
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         if scope["type"] != "http":
             await self.app(scope, receive, send)
             return
         headers = dict(scope["headers"])
-        origin = headers.get(b"origin", b"").decode()
-        remote_host = self.tailscale_origin.removeprefix("https://")
-        invalid_remote_origin = (
-            bool(origin)
-            and headers.get(b"host", b"").decode() == remote_host
-            and origin != self.tailscale_origin
-        )
-        if cross_origin_mutation(scope["method"], headers) or invalid_remote_origin:
-            await JSONResponse({"detail": "Cross-origin mutations are not allowed"}, 403)(
-                scope,
-                receive,
-                send,
-            )
-            return
-        if oversized_content_length(headers):
-            await JSONResponse({"detail": "Request exceeds 16 MiB"}, 413)(scope, receive, send)
+        refused = self.refusal(scope["method"], headers)
+        if refused:
+            await refused(scope, receive, send)
             return
         body = bytearray()
         while True:

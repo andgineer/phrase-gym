@@ -8,7 +8,7 @@ from pathlib import Path
 from invoke import Collection, Context, task
 
 from phrase_gym.__about__ import __version__
-from phrase_gym.server.boundary import tailscale_host
+from phrase_gym.contracts.private_origin import tailscale_host
 from scripts.private_access import existing_tailscale_origin
 
 DOCS_PATH = Path("docs")

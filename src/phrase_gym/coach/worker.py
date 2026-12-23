@@ -4,9 +4,7 @@ import json
 import os
 import time
 import urllib.error
-import urllib.request
 from typing import Any
-from urllib.parse import urlsplit
 
 from phrase_gym.coach.access import AccessCheck, SubscriptionAccess
 from phrase_gym.coach.claude_cli import ClaudeCli
@@ -16,54 +14,14 @@ from phrase_gym.coach.messages import message
 from phrase_gym.coach.preparation import CardPreparer, PreparationError, PreparedPhrase
 from phrase_gym.coach.recognition import Recognizer
 from phrase_gym.coach.routing import CLI_PINS, Preparer, Route, RoutedPreparer
+from phrase_gym.coach.server_api import CoachApi
 from phrase_gym.coach.speech_backend import MissingVoiceError
 from phrase_gym.coach.speech_routing import SpeechRouter, configured_speech
 from phrase_gym.contracts.coach_contracts import BasicCard, CoachClaim
 
-MAX_TCP_PORT = 65_535
 # The server holds an idle claim open this long, so new work starts at once without polling.
 WAIT_SECONDS = 24 * 60 * 60
-REQUEST_SECONDS = 90
 RETRY_SECONDS = 2
-
-
-class CoachApi:
-    def __init__(self, base_url: str):
-        parsed = urlsplit(base_url)
-        try:
-            port = parsed.port
-        except ValueError:
-            port = None
-        if (
-            parsed.scheme != "http"
-            or parsed.hostname not in {"127.0.0.1", "localhost"}
-            or parsed.username is not None
-            or parsed.password is not None
-            or port is None
-            or not 1 <= port <= MAX_TCP_PORT
-            or parsed.path not in {"", "/"}
-            or parsed.query
-            or parsed.fragment
-        ):
-            raise ValueError("Coach requires a loopback Phrase Gym URL")
-        self.base_url = f"http://{parsed.hostname}:{port}"
-
-    def post(
-        self,
-        path: str,
-        payload: dict[str, object] | None = None,
-        wait: int = 0,
-    ) -> Any:
-        body = json.dumps(payload or {}).encode()
-        request = urllib.request.Request(  # noqa: S310
-            f"{self.base_url}/api/imports/{path}",
-            data=body,
-            headers={"Content-Type": "application/json"},
-            method="POST",
-        )
-        timeout = wait + REQUEST_SECONDS
-        with urllib.request.urlopen(request, timeout=timeout) as response:  # noqa: S310
-            return json.load(response)
 
 
 def routed_preparer(

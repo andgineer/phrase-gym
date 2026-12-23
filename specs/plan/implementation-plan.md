@@ -20,27 +20,17 @@ Check every source phrase for a useful target chunk, natural completed cues, com
 
 Enter one word from echo-words with its original context in the [Coach field](../decision-external-preparation-agent.md#coach-page-typed-phrases-and-words). Check that the resulting card teaches the intended sense. Use an isolated library and leave echo-words unchanged.
 
-## 3. Deploy only the Phrase Gym server alongside echo-words
+## 3. Move the library to the shared host
 
-### Checkpoint 3.1 — Support the existing Tailscale setup
+### Checkpoint 3.1 — Rehearse migration
 
-Allow the laptop Coach to connect to the [configured Tailscale HTTPS address](../architecture.md#shared-host-with-echo-words). Update the server's Host and Origin checks to accept that exact address including its port. Preserve local use. Test rejection of an unexpected host, port or origin.
+Rehearse moving a [stopped-app backup](../architecture.md#backup-and-restore) to a different data directory, including stored audio paths, and verify schedules, references and saved takes. Stored paths are absolute, so copying the folder alone leaves the audio unreachable. Keep the original as a fallback.
 
-In an isolated setup, verify that the browser can practise and queue text while Coach is offline and that the existing laptop service processes the request on reconnect.
+### Checkpoint 3.2 — Deploy and verify on the shared VM
 
-### Checkpoint 3.2 — Adapt the echo-words deployment code and rehearse migration
+**Live deployment requires the learner's explicit request** and a published release that contains the [deploy command](../architecture.md#deployment). Check available memory, disk space and ports. Confirm that Tailscale policy limits access to trusted devices. Deploy the server and migrate the library using the rehearsed procedure.
 
-For [`phrase-gym deploy`](../architecture.md#package-and-commands), **copy and adapt the working code from [`../echo-words/tasks.py`](../../../echo-words/tasks.py) and its [deployment tests](../../../echo-words/tests/test_tasks.py)**. Do not reimplement the deployment workflow. Port the SSH helper, systemd unit and upload logic, Tailscale readiness check, service restart and bounded health check into `src/phrase_gym/deploy/`. Keep the packaged command independent of Invoke and the echo-words checkout.
-
-Use Phrase Gym's own service, directories and ports. Add only its Tailscale Serve route. Skip host provisioning on the existing VM. Replace the remote checkout and build with installation of the versioned server, shared contracts, runtime dependencies and built Vue client. Verify that Coach, its service registration, provider credentials and speech models stay on the laptop.
-
-Rehearse moving a [stopped-app backup](../architecture.md#backup-and-restore) to a different data directory, including stored audio paths, and verify schedules, references and saved takes. Keep the original as a fallback.
-
-### Checkpoint 3.3 — Deploy and verify on the shared VM
-
-**Live deployment requires the learner's explicit request.** Check available memory, disk space and ports. Confirm that Tailscale policy limits access to trusted devices. Deploy the server and migrate the library using the rehearsed procedure.
-
-Verify server health, private access from the laptop and iPhone, and access to the migrated schedules and audio. Confirm that the laptop Coach connects and that echo-words still works at its original address.
+Verify server health, private access from the laptop and iPhone, and access to the migrated schedules and audio. Confirm that the laptop Coach connects and that dinary still works at its original address.
 
 ## 4. Pronunciation error visualization
 

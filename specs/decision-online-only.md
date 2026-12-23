@@ -1,6 +1,6 @@
 # Application availability
 
-The browser needs a connection to Phrase Gym for library, practice, imports, settings and saved takes. In the current local setup, the learner can practise prepared material without internet access. After [deployment alongside echo-words](architecture.md#shared-host-with-echo-words), the browser will need private network access to that server. Practice will still work with the laptop off. Text submitted for preparation will wait for Coach to reconnect.
+The browser needs a connection to Phrase Gym for library, practice, imports, settings and saved takes. In the current local setup, the learner can practise prepared material without internet access. After [deployment to the shared host](architecture.md#shared-host-with-dinary), the browser will need private network access to that server. Practice will still work with the laptop off. Text submitted for preparation will wait for Coach to reconnect.
 
 If the application stops, show a clear connection message and Retry. Keep active media stoppable, preserve already captured pending takes and avoid confirming unsaved work. On reconnection, resend the same pending writes and reload the confirmed card/session state. Retrying must not duplicate a review or recording.
 

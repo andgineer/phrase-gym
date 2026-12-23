@@ -4,7 +4,7 @@ Help the learner hear and retry one difficult sound while rehearsing a revealed 
 
 ## Where analysis runs
 
-Prefer analysis in the browser so pronunciation checks can work with the laptop off. If the feature needs background processing that would exceed the [shared Oracle Free Tier VM's capacity](../architecture.md#shared-host-with-echo-words), implement that work in Coach on the learner's laptop. Keep heavy models and processing off the VM.
+Prefer analysis in the browser so pronunciation checks can work with the laptop off. If the feature needs background processing that would exceed the [shared Oracle Free Tier VM's capacity](../architecture.md#shared-host-with-dinary), implement that work in Coach on the learner's laptop. Keep heavy models and processing off the VM.
 
 When a check requires Coach, the web app offers **Check pronunciation** only while it can reach Coach over Tailscale through the Phrase Gym API. If the connection drops during a check, discard the pending check and leave recording, replay and practice available. Do not queue the check for later.
 

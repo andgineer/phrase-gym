@@ -20,9 +20,9 @@ Ship one `phrase-gym` Python distribution from one `pyproject.toml` and `uv.lock
 
 Core dependencies support the server alone. Coach provisions Piper, Qwen and Serbian StyleTTS2 in separate, pinned per-user environments under the [reference speech decision](decision-external-preparation-agent.md#reference-speech). The optional `coach` extra can supply later preparation dependencies, and the `deploy` extra is reserved for deployment tooling. The same wheel contains all four source areas, even in a lean installation. Keep the [installed package instructions](../docs/src/en/installation.md) independent of checkout tooling. Server startup and CLI help work with core dependencies alone. Server runtime code must remain independent of Coach and deployment tooling. The separate server and Coach processes use the same installed distribution.
 
-The distribution installs two commands. `phrase-gym run` starts the server in the foreground for local use. `phrase-gym deploy` is reserved for the [shared host](#shared-host-with-echo-words) and currently reports that it is unavailable. Since the standard wheel includes both commands, the deployment tool must select only the server runtime, its dependencies, shared contracts and built client from the installed release.
+The distribution installs two commands. `phrase-gym run` starts the server in the foreground for local use. `phrase-gym deploy` installs or upgrades the server on the [shared host](#shared-host-with-dinary) over SSH. It installs the distribution without extras, so the host gets only the server's dependencies and no speech runtime, provider login or Coach service.
 
-`phrase-gym-coach` runs foreground preparation. `phrase-gym-coach install` registers and starts the per-user background Coach service. `phrase-gym-coach uninstall` removes that registration while preserving application data. The `deploy/` package owns Coach service registration and future server deployment. Registering Coach must work without the `deploy` extra.
+`phrase-gym-coach` runs foreground preparation. `phrase-gym-coach install` registers and starts the per-user background Coach service. `phrase-gym-coach uninstall` removes that registration while preserving application data. The `deploy/` package owns Coach service registration and server deployment. Both must work without the `deploy` extra.
 
 The service uses macOS per-user launchd, Linux systemd user services and, on Windows, a Task Scheduler task for the learner that starts at logon and needs no administrator rights. Task Scheduler neither restarts a program that exits nor captures its output, so on Windows the task runs a small windowless host that starts Coach without a console window, writes its log and restarts it; ending the task ends Coach and its CLI calls with it. The Windows service inherits the learner’s logon environment, with the terminal’s `PATH` and the workspace override on top. Other platforms run Coach in a terminal. It runs the `phrase-gym-coach` that registered it with the learner's install options and restarts Coach after a crash or kill. Learners register the installed package. A developer may register a source checkout, so the service runs the code checked out there; the install report and `--version` name the checkout so it is never mistaken for a release. Service managers start with a minimal environment, so the service carries the learner's `PATH` from install time to find the CLIs, and the Coach workspace override when one is set; it never carries secrets or the rest of the environment. It does not move Coach into the server process or bypass the API-only handoff.
 
@@ -78,13 +78,30 @@ In the current local setup, Phrase Gym and Coach run on the same machine. Listen
 
 External course extraction happens outside the app. Imported source links are attribution, never instructions to fetch or execute anything. Model preparation payloads contain only submitted material and relevant language choices, never learner recordings, application-store contents, secrets or repository .env files. Coach uses its approved local login for CLI work but accesses Phrase Gym data only through the API. Published practice works while Coach is offline as long as Phrase Gym is running.
 
-## Shared host with echo-words
+## Shared host with dinary
 
-Deploy only the Phrase Gym server to the existing Oracle Cloud VM that runs [echo-words](../../echo-words/spec/decision-deployment.md). It hosts the Vue client and API and stores the database, finished reference audio and learner recordings. Give Phrase Gym its own service, loopback port and data directory. Preserve the echo-words route, service and data.
+Deploy only the Phrase Gym server to the Oracle Cloud VM that runs dinary. It hosts the Vue client and API and stores the database, finished reference audio and learner recordings. Give Phrase Gym its own service, loopback port and data directory, and leave dinary's route, service and data alone.
 
-Use the VM's existing Tailscale Serve setup for HTTPS and tailnet policy for access control. The default HTTPS port belongs to echo-words. Choose a free HTTPS port for Phrase Gym so each app has its own browser origin, for example `https://<vm>.<tailnet>.ts.net:8443` if available. Keep the backend on loopback. The browser and laptop Coach use the same private address without separate application logins or API keys.
+Both free-tier VMs have 1 GB of memory and 2 CPUs, so spare memory decides. Measured on 2026-12-23:
 
-Coach prepares cards and synthesizes speech on the learner's laptop. The laptop service initiates all communication with Phrase Gym through the API. The server needs no TTS runtime or access to echo-words files.
+| | VM with dinary | VM with echo-words and the dinary replica |
+|---|---|---|
+| Memory available | 562 MB of 956 | 251 MB of 956 |
+| Neighbour's memory | 113 MB | 437 MB, allowed up to 700 MB and never swapped |
+| Disk free | 34 GB | 38 GB |
+| Default HTTPS port | taken by dinary | taken by echo-words |
+
+The server used 58 MB at rest and peaked at 272 MB with four 15 MB uploads at once. Next to echo-words, that peak and a loaded Piper voice could exhaust the machine. The service is capped at 300 MB so that it is restarted before it can starve dinary. Dinary holds financial data under the same system user, so the service sees no home folder except its own. The replica VM remains dinary's recovery target. Phrase Gym's library is not part of dinary's replication and needs its [own backups](#backup-and-restore).
+
+Use Tailscale Serve for HTTPS and tailnet policy for access control. Phrase Gym takes its own HTTPS port, 8443 by default, so each app has its own browser origin. Sharing dinary's origin would let its service worker answer Phrase Gym's pages. Keep the backend on loopback. The server accepts only the exact private address including its port. The browser and laptop Coach use that address without separate application logins or API keys.
+
+Coach prepares cards and synthesizes speech on the learner's laptop. The laptop service initiates all communication with Phrase Gym through the API. Its long-held claim uses TCP keepalive, because a laptop that slept would otherwise wait on a connection the server has already dropped.
+
+### Deployment
+
+The deploy command runs from the installed package and needs only SSH access, passwordless sudo and a connected Tailscale on the server. It adapts dinary's deployment code. It installs the published release with the same version as the command, so upgrading means upgrading the package and deploying again. It does not provision or harden the host.
+
+A deployment refuses an HTTPS port used by another app or open to the public before it changes anything. The new release is installed beside the running one, and the database is copied to the learner's computer before the service restarts. The private address is published and the previous release removed only after the new version answers. A failed start is reported with the service log and is not rolled back automatically, because the database may already be upgraded.
 
 ## Coach provider selection
 

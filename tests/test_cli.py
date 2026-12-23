@@ -2,6 +2,7 @@ import sys
 
 import pytest
 
+from phrase_gym.deploy.service import ServiceError
 from phrase_gym.server import main as cli
 
 
@@ -26,12 +27,24 @@ def test_run_dispatches_loopback_and_data_dir(monkeypatch, tmp_path, capsys):
     )
 
 
-def test_deploy_fails_clearly(monkeypatch, capsys):
-    monkeypatch.setattr(sys, "argv", ["phrase-gym", "deploy"])
+def test_deploy_passes_the_destination_and_ports(monkeypatch, capsys):
+    monkeypatch.setattr(
+        cli, "deploy_server", lambda args: f"{args.host} {args.https_port} {args.port}"
+    )
+    monkeypatch.setattr(sys, "argv", ["phrase-gym", "deploy", "ubuntu@vm", "--https-port", "9443"])
+    cli.main()
+    assert capsys.readouterr().out == "ubuntu@vm 9443 8020\n"
+
+
+def test_a_failed_deploy_explains_itself_and_exits_with_an_error(monkeypatch):
+    def fail(args):
+        raise ServiceError("ubuntu@vm: exit code 255; see above.")
+
+    monkeypatch.setattr(cli, "deploy_server", fail)
+    monkeypatch.setattr(sys, "argv", ["phrase-gym", "deploy", "ubuntu@vm"])
     with pytest.raises(SystemExit) as error:
         cli.main()
-    assert error.value.code == 2
-    assert "deploy is not available yet" in capsys.readouterr().err
+    assert error.value.code == "phrase-gym deploy: ubuntu@vm: exit code 255; see above."
 
 
 @pytest.mark.parametrize("command", ["coach", "install-coach", "uninstall-coach"])

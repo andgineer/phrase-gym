@@ -3,7 +3,7 @@ import sys
 import pytest
 
 from phrase_gym.coach import main as coach_cli
-from phrase_gym.coach import worker
+from phrase_gym.coach import server_api, worker
 
 
 @pytest.mark.parametrize(
@@ -92,18 +92,18 @@ def test_an_idle_coach_keeps_one_claim_open_with_a_longer_read_timeout(monkeypat
         def read(self, *args):
             return b"null"
 
-    def urlopen(request, timeout):
+    def open_request(request, timeout):
         opened.append((request.full_url, timeout))
         return Response()
 
-    monkeypatch.setattr(worker.urllib.request, "urlopen", urlopen)
     api = worker.CoachApi("http://127.0.0.1:8941")
+    monkeypatch.setattr(api.opener, "open", open_request)
     assert worker.claim(api, worker.WAIT_SECONDS) is None
     assert worker.claim(api, 0) is None
     assert opened == [
         (
             f"http://127.0.0.1:8941/api/imports/coach/next?wait={worker.WAIT_SECONDS}",
-            worker.WAIT_SECONDS + worker.REQUEST_SECONDS,
+            worker.WAIT_SECONDS + server_api.REQUEST_SECONDS,
         ),
-        ("http://127.0.0.1:8941/api/imports/coach/next", worker.REQUEST_SECONDS),
+        ("http://127.0.0.1:8941/api/imports/coach/next", server_api.REQUEST_SECONDS),
     ]

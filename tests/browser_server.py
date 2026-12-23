@@ -19,8 +19,9 @@ from phrase_gym.coach.piper_speech import PiperSpeech
 from phrase_gym.coach.preparation import CardPreparer
 from phrase_gym.coach.recognition import Recognizer
 from phrase_gym.coach.routing import Preparer
+from phrase_gym.coach.server_api import CoachApi
 from phrase_gym.coach.speech_routing import SpeechRouter
-from phrase_gym.coach.worker import CoachApi, process_once
+from phrase_gym.coach.worker import process_once
 from phrase_gym.contracts.languages import LEARNING_LANGUAGES
 from phrase_gym.server.app import create_app
 from tests import fake_cli

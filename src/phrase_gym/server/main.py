@@ -1,12 +1,15 @@
 import argparse
 import os
+import sys
 from pathlib import Path
 
 import uvicorn
 from platformdirs import user_data_path
 
+from phrase_gym.contracts.private_origin import tailscale_host
+from phrase_gym.deploy.server_deploy import add_deploy_options, deploy_server
+from phrase_gym.deploy.service import ServiceError
 from phrase_gym.installation import version_text
-from phrase_gym.server.boundary import tailscale_host
 from phrase_gym.server.storage import DATABASE_NAME, UnsupportedSchemaError, require_compatible
 
 SHUTDOWN_SECONDS = 3
@@ -54,12 +57,17 @@ def main() -> None:
     run_parser.add_argument("--port", type=int, default=8000)
     run_parser.add_argument("--data-dir", type=Path)
     run_parser.add_argument("--tailscale-origin", type=str)
-    commands.add_parser("deploy", help="Planned command; not available yet")
+    add_deploy_options(
+        commands.add_parser("deploy", help="Install or upgrade the server on a private machine"),
+    )
     args = parser.parse_args()
     if args.command == "run":
         run(args, run_parser)
-    else:
-        parser.error(f"{args.command} is not available yet")
+        return
+    try:
+        print(deploy_server(args))
+    except ServiceError as error:
+        sys.exit(f"phrase-gym deploy: {error}")
 
 
 if __name__ == "__main__":

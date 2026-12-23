@@ -12,7 +12,7 @@ tailscale serve --bg http://127.0.0.1:8000
 ```
 
 Start or restart Phrase Gym with the HTTPS address Tailscale printed.
-Replace the example and omit the trailing slash, path and port.
+Replace the example and omit the trailing slash and path.
 
 ```bash
 phrase-gym run --tailscale-origin https://my-laptop.example.ts.net
@@ -20,3 +20,17 @@ phrase-gym run --tailscale-origin https://my-laptop.example.ts.net
 
 Keep the computer awake and open that HTTPS address on your phone.
 On iPhone, Safari’s **Share → Add to Home Screen** gives you an app icon.
+
+## Run it on a server
+
+To practise while your computer is off, install Phrase Gym on a Linux server.
+You need SSH access with passwordless `sudo` and Tailscale connected on the server.
+
+```bash
+phrase-gym deploy ubuntu@203.0.113.10
+```
+
+The command prints the private address to open on your phone and the command that
+connects Coach on your computer. **The server starts with an empty library.**
+
+To upgrade, [upgrade Phrase Gym](installation.md) on your computer and run the command again.

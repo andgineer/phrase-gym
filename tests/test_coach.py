@@ -18,8 +18,9 @@ from phrase_gym.coach.codex_cli import CodexCli
 from phrase_gym.coach.gemini_cli import GeminiCli
 from phrase_gym.coach.piper_speech import PiperSpeech
 from phrase_gym.coach.preparation import CardPreparer
+from phrase_gym.coach.server_api import CoachApi
 from phrase_gym.coach.speech_routing import SpeechRouter
-from phrase_gym.coach.worker import CoachApi, process_once
+from phrase_gym.coach.worker import process_once
 from tests import fake_cli
 from tests.coach_client import ClientCoachApi
 from tests.coach_environment import assert_only_the_login_is_used, set_learner_environment
@@ -37,6 +38,14 @@ def test_coach_accepts_only_canonical_loopback_authority(url: str) -> None:
 
 @pytest.mark.parametrize(
     "url",
+    ["https://server.example.ts.net", "https://server.example.ts.net:8443/"],
+)
+def test_coach_accepts_the_private_tailscale_address(url: str) -> None:
+    assert CoachApi(url).base_url == url.rstrip("/")
+
+
+@pytest.mark.parametrize(
+    "url",
     [
         "http://127.0.0.1:8000@attacker.example",
         "http://user@localhost:8000",
@@ -46,6 +55,9 @@ def test_coach_accepts_only_canonical_loopback_authority(url: str) -> None:
         "http://localhost:0",
         "http://localhost:99999",
         "http://localhost:8000/other",
+        "http://server.example.ts.net:8443",
+        "https://server.example.ts.net:8443/other",
+        "https://server.example.ts.net.attacker.example",
         "http://localhost:8000?next=attacker.example",
     ],
 )
