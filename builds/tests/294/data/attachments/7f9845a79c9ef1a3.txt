@@ -1,0 +1,3 @@
+Checking ubuntu@vm
+Only the published release is deployed, not this source checkout.
+Installing phrase-gym 0.9.0

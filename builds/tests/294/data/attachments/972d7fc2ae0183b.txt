@@ -1,0 +1,1 @@
+The audio file /tmp/pytest-of-runner/pytest-0/test_audio_damaged_on_the_way_0/vm/phrase-gym/data/recordings/7e74a1ef-2603-4901-9e7b-5036506fd377/f64a90ba-7c7e-4060-83ad-d5171d8e879b did not arrive intact
