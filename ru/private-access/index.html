@@ -549,7 +549,13 @@
 <div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>deploy<span class="w"> </span>ubuntu@203.0.113.10
 </code></pre></div>
 <p>Команда покажет адрес, который нужно открыть на телефоне, и команду для подключения Coach
-на компьютере. <strong>Библиотека на сервере сначала будет пустой.</strong></p>
+на компьютере.</p>
+<p>Чтобы перенести свою библиотеку, дождитесь отправки записей со всех устройств и остановите
+Phrase Gym и Coach. Укажите папку с данными, путь к которой Phrase Gym показывает при запуске.</p>
+<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>deploy<span class="w"> </span>ubuntu@203.0.113.10<span class="w"> </span>--library<span class="w"> </span><span class="s2">"/path/to/phrase-gym"</span>
+</code></pre></div>
+<p>Это возможно, только пока на сервере нет библиотеки. Ваша папка останется без изменений
+как запасная копия. <strong>После переноса занимайтесь только по новому адресу.</strong></p>
 <p>Для обновления <a href="../installation/">обновите Phrase Gym</a> на компьютере и повторите команду.</p>
 
 

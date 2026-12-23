@@ -548,7 +548,13 @@ You need SSH access with passwordless <code>sudo</code> and Tailscale connected 
 <div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>deploy<span class="w"> </span>ubuntu@203.0.113.10
 </code></pre></div>
 <p>The command prints the private address to open on your phone and the command that
-connects Coach on your computer. <strong>The server starts with an empty library.</strong></p>
+connects Coach on your computer.</p>
+<p>To take your library along, first let recordings finish uploading on every device and stop
+Phrase Gym and Coach. Add the data folder that Phrase Gym printed when it started.</p>
+<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>deploy<span class="w"> </span>ubuntu@203.0.113.10<span class="w"> </span>--library<span class="w"> </span><span class="s2">"/path/to/phrase-gym"</span>
+</code></pre></div>
+<p>This works only while the server has no library. Your folder stays unchanged as a fallback.
+<strong>From then on, practise only at the new address.</strong></p>
 <p>To upgrade, <a href="../installation/">upgrade Phrase Gym</a> on your computer and run the command again.</p>
 
 
