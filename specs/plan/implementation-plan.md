@@ -22,13 +22,9 @@ Enter one word from echo-words with its original context in the [Coach field](..
 
 ## 3. Move the library to the shared host
 
-### Checkpoint 3.1 — Rehearse migration
+### Checkpoint 3.1 — Deploy and verify on the shared VM
 
-Rehearse moving a [stopped-app backup](../architecture.md#backup-and-restore) to a different data directory, including stored audio paths, and verify schedules, references and saved takes. Stored paths are absolute, so copying the folder alone leaves the audio unreachable. Keep the original as a fallback.
-
-### Checkpoint 3.2 — Deploy and verify on the shared VM
-
-**Live deployment requires the learner's explicit request** and a published release that contains the [deploy command](../architecture.md#deployment). Check available memory, disk space and ports. Confirm that Tailscale policy limits access to trusted devices. Deploy the server and migrate the library using the rehearsed procedure.
+**Live deployment requires the learner's explicit request** and a published release that contains the [deploy command](../architecture.md#deployment). Check available memory, disk space and ports. Confirm that Tailscale policy limits access to trusted devices. Stop the local server and Coach, then deploy the server together with the learner's library.
 
 Verify server health, private access from the laptop and iPhone, and access to the migrated schedules and audio. Confirm that the laptop Coach connects and that dinary still works at its original address.
 

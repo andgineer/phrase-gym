@@ -56,7 +56,7 @@ class FakeHost:
 def deploy(monkeypatch, tmp_path, host, reachable=True, https_port=8443):
     monkeypatch.setattr(server_deploy, "RemoteHost", lambda destination: host)
     monkeypatch.setattr(server_deploy, "reachable_from_here", lambda install: reachable)
-    args = argparse.Namespace(host="ubuntu@vm", https_port=https_port, port=8020)
+    args = argparse.Namespace(host="ubuntu@vm", https_port=https_port, port=8020, library=None)
     return server_deploy.deploy_server(args, tmp_path / "backups")
 
 

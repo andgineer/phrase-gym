@@ -103,6 +103,8 @@ The deploy command runs from the installed package and needs only SSH access, pa
 
 A deployment refuses an HTTPS port used by another app or open to the public before it changes anything. The new release is installed beside the running one, and the database is copied to the learner's computer before the service restarts. The private address is published and the previous release removed only after the new version answers. A failed start is reported with the service log and is not rolled back automatically, because the database may already be upgraded.
 
+The first deployment can take the learner's library along. It sends a snapshot of the database and the audio files that the library refers to. Stored audio paths are absolute, so the snapshot is rewritten for the server's data folder. The learner's own folder is never changed and remains the fallback. The server checks the database and every audio file before the library goes live. A server that already has a library refuses another, because two practice histories cannot be merged.
+
 ## Coach provider selection
 
 The **Coach provider** setting defaults to **Autodetect**. Coach tries the learner’s available access routes in the following order. Gemini free is the only Gemini route until a [subscription preparation flow](decision-external-preparation-agent.md#preparation-by-provider) is qualified.

@@ -10,13 +10,13 @@ from pathlib import Path
 from platformdirs import user_data_path
 
 from phrase_gym.__about__ import __version__
+from phrase_gym.deploy.library_move import move_library, require_no_library
 from phrase_gym.deploy.remote_host import RemoteHost
-from phrase_gym.deploy.server_unit import SERVICE_NAME, ServerInstall, server_unit
+from phrase_gym.deploy.server_unit import DATABASE_NAME, SERVICE_NAME, ServerInstall, server_unit
 from phrase_gym.deploy.service import ServiceError
 from phrase_gym.deploy.tailscale_route import check_route, machine_origin, publish_route
 from phrase_gym.installation import source_checkout
 
-DATABASE_NAME = "phrase-gym.sqlite3"
 PYTHON_VERSION = "3.13"
 HEALTH_SECONDS = 60
 
@@ -34,6 +34,11 @@ def add_deploy_options(parser: argparse.ArgumentParser) -> None:
         type=int,
         default=8020,
         help="Loopback port on the server (default: %(default)s)",
+    )
+    parser.add_argument(
+        "--library",
+        type=Path,
+        help="Data folder on this computer to copy to a server that has no library yet",
     )
 
 
@@ -127,6 +132,8 @@ def deploy_server(args: argparse.Namespace, backups: Path | None = None) -> str:
     origin = machine_origin(host, args.https_port)
     check_route(host, origin, args.https_port, args.port)
     install = ServerInstall(user, home, __version__, args.port, origin)
+    if args.library:
+        require_no_library(host, install)
     if source_checkout():
         print("Only the published release is deployed, not this source checkout.", flush=True)
     print(f"Installing phrase-gym {__version__}", flush=True)
@@ -134,6 +141,9 @@ def deploy_server(args: argparse.Namespace, backups: Path | None = None) -> str:
     folder = backups or user_data_path("phrase-gym-deploy") / "backups"
     backup = back_up_database(host, install, folder)
     print(f"Database backup: {backup or 'none, the server has no library yet'}", flush=True)
+    if args.library:
+        print(f"Copying the library from {args.library}", flush=True)
+        print(f"Copied {move_library(host, install, args.library)}", flush=True)
     print("Starting the service", flush=True)
     host.run(start_script(install))
     host.run(health_script(install))
@@ -143,6 +153,10 @@ def deploy_server(args: argparse.Namespace, backups: Path | None = None) -> str:
         f"Phrase Gym {__version__} runs at {origin}",
         f"Connect Coach on this computer: phrase-gym-coach install --url {origin}",
     ]
+    if args.library:
+        lines.append(
+            f"From now on practise only at that address; {args.library} stays as a fallback copy.",
+        )
     if not reachable_from_here(install):
         lines.append(
             "This computer cannot open that address. Check that Tailscale is connected here "

@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 SERVICE_NAME = "phrase-gym"
+DATABASE_NAME = "phrase-gym.sqlite3"
 
 # network-online.target does not wait for tailscaled, which matters after a reboot.
 TAILSCALE_WAIT = (
