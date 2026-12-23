@@ -20,13 +20,9 @@ Check every source phrase for a useful target chunk, natural completed cues, com
 
 Enter one word from echo-words with its original context in the [Coach field](../decision-external-preparation-agent.md#coach-page-typed-phrases-and-words). Check that the resulting card teaches the intended sense. Use an isolated library and leave echo-words unchanged.
 
-## 3. Move the library to the shared host
+## 3. Accept the shared host on the iPhone
 
-### Checkpoint 3.1 — Deploy and verify on the shared VM
-
-**Live deployment requires the learner's explicit request** and a published release that contains the [deploy command](../architecture.md#deployment). Check available memory, disk space and ports. Confirm that Tailscale policy limits access to trusted devices. Stop the local server and Coach, then deploy the server together with the learner's library.
-
-Verify server health, private access from the laptop and iPhone, and access to the migrated schedules and audio. Confirm that the laptop Coach connects and that dinary still works at its original address.
+The server and library run on the [shared host](../architecture.md#shared-host-with-dinary), and the laptop Coach connects to it. On the iPhone, open the private address, add it to the Home Screen, and check a reference, a new recording and its playback after reload. Send one text to Coach and practise the resulting card.
 
 ## 4. Pronunciation error visualization
 
