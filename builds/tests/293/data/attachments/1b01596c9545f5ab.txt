@@ -1,0 +1,1 @@
+Checking every audio file, because phrase-gym-2026-01-01T0220Z.sqlite3.zst cannot be read: file is not a database
