@@ -1,2 +1,0 @@
-Coach is preparing “logged-out” (en).
-Coach could not prepare “logged-out”: Gemini: Not logged into Antigravity — run: agy login (during recognize) (details: /tmp/pytest-of-runner/pytest-0/test_a_service_failure_is_a_se0/attempts/20261216-123811-836991-coach-a941690d-144d-4f5c-92be-028a95a5f8fd)

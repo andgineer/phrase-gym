@@ -1,0 +1,3 @@
+Coach is moving qwen-41d3337e8b7f2843a75841595fc14e4b9a7a4b96 to /tmp/pytest-of-runner/pytest-0/test_downloaded_models_move_be0/data/models/qwen-41d3337e8b7f2843a75841595fc14e4b9a7a4b96.
+Coach is moving styletts-5b451e8a938f94b4c38b6158fc72be74c67a0a09 to /tmp/pytest-of-runner/pytest-0/test_downloaded_models_move_be0/data/models/styletts-5b451e8a938f94b4c38b6158fc72be74c67a0a09.
+Coach is moving ljspeech to /tmp/pytest-of-runner/pytest-0/test_downloaded_models_move_be0/data/models/voices/ljspeech.
