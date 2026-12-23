@@ -534,6 +534,10 @@ Automatic database backups during upgrades leave out recordings and example audi
 <p>To restore, stop both programs again. Rename the current folder so you can go back.
 Copy the backup into its place and <a href="../installation/">restart Phrase Gym</a> with the same version.
 Check your lessons and audio before restarting Coach.</p>
+<p>To check a library or an unpacked backup, run the command below. It confirms that the database
+and all its audio are intact. Without a folder it checks the library on this computer.</p>
+<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>check-library<span class="w"> </span><span class="s2">"/path/to/phrase-gym"</span>
+</code></pre></div>
 <h2 id="phrase-gym-on-a-server">Phrase Gym on a server</h2>
 <p><a href="../private-access/">A server you deployed</a> can back itself up every night while it runs.
 Connect <a href="https://rclone.org/docs/">rclone</a> on the server to your cloud disk, then run this
