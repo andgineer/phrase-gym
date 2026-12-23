@@ -389,6 +389,23 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Резервная копия
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="././" class="md-nav__link md-nav__link--active">
         
   
@@ -404,6 +421,37 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="Содержание">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#phrase-gym" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Phrase Gym на сервере
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -426,6 +474,11 @@
                       
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -437,6 +490,25 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      Содержание
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#phrase-gym" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Phrase Gym на сервере
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -464,6 +536,18 @@
 чтобы можно было вернуться к ней. На её место скопируйте резервную копию
 и <a href="../installation/">запустите ту же версию Phrase Gym</a>. Проверьте уроки и звук,
 затем запустите Coach.</p>
+<h2 id="phrase-gym">Phrase Gym на сервере</h2>
+<p><a href="../private-access/">Развёрнутый вами сервер</a> может сам делать резервную копию каждую ночь,
+не останавливаясь. Подключите на сервере <a href="https://rclone.org/docs/">rclone</a> к своему облачному
+диску и выполните на компьютере команду со своим адресом сервера и папкой:</p>
+<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>backup<span class="w"> </span>ubuntu@203.0.113.10<span class="w"> </span>--remote<span class="w"> </span>yandex:Backup/phrase-gym
+</code></pre></div>
+<p>Первая копия создаётся сразу. В папке собираются все аудиозаписи и сжатая копия базы
+за каждую ночь. Старые копии базы постепенно прореживаются, а звук не удаляется никогда,
+даже если вы удалили запись в приложении.</p>
+<p>Для восстановления скачайте папку, распакуйте нужную копию базы командой <code>zstd -d</code> и назовите
+её <code>phrase-gym.sqlite3</code> рядом с папками <code>references</code> и <code>recordings</code>. Затем разверните Phrase Gym
+на пустом сервере, указав эту папку в параметре <code>--library</code>.</p>
 
 
 

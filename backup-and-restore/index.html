@@ -389,6 +389,23 @@
         
       
       
+        <label class="md-nav__link md-nav__link--active" for="__toc">
+          
+  
+  
+  <span class="md-ellipsis">
+    
+  
+  Back up your library
+
+    
+  </span>
+  
+  
+
+          <span class="md-nav__icon md-icon"></span>
+        </label>
+      
       <a href="././" class="md-nav__link md-nav__link--active">
         
   
@@ -404,6 +421,37 @@
   
 
       </a>
+      
+        
+
+
+<nav class="md-nav md-nav--secondary" aria-label="On this page">
+  
+  
+  
+    
+  
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#phrase-gym-on-a-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Phrase Gym on a server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
+  
+</nav>
       
     </li>
   
@@ -426,6 +474,11 @@
                       
                     
                     
+                      <input class="md-nav__toggle md-toggle" type="checkbox" id="__toc">
+                      <div class="md-sidebar-button__wrapper">
+                        <label class="md-sidebar-button" for="__toc"></label>
+                      </div>
+                    
                   
                   <div class="md-sidebar__inner">
                     
@@ -437,6 +490,25 @@
   
     
   
+  
+    <label class="md-nav__title" for="__toc">
+      <span class="md-nav__icon md-icon"></span>
+      On this page
+    </label>
+    <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#phrase-gym-on-a-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Phrase Gym on a server
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+    </ul>
   
 </nav>
                   </div>
@@ -462,6 +534,18 @@ Automatic database backups during upgrades leave out recordings and example audi
 <p>To restore, stop both programs again. Rename the current folder so you can go back.
 Copy the backup into its place and <a href="../installation/">restart Phrase Gym</a> with the same version.
 Check your lessons and audio before restarting Coach.</p>
+<h2 id="phrase-gym-on-a-server">Phrase Gym on a server</h2>
+<p><a href="../private-access/">A server you deployed</a> can back itself up every night while it runs.
+Connect <a href="https://rclone.org/docs/">rclone</a> on the server to your cloud disk, then run this
+on your computer with your own server address and folder:</p>
+<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>backup<span class="w"> </span>ubuntu@203.0.113.10<span class="w"> </span>--remote<span class="w"> </span>yandex:Backup/phrase-gym
+</code></pre></div>
+<p>The first backup starts at once. The folder receives all your audio and a compressed copy of
+the database for each night. Older database copies are thinned out; audio is never removed,
+even after you delete a recording in the app.</p>
+<p>To restore, download the folder, unpack the database copy you need with <code>zstd -d</code> and name it
+<code>phrase-gym.sqlite3</code> beside <code>references</code> and <code>recordings</code>. Then deploy to an empty server with
+<code>--library</code> and that folder.</p>
 
 
 
