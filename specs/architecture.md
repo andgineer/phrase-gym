@@ -141,14 +141,18 @@ A restore must preserve the original until the replacement has been verified wit
 compatible application version. Keep the [pre-upgrade database copy](#releases-and-data-compatibility)
 distinct from a full backup. Live restore is outside scope.
 
-The deployed server backs itself up every night without stopping. One archive holds a
-checked database snapshot and every audio file it refers to, because neither is useful
-alone. It goes to the learner's Yandex Disk, separate from the cloud provider that hosts
-the server. Seven daily, four weekly, twelve monthly and all yearly archives are kept, as
-for dinary. An archive gets its final name only after the upload completes, so another
-copy job never takes a partial one. The learner's computer copies each new archive onward.
-An unpacked archive is a normal data folder that the [deploy command](#deployment) can
-load onto an empty server.
+The deployed server backs itself up every night without stopping to the learner's Yandex
+Disk, separate from the cloud provider that hosts the server. It uploads the audio files
+that are not there yet and then a checked database snapshot, so every snapshot on the disk
+has all its audio beside it. Seven daily, four weekly, twelve monthly and all yearly
+snapshots are kept, as for dinary. Audio is never removed from the backup, which keeps
+older snapshots complete and also keeps recordings the learner deleted.
+
+The server sends only new audio because uploads from Oracle Cloud to Yandex are slow and
+get interrupted. On 2026-12-23 a full archive of 294 MB did not get through in 35 minutes,
+and the other VM was no faster. The learner's computer builds the
+complete archive of database and audio from Yandex Disk instead. An unpacked archive is a
+normal data folder that the [deploy command](#deployment) can load onto an empty server.
 
 ## Releases and data compatibility
 

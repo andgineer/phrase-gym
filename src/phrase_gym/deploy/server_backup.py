@@ -15,7 +15,7 @@ def add_backup_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--remote",
         default="yandex:Backup/phrase-gym",
-        help="rclone folder for the archives (default: %(default)s)",
+        help="rclone folder for the database snapshots and audio (default: %(default)s)",
     )
 
 
@@ -34,7 +34,7 @@ Nice=19
 IOSchedulingClass=idle
 MemoryHigh=150M
 MemoryMax=200M
-TimeoutStartSec=2h
+TimeoutStartSec=3h
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=read-only
