@@ -1,0 +1,2 @@
+Coach is preparing “insufficient zzz” (en).
+Coach could not prepare “insufficient zzz”: No English word or expression was found in the input. (details: /tmp/pytest-of-runner/pytest-0/test_an_input_rejection_ends_t0/attempts/20261223-103554-921588-coach-cd1d9f07-ca0b-402e-930e-90e54378472b-routes.json)

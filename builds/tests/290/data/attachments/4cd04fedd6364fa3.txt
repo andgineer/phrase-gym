@@ -1,0 +1,1 @@
+Coach is moving qwen-41d3337e8b7f2843a75841595fc14e4b9a7a4b96 to /tmp/pytest-of-runner/pytest-0/test_an_interrupted_move_finis0/data/models/qwen-41d3337e8b7f2843a75841595fc14e4b9a7a4b96.
