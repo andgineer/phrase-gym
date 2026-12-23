@@ -60,7 +60,7 @@
 | src/phrase\_gym/contracts/reference\_wav.py            |       27 |        3 |     89% |39, 44, 48 |
 | src/phrase\_gym/contracts/search\_terms.py             |       10 |        0 |    100% |           |
 | src/phrase\_gym/contracts/sentence\_gaps.py            |       29 |        2 |     93% |     38-39 |
-| src/phrase\_gym/deploy/backup\_job.py                  |       76 |       11 |     86% |28, 53, 107-111, 115-118 |
+| src/phrase\_gym/deploy/backup\_job.py                  |      105 |       11 |     90% |35, 59, 145-149, 153-156 |
 | src/phrase\_gym/deploy/coach\_service.py               |       56 |        0 |    100% |           |
 | src/phrase\_gym/deploy/launchd.py                      |       45 |        0 |    100% |           |
 | src/phrase\_gym/deploy/library\_move.py                |       79 |        1 |     99% |        96 |
@@ -113,7 +113,7 @@
 | src/phrase\_gym/server/lesson\_membership.py           |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/library.py                      |       43 |        0 |    100% |           |
 | src/phrase\_gym/server/library\_match.py               |       20 |        1 |     95% |        20 |
-| src/phrase\_gym/server/main.py                         |       53 |        7 |     87% |23-27, 31, 78 |
+| src/phrase\_gym/server/main.py                         |       56 |        7 |     88% |24-28, 32, 83 |
 | src/phrase\_gym/server/phrase\_counts.py               |       12 |        0 |    100% |           |
 | src/phrase\_gym/server/phrase\_membership.py           |       13 |        1 |     92% |        16 |
 | src/phrase\_gym/server/phrase\_practice.py             |       30 |        0 |    100% |           |
@@ -135,7 +135,7 @@
 | src/phrase\_gym/server/storage.py                      |      102 |        1 |     99% |        74 |
 | src/phrase\_gym/server/streak.py                       |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py                |       53 |        0 |    100% |           |
-| **TOTAL**                                              | **5891** |  **307** | **95%** |           |
+| **TOTAL**                                              | **5923** |  **307** | **95%** |           |
 
 
 ## Setup coverage badge
