@@ -57,7 +57,7 @@ class Disk:
             self.changes.append(Path(arguments[1]).name)
         elif command == "moveto":
             name = Path(arguments[1]).name
-            (self.folder / Path(arguments[0]).name).rename(self.folder / name)
+            (self.folder / Path(arguments[0]).name).replace(self.folder / name)
             self.changes.append(name)
         elif command == "lsf":
             return "".join(f"{path.name}\n" for path in self.folder.iterdir() if path.is_file())
