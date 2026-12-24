@@ -1,27 +1,20 @@
 # Phrase practice and adult engagement
 
-The product goal is to expand the language an adult actually chooses while speaking, including useful expressions encountered in courses and videos. Independent card recall is an intermediate outcome. The app complements listening, reading and real conversation; richer language means appropriate expressive choices, not a quota of impressive phrases.
-
-Phrase Gym focuses on spoken phrase recall. Daily, Extra and phrase-specific Practice give the learner a cue, an opportunity to speak and a way to check the answer. Open-ended speaking and live conversation stay outside the app. The learner already uses ChatGPT for conversation practice.
+The learner builds memories for useful language and practises [speech mirroring](decision-recording-and-comparison.md).
+Conversation, speed drills and training for automatic use remain outside the app.
 
 ## Daily and Extra phrase recall
 
-Use personally useful expressions with their meaning, communicative purpose, register and source. Course cards pair the complete source example with its reference audio. Daily and Extra use the same phrase card, randomly selected concise contextual gap cues, optional requested recall hints, answer reveal and recording/replay on both sides of the card.
-
-Daily and Extra take the longest-due phrases and randomly chosen new phrases within today's allowances and offer them one at a time in random order, as the [core trainer selection rule](decision-core-trainer.md#daily-allowance) describes. Settings hold live daily due/new limits, initially 20 and five; completed counts come from `practice_log`. **Daily** resumes the current view and can continue after a settings increase. Each explicit **Extra** press extends today’s allowance once completed count reaches that category's base limit and starts a fresh traversal; repeating it without further completions does not add more. Extra does not erase completed work. Automatic selection ends when allowances or eligible phrases run out; it does not cycle through not-due phrases. The same phrase's schedule can change at most once per configured learning day through an explicit rating, even in phrase-specific Practice before due. Hint use does not suppress rating; the learner rates recall before help. New cards rated in Extra initialize FSRS immediately and return when due, no earlier than the next learning day.
-
-For cards with authored contexts, the [chunk content decision](decision-targeted-drilling.md#phrases) defines what is retrieved:
-a useful expression inside visible context, not the incidental details of a memorized sentence.
-The learner recalls the missing chunk, optionally says the completed cue sentence, and rates
-the chunk before requested help. The card back identifies it within the original source example.
-Varied requested words or word fragments can nudge recall of the exact expression without
-supplying the whole chunk; the cue gloss already supplies its meaning.
+Daily, Extra and phrase-specific Practice use the [same learning progression](decision-core-trainer.md#new-phrases).
+The game is solving [varied clozes](decision-targeted-drilling.md#puzzles-and-hints).
+A change of sentence or puzzle never creates another due item or new allowance slot.
+The [trainer](decision-core-trainer.md#daily-allowance) owns selection and allowances.
 
 ## Evidence and history
 
-Keep one `practice_log` row for each rated new attempt or later recall, with a date, mode, wording snapshot and rating. It supports Today’s paged studied list and factual streak without a separate attempt or review history. Saved recordings keep cue/help snapshots; no FSRS state timeline is claimed.
-
-On every explicit rating in Daily, Extra or phrase-specific Practice, call FSRS if the phrase's `last_review` is not today in the configured timezone; due date limits automatic selection, not this grade. Rating reflects the original attempt before answer reveal or requested help; needing a hint does not remove rating controls and can be reported honestly as **Again**. Search, More explanation, Reveal, Hint, recording, Skip and repeated same-day ratings do not create another schedule update. Another natural response to a broad cue is not automatically a failure of the target phrase.
+Count [rated attempts](decision-core-trainer.md#completed-practice) separately from
+saved recordings. The learner may mirror the same sentence many times without a
+rating. Only the original recall attempt is eligible for grading.
 
 Do not label expressions automatic, fluent or mastered from card intervals, phrase counts, weekly targets or recordings. Software checks verify these distinctions and saved state; they do not establish learning effectiveness. No mandatory learner experiment is a delivery gate.
 
@@ -35,14 +28,14 @@ An exhausted Daily or Extra traversal returns to entry with a completion message
 
 - The panel is laid out for a phone screen. Each group's title carries its leading numbers: "—" separates the label from them and "/" separates the numbers, while "·" separates the parts listed below. A part that is zero is left out.
 - **Today — 20 recalls / 5 new** counts today's rated later recalls and new attempts across Daily, Extra and Practice. Below it come the ratings, and the recordings made today that are still saved. Takes still waiting to upload from this browser are counted apart from Today, whatever day they were captured; a refused take keeps its own discard error instead. **See today’s phrases** pages through today’s completions for phrases still in Library, in order. Each row keeps the wording, kind, rating, mode and lesson recorded at completion. The list refreshes after phrase or lesson deletion. Practice totals, streaks and the weekly target still include completed work for deleted phrases.
-- **Progress — 3 days** gives the days with practice, then everything done in them: recalls, rated new phrases, the ratings, and recordings still saved. It counts every rating, as well as preserved historical ungraded first meetings labeled separately, including those for phrases later deleted. A raw completion total is not shown because the separate figures describe the activity.
-- **Total — 111 phrases** describes the current library: how many are due now, rated or historically studied and due later, and not rated or studied yet. These match the **All lessons** counts, and due phrases beyond today's Daily allowance still count as due now. No date is named, because after a completed Daily a date would read as more work owed today, while Daily offers further due phrases only on a later learning day.
-- **In long-term memory** counts phrases whose FSRS stability, the days until predicted recall falls to 90%, has reached 21 days, the interval at which Anki calls a card mature. It answers how many phrases are durably learned without naming weeks, and it is hidden while zero. A phrase rated **Again** loses stability and can leave the count until it is rebuilt.
+- **Progress — 3 days** gives the days with practice, then everything done in them: recalls, rated new phrases, the ratings, and recordings still saved. It counts every rating, including those for phrases later deleted. A raw completion total is not shown because the separate figures describe the activity.
+- **Total — 111 phrases** describes the current library: how many are due now, rated and due later, and still awaiting a first rating. These match the **All lessons** counts, and due phrases beyond today's Daily allowance still count as due now. No date is named, because after a completed Daily a date would read as more work owed today, while Daily offers further due phrases only on a later learning day.
+- **In long-term memory** counts phrases whose FSRS stability, the days until predicted recall falls to 90%, has reached 21 days, the interval at which Anki calls a card mature. This is a model estimate. Hide it while zero. A phrase rated **Again** loses stability and can leave the count until it is rebuilt.
 - The streak follows [adult engagement](#adult-engagement).
 
 Apart from the long-term memory count, no mastery score, per-phrase mastery label, scheduling-history timeline or longest-gap highlight is shown.
 
-Phrase details show the answer, **Used for** contexts, short meaning, lesson, any external source attribution, reference playback, the current due date, [saved recordings](decision-recording-and-comparison.md#observable-behavior), **More explanation** and **Practice**. Looking a phrase up never changes its schedule. **Practice** opens it on the shared card and returns to its details. The details menu offers **Move to another lesson…** among existing lessons in that language and **Delete phrase…**. A move preserves phrase identity, its schedule, audio, recordings and earlier lesson snapshots. Phrase search, lesson choices and saved recordings are paged with **More** and say when nothing matches.
+Phrase details show each sentence with its own reference and takes, **Used for** contexts, short meaning, lesson, any external source attribution, the shared due date, **More explanation** and **Practice**. Looking a phrase up never changes its schedule. **Practice** opens it on the shared card and returns to its details. The details menu offers **Move to another lesson…** among existing lessons in that language and **Delete phrase…**. A move preserves phrase identity, its schedule, audio, recordings and earlier lesson snapshots. Phrase search, lesson choices and saved recordings are paged with **More** and say when nothing matches.
 
 In Library, **Delete lesson** removes an empty selected lesson immediately. When it contains phrases, ask for confirmation with its title, the phrase count and the number of phrases per language for a shared lesson. Check membership again before deletion and ask for confirmation again if the confirmed contents changed and phrases remain. Practice and Library fall back to **All lessons** when the selected lesson is deleted. [Deletion and file cleanup](architecture.md#deletion-cleanup)
 
@@ -50,7 +43,7 @@ In Library, **Delete lesson** removes an empty selected lesson immediately. When
 
 Adults are the intended audience. [Motivation research](research/motivation.md) supports designing for choice, a sense of progress and meaningful activity, while separating enjoyment from persistence and learning.
 
-Entry shows a visible **current practice streak** and a personal best, derived from the distinct learning dates of completed practice. A learning day counts when the learner completes a rating (or has a preserved historical first meeting) in Daily, Extra or phrase-detail Practice, regardless of rating or recording; opening, revealing, abandoning or leaving through a tab alone does not count. Each completion keeps the learning date of the timezone in force when it was completed, so a later timezone change affects only which day is today. Before today has practice, the current streak may still show the run ending yesterday; it resets after today ends without practice. Missing a day resets the current consecutive-day count but never erases the best streak or accumulated work. The streak has no effect on FSRS and is never used to shame the learner.
+Entry shows a visible **current practice streak** and a personal best, derived from the distinct learning dates of completed practice. A learning day counts when the learner completes a rating in Daily, Extra or phrase-detail Practice, regardless of rating or recording; opening, revealing, abandoning or leaving through a tab alone does not count. Each completion keeps the learning date of the timezone in force when it was completed, so a later timezone change affects only which day is today. Before today has practice, the current streak may still show the run ending yesterday; it resets after today ends without practice. Missing a day resets the current consecutive-day count but never erases the best streak or accumulated work. The streak has no effect on FSRS and is never used to shame the learner.
 
 Choice, a clear finish and a sense of progress come from what practice already offers: Daily or Extra on a chosen lesson is a short bounded session with varied cues and a completion message, and the practice facts are an informative record of accumulated work. Progress stays factual, each figure with its own label, with no single invented fluency score.
 

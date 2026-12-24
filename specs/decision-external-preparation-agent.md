@@ -8,30 +8,22 @@ delivers text and complete reference audio together through the [HTTP API](devel
 for immediate publication. Raw words and sentences go through the
 [Coach request flow](#coach-page-typed-phrases-and-words).
 
-The generated contract defines the UTF-8 JSON envelope. The
-[agent guide](../docs/common/agent-add-phrases.md#schema) maps source material to fields.
-Each phrase belongs to one source-scoped lesson. A submission can cover several lessons.
-Source links are opaque attribution. The stored phrase owns the complete wording in `text`,
-its support, reference and schedule. A card is the client view of that record. Reject
-unprepared text, bare URLs and slot or dialogue structures in complete imports.
+The generated contract defines the UTF-8 JSON envelope. Keep the [agent guide](../docs/common/agent-add-phrases.md#schema)
+in sync when the contract changes. Each source item belongs to a lesson. A submission
+can cover several lessons. Source links are opaque attribution.
 
-External batches and Coach cards with authored examples follow the [chunk content decision](decision-targeted-drilling.md#phrases)
-and the worked preparation rules in the [external-agent guide](../docs/common/agent-add-phrases.md#content-preparation-rules).
-Cover every supplied source phrase. Select its transferable chunk first, then create natural
-gap cues and varied requested wording hints that help retrieve the exact studied expression.
-Keep the complete source example in `text` with matching audio;
-identify the selected chunk in its explanation. Cue contexts may vary without changing the
-chunk or creating extra scheduling identities. Semantic inspection covers chunk boundaries,
-completed cue grammar, competing answers and each hint's memory support, separately from schema
-acceptance. Requested hints may supply target words or word fragments, but never the entire chunk.
-Usage contexts remain short searchable uses; explanations remain answer-side help. No new slot structure or per-cue
-audio is implied by this preparation format.
+Coach and external authors follow the [same content rules](decision-targeted-drilling.md).
+A prepared item contains its objective and one or more complete sentence cards. Each
+card supplies its own text, target spans, puzzles, hints and matching audio. Preserve
+source coverage and attribution. Keep raw input, bare URLs and dialogue scripts out
+of complete imports. Distinguish blind answerability and language review from package
+validation and technical audio checks.
 
 Validate the whole submission before adding it. The preparation agent corrects validation errors and retries; unresolved failures retain the concrete error through the existing failure path. Identical input-ID/content retries return the same result; changed content under that ID asks for a new input ID. A new submission containing the same source/item identity must not silently duplicate or overwrite a learned phrase: show the conflict and permit a new phrase after the learner confirms deletion of the old one. No semantic deduplication service is required.
 
 ## Reference speech
 
-Coach sends the complete revealed wording to a local voice. Prefer Qwen for the current catalog's supported codec languages: English, German, Spanish, French, Italian, Korean, Portuguese, Russian and Chinese. Apple silicon macOS 14+ with native Python 3.13 is the supported Qwen host boundary. Automatic routing uses Piper where Qwen cannot run or does not support the language; a Qwen setup or synthesis failure on a supported host is retryable and never silently changes to Piper. Settings chooses the English voice only: the deliberate Piper override stays available, and the Settings API can require Qwen for English even on an unsupported host (where it fails clearly). Non-English routing ignores that English choice. Serbian uses the accepted StyleTTS2 `businessman` preset on supported Macs and Piper elsewhere. No additional catalog languages or models are implied.
+Coach sends each sentence’s complete revealed wording to a local voice separately. Prefer Qwen for the current catalog's supported codec languages: English, German, Spanish, French, Italian, Korean, Portuguese, Russian and Chinese. Apple silicon macOS 14+ with native Python 3.13 is the supported Qwen host boundary. Automatic routing uses Piper where Qwen cannot run or does not support the language; a Qwen setup or synthesis failure on a supported host is retryable and never silently changes to Piper. Settings chooses the English voice only: the deliberate Piper override stays available, and the Settings API can require Qwen for English even on an unsupported host (where it fails clearly). Non-English routing ignores that English choice. Serbian uses the accepted StyleTTS2 `businessman` preset on supported Macs and Piper elsewhere. No additional catalog languages or models are implied.
 
 The pinned Qwen model supplies native Vivian for Chinese and Sohee for Korean. Aiden remains English's conversational preset and is the learner's audibly compared choice for German over Piper Thorsten and Ryan. The same multilingual Aiden preset serves Spanish, French, Italian, Portuguese and Russian, which have no native preset in this model; this selection does not establish attended speech quality. Each request names its codec language explicitly and separates transcript from language-appropriate delivery. German uses the audition's neutral Standard German instruction at conversational pace; it never receives the American English instruction. The [profiles](../src/phrase_gym/coach/qwen_profiles.py) define the precise delivery instructions.
 
@@ -92,9 +84,13 @@ A valid form with several meanings can support wording practice. Claim a particu
 
 Every deliberate **Send** reports **Saved for Coach** once accepted. Each submission captures its own wording, selected lesson and [current language choices](decision-personal-preferences.md). Prepare it even if the same input is waiting, was rejected or already produced a card. Never look up past requests by text to decide whether to prepare it.
 
-Compare the finished card with the Library only at publication. An exact match requires the same learning language and identical study content, including the revealed wording, instructions, cues and partner lines, hints, usage contexts and both explanations. Compare those values exactly, including case and ordering. Ignore the lesson, audio, identifiers and practice state. Keep every distinct card, even when it teaches the same word in the same sense. For example, two cards for **bank** with different examples both stay.
-
-On an exact match, keep the existing card, lesson, schedule, reference and recordings untouched. Report **Already in your Library** in Coach and discard the redundant result. Each distinct card starts its own schedule in its chosen lesson.
+At publication compare complete learning items in the same language. Include the
+objective, sense, ordered sentence texts, spans, puzzles, hints, instructions, usage and
+explanations. Ignore lesson, identifiers, audio and practice state. On an exact match,
+report **Already in your Library** and keep all existing content and progress intact.
+Group examples of the same objective within a preparation result under one schedule.
+Distinct submissions remain separate items unless identical. Do not merge on spelling
+alone or silently rewrite an existing schedule.
 
 - A correction notice shows the original and corrected wording. A rejection notice gives the submitted text, learning language and reason. **Dismiss** removes a notice across devices. Removing a card also clears any notices tied to it.
 - A service failure leaves the request unfinished. **Retry** resumes that request with its original language choices and lesson and clears its failure notice. **Choose another lesson…** lets the learner replace a missing destination. Dismissing a failure in Coach discards the unfinished request. Closing the notice in Practice alone leaves the Coach retry available.
@@ -103,7 +99,7 @@ The inbox uses [active requests and temporary notices](architecture.md#coach-req
 
 ### Coach prompts and evaluation
 
-Coach automatically prepares the safest useful card permitted by the [content decision](decision-targeted-drilling.md#basic-wording-practice). A word-sense card remains an ordinary phrase record. Coach prompts and the external-agent guide use the same files of authoring rules for enriched content: language-neutral rules that speak of the learning, meaning-layer and native languages, plus a section for each language that needs its own notes. German notes cover nouns practised with their article, capitalisation as part of the word (**essen** and **das Essen** are both valid and never corrected into each other, while a lowercase noun after an article is an obvious typo) and separable verbs, whose cue frame keeps the verb whole because a gap covers one contiguous span. Keep language judgments in vendor-neutral prompts and mechanical contract checks in code. Adapters own structured result delivery and bounded execution under the [provider and CLI policy](architecture.md#coach-provider-selection). A malformed response cannot authorize publication.
+Coach automatically prepares the safest useful card permitted by the [content decision](decision-targeted-drilling.md#basic-wording-practice). Coach prompts and the external-agent guide use the same files of authoring rules for enriched content: language-neutral rules that speak of the learning, meaning-layer and native languages, plus a section for each language that needs its own notes. German notes cover nouns practised with their article, capitalisation as part of the word (**essen** and **das Essen** are both valid and never corrected into each other, while a lowercase noun after an article is an obvious typo) and separable verbs, whose parts can be marked in separate spans. Keep language judgments in vendor-neutral prompts and mechanical contract checks in code. Adapters own structured result delivery and bounded execution under the [provider and CLI policy](architecture.md#coach-provider-selection). A malformed response cannot authorize publication.
 
 ### Preparation by provider
 

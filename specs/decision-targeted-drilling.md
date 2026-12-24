@@ -1,115 +1,128 @@
-# Useful language and retrieval cues
+# What the learner remembers and mirrors
 
-Phrase Gym helps an adult bring useful expressions and word senses into their own speech. It complements courses, listening, reading and real communication. Retrieval on a phrase prompt is an intermediate outcome, not evidence that a phrase was used naturally.
+Phrase Gym helps the learner remember useful language and imitate spoken delivery.
+Using it spontaneously in real conversation happens outside the app. The [trainer](decision-core-trainer.md)
+chooses when and how to practise. Coach and external authors prepare the material in advance.
 
-The phrase and word-sense rules apply to cards with authored examples across [learning languages](decision-personal-preferences.md#separate-learning-languages). Basic wording practice covers confirmed Coach targets without authored examples.
+## Learning objectives
+
+One learning item teaches one word sense, construction or reusable chunk. Classify by
+what the learner must produce. **Take up swimming** and **take up space** need different
+memories. Two situations about starting hobbies can share one. Each item owns one
+schedule and one or more sentence cards. The learner never has to choose a sentence,
+puzzle or hint.
+
+Aim for two or three genuinely useful situations per sense or chunk and around three
+applications of a construction. One excellent example is sufficient, especially for
+a fixed routine. Changing only the date or the name provides little variety. These
+counts are authoring defaults. [Variable retrieval](research/phrase-prompts.md#vary-the-prompt)
+supports changing the context over time without establishing an optimal number.
+
+### Word senses
+
+Connect meaning to spoken form in easy surroundings. Use the [learner's level and
+language choices](decision-personal-preferences.md). For German A1, teach **der Schlüssel**
+with its article, **ключ**, and **Wo ist der Schlüssel?** Early support can show
+**Wo ist ___ Schl_____?** Later **_____ liegt auf dem Tisch.** with **Ключ лежит на столе.**
+asks for **Der Schlüssel**. Keep new vocabulary out of the frame. Introduce **den Schlüssel**
+only when case is appropriate. If applying the accusative is itself the objective, teach
+it as a construction so a case error does not grade recall of the noun's meaning.
+
+For English B2+, use a short English sense cue and a sentence whose surroundings help
+identify the word. Prefer a useful collocation such as **take a deep breath** over a
+generic frame such as **She's a _____ student** with the clue **good quality**.
+[Word learning](research/words-in-context.md) motivates both deliberate form retrieval
+and understandable context.
+
+### Constructions
+
+Preserve the relationship being learned, including separated spans. Reconstruct
+**She speaks neither French _____ Italian.** Later show **She speaks _____ French
+_____ Italian.** with **She doesn’t speak either language** and **n… · n…**.
+For **I _____ a short break**, supply **suggest + take** when the task is producing
+**suggest taking**. Removing those base words turns the task into guessing which
+recommendation the author chose. Keep such task-defining information during recall.
+
+### Phrases
+
+Teach the useful sequence, including its connecting words. Keep **at the latest**
+together and put the date outside the gap. Preserve a longer routine when the wording
+itself is useful as a unit. For **I can't quite put my finger on it**, an early puzzle
+can reveal most of the expression. A later one can hide the complete routine behind
+a precise meaning and a distinctive clue. Avoid requiring incidental source details.
+
+## One sentence per card
+
+Write a natural spoken answer first. Mark the exact span or spans that realize the
+objective in that sentence, including the actual inflection. Derive every gap and
+partial word from that text. Restoring the masked characters must reproduce the
+complete answer exactly. Keep situation, meaning, hint and any short partner line
+outside the learner's utterance. The learner says the whole utterance, rates the
+target and can mirror the whole utterance as often as desired.
+
+| Situation | What the learner completes | What the learner sees and hears on reveal |
+|---|---|---|
+| The courier leaves at six. | Please have the parcel ready by five _____. | Please have the parcel ready by five **at the latest**. |
+| Hotel checkout | You'll need to be out by noon _____. | You'll need to be out by noon **at the latest**. |
+
+The cards share a memory and have separate references. Give the voice only the final
+spoken text. Choose examples worth imitating for natural phrasing, emphasis, pitch,
+rhythm and connected speech. Keep an original course example with its attribution
+and audio. It can serve directly as a card when the spoken text matches. Give a
+rewritten example its own audio and identify it as authored. A dictionary form such
+as **keep someone posted** cannot voice **I'll keep you posted.**
+
+## Puzzles and hints
+
+Make the puzzle enjoyable to solve. Keep the sentence intact and show a separate short
+meaning cue. Give word counts, initial letters, an image in words, a grammatical clue
+or a memorable association where helpful. Omit repetitive writing instructions.
+For **I'm still _____ about accepting the offer**, try **Undecided · picture sitting
+between two gardens** to recall **on the fence**. Another useful clue could be
+**Undecided · 3 words · f…**. Check both independently.
+
+For **We often take it for granted that clean water will always be available**, the
+same learning item can support these different challenges.
+
+| Purpose | Visible part of the sentence | Support |
+|---|---|---|
+| Rebuild the lexical core | _____ it for _____ | t… · g… |
+| Practise connecting words | take _____ _____ granted | Two short words |
+| Retrieve the whole chunk | _____ | Assume something without appreciating it · 4 words · t… g… |
+
+Give each authored puzzle one strong clue. Add alternatives only when each works independently
+at the same level of support. The app chooses among those at random, avoiding immediate
+repetition where possible. Do not force a slash pair, a minimum of two hints or every
+puzzle type. Preserve enough information to distinguish the intended expression even
+on later reviews. Avoid timers, distractors, penalties and extra reward systems.
+
+## Review before publication
+
+Try each front without the answer, including each alternative hint. Record likely
+completions and test other expressions taught in the same material. **_____ the offer
+is fair** with **in my judgment** allows **I think**, **I believe** and **I would say**.
+Reframe, add identifying support or withhold the puzzle when several studied answers
+are equally plausible. A learner supplying natural English has made no language error.
+
+Then restore the answer. Check naturalness, meaning, grammar, register, word count,
+what remains to retrieve and whether a new context contributes something useful.
+Reject a leaked solution, an invented sense or an unrelated clue. Preserve short
+searchable uses, concise answer-side help and optional native-language detail. Search
+sentence text, cues, explanations and uses. Allow only bold emphasis in plain help. Contrast
+at most one likely confusable accurately. Account for every supplied source phrase.
+[Cue discrimination](research/phrase-prompts.md#one-phrase-per-moment) motivates this
+check. [Retrieval research](research/phrase-prompts.md#least-help-that-still-succeeds)
+does not prescribe any particular puzzle mix.
+This language review complements the [mechanical and audio checks](decision-external-preparation-agent.md).
 
 ## Basic wording practice
 
-A confirmed expression remains worth practising when Coach cannot establish a sense or trust a generated example. Before using a source sentence, confirm that its complete wording and grammar are acceptable in the learning language and that the target fits there. Replace the exact target span with a gap. For example, **We __________ that this will work** can cue **strongly believe** directly from the learner’s sentence. When the sentence uses an inflected form, gap that form: **She __________ a brilliant plan** cues **come up with** from **She came up with a brilliant plan**. A usable sentence gap is preferred over a partial form. If the surroundings are faulty or uncertain, keep the confirmed word or phrase alone. Show the original and correction together only in the [Coach notice](decision-external-preparation-agent.md#results-in-coach). The card shows only the corrected wording being studied. A source sentence that contains the corrected typo is never shown or voiced: the free route practises the corrected target alone, and a paid card writes its own example. For a target alone, cue recall of its wording with a partial form that keeps the length of every word visible, such as **def_____ly** for **definitely** or **o_ t__ f___e** for **on the fence**. A blind review judged bare initials such as **co…** for **colour** unusable, because they fit hundreds of words. On the free route a very short word may keep a weak partial form, such as **S_e** for **See**, which shows its first and last letter but never the whole word; a source sentence gives the better cue. Keep a real retrieval task and conceal the complete answer, including any repetition elsewhere in the prompt. Use a generic instruction in the native language. A partial form's instruction asks for the whole word or phrase, such as «Произнесите слово или фразу целиком»; a blind review found that «Произнесите пропущенное» next to a partial form can read as "say only the missing letters". A bare noun stays as typed, without an added article, because this exercise claims nothing beyond the wording. A German separable verb split in its sentence has no contiguous span to gap, so it falls back to the partial form. The quoted source and the answer retain their learning-language forms. Reveal and voice the confirmed wording. This exercise makes no claim about an unstated sense, usage or translation.
-
-For an enriched card, wrong or unverified meaning, translation, grammar, register, speaker/listener role, source attribution or cue completion disqualifies the affected material. Drop it and retain the confirmed target for basic practice when necessary. An accurate but modest hint, similar examples or a missing optional contrast can still be useful. Improve those when economical. A misleading hint or a prompt that gives away the answer cannot serve as a fallback.
-
-## Phrases
-
-Each card targets a useful reusable chunk, such as **strongly believe**, **totally convinced**,
-**Trust me**, or **Here's another great thing about that**. The goal is to make conventional
-wording available in new speech. Memorizing incidental content about a particular product is
-not the goal. A self-contained routine can be the entire target; a longer course sentence is
-usually an example containing a smaller transferable expression.
-
-Cover every supplied source phrase; package size is a batching limit, not a selection quota.
-Choose one coherent chunk per card, preserving its lexical core and required grammar. Keep
-`text` as the complete unchanged course sentence with matching reference speech and attribution.
-The explanation explicitly identifies the target chunk, its meaning/use and the surrounding
-example context. This uses the current complete-example contract; it does not require a slot
-editor, new target field, generated per-cue answers or automatic speech evaluation.
-
-The default cue is a natural sentence with the whole target chunk replaced by one constant-length
-gap and a short meaning gloss in the card's meaning-layer language, set by the [translation choice](decision-personal-preferences.md). The visible context carries the incidental proposition.
-Keep this a quick conversational response, not a scene-reading task. The gloss paraphrases the
-missing expression in ordinary language while preserving its intention and sentence frame;
-shortening must not turn neutral inquiry into positive expectation or preference into advice.
-Vary gloss wording naturally between contexts without changing meaning. The preparation guide
-owns worked examples and the review procedure.
-For example, **We __________ that this approach will set us apart from competitors. (=We truly
-think)** asks for **strongly believe**; **We're __________ that this tool will make data analysis
-more efficient. (=We are completely sure)** asks for **totally convinced**. Grammar distinguishes
-these two taught chunks without revealing either lexical core; other natural English answers
-remain possible. For a complete routine, a brief exchange with the response blank can work.
-
-Every authored cue gap, written by a paid Coach route or an external agent, takes the target exactly as written, so an authored cue whose sentence needs a plural or another inflected form of it is a language error. A [basic wording](#basic-wording-practice) gap in the learner's own sentence may cover an inflected form instead. Prefer two genuinely different contexts that accept the same unchanged chunk; one is acceptable
-when a second would be forced. Keep prompts comprehensible without learning incidental vocabulary.
-A partner line is optional. Check every completed cue for naturalness, grammar and meaning, then
-try likely competing chunks from the whole source. Natural alternatives can remain; a requested
-wording hint helps identify the studied expression without displaying its complete answer.
-Generated contexts are preparation, not quotations from the course.
-
-The bracketed cue gloss supplies meaning; requested hints help retrieve the studied wording
-among natural alternatives or restart recall when the learner is stuck. Each hint normally
-combines two diagnostic words or fragments separated by `/`. Provide two to six independent
-alternatives of at most 40 characters each, not one useful pair split into separate entries.
-Alternatives may share a useful anchor while changing the other support. Each ordinary hint
-must retain a diagnostic part of the expression's lexical core; do not diversify by replacing
-all core wording with auxiliaries or peripheral time/location tails. Judge an auxiliary's role
-in the particular expression rather than banning it. Peripheral wording alone, abstract labels
-and permutations of the same pair do not supply adequate alternatives.
-
-The app shows one hint at a time, chosen randomly while avoiding an immediate repeat when
-possible. Every hint must therefore help with every cue independently; these are not steps in
-a ladder. Never give the entire target, even as slash-separated words, or leave only a trivial
-article or pronoun to retrieve. Short targets may need meaningful partial forms with ordinary
-associations instead of lexical pairs. Reserve compact construction reminders for auxiliary
-echo replies; ordinary hints must not become grammar puzzles. Flag unresolved support rather
-than padding the list with arbitrary fragments. Review what
-each hint activates and what remains to retrieve. This is supported recall, not a claim of
-unaided retrieval or a research-established optimum amount of support.
-
-The learner retrieves the missing chunk and may say the completed cue sentence. The self-rating
-concerns the target's form and appropriate use, not exact reproduction of the example's incidental
-content. The revealed sentence/audio illustrates the same chunk in its original source context;
-it is not necessarily the full answer to a newly authored cue. Supported recall after Hint remains
-distinct from the original unaided attempt. An acceptable alternative is not a language error;
-revise or replace a misleading card rather than treating ambiguous preparation as forgetting.
-
-Prepared records also carry short searchable `usage_contexts` and optional detailed
-native-language help. Help text is plain text; bold around the target or a
-contrasted expression is its only formatting, and the app shows it as bold. Any card, phrase or
-word, contrasts its target with at most one likely confusable, briefly, accurately and with the
-overlap stated. The short explanation appears during study and after
-reveal; detailed help is available on request. Neither reveals the target before an independent
-attempt. Rotating through the cues on one card always uses that card's schedule.
-Daily and Extra use the same cues and hints. Phrase lookup searches the answer,
-explanations, cues and usage contexts, shown as **Used for** in details.
-
-The [external-agent guide](../docs/common/agent-add-phrases.md#content-preparation-rules) owns the
-preparation procedure, worked examples, rejection checks and schema mapping. Review every card's
-source coverage, chunk boundaries, cue completions and varied wording hints before publication.
-A semantic review is separate from API acceptance; no fixed example establishes quality for an entire course.
-
-**Evidence and limits:** [collocation exercises](research/phrase-prompts.md#one-phrase-per-moment)
-support studied constructed responses in the tested conditions; that study used first-letter
-support and did not test these hint rules. [Retrieval support](research/phrase-prompts.md#least-help-that-still-succeeds)
-motivates preserving a real retrieval demand, not a universal ban on supported practice.
-[Formulaic language](research/automatic-use.md) motivates reusable expressions rather than whole
-incidental sentences. Contextual chunk gaps and varied partial-wording hints are learner-directed product
-choices informed by this evidence; no reviewed study establishes their superiority for this app
-or guarantees spontaneous conversational transfer.
-
-## Word senses
-
-Each word-sense entry teaches one intended sense through comprehensible chunks, a short definition and two or three different contexts. Choose the intended sense from the supplied context. When the sense is unresolved but the form is confirmed, Coach uses [basic wording practice](#basic-wording-practice). Keep external source identity so retrying an import cannot duplicate an entry.
-
-For English at the learner's stated B2 level, use a short English context with the target word missing, plus a sense cue if needed; ask the learner to say the complete chunk. For beginner German, use the Russian meaning of a short chunk and ask for the German chunk; glosses, short help and detailed help are Russian, while hints, the revealed sentence and the answer stay German. Practise a noun with its article, and explain gender, plural or another form only when relevant. Grade retrieval of the target sense/form, not an unrelated slip elsewhere in the sentence. The learner rates their own answer against the revealed target, and cards list no alternative answers; a close form that matters is mentioned in the explanation.
-
-Each distinct [word-sense card](decision-external-preparation-agent.md#results-in-coach) has its own schedule, even when another card teaches the same word or sense. The cues on one card share its schedule. Understanding a definition is not successful retrieval of the spoken form. Contexts and explanations follow [personal preferences](decision-personal-preferences.md). English-only help is a learner choice.
-
-For troublesome near-synonyms or lookalikes, give a short accurate contrast, including overlap. Avoid introducing a batch of confusables together. No research establishes an exact prerequisite graph or later-day unlocking algorithm, so none is required.
-
-**Evidence:** [word learning](research/words-in-context.md) supports deliberate form/meaning practice, productive retrieval and context variation. A gap is one convenient task format, not a demonstrated bridge to natural conversation. Two or three contexts is a practical default, not an experimentally established optimum.
-
-## Transfer to active use
-
-Spaced spoken retrieval is the MVP's contribution: make useful wording available from meaning, with feedback and varied cues. [Conversational-uptake evidence](research/automatic-use.md) supports instruction combined with meaningful speaking, including increased use in unscripted classroom conversations. It does not guarantee lasting everyday use or automatic speech for this app.
-
-The [practice and engagement decision](decision-transfer-and-engagement.md) keeps sessions short and focused on recall. The learner can stop after Daily or choose Extra for more practice. A rating describes how well the learner recalled the expression from the cue.
+When only wording is confirmed, teach only that form. Use a verified source sentence
+and voice that complete sentence, including an inflection such as **came up with**
+for **come up with**. If only a term is safe, show it first, then practise a meaningful
+partial form such as **def_____ly** and voice **definitely**. Keep the whole word as
+the spoken response. A form-only card has no invented meaning or sense-specific
+examples. Keep bare nouns as supplied and use a native-language instruction for the
+whole response. Exclude sentences containing the original typo from practice and
+speech. Keep corrections in the Coach notice. Withhold an unusable puzzle. The [provider decision](decision-external-preparation-agent.md#preparation-by-provider)
+defines when this limited material is available.

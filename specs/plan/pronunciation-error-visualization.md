@@ -24,7 +24,7 @@ Stop with a feasibility recommendation. This checkpoint makes no changes to the 
 
 Proceed only if the English trial supports it. Preserve the [recording and replay controls](../decision-recording-and-comparison.md#observable-behavior) and the [original recall rating](../decision-core-trainer.md#independent-recall).
 
-1. After **Reveal**, the learner records the complete displayed answer and selects **Check pronunciation**. Use the latest complete take recorded on the answer side. A front-side attempt may contain only the missing chunk or a different cue sentence, so it cannot be judged against the full reference.
+1. After **Reveal**, the learner records the complete displayed answer and selects **Check pronunciation**. Use the latest complete take recorded on the answer side. A front-side recall attempt can contain a wording error, so reserve this check for deliberate mirroring after reveal.
 2. Highlight one word and mark the sound to check with both text and color. For “I think we should reconsider,” the learner might see **think** with **th** underlined and “Listen to /θ/.” Avoid guessing which sound the learner substituted.
 3. Tapping the word plays it from the existing reference and then from the learner's take. Use the [word replay approach](https://github.com/moglearn/pronunciada/blob/main/docs/PRACTICE_LOOP.md) with a little audio on either side. The learner can record again or continue immediately.
 

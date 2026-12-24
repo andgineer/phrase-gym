@@ -121,7 +121,8 @@ source distribution. Do not publish a wheel built from an outdated client.
 `src/phrase_gym/__about__.py` is the package-version source;
 Hatch reads it for both distributions.
 
-A database schema change adds the next numbered SQL step under the server's schema directory
+The [fresh bank](architecture.md#releases-and-data-compatibility) starts a new schema baseline.
+Within a released bank, a database schema change adds the next numbered SQL step under the server's schema directory
 and a test that upgrades a database from the previous version while keeping its rows. Never edit
 a step that has reached `main`; correct it with a new step.
 

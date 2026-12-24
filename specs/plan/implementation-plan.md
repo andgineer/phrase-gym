@@ -2,11 +2,18 @@
 
 Work in order. A request to implement the next plan takes the first remaining checkpoint and stops there. The [improvement backlog](improvement-backlog.md) is outside this sequence.
 
-## 2. Verify practice counts, course imports and Coach input
+## 1. Build progressive practice and speech mirroring
+
+Follow the [progressive practice plan](progressive-practice.md) in order. Start with
+one spoken sentence that stays identical through recall, reveal and comparison.
+Keep the existing FSRS algorithm, Anki-style rating buttons with interval previews,
+recording and autoplay controls throughout.
+
+## 2. Verify practice and rebuild the learning bank
 
 ### Checkpoint 2.1 — Test practice counts after a missed week
 
-Add a silent browser regression test against the real server and built client in Chromium and WebKit. Start with six new phrases and daily limits of one due and two new. Finish Daily by rating both new cards **Again**. Leave the Practice tab open in the background and advance the browser and server clocks by 14 days.
+Add a silent browser regression test against the real server and built client in Chromium and WebKit. Start with six new learning items, each with two sentences and daily limits of one due and two new. Finish Daily by completing study and reconstruction, then rating both new items **Again**. Leave the Practice tab open in the background and advance the browser and server clocks by 14 days.
 
 Return to the tab without reloading or pressing **Sync**. Verify that the old completion message clears and **Start** becomes available. The library has two due and four new phrases. The [counts above Start](../decision-transfer-and-engagement.md#practice-entry-and-todays-facts) should show **1 due** and **2 new**. Complete Daily and verify that it offers exactly those counts in any order.
 
@@ -14,11 +21,24 @@ Return to the tab without reloading or pressing **Sync**. Verify that the old co
 
 Prefer an already imported lesson with access to the original course material. Otherwise use another authorized real lesson. In a fresh session, follow the [preparation guide](../../docs/common/agent-add-phrases.md) from the original lesson through import and practice in an isolated Phrase Gym data directory. Leave the source and live library unchanged.
 
-Check every source phrase for a useful target chunk, natural completed cues, competing answers and varied hints that help recall the exact wording. Verify complete coverage, preserve the [full examples](../decision-targeted-drilling.md#phrases) and confirm that each supplied recording stays with its original example. Report software, content and attended checks separately.
+Check every source phrase for a useful target chunk, natural completed cues, competing answers and [clues that identify the target](../decision-targeted-drilling.md#puzzles-and-hints). Verify complete coverage and confirm that each supplied recording stays with its original example. Include competing negotiation openers and an original recording. Report software, content and attended checks separately.
 
 ### Checkpoint 2.3 — Check a word from echo-words in Coach
 
 Enter one word from echo-words with its original context in the [Coach field](../decision-external-preparation-agent.md#coach-page-typed-phrases-and-words). Check that the resulting card teaches the intended sense. Use an isolated library and leave echo-words unchanged.
+
+### Checkpoint 2.4 — Rebuild the learning bank and check it as a learner
+
+Resolve the lesson and typed-word findings before expanding to the remaining authorized
+material. Reprepare from read-only sources, preserving attribution. Account for every
+source item, flag unavailable originals and explain withheld material. Check that no
+old schedule or grade seeds the fresh bank.
+
+**Accept when** every published exercise passes the text and reference checks, lesson
+and item counts reconcile, and representative reviews work across later learning days.
+Report content coverage separately from attended listening. With the learner, check
+natural phrasing, stress, pitch, rhythm and ease of mirroring on the usual headset.
+Record any unresolved sound or device checks. Rebuilding in isolation grants no permission to replace live data or deploy.
 
 ## 3. Accept the shared host on the iPhone
 
@@ -38,4 +58,4 @@ For real model measurements, follow the [Coach measurement rules](../coach-measu
 
 ## Delivery discipline
 
-Follow the [implementation handout](orchestration-handout.md), [data compatibility rule](../architecture.md#releases-and-data-compatibility) and [done gate](../../AGENTS.md#done-gate). Preserve the learner's database in place and use the current import format. Remove accepted work from this ladder.
+Follow the [implementation handout](orchestration-handout.md), [data compatibility rule](../architecture.md#releases-and-data-compatibility) and [done gate](../../AGENTS.md#done-gate). Use a separate data directory for the fresh bank. Keep the original database, audio and recordings intact. Remove accepted work from this ladder.

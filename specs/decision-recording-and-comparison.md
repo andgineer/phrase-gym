@@ -1,12 +1,20 @@
 # Recording, comparison and saved replay
 
-Recording and reference comparison are core product functions. Preserve the working Vue audio implementation and its browser-specific handling while replacing the backend.
+Mirroring is a learning goal in its own right. The learner can imitate pitch, emphasis,
+rhythm, intonation and connected speech even after remembering every word. Preserve the
+Vue recorder, playback controls, autoplay preferences and browser-specific behavior.
+Each take belongs to the [exact sentence](decision-targeted-drilling.md#one-sentence-per-card)
+shown at capture. Always use that sentence's reference for comparison, including in
+history and after another example of the item has appeared. Repetition never grades
+memory. Study and reconstruction support the same mirroring without a rating.
+**Continue** on an ungraded step follows the same capture retention and playback
+cancellation rules as advancing after a rating.
 
 ## Observable behavior
 
 - **Play reference on Reveal** is a profile setting that starts off. When enabled, a successful press of **Reveal** plays the displayed card’s reference once, with the regular playback controls and cancellation rules. Resuming a revealed card or revisiting it in history stays quiet.
 - Recording is optional in study, independent recall and free rehearsal. Silent self-check never asks for microphone access. Start and stop are explicit learner actions; no voice detector or automatic speech grade is required.
-- After stopping, retain the final encoder output durably in the browser before navigation; upload continues independently of card navigation or rating, with pending/error recovery. Keep the prominent microphone on the answer side after reveal and before rating for supported rehearsal; a successful rating or Skip advances immediately. If rating or Skip is pressed during capture, stop capture and retain the complete take locally before saving the action and advancing. Upload continues without blocking navigation. Each take has a stable identity and may upload after rating, Skip or leaving through a tab to its original phrase; the upload never changes practice state. Each saved take carries its mode, cue/help and displayed-answer snapshots. If that phrase was deleted, the upload fails clearly and the pending local take remains recoverable until explicitly discarded. Rating or Skip cancels old-card playback before navigation; late events cannot start it on a new card.
+- After stopping, retain the final encoder output durably in the browser before navigation; upload continues independently of card navigation or rating, with pending/error recovery. Keep the prominent microphone on the answer side after reveal and before rating for supported rehearsal; a successful rating or Skip advances immediately. If rating or Skip is pressed during capture, stop capture and retain the complete take locally before saving the action and advancing. Upload continues without blocking navigation. Each take has a stable identity and may upload after rating, Skip or leaving through a tab to its original phrase; the upload never changes practice state. Each saved take carries the sentence identity, mode, stage, visible puzzle, clue and answer snapshots. If that phrase was deleted, the upload fails clearly and the pending local take remains recoverable until explicitly discarded. Rating or Skip cancels old-card playback before navigation; late events cannot start it on a new card.
 - Stopping a complete take with the microphone on a hidden-answer front automatically reveals the answer. With **Play reference on Reveal** on, stopping plays only the new take on either side. With the setting off, stopping plays the complete reference followed by the complete learner take. After the learner presses **Ref** on that card’s answer side, they hear only each new take until the next card. **Compare** always plays the reference first, and either clip can be replayed separately. Failed or interrupted capture does not automatically reveal or start playback. Only one playback runs at a time.
 - The microphone stays available when revisiting a phrase in the session, including after grading.
   Each new take and its comparison belong to the displayed phrase. Saved grades remain locked.
