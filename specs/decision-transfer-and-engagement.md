@@ -1,7 +1,7 @@
 # Phrase practice and adult engagement
 
 The learner builds memories for useful language and practises [speech mirroring](decision-recording-and-comparison.md).
-Conversation, speed drills and training for automatic use remain outside the app.
+The session ends with recall and mirroring. The learner uses the language later in real conversations.
 
 ## Daily and Extra phrase recall
 

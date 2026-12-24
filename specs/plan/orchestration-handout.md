@@ -1,12 +1,12 @@
 # Fresh-session orchestration handout
 
-Read [AGENTS.md](../../AGENTS.md) and the whole [implementation plan](implementation-plan.md). The implementation plan owns remaining stage order and links to any detailed stage plan; the selected stage plan owns its scope and acceptance. Follow links to focused decisions and operational documentation; do not duplicate task lists here.
+Read [AGENTS.md](../../AGENTS.md) and the whole [implementation plan](implementation-plan.md). The numbered steps give the implementation order and the checks for each result.
 
 ## Role and workflow
 
 The root session orchestrates only: write prompts, read reports, triage findings, perform light verification and talk to the user. Delegate production code, tests and spec/plan edits.
 
-Implement the stage or checkpoint named by the user. If none is named, take the first remaining checkpoint in the implementation plan or its linked stage plan, or the first remaining stage when it has no checkpoints. The selected plan owns scope, acceptance and stopping boundaries; a user prompt only needs to name the work and plan. Reuse proven code and tests selectively; neither prototype defines feature parity. Build the smallest complete learner workflow rather than an infrastructure foundation. For each coherent deliverable:
+Follow the [ladder](implementation-plan.md) in order. A request for the whole ladder includes every remaining step. A request for the next step selects the first remaining one. For a named step, implement that step. Reuse proven code and tests selectively; neither prototype defines feature parity. Build the smallest complete learner workflow rather than an infrastructure foundation. For each coherent deliverable:
 
 1. Delegate implementation to a fresh session.
 2. Delegate independent review to another fresh session.
@@ -19,7 +19,7 @@ Supply enough context for agents with no prior conversation. Do not delegate fur
 
 Run one session at a time; avoid competing writes and concurrent gates. After interruption, inspect agent status, Git state and outstanding checks, then resume existing work instead of duplicating it. Do not claim a running gate passed or substitute a different model after a usage limit.
 
-Continue through implementation, review, fixes and verification without asking the user to restate these rules. Stop at the selected work's delivery boundary and report remaining acceptance; do not expand a checkpoint request into the whole MVP or later stages.
+Continue through implementation, review, fixes and verification without asking the user to restate these rules. For a whole-ladder request, continue from each verified step to the next.
 
 ## Prompts and review
 
@@ -31,7 +31,7 @@ Completion requires an independent review with no unresolved blocker or major; o
 
 ## Completion and boundaries
 
-Every demo delivery states the observable new benefit to the learner and proves that workflow live with matching runnable components. Testing, refactoring, CI repairs or other internal checkpoints alone are not a demo. Keep later work outside the selected stage's acceptance criteria. Report unverified content, listening and device acceptance explicitly. Do not expand the small local app for hypothetical distributed or high-load requirements.
+Prove each step in the working app. Report unverified content, listening and device checks explicitly. For a whole-ladder request, check the final learner workflow with the rebuilt bank.
 
 Delegate verification under the complete-change [done gate](../../AGENTS.md#done-gate), including the full prescribed gates for implementation/mixed changes and documentation checks for prose-only changes. Inspect complete results before reporting completion; keep model/content, native and actual-device acceptance separate from software conformance.
 

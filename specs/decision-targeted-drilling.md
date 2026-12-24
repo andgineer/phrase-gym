@@ -1,7 +1,7 @@
 # What the learner remembers and mirrors
 
 Phrase Gym helps the learner remember useful language and imitate spoken delivery.
-Using it spontaneously in real conversation happens outside the app. The [trainer](decision-core-trainer.md)
+The [trainer](decision-core-trainer.md)
 chooses when and how to practise. Coach and external authors prepare the material in advance.
 
 ## Learning objectives

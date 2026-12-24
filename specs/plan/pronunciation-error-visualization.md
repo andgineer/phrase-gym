@@ -1,6 +1,6 @@
 # Pronunciation error visualization
 
-Help the learner hear and retry one difficult sound while rehearsing a revealed answer. The [delivery ladder](implementation-plan.md#4-pronunciation-error-visualization) sets the order of work.
+Help the learner hear and retry one difficult sound while rehearsing a revealed answer. This work follows the [practice redesign](implementation-plan.md).
 
 ## Where analysis runs
 
