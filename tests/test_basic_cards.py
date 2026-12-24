@@ -7,7 +7,14 @@ import pytest
 from fastapi.testclient import TestClient
 
 from phrase_gym.server import publication
-from tests.phrase_packages import coach_card, request_status, silent_reference, submit_coach
+from tests.phrase_packages import (
+    coach_card,
+    coach_references,
+    request_status,
+    sentence,
+    silent_reference,
+    submit_coach,
+)
 from tests.practice_client import Practice
 
 SENTENCE = "We strongly believe this will work"
@@ -15,11 +22,15 @@ GAPPED = "We __________ this will work"
 INSTRUCTION = "Say the missing wording."
 
 
+def parts(*texts: str) -> list[dict[str, str]]:
+    return [{"text": text} for text in texts]
+
+
 def basic(**changes: object) -> dict[str, object]:
     return {
         "target": "strongly believe",
         "text": SENTENCE,
-        "cue": GAPPED,
+        "hidden": parts("strongly believe"),
         "instruction": INSTRUCTION,
         **changes,
     }
@@ -36,7 +47,11 @@ def post_result(
 ):
     return client.post(
         f"/api/imports/{request_id}/result",
-        json={"result_id": request_id, "basic": card, "reference": reference or silent_reference()},
+        json={
+            "result_id": request_id,
+            "basic": card,
+            "references": {"s1": reference or silent_reference()},
+        },
     )
 
 
@@ -69,19 +84,15 @@ def test_a_basic_card_practises_the_source_gap_and_reveals_the_sentence_with_its
         "error": None,
         "added_count": 1,
     }
-    assert [phrase["text"] for phrase in coach_phrases(client)] == [SENTENCE]
+    assert [(phrase["target"], phrase["text"]) for phrase in coach_phrases(client)] == [
+        ("strongly believe", SENTENCE)
+    ]
 
     practice = Practice(client)
     card = practice.card()
-    assert (card["instruction"], card["cue"]) == (
-        INSTRUCTION,
-        {"situation": GAPPED, "partner_line": None},
-    )
-    assert (card["hint_available"], card["other_cue_available"], card["answer"]) == (
-        False,
-        False,
-        None,
-    )
+    prompt = {"text": GAPPED, "meaning": None, "situation": None, "partner_line": None}
+    assert (card["instruction"], card["prompt"]) == (INSTRUCTION, prompt)
+    assert (card["hint_available"], card["answer"]) == (False, None)
     assert practice.action("hint", card, operation_id=str(uuid4())).status_code == 409
     answer = practice.reveal(card)["answer"]
     assert answer["text"] == SENTENCE
@@ -90,7 +101,8 @@ def test_a_basic_card_practises_the_source_gap_and_reveals_the_sentence_with_its
     assert audio.content == base64.b64decode(reference)
 
     details = client.get(f"/api/phrases/{card['phrase_id']}").json()
-    assert (details["text"], details["explanation"]) == (SENTENCE, "")
+    assert [entry["text"] for entry in details["sentences"]] == [SENTENCE]
+    assert (details["target"], details["explanation"]) == ("strongly believe", "")
 
 
 def test_replaying_a_completed_result_creates_no_duplicate(client: TestClient) -> None:
@@ -99,7 +111,7 @@ def test_replaying_a_completed_result_creates_no_duplicate(client: TestClient) -
     first = post_result(client, request_id, basic(), reference)
     again = post_result(client, request_id, basic(), reference)
     assert again.json() == first.json()
-    other = post_result(client, request_id, basic(cue="st____ly be___ve"), reference)
+    other = post_result(client, request_id, basic(hidden=parts("rong", "lie")), reference)
     assert other.status_code == 409
     assert len(coach_phrases(client)) == 1
     # Sending the same sentence again prepares it; the identical card is not added twice.
@@ -128,7 +140,7 @@ def test_a_failed_publication_leaves_no_partial_card(
     def broken_insert(*_: object) -> None:
         raise sqlite3.OperationalError("disk I/O error")
 
-    monkeypatch.setattr(publication, "_insert_phrase", broken_insert)
+    monkeypatch.setattr(publication, "_insert_sentences", broken_insert)
     with pytest.raises(sqlite3.OperationalError):
         post_result(client, request_id, basic())
     monkeypatch.undo()
@@ -141,12 +153,14 @@ def test_a_failed_publication_leaves_no_partial_card(
 @pytest.mark.parametrize(
     "changes",
     [
-        {"cue": "We strongly believe __________ will work"},
+        {"hidden": parts("this")},
+        {"hidden": []},
+        {"hidden": parts("firmly believe")},
         {"instruction": "Say strongly believe."},
         {"text": "We think this will work"},
-        {"text": "We strongly believe it will work"},
         {"text": "We totally doubt this will work"},
-        {"text": "We strongly believe this will work", "cue": "We strongly __________ will work"},
+        {"hidden": parts("believe this")},
+        {"hidden": parts("this wi")},
         {"correction": {"original": "strongly belive", "corrected": "strongly believed"}},
     ],
 )
@@ -159,44 +173,58 @@ def test_a_basic_result_must_conceal_the_target_and_reveal_it(
 
 
 @pytest.mark.parametrize(
-    ("target", "text", "cue"),
+    ("target", "text", "hidden", "shown"),
     [
-        ("misunderstanding", "misunderstanding", "mis___________ng"),
+        (
+            "misunderstanding",
+            "misunderstanding",
+            "understandi",
+            "mis___________ng",
+        ),
         (
             "come up with",
             "She came up with a brilliant plan overnight.",
+            "came up with",
             "She __________ a brilliant plan overnight.",
         ),
     ],
 )
 def test_a_long_partial_form_or_an_inflected_gap_publishes(
-    client: TestClient, target: str, text: str, cue: str
+    client: TestClient, target: str, text: str, hidden: str, shown: str
 ) -> None:
     request_id = claimed(client)
-    card = basic(target=target, text=text, cue=cue)
+    card = basic(target=target, text=text, hidden=parts(hidden))
     assert post_result(client, request_id, card).json()["status"] == "added"
+    assert Practice(client).card()["prompt"]["text"] == shown
 
 
 @pytest.mark.parametrize(
-    ("text", "cue"),
+    ("text", "hidden"),
     [
-        (
-            "She came up with a brilliant plan overnight.",
-            "She came __________ brilliant plan overnight.",
-        ),
-        ("She came up with a brilliant plan overnight.", "She came up with __________ overnight."),
-        (
-            "She came up with a plan, and he comes up with another.",
-            "She __________ a plan, and he comes up with another.",
-        ),
+        ("She came up with a brilliant plan overnight.", "up with a"),
+        ("She came up with a brilliant plan overnight.", "a brilliant plan"),
+        ("She came up with a plan, and he comes up with another.", "came up with"),
     ],
 )
 def test_a_gap_that_is_not_a_hidden_form_of_the_target_is_refused(
-    client: TestClient, text: str, cue: str
+    client: TestClient, text: str, hidden: str
 ) -> None:
     request_id = claimed(client)
-    card = basic(target="come up with", text=text, cue=cue)
+    card = basic(target="come up with", text=text, hidden=parts(hidden))
     assert post_result(client, request_id, card).status_code == 422
+    assert coach_phrases(client) == []
+
+
+@pytest.mark.parametrize("keys", [(), ("s2",), ("s1", "s2")])
+def test_a_basic_result_needs_the_reference_of_its_own_sentence(
+    client: TestClient, keys: tuple[str, ...]
+) -> None:
+    request_id = claimed(client)
+    audio = {key: silent_reference() for key in keys}
+    body = {"result_id": request_id, "basic": basic(), "references": audio}
+    response = client.post(f"/api/imports/{request_id}/result", json=body)
+    assert response.status_code == 409
+    assert "References do not match the sentences" in response.text
     assert coach_phrases(client) == []
 
 
@@ -207,10 +235,10 @@ def test_a_result_carries_exactly_one_card(client: TestClient) -> None:
         "result_id": request_id,
         "basic": basic(),
         "phrase": coach_card(request_id),
-        "reference": silent_reference(),
+        "references": coach_references(),
     }
     assert client.post(url, json=both).status_code == 422
-    neither = {"result_id": request_id, "reference": silent_reference()}
+    neither = {"result_id": request_id, "references": coach_references()}
     assert client.post(url, json=neither).status_code == 422
     assert coach_phrases(client) == []
 
@@ -224,11 +252,13 @@ def test_a_corrected_wording_is_shown_in_the_coach_inbox_and_never_on_the_card(
     assert client.put("/api/settings", json=changed).status_code == 200
     request_id = claimed(client, "definately")
     correction = {"original": "definately", "corrected": "definitely"}
-    card = basic(target="definitely", text="definitely", cue="def…ly", correction=correction)
+    card = basic(
+        target="definitely", text="definitely", hidden=parts("inite"), correction=correction
+    )
     assert post_result(client, request_id, card).json()["status"] == "added"
     practice = Practice(client)
     shown = practice.card()
-    assert shown["cue"] == {"situation": "def…ly", "partner_line": None}
+    assert shown["prompt"]["text"] == "def_____ly"
     answer = practice.reveal(shown)["answer"]
     assert (answer["text"], answer["explanation"]) == ("definitely", "")
     assert "definately" not in str(shown) + str(answer)
@@ -247,37 +277,35 @@ def test_a_corrected_wording_is_shown_in_the_coach_inbox_and_never_on_the_card(
 
 
 def phrase_result(
-    request_id: str,
-    correction: dict[str, str] | None,
-    target: str | None = "strongly believe",
-    **card: object,
-) -> dict:
-    result = {
+    request_id: str, correction: dict[str, str] | None, *spoken: str, **card: object
+) -> dict[str, object]:
+    result: dict[str, object] = {
         "result_id": request_id,
         "phrase": coach_card(request_id, **card),
-        "reference": silent_reference(),
+        "references": coach_references(*spoken),
     }
-    if correction:
-        result["correction"] = correction
-    return result | ({"target": target} if correction and target else {})
+    return result | ({"correction": correction} if correction else {})
 
 
 @pytest.mark.parametrize(
-    ("correction", "target"),
+    "correction",
     [
-        ({"original": "stongly believe", "corrected": "strongly doubt"}, "strongly believe"),
-        ({"original": "strongly believe", "corrected": "strongly believe"}, "strongly believe"),
-        ({"original": "stongly", "corrected": "strong"}, "strongly believe"),
-        ({"original": "stongly believe", "corrected": "strongly believe"}, None),
+        {"original": "stongly believe", "corrected": "strongly doubt"},
+        {"original": "strongly believe", "corrected": "strongly believe"},
+        {"original": "stongly", "corrected": "strong"},
     ],
 )
 def test_a_phrase_correction_must_change_the_input_into_whole_words_of_the_target(
-    client: TestClient, correction: dict[str, str], target: str | None
+    client: TestClient, correction: dict[str, str]
 ) -> None:
     request_id = claimed(client, "stongly believe")
     url = f"/api/imports/{request_id}/result"
-    assert client.post(url, json=phrase_result(request_id, correction, target)).status_code == 422
-    basic_with_both = {"result_id": request_id, "basic": basic(), "reference": silent_reference()}
+    assert client.post(url, json=phrase_result(request_id, correction)).status_code == 422
+    basic_with_both = {
+        "result_id": request_id,
+        "basic": basic(),
+        "references": coach_references("s1"),
+    }
     basic_with_both["correction"] = {"original": "stongly", "corrected": "strongly"}
     assert client.post(url, json=basic_with_both).status_code == 422
 
@@ -293,20 +321,21 @@ def test_a_correction_whose_original_was_not_typed_is_refused(client: TestClient
 
 
 @pytest.mark.parametrize(
-    ("language", "typed", "target", "text"),
+    ("language", "typed", "target", "text", "hidden"),
     [
-        ("de", "das auto", "das Auto", "Wir fahren mit dem Auto."),
-        ("en", "comming", "come", "She is coming home."),
+        ("de", "das auto", "das Auto", "Wir fahren mit dem Auto.", "dem Auto"),
+        ("en", "comming", "come", "She is coming home.", "coming"),
     ],
 )
 def test_a_correction_describes_the_target_even_when_the_example_inflects_it(
-    client: TestClient, language: str, typed: str, target: str, text: str
+    client: TestClient, language: str, typed: str, target: str, text: str, hidden: str
 ) -> None:
     sent = submit_coach(client, typed, language)
     request_id = sent.json()["request_id"]
     client.post("/api/imports/coach/next")
     correction = {"original": typed, "corrected": target}
-    result = phrase_result(request_id, correction, target, text=text)
+    lines = [sentence(text, hidden)]
+    result = phrase_result(request_id, correction, "s1", target=target, sentences=lines)
     response = client.post(f"/api/imports/{request_id}/result", json=result)
     assert response.status_code == 200, response.text
     [item] = client.get("/api/coach/inbox").json()["items"]

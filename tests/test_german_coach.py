@@ -1,4 +1,3 @@
-import re
 from pathlib import Path
 
 import pytest
@@ -68,7 +67,10 @@ def test_a_paid_german_card_has_a_russian_meaning_layer_and_german_wording(
 ) -> None:
     assert send(client, paid_preparer(vendor, tmp_path), "Tisch")["status"] == "added"
     card, answer = revealed(client)
-    assert re.fullmatch(r"Context \d: __________ here\. \(=значение \d\)", card["cue"]["situation"])
+    assert (card["prompt"]["text"], card["prompt"]["meaning"]) == (
+        "Das ist __________.",
+        "значение 1",
+    )
     assert (answer["text"], answer["explanation"]) == ("Das ist Tisch.", "Цель: Tisch.")
     assert Practice(client).daily(language="en")["card"] is None
 
@@ -79,7 +81,7 @@ def test_an_english_card_keeps_its_english_meaning_layer(
 ) -> None:
     assert send(client, paid_preparer(vendor, tmp_path), "reluctant", "en")["status"] == "added"
     card, _ = revealed(client, "en")
-    assert re.fullmatch(r"Context \d: __________ here\. \(=sense \d\)", card["cue"]["situation"])
+    assert card["prompt"]["meaning"] == "sense 1"
 
 
 def test_a_free_german_noun_stays_as_typed_and_asks_for_the_whole_word(
@@ -87,7 +89,7 @@ def test_a_free_german_noun_stays_as_typed_and_asks_for_the_whole_word(
 ) -> None:
     assert send(client, recognizer, "Tisch")["status"] == "added"
     card, answer = revealed(client)
-    assert card["cue"]["situation"] == "T___h"
+    assert card["prompt"]["text"] == "T___h"
     assert card["instruction"] == "Произнесите слово или фразу целиком."
     assert answer["text"] == "Tisch"
 
@@ -183,7 +185,7 @@ def test_a_source_sentence_with_the_typo_is_replaced_by_the_models_own_example(
     original = typed.split(" — ")[0]
     assert original not in str(card) + str(answer)
     assert corrected in answer["text"]
-    assert original not in speech.spoken[0][0]
+    assert all(original not in text for text, _ in speech.spoken)
     [item] = client.get("/api/coach/inbox").json()["items"]
     assert item["correction"] == {"original": original, "corrected": corrected}
 
@@ -198,10 +200,15 @@ class SpySpeech(PiperSpeech):
         return await super().synthesize(text, language)
 
 
-def test_coach_speaks_each_card_in_its_own_learning_language(
+def test_coach_speaks_every_sentence_in_its_own_learning_language(
     client: TestClient, tmp_path: Path, recognizer: Recognizer
 ) -> None:
     speech = SpySpeech()
     send(client, paid_preparer("claude", tmp_path), "Tisch", speech=speech)
     send(client, recognizer, "colour", "en", speech)
-    assert speech.spoken == [("Das ist Tisch.", "de"), ("colour", "en")]
+    assert speech.spoken == [
+        ("Das ist Tisch.", "de"),
+        ("Hier steht Tisch heute.", "de"),
+        ("Wir sagen Tisch oft.", "de"),
+        ("colour", "en"),
+    ]

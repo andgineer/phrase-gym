@@ -29,17 +29,18 @@ def test_new_phrase_hides_answer_and_first_grade_initializes_schedule(
     publish(practice.client, package)
     card = practice.card()
     assert card["kind"] == "new" and card["mode"] == "daily" and not card["revealed"]
-    assert card["cue"] and card["hint"] is None
+    assert card["prompt"]["meaning"] and card["hint"] is None
     assert card["answer"] is None and card["recordings"] == []
     assert practice.complete(card, "not_yet").status_code == 409
-    assert practice.complete(card, "studied").status_code == 409
+    assert practice.complete(card, "not_yet").status_code == 409
     card = practice.reveal(card)
-    assert card["answer"]["text"] == practice.phrase(card["phrase_id"])["text"]
+    assert card["answer"]["text"] == practice.sentences(card["phrase_id"])[0]["text"]
     assert card["answer"]["reference_url"].endswith("/reference")
     result = practice.rate(card, "not_yet")
     assert result["receipt"] | {"completion_id": ""} == {
         "completion_id": "",
         "phrase_id": card["phrase_id"],
+        "sentence_id": card["sentence_id"],
         "learning_date": "2026-10-28",
         "mode": "daily",
         "kind": "new",
@@ -87,7 +88,7 @@ def test_session_takes_oldest_due_and_random_new_phrases_in_random_order(
     }
     assert state["message"] == "Today's practice is complete."
     assert len(practice.log()) == 25
-    assert not any(row["skipped"] for row in practice.log())
+    assert all(row["rating"] for row in practice.log())
 
 
 def test_exhausted_due_allowance_still_offers_new_phrases(practice: Practice) -> None:

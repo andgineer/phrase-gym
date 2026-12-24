@@ -15,11 +15,13 @@
               }
             ]
           },
-          "cue": {
-            "maxLength": 500,
-            "minLength": 1,
-            "title": "Cue",
-            "type": "string"
+          "hidden": {
+            "items": {
+              "$ref": "#/components/schemas/HiddenPart"
+            },
+            "minItems": 1,
+            "title": "Hidden",
+            "type": "array"
           },
           "instruction": {
             "maxLength": 200,
@@ -43,7 +45,7 @@
         "required": [
           "target",
           "text",
-          "cue",
+          "hidden",
           "instruction"
         ],
         "title": "BasicCard",
@@ -71,6 +73,10 @@
             "title": "Reference Url",
             "type": "string"
           },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
           "text": {
             "title": "Text",
             "type": "string"
@@ -84,6 +90,7 @@
           }
         },
         "required": [
+          "target",
           "text",
           "explanation",
           "detailed_explanation",
@@ -404,32 +411,22 @@
               }
             ]
           },
-          "reference": {
-            "title": "Reference",
-            "type": "string"
+          "references": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "title": "References",
+            "type": "object"
           },
           "result_id": {
             "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$",
             "title": "Result Id",
             "type": "string"
-          },
-          "target": {
-            "anyOf": [
-              {
-                "maxLength": 200,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Target"
           }
         },
         "required": [
           "result_id",
-          "reference"
+          "references"
         ],
         "title": "CoachResult",
         "type": "object"
@@ -473,7 +470,6 @@
           },
           "kind": {
             "enum": [
-              "first_study",
               "new",
               "recall"
             ],
@@ -514,6 +510,10 @@
             ],
             "title": "Rating"
           },
+          "sentence_id": {
+            "title": "Sentence Id",
+            "type": "string"
+          },
           "skipped": {
             "title": "Skipped",
             "type": "boolean"
@@ -522,6 +522,7 @@
         "required": [
           "completion_id",
           "phrase_id",
+          "sentence_id",
           "learning_date",
           "mode",
           "kind",
@@ -544,7 +545,6 @@
           },
           "outcome": {
             "enum": [
-              "studied",
               "not_yet",
               "effort",
               "got_it",
@@ -605,35 +605,6 @@
         "title": "CompletionResult",
         "type": "object"
       },
-      "Cue": {
-        "additionalProperties": false,
-        "properties": {
-          "partner_line": {
-            "anyOf": [
-              {
-                "maxLength": 300,
-                "minLength": 1,
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Partner Line"
-          },
-          "situation": {
-            "maxLength": 500,
-            "minLength": 1,
-            "title": "Situation",
-            "type": "string"
-          }
-        },
-        "required": [
-          "situation"
-        ],
-        "title": "Cue",
-        "type": "object"
-      },
       "CumulativeWork": {
         "additionalProperties": false,
         "properties": {
@@ -647,10 +618,6 @@
           },
           "effort": {
             "title": "Effort",
-            "type": "integer"
-          },
-          "first_meetings": {
-            "title": "First Meetings",
             "type": "integer"
           },
           "got_it": {
@@ -676,18 +643,12 @@
           "recordings": {
             "title": "Recordings",
             "type": "integer"
-          },
-          "skipped": {
-            "title": "Skipped",
-            "type": "integer"
           }
         },
         "required": [
           "completions",
-          "first_meetings",
           "new_attempts",
           "recalls",
-          "skipped",
           "easy",
           "got_it",
           "effort",
@@ -872,33 +833,33 @@
         "title": "Health",
         "type": "object"
       },
-      "ImportCue": {
+      "HiddenPart": {
         "additionalProperties": false,
+        "description": "Wording of the sentence that the learner recalls, copied from it exactly.",
         "properties": {
-          "partner_line": {
+          "occurrence": {
             "anyOf": [
               {
-                "maxLength": 300,
-                "minLength": 1,
-                "type": "string"
+                "minimum": 1.0,
+                "type": "integer"
               },
               {
                 "type": "null"
               }
             ],
-            "title": "Partner Line"
+            "title": "Occurrence"
           },
-          "situation": {
+          "text": {
             "maxLength": 500,
-            "minLength": 5,
-            "title": "Situation",
+            "minLength": 1,
+            "title": "Text",
             "type": "string"
           }
         },
         "required": [
-          "situation"
+          "text"
         ],
-        "title": "ImportCue",
+        "title": "HiddenPart",
         "type": "object"
       },
       "ImportLesson": {
@@ -973,16 +934,8 @@
       },
       "ImportPhrase": {
         "additionalProperties": false,
+        "description": "One learning item: a word sense, construction or chunk with its sentence cards.",
         "properties": {
-          "cues": {
-            "items": {
-              "$ref": "#/components/schemas/ImportCue"
-            },
-            "maxItems": 3,
-            "minItems": 1,
-            "title": "Cues",
-            "type": "array"
-          },
           "detailed_explanation": {
             "anyOf": [
               {
@@ -1006,19 +959,19 @@
             "title": "Item Id",
             "type": "string"
           },
-          "recall_hints": {
+          "sentences": {
             "items": {
-              "type": "string"
+              "$ref": "#/components/schemas/ImportSentence"
             },
             "maxItems": 6,
-            "minItems": 2,
-            "title": "Recall Hints",
+            "minItems": 1,
+            "title": "Sentences",
             "type": "array"
           },
-          "text": {
-            "maxLength": 500,
-            "minLength": 2,
-            "title": "Text",
+          "target": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Target",
             "type": "string"
           },
           "usage_contexts": {
@@ -1033,10 +986,9 @@
         },
         "required": [
           "item_id",
-          "text",
+          "target",
           "explanation",
-          "cues",
-          "recall_hints",
+          "sentences",
           "usage_contexts"
         ],
         "title": "ImportPhrase",
@@ -1050,7 +1002,10 @@
           },
           "references": {
             "additionalProperties": {
-              "type": "string"
+              "additionalProperties": {
+                "type": "string"
+              },
+              "type": "object"
             },
             "title": "References",
             "type": "object"
@@ -1061,6 +1016,82 @@
           "references"
         ],
         "title": "ImportRequest",
+        "type": "object"
+      },
+      "ImportSentence": {
+        "additionalProperties": false,
+        "description": "One card: what the learner says, what is hidden from it, and its own support.",
+        "properties": {
+          "hidden": {
+            "items": {
+              "$ref": "#/components/schemas/HiddenPart"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Hidden",
+            "type": "array"
+          },
+          "hints": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Hints",
+            "type": "array"
+          },
+          "meaning": {
+            "maxLength": 300,
+            "minLength": 1,
+            "title": "Meaning",
+            "type": "string"
+          },
+          "partner_line": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Line"
+          },
+          "sentence_id": {
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$",
+            "title": "Sentence Id",
+            "type": "string"
+          },
+          "situation": {
+            "anyOf": [
+              {
+                "maxLength": 300,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situation"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 2,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sentence_id",
+          "text",
+          "hidden",
+          "meaning",
+          "hints"
+        ],
+        "title": "ImportSentence",
         "type": "object"
       },
       "ImportStatus": {
@@ -1586,9 +1617,12 @@
             "title": "Lesson Title",
             "type": "string"
           },
-          "reference_url": {
-            "title": "Reference Url",
-            "type": "string"
+          "sentences": {
+            "items": {
+              "$ref": "#/components/schemas/SentenceDetails"
+            },
+            "title": "Sentences",
+            "type": "array"
           },
           "source_label": {
             "anyOf": [
@@ -1616,8 +1650,8 @@
             "title": "Studied",
             "type": "boolean"
           },
-          "text": {
-            "title": "Text",
+          "target": {
+            "title": "Target",
             "type": "string"
           },
           "usage_contexts": {
@@ -1630,7 +1664,8 @@
         },
         "required": [
           "id",
-          "text",
+          "target",
+          "sentences",
           "explanation",
           "detailed_explanation",
           "usage_contexts",
@@ -1638,7 +1673,6 @@
           "lesson_title",
           "source_label",
           "source_link",
-          "reference_url",
           "studied",
           "due_date"
         ],
@@ -1717,7 +1751,7 @@
             "title": "Source Link"
           },
           "version": {
-            "const": 3,
+            "const": 4,
             "title": "Version",
             "type": "integer"
           }
@@ -1775,6 +1809,10 @@
             "title": "Lesson Title",
             "type": "string"
           },
+          "target": {
+            "title": "Target",
+            "type": "string"
+          },
           "text": {
             "title": "Text",
             "type": "string"
@@ -1789,6 +1827,7 @@
         },
         "required": [
           "id",
+          "target",
           "text",
           "usage_contexts",
           "lesson_title"
@@ -1803,16 +1842,6 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/CardAnswer"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
-          "cue": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Cue"
               },
               {
                 "type": "null"
@@ -1862,13 +1891,12 @@
             "title": "Mode",
             "type": "string"
           },
-          "other_cue_available": {
-            "title": "Other Cue Available",
-            "type": "boolean"
-          },
           "phrase_id": {
             "title": "Phrase Id",
             "type": "string"
+          },
+          "prompt": {
+            "$ref": "#/components/schemas/Prompt"
           },
           "recordings": {
             "items": {
@@ -1891,6 +1919,10 @@
             "title": "Revealed",
             "type": "boolean"
           },
+          "sentence_id": {
+            "title": "Sentence Id",
+            "type": "string"
+          },
           "view_token": {
             "title": "View Token",
             "type": "string"
@@ -1899,12 +1931,12 @@
         "required": [
           "view_token",
           "phrase_id",
+          "sentence_id",
           "mode",
           "kind",
           "revealed",
           "instruction",
-          "cue",
-          "other_cue_available",
+          "prompt",
           "hint_available",
           "hint",
           "answer",
@@ -2167,10 +2199,6 @@
             "title": "Effort",
             "type": "integer"
           },
-          "first_meetings": {
-            "title": "First Meetings",
-            "type": "integer"
-          },
           "got_it": {
             "title": "Got It",
             "type": "integer"
@@ -2190,18 +2218,12 @@
           "recordings": {
             "title": "Recordings",
             "type": "integer"
-          },
-          "skipped": {
-            "title": "Skipped",
-            "type": "integer"
           }
         },
         "required": [
           "completions",
-          "first_meetings",
           "new_attempts",
           "recalls",
-          "skipped",
           "easy",
           "got_it",
           "effort",
@@ -2235,6 +2257,57 @@
           "target"
         ],
         "title": "PracticeWeek",
+        "type": "object"
+      },
+      "Prompt": {
+        "additionalProperties": false,
+        "description": "The front of a card: the sentence with its gaps, and the support beside it.",
+        "properties": {
+          "meaning": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Meaning"
+          },
+          "partner_line": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Partner Line"
+          },
+          "situation": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Situation"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "meaning",
+          "situation",
+          "partner_line"
+        ],
+        "title": "Prompt",
         "type": "object"
       },
       "RatingReturnDays": {
@@ -2361,16 +2434,6 @@
             "title": "Complete",
             "type": "boolean"
           },
-          "cue": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Cue"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "duration_ms": {
             "anyOf": [
               {
@@ -2403,7 +2466,6 @@
           },
           "kind": {
             "enum": [
-              "first_study",
               "new",
               "recall"
             ],
@@ -2430,6 +2492,14 @@
             "title": "Phrase Id",
             "type": "string"
           },
+          "prompt": {
+            "$ref": "#/components/schemas/Prompt"
+          },
+          "sentence_id": {
+            "pattern": "^[a-z0-9][a-z0-9_-]{7,99}$",
+            "title": "Sentence Id",
+            "type": "string"
+          },
           "view_token": {
             "pattern": "^[a-z0-9][a-z0-9_-]{7,99}$",
             "title": "View Token",
@@ -2439,9 +2509,11 @@
         "required": [
           "id",
           "phrase_id",
+          "sentence_id",
           "view_token",
           "mode",
           "kind",
+          "prompt",
           "captured_at",
           "mime_type",
           "complete",
@@ -2498,16 +2570,6 @@
             "title": "Complete",
             "type": "boolean"
           },
-          "cue": {
-            "anyOf": [
-              {
-                "$ref": "#/components/schemas/Cue"
-              },
-              {
-                "type": "null"
-              }
-            ]
-          },
           "duration_ms": {
             "anyOf": [
               {
@@ -2536,7 +2598,6 @@
           },
           "kind": {
             "enum": [
-              "first_study",
               "new",
               "recall"
             ],
@@ -2560,6 +2621,9 @@
             "title": "Mode",
             "type": "string"
           },
+          "prompt": {
+            "$ref": "#/components/schemas/Prompt"
+          },
           "url": {
             "title": "Url",
             "type": "string"
@@ -2576,11 +2640,35 @@
           "url",
           "mode",
           "kind",
-          "cue",
+          "prompt",
           "hint",
           "answer"
         ],
         "title": "SavedRecording",
+        "type": "object"
+      },
+      "SentenceDetails": {
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "reference_url": {
+            "title": "Reference Url",
+            "type": "string"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "text",
+          "reference_url"
+        ],
+        "title": "SentenceDetails",
         "type": "object"
       },
       "Settings": {
@@ -2723,7 +2811,6 @@
           },
           "kind": {
             "enum": [
-              "first_study",
               "new",
               "recall"
             ],
@@ -2748,25 +2835,14 @@
             "type": "string"
           },
           "rating": {
-            "anyOf": [
-              {
-                "enum": [
-                  "not_yet",
-                  "effort",
-                  "got_it",
-                  "easy"
-                ],
-                "type": "string"
-              },
-              {
-                "type": "null"
-              }
+            "enum": [
+              "not_yet",
+              "effort",
+              "got_it",
+              "easy"
             ],
-            "title": "Rating"
-          },
-          "skipped": {
-            "title": "Skipped",
-            "type": "boolean"
+            "title": "Rating",
+            "type": "string"
           },
           "text": {
             "title": "Text",
@@ -2780,8 +2856,7 @@
           "lesson_title",
           "mode",
           "kind",
-          "rating",
-          "skipped"
+          "rating"
         ],
         "title": "StudiedPhrase",
         "type": "object"
@@ -3872,105 +3947,6 @@
         "summary": "Move Phrase"
       }
     },
-    "/api/phrases/{phrase_id}/recordings": {
-      "get": {
-        "operationId": "phrase_recordings_api_phrases__phrase_id__recordings_get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "phrase_id",
-            "required": true,
-            "schema": {
-              "title": "Phrase Id",
-              "type": "string"
-            }
-          },
-          {
-            "in": "query",
-            "name": "offset",
-            "required": false,
-            "schema": {
-              "default": 0,
-              "minimum": 0,
-              "title": "Offset",
-              "type": "integer"
-            }
-          },
-          {
-            "in": "query",
-            "name": "limit",
-            "required": false,
-            "schema": {
-              "default": 10,
-              "maximum": 100,
-              "minimum": 1,
-              "title": "Limit",
-              "type": "integer"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/RecordingPage"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Phrase Recordings"
-      }
-    },
-    "/api/phrases/{phrase_id}/reference": {
-      "get": {
-        "operationId": "reference_audio_api_phrases__phrase_id__reference_get",
-        "parameters": [
-          {
-            "in": "path",
-            "name": "phrase_id",
-            "required": true,
-            "schema": {
-              "title": "Phrase Id",
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {}
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Reference Audio"
-      }
-    },
     "/api/practice/complete": {
       "post": {
         "operationId": "complete_api_practice_complete_post",
@@ -4007,44 +3983,6 @@
           }
         },
         "summary": "Complete"
-      }
-    },
-    "/api/practice/cue": {
-      "post": {
-        "operationId": "new_cue_api_practice_cue_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ViewOperation"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PracticeCard"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "New Cue"
       }
     },
     "/api/practice/current": {
@@ -4553,6 +4491,105 @@
           }
         },
         "summary": "Recording Audio"
+      }
+    },
+    "/api/sentences/{sentence_id}/recordings": {
+      "get": {
+        "operationId": "sentence_recordings_api_sentences__sentence_id__recordings_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sentence_id",
+            "required": true,
+            "schema": {
+              "title": "Sentence Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 10,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RecordingPage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Sentence Recordings"
+      }
+    },
+    "/api/sentences/{sentence_id}/reference": {
+      "get": {
+        "operationId": "reference_audio_api_sentences__sentence_id__reference_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "sentence_id",
+            "required": true,
+            "schema": {
+              "title": "Sentence Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Reference Audio"
       }
     },
     "/api/settings": {

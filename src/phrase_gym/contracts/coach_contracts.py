@@ -2,13 +2,26 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from phrase_gym.contracts.import_contracts import IDENTITY_PATTERN, ImportPhrase, StrictModel
+from phrase_gym.contracts.import_contracts import (
+    IDENTITY_PATTERN,
+    HiddenPart,
+    ImportPhrase,
+    StrictModel,
+    spans_of,
+)
 from phrase_gym.contracts.languages import LearningLanguage, NativeLanguage
 from phrase_gym.contracts.search_terms import search_key
-from phrase_gym.contracts.sentence_gaps import gap_around, realizes, shows_target
+from phrase_gym.contracts.sentence_gaps import (
+    cuts_word,
+    hidden_wording,
+    masked,
+    realizes,
+    shows_target,
+)
 
 CoachProvider = Literal["autodetect", "codex", "claude", "gemini-free"]
 CoachSpeechBackend = Literal["auto", "qwen", "piper"]
+BASIC_SENTENCE = "s1"
 
 
 class CoachWork(StrictModel):
@@ -36,23 +49,25 @@ class BasicCard(StrictModel):
 
     target: str = Field(min_length=1, max_length=200)
     text: str = Field(min_length=1, max_length=500)
-    cue: str = Field(min_length=1, max_length=500)
+    hidden: list[HiddenPart] = Field(min_length=1)
     instruction: str = Field(min_length=1, max_length=200)
     correction: CoachCorrection | None = None
 
     @model_validator(mode="after")
-    def cue_conceals_the_answer(self) -> "BasicCard":
+    def gaps_conceal_the_target(self) -> "BasicCard":
+        spans = spans_of(self.text, self.hidden)
+        visible = masked(self.text, spans)
         target = search_key(self.target)
-        if target in search_key(self.cue) or target in search_key(self.instruction):
-            raise ValueError("the cue and instruction must conceal the target")
-        if gap := gap_around(self.cue):
-            before, after = gap
-            filled = self.text[len(before) : len(self.text) - len(after)]
-            fits = self.text.startswith(before) and self.text.endswith(after)
-            if not fits or not realizes(filled, self.target) or shows_target(self.cue, self.target):
-                raise ValueError("the revealed text must fill the gap with a form of the target")
-        elif target not in search_key(self.text):
-            raise ValueError("the revealed text must contain the target")
+        if target in search_key(visible) or target in search_key(self.instruction):
+            raise ValueError("the visible text and instruction must conceal the target")
+        if any(cuts_word(self.text, span) for span in spans):
+            if target not in search_key(self.text):
+                raise ValueError("a partial form must belong to the target")
+        elif not realizes(hidden_wording(self.text, spans), self.target) or shows_target(
+            visible,
+            self.target,
+        ):
+            raise ValueError("the hidden wording must be a form of the target")
         if self.correction and self.correction.corrected != self.target:
             raise ValueError("a correction must end in the confirmed target")
         return self
@@ -65,8 +80,8 @@ class CoachResult(StrictModel):
     # A prepared phrase card's own correction of the input into its studied target; a basic card
     # carries its correction itself.
     correction: CoachCorrection | None = None
-    target: str | None = Field(default=None, min_length=1, max_length=200)
-    reference: str
+    # Base64 WAV bytes by sentence_id; a basic card's only sentence is BASIC_SENTENCE.
+    references: dict[str, str]
 
     @model_validator(mode="after")
     def one_card(self) -> "CoachResult":
@@ -76,9 +91,10 @@ class CoachResult(StrictModel):
             raise ValueError("only a phrase result carries a separate correction")
         if self.correction and self.correction.original == self.correction.corrected:
             raise ValueError("a correction must change the wording")
-        if self.correction and (
-            self.target is None
-            or search_key(self.correction.corrected) not in search_key(self.target)
+        if (
+            self.correction
+            and self.phrase
+            and search_key(self.correction.corrected) not in search_key(self.phrase.target)
         ):
             raise ValueError("the corrected wording must be the target or whole words of it")
         return self

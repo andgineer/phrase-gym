@@ -4,7 +4,7 @@ import { useSavedRecordings } from '../composables/useSavedRecordings'
 import type { Recording } from '../studyTypes'
 
 const props = defineProps<{
-  phraseId: string
+  sentenceId: string
   playingUrl: string | null
   playRecording: (take: Recording) => Promise<void>
   stopPlayback: () => void
@@ -13,7 +13,7 @@ const emit = defineEmits<{ back: [] }>()
 const titleId = useId()
 const back = ref<HTMLButtonElement | null>(null)
 const { items, loaded, loading, error, nextOffset, more, refresh } = useSavedRecordings(
-  () => props.phraseId,
+  () => props.sentenceId,
 )
 const dayFormat = new Intl.DateTimeFormat(undefined, { dateStyle: 'long' })
 const timeFormat = new Intl.DateTimeFormat(undefined, { timeStyle: 'short' })

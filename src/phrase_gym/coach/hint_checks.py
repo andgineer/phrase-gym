@@ -1,15 +1,11 @@
 import re
-from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from phrase_gym.coach.check_words import FUNCTION_WORDS
-from phrase_gym.contracts.import_contracts import Cue
 from phrase_gym.contracts.languages import LearningLanguage
 
 ELLIPSIS = re.compile(r"\.\.\.|…")
 WORD = re.compile(r"[\w']+")
-GLOSS = re.compile(r"\(=([^)]*)\)")
-GAP_TEXT = "__________"
 MIN_OPENING_WORDS = 2
 # A shortened word may show at most half its letters; over a quarter of the target stays hidden.
 MIN_HIDDEN_SHARE = 0.25
@@ -69,7 +65,7 @@ class HintParts:
 
 
 def parse_hint(
-    index: int,
+    field_name: str,
     hint: str,
     target: list[str],
     language: LearningLanguage,
@@ -94,7 +90,7 @@ def parse_hint(
                 parts.whole_words.append(word)
             elif shown * 2 > len(target[word]):
                 parts.problems.append(
-                    f"recall_hints.{index}: “{token}” shows {shown} of the {len(target[word])} "
+                    f"{field_name}: “{token}” shows {shown} of the {len(target[word])} "
                     "letters of a target word; show at most half",
                 )
         parts.companions.append(companions)
@@ -108,47 +104,36 @@ def _bare(token: str, language: LearningLanguage) -> bool:
 
 
 def hint_problems(
-    index: int,
+    field_name: str,
     hint: str,
     target_text: str,
-    cues: Sequence[Cue],
+    visible: str,
     language: LearningLanguage,
 ) -> list[str]:
     target = [letters(word) for word in words(target_text) if letters(word)]
-    parts = parse_hint(index, hint, target, language)
+    parts = parse_hint(field_name, hint, target, language)
     problems = parts.problems
-    visible = [f"{cue.situation} {cue.partner_line or ''}" for cue in cues]
     for companions in parts.companions:
         companion = words(" ".join(companions))
-        if companion and any(contains_words(text, companion) for text in visible):
+        if companion and contains_words(visible, companion):
             problems.append(
-                f"recall_hints.{index}: “{' '.join(companions)}” is already visible in a cue",
+                f"{field_name}: “{' '.join(companions)}” is already visible on the card",
             )
     problems += [
-        f"recall_hints.{index}: “{chunk}” ends with the bare word “{chunk.split()[-1]}”; "
+        f"{field_name}: “{chunk}” ends with the bare word “{chunk.split()[-1]}”; "
         "end on a word that carries meaning"
         for chunk in parts.dangling
     ]
     total = sum(len(word) for word in target)
     if total and total - parts.shown <= total * MIN_HIDDEN_SHARE:
         problems.append(
-            f"recall_hints.{index}: the hint leaves only {total - parts.shown} of the target's "
+            f"{field_name}: the hint leaves only {total - parts.shown} of the target's "
             f"{total} letters hidden; keep more than a quarter hidden",
         )
     opening = parts.whole_words
     if len(opening) >= MIN_OPENING_WORDS and opening == list(range(len(opening))):
         problems.append(
-            f"recall_hints.{index}: the hint is the target's opening words in order; "
+            f"{field_name}: the hint is the target's opening words in order; "
             "anchor on words from different parts of it",
         )
     return problems
-
-
-def gloss_problems(cues: Sequence[Cue], target_text: str) -> list[str]:
-    target = words(target_text)
-    return [
-        f"cues.{index}: the gloss contains the answer “{target_text}”; paraphrase it instead"
-        for index, cue in enumerate(cues)
-        for gloss in GLOSS.findall(cue.situation)
-        if target and contains_words(gloss, target)
-    ]

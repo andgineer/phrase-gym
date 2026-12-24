@@ -1,6 +1,6 @@
 <script setup lang="ts">
-defineProps<{ disabled: boolean; otherCue: boolean; hint: boolean }>()
-defineEmits<{ hint: []; newCue: []; reveal: [] }>()
+defineProps<{ disabled: boolean; hint: boolean }>()
+defineEmits<{ hint: []; reveal: [] }>()
 </script>
 <template>
   <div class="card-controls front-controls">
@@ -16,9 +16,6 @@ defineEmits<{ hint: []; newCue: []; reveal: [] }>()
         <path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0l-1 3H9z" />
       </svg>
       Hint
-    </button>
-    <button class="tinted" :disabled="disabled || !otherCue" @click="$emit('newCue')">
-      <span aria-hidden="true">↻</span> New cue
     </button>
     <button class="primary" :disabled="disabled" @click="$emit('reveal')">
       <svg

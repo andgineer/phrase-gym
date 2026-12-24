@@ -27,31 +27,37 @@ def test_a_competing_expression_finding_drives_revision_without_a_mechanical_rej
         "target": "remind",
         "correction": None,
         "card": {
-            "text": "Please remind me to call Ana tonight.",
             "explanation": "**remind** (verb): make someone remember. Compare **remember**.",
-            "cues": [
+            "sentences": [
                 {
-                    "situation": "Will you __________ Alex to bring a key? (=help him not forget)",
+                    "text": "Please remind me to call Ana tonight.",
+                    "hidden": [{"text": "remind", "occurrence": None}],
+                    "meaning": "help me not forget",
+                    "situation": None,
                     "partner_line": None,
+                    "hints": ["rem... / remember", "rem... / birthday"],
                 },
                 {
-                    "situation": "Please __________ us tomorrow. (=make sure we keep it in mind)",
+                    "text": "Will you remind Alex about the key?",
+                    "hidden": [{"text": "remind", "occurrence": None}],
+                    "meaning": "make sure he keeps it in mind",
+                    "situation": None,
                     "partner_line": None,
+                    "hints": ["rem... / to bring it"],
                 },
             ],
-            "recall_hints": ["rem... / remember", "rem... / me about"],
             "usage_contexts": ["helping someone not forget"],
             "detailed_explanation": None,
         },
     }
     assert card_problems(draft, work.package_id, work.text, work.learning_language) == []
     finding = {
-        "field": "recall_hints.0",
+        "field": "sentences.0.hints.0",
         "problem": "The hint supplies remember, the expression contrasted with remind.",
         "correction": "Use rem... / to lock the door, a frame pointing to remind.",
     }
     revised = deepcopy(draft)
-    revised["card"]["recall_hints"][0] = "rem... / to lock the door"
+    revised["card"]["sentences"][0]["hints"][0] = "rem... / to lock the door"
     cli = Mock(spec=Cli)
     cli.ask = AsyncMock(
         side_effect=[draft, {"findings": [finding]}, revised, {"findings": []}],
@@ -72,4 +78,4 @@ def test_a_competing_expression_finding_drives_revision_without_a_mechanical_rej
     assert json.loads(automatic_payload) == []
     final_review = calls[3].args[2].split("<draft_card>")[1].split("</draft_card>")[0]
     assert json.loads(final_review) == revised
-    assert result.phrase.recall_hints == ["rem... / to lock the door", "rem... / me about"]
+    assert result.phrase.sentences[0].hints == ["rem... / to lock the door", "rem... / birthday"]

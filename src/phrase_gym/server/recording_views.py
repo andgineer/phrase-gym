@@ -1,8 +1,7 @@
-import json
 import sqlite3
 from datetime import UTC, datetime
 
-from phrase_gym.server.contracts import SavedRecording
+from phrase_gym.server.contracts import Prompt, SavedRecording
 from phrase_gym.server.records import RecordingRecord, fetch_all
 from phrase_gym.server.scheduling import learning_day
 
@@ -20,7 +19,7 @@ def saved_recording(connection: sqlite3.Connection, row: RecordingRecord) -> Sav
         url=f"/api/recordings/{row.id}/audio",
         mode=row.mode,
         kind=row.kind,
-        cue=json.loads(row.cue_json) if row.cue_json else None,
+        prompt=Prompt.model_validate_json(row.prompt_json),
         hint=row.hint,
         answer=row.answer_snapshot,
     )

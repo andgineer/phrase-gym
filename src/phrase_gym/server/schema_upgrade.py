@@ -17,7 +17,7 @@ def _load_steps() -> dict[int, str]:
 
 
 STEPS = _load_steps()
-# Databases created before step files existed start at this version; nothing older upgrades.
+# The first step creates the bank of sentence cards; older libraries belong to earlier releases.
 BASELINE_VERSION = min(STEPS)
 SCHEMA_VERSION = str(max(STEPS))
 UPGRADABLE_VERSIONS = {str(version) for version in range(BASELINE_VERSION, max(STEPS) + 1)}

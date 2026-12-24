@@ -1,14 +1,12 @@
 import type { Page } from '@playwright/test'
 import { details, extraPackage, modeLine, openDetails, texts } from './extra-package'
 import { expect, test } from './fixtures'
-import { importPackage, phraseId, revealAnswer, reloadFresh, savingSettings } from './helpers'
+import { importPackage, revealAnswer, reloadFresh, savingSettings, referenceUrl } from './helpers'
 import { finishDaily, setSettings } from './practice-api'
 
 type PlaybackEvents = { ended: string[]; attempted: string[]; handledResponses: string[] }
 type PlaybackWindow = Window & { referencePlayback: PlaybackEvents }
 
-const referenceUrl = async (page: Page, text: string) =>
-  `/api/phrases/${await phraseId(page, text)}/reference`
 const observedPlayback = (page: Page) =>
   page.evaluate(() => (window as unknown as PlaybackWindow).referencePlayback)
 const settings = (page: Page) => page.getByRole('button', { name: 'Settings', exact: true })

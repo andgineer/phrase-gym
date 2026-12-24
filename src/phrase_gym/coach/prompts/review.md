@@ -17,19 +17,19 @@ The preparing session followed the card format and content rules below.
 {{card_format}}
 
 Inspect the draft strictly against the content rules below, especially the inspection checklist:
-target choice and sense, every completed cue, every gloss, every hint on its own with every cue,
-competing answers, explanation and help. Apply the measured hint limits and the gloss rules to
-every card, however short the target. Insert the target exactly as written into every cue: a
-cue that needs a plural or another inflected form of it is a problem. Check that every hint
-companion is a collocate, situation or sentence frame in the target's own sense, and that no two
-cues repeat one sentence frame.
+target choice and sense, every complete sentence, its hidden parts, its meaning, every hint on
+its own with its sentence, competing answers, explanation and help. Apply the measured hint
+limits and the meaning rules to every card, however short the target. Check that every sentence
+the draft authored uses the target exactly as written and that `hidden` covers the whole target
+and nothing else. Check that every hint companion is a collocate, situation or sentence frame in
+the target's own sense, and that no two sentences repeat one frame.
 Check `correction`: it is null when the typed wording is valid, including a regional spelling,
 capitalisation or colloquial variant, and it names the exact typed span and its single plausible
 correction when the input has an obvious typo. Report any card field that mentions, quotes or
 explains the typed misspelling, or that discusses the corrected word's spelling or the letters
 that were wrong, in any language, including `detailed_explanation`; the card shows only the
-corrected wording. A `text` that copies a
-source sentence containing the typo is such a problem: the card needs its own example instead.
+corrected wording. A sentence that copies a
+source sentence containing the typo is such a problem: the card needs its own sentence instead.
 Check that every field is written in the language its layer requires and that the meaning-layer
 and native-language texts are accurate and natural.
 Report only concrete problems that would mislead or weaken the learner's practice, each with the

@@ -105,7 +105,8 @@ def test_a_moved_library_plays_its_audio_and_keeps_its_schedule(
     monkeypatch.setenv("PHRASE_GYM_DATA_DIR", str(data))
     with TestClient(create_app()) as moved:
         assert moved.get(f"/api/recordings/{recording}/audio").content == TAKE
-        reference = moved.get(f"/api/phrases/{phrase_id}/reference")
+        [sentence] = moved.get(f"/api/phrases/{phrase_id}").json()["sentences"]
+        reference = moved.get(sentence["reference_url"])
         assert reference.status_code == 200
         assert reference.content.startswith(b"RIFF")
 

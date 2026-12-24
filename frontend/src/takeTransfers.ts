@@ -73,10 +73,11 @@ async function upload(key: string, id: string) {
       const body: Upload = {
         id: snapshot.id,
         phrase_id: snapshot.phrase_id,
+        sentence_id: snapshot.sentence_id,
         view_token: snapshot.view_token,
         mode: snapshot.mode,
         kind: snapshot.kind,
-        cue: snapshot.cue,
+        prompt: snapshot.prompt,
         hint: snapshot.hint,
         captured_at: snapshot.captured_at,
         mime_type: snapshot.mime_type,

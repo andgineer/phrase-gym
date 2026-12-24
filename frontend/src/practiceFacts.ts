@@ -1,6 +1,6 @@
 import type { LibraryCounts, PracticeFacts, PracticeTotals, StudiedPhrase } from './factsTypes'
 
-const ratings: Record<NonNullable<StudiedPhrase['rating']>, string> = {
+const ratings: Record<StudiedPhrase['rating'], string> = {
   easy: 'Easy',
   got_it: 'Good',
   effort: 'Hard',
@@ -41,7 +41,6 @@ export const todayTitle = (today: PracticeTotals) =>
     present([
       [today.recalls, counted(today.recalls, 'recall')],
       [today.new_attempts, `${today.new_attempts} new`],
-      [today.first_meetings, counted(today.first_meetings, 'historical first meeting')],
     ]),
   )
 
@@ -62,7 +61,6 @@ export const progressLine = ({ work }: PracticeFacts) =>
   present([
     [work.recalls, counted(work.recalls, 'recall')],
     [work.new_attempts, counted(work.new_attempts, 'new phrase')],
-    [work.first_meetings, counted(work.first_meetings, 'historical first meeting')],
   ]).join(' · ')
 
 export const totalTitle = (library: LibraryCounts) =>
@@ -76,12 +74,5 @@ export const libraryLine = (library: LibraryCounts) =>
   ]).join(' · ')
 
 export function studiedLine(item: StudiedPhrase) {
-  const outcome =
-    item.kind === 'first_study'
-      ? 'historical first meeting'
-      : item.skipped
-        ? 'Skip'
-        : ratings[item.rating ?? 'not_yet']
-  const parts = [outcome, modes[item.mode], item.lesson_title]
-  return parts.join(' · ')
+  return [ratings[item.rating], modes[item.mode], item.lesson_title].join(' · ')
 }

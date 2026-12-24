@@ -19,7 +19,7 @@ DAILY, WEEKLY, MONTHLY = 7, 4, 12
 
 def audio_of(connection: sqlite3.Connection, data: Path) -> set[str]:
     rows = connection.execute(
-        "SELECT reference_path FROM phrases UNION SELECT path FROM recordings",
+        "SELECT reference_path FROM sentences UNION SELECT path FROM recordings",
     )
     return {Path(row[0]).relative_to(data).as_posix() for row in rows}
 

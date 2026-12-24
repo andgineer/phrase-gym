@@ -8,6 +8,7 @@ import {
   revealAnswer,
   reloadFresh,
   savingSettings,
+  phraseItem,
 } from './helpers'
 import { finishDaily, setSettings } from './practice-api'
 
@@ -21,7 +22,7 @@ const germanTexts = [
 ]
 const germanPackage = {
   format: 'phrase-gym.package',
-  version: 3,
+  version: 4,
   package_id: 'deutsch-a1-v1',
   source_id: 'deutsch-a1',
   source_label: 'Deutschkurs A1',
@@ -32,11 +33,11 @@ const germanPackage = {
       lesson_id: 'alltag',
       title: 'Alltag',
       phrases: germanTexts.map((text, index) => ({
-        item_id: `alltag-${index}`,
-        text,
+        ...phraseItem(`alltag-${index}`, text, {
+          meaning: `Значение номер ${index + 1}`,
+          hints: [`hinweis ${index}`, `tipp ${index}`],
+        }),
         explanation: `Перевод: ${text}`,
-        cues: [{ situation: `Ситуация номер ${index + 1}` }],
-        recall_hints: [`hinweis ${index}`, `tipp ${index}`],
         usage_contexts: ['Alltag'],
       })),
     },

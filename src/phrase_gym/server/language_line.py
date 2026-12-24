@@ -20,7 +20,7 @@ def _phrase_counts(connection: sqlite3.Connection) -> dict[str, int]:
 def _waiting_requests(connection: sqlite3.Connection) -> dict[str, int]:
     return dict(
         connection.execute(
-            "SELECT COALESCE(json_extract(payload, '$.learning_language'), 'en'), COUNT(*) "
+            "SELECT json_extract(payload, '$.learning_language'), COUNT(*) "
             "FROM imports WHERE kind='coach' AND status IN (?, ?) GROUP BY 1",
             PENDING,
         ).fetchall(),

@@ -15,7 +15,7 @@ from phrase_gym.deploy.service import ServiceError
 REFERENCE_DEPTH = 2
 RECORDING_DEPTH = 3
 PATH_COLUMNS = (
-    ("phrases", "reference_path", REFERENCE_DEPTH),
+    ("sentences", "reference_path", REFERENCE_DEPTH),
     ("recordings", "path", RECORDING_DEPTH),
 )
 AUDIO_FOLDERS = {"references", "recordings"}
@@ -27,7 +27,7 @@ db = sqlite3.connect(os.path.join(staging, name))
 if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
     sys.exit("The moved database is damaged")
 rows = db.execute(
-    "SELECT reference_path, NULL FROM phrases UNION ALL SELECT path, byte_length FROM recordings")
+    "SELECT reference_path, NULL FROM sentences UNION ALL SELECT path, byte_length FROM recordings")
 for path, size in rows:
     moved = os.path.join(staging, os.path.relpath(path, data))
     if not os.path.isfile(moved) or size not in (None, os.path.getsize(moved)):
@@ -91,10 +91,11 @@ def prepare_library(library: Path, target: str, workspace: Path) -> MovedLibrary
                 )
             audio = tuple(relocated(copy, library, target))
             phrases = copy.execute("SELECT COUNT(*) FROM phrases").fetchone()[0]
+            recordings = copy.execute("SELECT COUNT(*) FROM recordings").fetchone()[0]
             copy.commit()
     except sqlite3.Error as error:
         raise ServiceError(f"The library in {library} cannot be read: {error}") from error
-    return MovedLibrary(database, audio, phrases, len(audio) - phrases)
+    return MovedLibrary(database, audio, phrases, recordings)
 
 
 def write_archive(moved: MovedLibrary, library: Path, output: IO[bytes]) -> None:

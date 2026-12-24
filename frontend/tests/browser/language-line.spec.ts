@@ -7,6 +7,7 @@ import {
   revealAnswer,
   savingSettings,
   freshRequestId,
+  phraseItem,
 } from './helpers'
 
 test.use({ coachEnabled: false })
@@ -14,7 +15,7 @@ test.use({ coachEnabled: false })
 const germanTexts = ['Guten Morgen!', 'Wie geht’s?']
 const germanPackage = {
   format: 'phrase-gym.package',
-  version: 3,
+  version: 4,
   package_id: 'deutsch-line-v1',
   source_id: 'deutsch-line',
   source_label: 'Deutschkurs',
@@ -25,11 +26,11 @@ const germanPackage = {
       lesson_id: 'gruesse',
       title: 'Grüße',
       phrases: germanTexts.map((text, index) => ({
-        item_id: `gruss-${index}`,
-        text,
+        ...phraseItem(`gruss-${index}`, text, {
+          meaning: `Значение номер ${index + 1}`,
+          hints: [`hinweis ${index}`, `tipp ${index}`],
+        }),
         explanation: `Перевод: ${text}`,
-        cues: [{ situation: `Ситуация номер ${index + 1}` }],
-        recall_hints: [`hinweis ${index}`, `tipp ${index}`],
         usage_contexts: ['Alltag'],
       })),
     },

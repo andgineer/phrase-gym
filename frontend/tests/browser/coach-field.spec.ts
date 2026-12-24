@@ -87,15 +87,18 @@ test('a typed phrase and word reach Coach practice while practice continues', as
   await expect(card.locator('.practice-prompt')).toContainText('__________')
   await expect(page.getByTestId('practice-phrase')).toHaveCount(0)
   await revealAnswer(page)
-  await expect(page.getByTestId('practice-phrase')).toHaveText(/^(We strongly|She felt)/)
+  await expect(page.getByTestId('practice-phrase')).toHaveText(
+    /^(They like strongly believe here|They like reluctant here)/,
+  )
   await card.getByRole('button', { name: 'Good', exact: true }).click()
 
   await page.getByRole('navigation').getByRole('button', { name: 'Library', exact: true }).click()
   await libraryPhrase(page, phraseText).click()
-  await page.getByRole('button', { name: 'Recording history' }).click()
+  const sentence = page.getByRole('group', { name: phraseText })
+  await sentence.getByRole('button', { name: 'Recording history' }).click()
   const [take] = await savedTakes(page, phraseText)
   const before = (await playedMedia(page)).length
-  await page.getByRole('button', { name: 'Mine' }).click()
+  await sentence.getByRole('button', { name: 'Mine' }).click()
   await expect
     .poll(async () => (await playedMedia(page)).slice(before))
     .toEqual([expect.stringContaining(take.url)])

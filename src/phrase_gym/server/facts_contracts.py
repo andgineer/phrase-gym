@@ -24,12 +24,8 @@ class PracticeWeek(StrictModel):
 
 class PracticeTotals(StrictModel):
     completions: int
-    first_meetings: int
     new_attempts: int
-    # Rated attempts only.
     recalls: int
-    # Retained for response compatibility; navigation is excluded from practice facts.
-    skipped: int
     easy: int
     got_it: int
     effort: int
@@ -75,8 +71,7 @@ class StudiedPhrase(StrictModel):
     lesson_title: str
     mode: PracticeMode
     kind: CardKind
-    rating: Rating | None
-    skipped: bool
+    rating: Rating
 
 
 class StudiedPage(StrictModel):

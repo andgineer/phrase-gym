@@ -11,8 +11,8 @@ class Receipt:
     """How a finished Coach request ended, kept only on its live card or temporary notice."""
 
     lesson_id: str | None
-    # Digest of the submitted material; unknown for requests finished before it was recorded.
-    submission: str | None
+    # Digest of the submitted material.
+    submission: str
     # The accepted result's ID and digest; none for a rejection.
     result: str | None
 
@@ -39,6 +39,5 @@ def finished_receipts(connection: sqlite3.Connection, request_id: str) -> list[R
         receipts.append(Receipt.load(notice.receipt))
     card = published_card(connection, request_id)
     if card is not None:
-        stored = card["coach_receipt"]
-        receipts.append(Receipt.load(stored) if stored else Receipt(None, None, None))
+        receipts.append(Receipt.load(card["coach_receipt"]))
     return receipts

@@ -29,7 +29,7 @@ def test_not_due_practice_grade_reschedules_once_per_learning_day(practice: Prac
     assert before["due_at"] > practice.now.isoformat()
     progress = practice.daily()["progress"]
     card = practice.practise(phrase_id)
-    assert card["kind"] == "recall" and card["answer"] is None and card["cue"]
+    assert card["kind"] == "recall" and card["answer"] is None and card["prompt"]["meaning"]
     practice.reveal(card)
     result = practice.finish(card, "got_it")
     assert result["receipt"]["mode"] == "practice" and result["receipt"]["fsrs_updated"]
@@ -48,7 +48,7 @@ def test_due_practice_grade_consumes_no_allowance_and_daily_skips_it_after(
 ) -> None:
     first, second, *_ = ids(practice)
     practice.make_due(first, second)
-    practice.set_limits(due=1, new=5)
+    practice.set_limits(due=1, new=0)
     card = practice.practise(second)
     practice.reveal(card)
     assert practice.finish(card, "effort")["receipt"]["fsrs_updated"] is True
@@ -64,7 +64,7 @@ def test_new_phrase_practice_hides_answer_and_initializes_fsrs_with_rating(
 ) -> None:
     phrase_id = ids(practice)[2]
     card = practice.practise(phrase_id)
-    assert card["kind"] == "new" and card["answer"] is None and card["cue"]
+    assert card["kind"] == "new" and card["answer"] is None and card["prompt"]["meaning"]
     assert practice.complete(card, "got_it").status_code == 409
     receipt = practice.rate(card, "not_yet")["receipt"]
     assert (receipt["kind"], receipt["mode"], receipt["fsrs_updated"]) == (
@@ -94,7 +94,7 @@ def test_practice_closes_an_unfinished_daily_new_view(
     target = daily["phrase_id"] if same_phrase else others[0]
     card = practice.practise(target)
     assert card["view_token"] != daily["view_token"]
-    assert practice.complete(daily, "studied").status_code == 409
+    assert practice.complete(daily, "not_yet").status_code == 409
     assert practice.action("reveal", daily).status_code == 409
     assert practice.log() == []
     assert practice.phrase(daily["phrase_id"])["studied_at"] is None
@@ -102,7 +102,7 @@ def test_practice_closes_an_unfinished_daily_new_view(
     assert resumed["progress"]["new_completed"] == 0
     assert resumed["card"]["view_token"] not in (daily["view_token"], card["view_token"])
     assert resumed["card"]["mode"] == "daily" and resumed["card"]["kind"] == "new"
-    assert practice.complete(card, "studied").status_code == 409
+    assert practice.complete(card, "not_yet").status_code == 409
     assert practice.log() == []
 
 
@@ -131,7 +131,7 @@ def test_daily_closes_an_open_practice_view_and_unknown_phrases_are_not_found(
     card = practice.practise(ids(practice)[1])
     daily = practice.card()
     assert daily["mode"] == "daily" and daily["view_token"] != card["view_token"]
-    assert practice.complete(card, "studied").status_code == 409
+    assert practice.complete(card, "not_yet").status_code == 409
     response = practice.client.post("/api/practice/phrase", json={"phrase_id": "missing-phrase"})
     assert response.status_code == 404
     assert practice.card() == daily
@@ -146,7 +146,7 @@ def test_practice_takes_and_late_uploads_keep_their_mode(practice: Practice) -> 
     log = practice.log()
     assert upload_take(practice.client, card, late).status_code == 200
     assert practice.daily()["progress"] == progress and practice.log() == log
-    history = practice.client.get(f"/api/phrases/{card['phrase_id']}/recordings").json()
+    history = practice.client.get(f"/api/sentences/{card['sentence_id']}/recordings").json()
     assert {(item["id"], item["mode"]) for item in history["items"]} == {
         (early, "practice"),
         (late, "practice"),

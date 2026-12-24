@@ -4,7 +4,6 @@ import sqlite3
 from datetime import datetime
 from uuid import uuid4
 
-from phrase_gym.contracts.import_contracts import Cue
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.contracts import PracticeMode
 from phrase_gym.server.practice_contracts import (
@@ -14,8 +13,20 @@ from phrase_gym.server.practice_contracts import (
     ViewAction,
 )
 from phrase_gym.server.recording_views import view_recordings
-from phrase_gym.server.records import PhraseRecord, ShownPhraseRecord, ViewRecord, fetch_one
+from phrase_gym.server.records import (
+    PhraseRecord,
+    SentenceRecord,
+    ShownPhraseRecord,
+    ViewRecord,
+    fetch_one,
+)
 from phrase_gym.server.scheduling import return_days
+from phrase_gym.server.sentences import (
+    find_sentence,
+    phrase_sentences,
+    reference_url,
+    sentence_prompt,
+)
 
 
 class PracticeConflictError(ValueError):
@@ -56,8 +67,8 @@ def start_traversal(
     )
     connection.execute(
         "INSERT OR REPLACE INTO current_view (language, traversal_id, learning_date, origin, "
-        "lesson_id, skipped_json, phrase_id, view_token, kind, practice, revealed, cue_index, "
-        "hint_index, operations_json) VALUES (?,?,?,?,?,'[]',NULL,NULL,NULL,0,0,NULL,NULL,'{}')",
+        "lesson_id, skipped_json, phrase_id, sentence_id, view_token, kind, practice, revealed, "
+        "hint_index, operations_json) VALUES (?,?,?,?,?,'[]',NULL,NULL,NULL,NULL,0,0,NULL,'{}')",
         (language, str(uuid4()), day, origin, lesson_id),
     )
 
@@ -65,6 +76,17 @@ def start_traversal(
 def choose(rng: random.Random, count: int, avoid: int | None) -> int:
     options = [index for index in range(count) if index != avoid] or list(range(count))
     return rng.choice(options)
+
+
+def _next_sentence(
+    connection: sqlite3.Connection,
+    phrase: PhraseRecord,
+    rng: random.Random,
+) -> SentenceRecord:
+    sentences = phrase_sentences(connection, phrase.id)
+    last = next((item.position for item in sentences if item.id == phrase.last_sentence_id), None)
+    # Authors put the clearest sentence first; later visits vary it.
+    return sentences[0 if last is None else choose(rng, len(sentences), last)]
 
 
 def show_phrase(
@@ -75,20 +97,23 @@ def show_phrase(
     *,
     practice: bool = False,
 ) -> None:
-    cue_index = choose(rng, len(json.loads(phrase.cues_json)), phrase.last_cue)
-    connection.execute("UPDATE phrases SET last_cue=? WHERE id=?", (cue_index, phrase.id))
+    sentence_id = _next_sentence(connection, phrase, rng).id
+    connection.execute(
+        "UPDATE phrases SET last_sentence_id=? WHERE id=?",
+        (sentence_id, phrase.id),
+    )
     # Every appearance gets a fresh token, even when the same phrase is shown again.
     connection.execute(
-        "UPDATE current_view SET phrase_id=?, view_token=?, kind=?, practice=?, revealed=?, "
-        "cue_index=?, hint_index=NULL, operations_json='{}' WHERE language=?",
-        (phrase.id, str(uuid4()), kind, int(practice), 0, cue_index, phrase.language),
+        "UPDATE current_view SET phrase_id=?, sentence_id=?, view_token=?, kind=?, practice=?, "
+        "revealed=0, hint_index=NULL, operations_json='{}' WHERE language=?",
+        (phrase.id, sentence_id, str(uuid4()), kind, int(practice), phrase.language),
     )
 
 
 def clear_phrase(connection: sqlite3.Connection, language: LearningLanguage) -> None:
     connection.execute(
-        "UPDATE current_view SET phrase_id=NULL, view_token=NULL, kind=NULL, practice=0, "
-        "revealed=0, cue_index=NULL, hint_index=NULL, operations_json='{}' WHERE language=?",
+        "UPDATE current_view SET phrase_id=NULL, sentence_id=NULL, view_token=NULL, kind=NULL, "
+        "practice=0, revealed=0, hint_index=NULL, operations_json='{}' WHERE language=?",
         (language,),
     )
 
@@ -124,6 +149,13 @@ def view_phrase(connection: sqlite3.Connection, view: ViewRecord) -> ShownPhrase
     return phrase
 
 
+def view_sentence(connection: sqlite3.Connection, view: ViewRecord) -> SentenceRecord:
+    sentence = find_sentence(connection, view.sentence_id)
+    if sentence is None:
+        raise StaleViewError("This card is no longer current. Open Daily to continue.")
+    return sentence
+
+
 def practice_card(
     connection: sqlite3.Connection,
     view: ViewRecord,
@@ -132,29 +164,30 @@ def practice_card(
 ) -> PracticeCard:
     if view.view_token is None or view.kind is None:
         raise StaleViewError("This card is no longer current. Open Daily to continue.")
-    cues = json.loads(phrase.cues_json)
-    hints = json.loads(phrase.hints_json)
+    sentence = view_sentence(connection, view)
+    hints = json.loads(sentence.hints_json)
     revealed = bool(view.revealed)
     answer = returns = None
     if revealed:
         days = return_days(connection, phrase, now)
         returns = RatingReturnDays(**days) if days else None
         answer = CardAnswer(
-            text=phrase.text,
+            target=phrase.target,
+            text=sentence.text,
             explanation=phrase.explanation,
             detailed_explanation=phrase.detailed_explanation,
             usage_contexts=json.loads(phrase.contexts_json),
-            reference_url=f"/api/phrases/{phrase.id}/reference",
+            reference_url=reference_url(sentence),
         )
     return PracticeCard(
         view_token=view.view_token,
         phrase_id=phrase.id,
+        sentence_id=sentence.id,
         mode=view_mode(view),
         kind=view.kind,
         revealed=revealed,
-        instruction=phrase.instruction,
-        cue=Cue(**cues[view.cue_index]) if view.cue_index is not None else None,
-        other_cue_available=len(cues) > 1,
+        instruction=sentence.instruction,
+        prompt=sentence_prompt(sentence),
         hint_available=bool(hints),
         hint=hints[view.hint_index] if view.hint_index is not None else None,
         answer=answer,

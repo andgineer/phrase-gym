@@ -19,7 +19,7 @@ it('titles Today with its recalls and new phrases and lists ratings without empt
   expect(todayTitle({ ...today, recalls: 1, new_attempts: 0 })).toBe('Today — 1 recall')
   expect(todayTitle({ ...today, recalls: 0, new_attempts: 0 })).toBe('Today')
   expect(ratingsLine(today)).toBe('18 Good · 2 Hard')
-  expect(ratingsLine({ ...today, got_it: 0, effort: 0, skipped: 0 })).toBe('')
+  expect(ratingsLine({ ...today, got_it: 0, effort: 0 })).toBe('')
   expect(recordingsLine(30)).toBe('30 recordings made')
   expect(recordingsLine(1)).toBe('1 recording made')
 })
@@ -60,11 +60,7 @@ it('states this week’s practice days against a chosen, unpaused target without
 })
 
 it('labels each studied phrase with its outcome, mode and lesson', () => {
-  expect(studiedLine(item({ kind: 'first_study', rating: null }))).toBe(
-    'historical first meeting · Daily · Small talk',
-  )
   expect(studiedLine(item({ mode: 'extra' }))).toBe('Hard · Extra · Small talk')
-  expect(studiedLine(item({ skipped: true, rating: null }))).toBe('Skip · Daily · Small talk')
   expect(studiedLine(item({ mode: 'practice', rating: 'got_it' }))).toBe(
     'Good · Practice · Small talk',
   )
@@ -73,13 +69,5 @@ it('labels each studied phrase with its outcome, mode and lesson', () => {
 it('includes Easy in totals and studied history', () => {
   expect(ratingsLine({ ...today, easy: 3 })).toBe('3 Easy · 18 Good · 2 Hard')
   expect(studiedLine(item({ rating: 'easy' }))).toBe('Easy · Daily · Small talk')
-})
-
-it('keeps historical ungraded first meetings separate from rated new attempts', () => {
-  const history = { ...today, recalls: 0, new_attempts: 1, first_meetings: 2 }
-  expect(todayTitle(history)).toBe('Today — 1 new / 2 historical first meetings')
-  expect(progressLine(facts({ work: { ...history, practice_days: 1 } }))).toBe(
-    '1 new phrase · 2 historical first meetings',
-  )
   expect(studiedLine(item({ kind: 'new', rating: 'not_yet' }))).toBe('Again · Daily · Small talk')
 })

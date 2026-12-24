@@ -39,8 +39,8 @@ def existing_schema_version(path: Path) -> str | None:
 
 def unsupported(data_dir: Path, version: str) -> UnsupportedSchemaError:
     return UnsupportedSchemaError(
-        f"{data_dir} holds Phrase Gym data schema {version}; this version upgrades schema "
-        f"{BASELINE_VERSION} or later up to {SCHEMA_VERSION}. Use the Phrase Gym version "
+        f"{data_dir} holds Phrase Gym data schema {version}; this version opens schema "
+        f"{BASELINE_VERSION} to {SCHEMA_VERSION}. Use the Phrase Gym version "
         "that wrote it, restore a compatible backup or choose another --data-dir. "
         "The existing directory was not changed.",
     )

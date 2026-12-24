@@ -19,6 +19,7 @@ import {
   playedMedia,
   savedTakes,
   reloadFresh,
+  frontOf,
 } from './helpers'
 
 async function setLimits(page: Page, due: number, fresh: number) {
@@ -92,7 +93,7 @@ test('Practice from details rates one phrase and returns to its details', async 
   await details(page).getByRole('button', { name: 'Practice' }).click()
   await expect(modeLine(page)).toHaveText('Practice')
   await expect(page.getByRole('button', { name: 'Stop', exact: true })).toHaveCount(0)
-  await expect(card(page).locator('.practice-prompt')).toHaveText(`Situation for ${texts[0]}`)
+  await expect(card(page).locator('.practice-prompt')).toHaveText(frontOf(texts[0]))
   await card(page).getByRole('button', { name: 'Reveal' }).click()
   await page.getByRole('button', { name: 'Good' }).click()
   await expect(details(page).getByRole('heading', { name: texts[0] })).toBeVisible()

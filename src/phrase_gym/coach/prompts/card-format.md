@@ -1,8 +1,9 @@
 ## Languages of this card
 
-- Learning language: {{learning_language}}, stated level {{level}}. The `target`, `text`, the
-  wording around each cue gap and the wording fragments in `recall_hints` are {{learning_language}}.
-- Meaning-layer language: {{meaning_language}}. Write every cue gloss in `(=...)`, `explanation`
+- Learning language: {{learning_language}}, stated level {{level}}. The `target`, every sentence
+  `text`, `situation` and `partner_line` and the wording fragments in `hints` are
+  {{learning_language}}.
+- Meaning-layer language: {{meaning_language}}. Write every `meaning`, `explanation`
   and `usage_contexts` in {{meaning_language}}.
 - Native language: {{native_language}}. Write `detailed_explanation` and an insufficient
   input's `reason` in {{native_language}}.
@@ -18,14 +19,11 @@ learner may also omit it.
   (`kind` = `phrase`) around that expression.
 - A sentence alone: select its most useful reusable chunk and prepare a phrase card.
 
-Set `target` to the exact chunk or word the learner must retrieve, as it appears in `text`.
-When a source sentence is supplied, copy it into `text` unchanged, except for trimming
-surrounding quotes or spaces. A source sentence that contains the typo you correct is never used:
-write `text` as for an input without a source sentence, as your own natural example. Without a
-source sentence, a phrase card's `text` is the
-expression itself, written as the learner would say it, and a word card's `text` is one short
-natural sentence using the word in the chosen sense. Coach speaks `text` aloud as the reference
-audio, so keep it a complete, natural spoken unit.
+Set `target` to the exact chunk or word the learner must retrieve, as the learner would say it.
+When a source sentence is supplied, copy it unchanged into the `text` of the first sentence,
+except for trimming surrounding quotes or spaces. A source sentence that contains the typo you
+correct is never used: write your own natural sentences instead. Coach speaks every `text` aloud
+as that sentence's reference audio, so keep each one a complete, natural spoken unit.
 
 Keep valid wording as typed, including regional spellings, capitalisation, inflected forms and
 colloquial variants; never change a valid form into a preferred one. When the typed word or
@@ -47,9 +45,12 @@ reason next to their text, so do not quote the input in it. Set `card` to null. 
 
 ## Card fields
 
-- `text`, `explanation`, `cues`, `recall_hints`, `usage_contexts` and `detailed_explanation`
-  follow the content rules below.
-- Every cue `situation` contains exactly one `__________` gap (ten underscores) hiding the
-  whole target. Use `partner_line` for an optional short line by the other speaker, or null.
+- `sentences`, `explanation`, `usage_contexts` and `detailed_explanation` follow the content
+  rules below. A phrase card has one or two sentences, a word card two or three.
+- Each sentence has its complete `text`, the `hidden` parts copied from it in order, its
+  `meaning` and one to three `hints`. Set `occurrence` to null unless the same wording occurs
+  more than once in `text`; then it counts the occurrence to hide, from 1.
+- Use `partner_line` for an optional short line by the other speaker and `situation` for an
+  optional few words about where the line is said, or null.
 - `detailed_explanation` is null unless longer help is useful, such as a contrast with a
   confusable word or expression.

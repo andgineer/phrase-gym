@@ -43,6 +43,9 @@
   gap: 6px;
   margin: 0 0 12px;
 }
+.front-controls {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
 
 .card-controls button {
   display: flex;

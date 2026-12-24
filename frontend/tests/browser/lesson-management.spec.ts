@@ -11,6 +11,7 @@ import {
   savedTakes,
   moveServerClock,
   reloadFresh,
+  phraseItem,
 } from './helpers'
 
 const tab = (page: Page, title: string) =>
@@ -31,9 +32,8 @@ async function deleteLesson(page: Page, title: string) {
 }
 
 const phrase = (index: number, text: string) => ({
-  ...extraPackage.lessons[0].phrases[0],
-  item_id: `lesson-item-${index}`,
-  text,
+  ...phraseItem(`lesson-item-${index}`, text),
+  detailed_explanation: `Longer help for ${text}`,
 })
 const unit = (lesson_id: string, title: string, phrases: ReturnType<typeof phrase>[]) => ({
   lesson_id,
@@ -79,7 +79,7 @@ test('moving a studied phrase keeps its schedule, take and original lesson in co
   expect(await readDetails()).toMatchObject({
     id,
     due_date: before.due_date,
-    reference_url: before.reference_url,
+    sentences: before.sentences,
   })
   await page.getByRole('button', { name: 'Recording history' }).click()
   await expect(page.getByRole('button', { name: 'Mine' })).toBeVisible()
@@ -212,7 +212,7 @@ test('open today lists drop deleted phrases before paging while practice totals 
   await page.bringToFront()
   await expect(rows).toHaveCount(5)
   await expect(today).not.toContainText(texts[1])
-  for (const item of remaining) await expect(today).toContainText(item.text)
+  for (const item of remaining) await expect(today).toContainText(item.target)
   await expect(page.getByRole('button', { name: 'More', exact: true })).toHaveCount(0)
 
   const last = await deleteLesson(mutator, 'Other practiced phrases')

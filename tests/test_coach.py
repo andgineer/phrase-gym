@@ -118,12 +118,17 @@ def coach_phrases(client: TestClient) -> list[dict[str, object]]:
     ]
 
 
-def stored(client: TestClient, text: str) -> dict[str, object]:
+def stored(client: TestClient, text: str) -> dict[str, list[str]]:
     with client.app.state.database.read() as connection:
-        row = connection.execute(
-            "SELECT cues_json, hints_json FROM phrases WHERE text=?", (text,)
-        ).fetchone()
-    return {"cues": json.loads(row["cues_json"]), "hints": json.loads(row["hints_json"])}
+        rows = connection.execute(
+            "SELECT text, hints_json FROM sentences WHERE phrase_id="
+            "(SELECT phrase_id FROM sentences WHERE text=?) ORDER BY position",
+            (text,),
+        ).fetchall()
+    return {
+        "texts": [row["text"] for row in rows],
+        "hints": [hint for row in rows for hint in json.loads(row["hints_json"])],
+    }
 
 
 def test_typed_phrase_and_word_are_prepared_reviewed_and_published(
@@ -136,7 +141,15 @@ def test_typed_phrase_and_word_are_prepared_reviewed_and_published(
     assert (word["status"], word["added_count"]) == ("added", 1)
     texts = sorted(item["text"] for item in coach_phrases(client))
     assert texts == ["She felt reluctant today.", "We strongly believe it works."]
-    assert len(stored(client, "She felt reluctant today.")["cues"]) == 3
+    assert stored(client, "She felt reluctant today.")["texts"] == [
+        "She felt reluctant today.",
+        "They like reluctant here.",
+        "You know reluctant too.",
+    ]
+    for item in coach_phrases(client):
+        sentences = client.get(f"/api/phrases/{item['id']}").json()["sentences"]
+        audio = [client.get(entry["reference_url"]) for entry in sentences]
+        assert all(response.content.startswith(b"RIFF") for response in audio)
     assert attempts(cli) == []
 
 
@@ -174,7 +187,10 @@ REASONS = {
         ("malformed reply", "malformed"),
         ("usage-limit", "usage-limit"),
         ("subscription-limit", "subscription-limit"),
-        ("stubborn", "The prepared card failed its checks: recall_hints.0: the hint gives"),
+        (
+            "stubborn",
+            "The prepared card failed its checks: sentences.0: Value error, hints cannot repeat",
+        ),
         ("logged-out", "logged-out"),
         (
             "unauthorized quota: usage limit reached, please run /login echo-transcript",

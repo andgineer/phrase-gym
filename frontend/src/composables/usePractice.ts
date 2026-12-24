@@ -282,7 +282,6 @@ export function usePractice(language: Ref<LearningLanguage>) {
     retryExtra,
     openPhrase,
     reveal: (details = false) => act('reveal', {}, details || undefined),
-    newCue: () => act('cue', { operation_id: crypto.randomUUID() }),
     hint: () => act('hint', { operation_id: crypto.randomUUID() }),
     toggleDetails: () => (view.value = { ...view.value, detailsOpen: !view.value.detailsOpen }),
     closeCard,

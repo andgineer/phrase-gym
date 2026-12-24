@@ -2,7 +2,14 @@ import type { Page } from '@playwright/test'
 import { extraPackage } from './extra-package'
 import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
-import { phraseId, publishPackage, rateNew, revealAnswer, freshRequestId } from './helpers'
+import {
+  phraseId,
+  publishPackage,
+  rateNew,
+  revealAnswer,
+  freshRequestId,
+  phraseItem,
+} from './helpers'
 
 test.use({ coachEnabled: false })
 
@@ -22,12 +29,9 @@ test('a recording save carries a pending deletion refresh and Today blocks stale
   page,
 }) => {
   await installFakeMedia(page)
-  const item = extraPackage.lessons[0].phrases[0]
-  const phrases = Array.from({ length: 7 }, (_, index) => ({
-    ...item,
-    item_id: `refresh-${index}`,
-    text: `Refresh practice phrase ${index + 1}.`,
-  }))
+  const phrases = Array.from({ length: 7 }, (_, index) =>
+    phraseItem(`refresh-${index}`, `Refresh practice phrase ${index + 1}.`),
+  )
   await publishPackage(
     page,
     { ...extraPackage, lessons: [{ ...extraPackage.lessons[0], phrases }] },

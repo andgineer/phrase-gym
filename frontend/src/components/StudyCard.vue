@@ -37,7 +37,6 @@ const emit = defineEmits<{
   control: []
   show: []
   details: []
-  newCue: []
   hint: []
   complete: [outcome: Outcome]
   gradeSkipped: [completionId: string, rating: Rating]
@@ -117,7 +116,7 @@ const progressValue = computed(() => {
 <template>
   <RecordingHistoryScreen
     v-if="historyOpen"
-    :phrase-id="activeCard.phrase_id"
+    :sentence-id="activeCard.sentence_id"
     :playing-url="playingUrl"
     :play-recording="playRecording"
     :stop-playback="stopPlayback"
@@ -133,7 +132,7 @@ const progressValue = computed(() => {
         :disabled="busy || audioBusy"
         @history="openHistory"
         @remove="
-          emit('remove', { id: activeCard.phrase_id, text: activeCard.answer?.text ?? null })
+          emit('remove', { id: activeCard.phrase_id, text: activeCard.answer?.target ?? null })
         "
       />
     </div>
@@ -144,10 +143,8 @@ const progressValue = computed(() => {
       <FrontControls
         v-if="front"
         :disabled="busy || audioBusy"
-        :other-cue="card.other_cue_available"
         :hint="card.hint_available"
         @hint="emit('hint')"
-        @new-cue="emit('newCue')"
         @reveal="emit('show')"
       />
       <BackControls
@@ -183,8 +180,16 @@ const progressValue = computed(() => {
         </p>
         <template v-if="front">
           <p v-if="card.instruction" class="muted practice-instruction">{{ card.instruction }}</p>
-          <p ref="phraseHeading" tabindex="-1" class="practice-prompt">{{ card.cue?.situation }}</p>
-          <p v-if="card.cue?.partner_line" class="partner-line">“{{ card.cue.partner_line }}”</p>
+          <p v-if="card.prompt.situation" class="muted" :lang="language">
+            {{ card.prompt.situation }}
+          </p>
+          <p ref="phraseHeading" tabindex="-1" class="practice-prompt" :lang="language">
+            {{ card.prompt.text }}
+          </p>
+          <p v-if="card.prompt.meaning" class="prompt-meaning">{{ card.prompt.meaning }}</p>
+          <p v-if="card.prompt.partner_line" class="partner-line" :lang="language">
+            “{{ card.prompt.partner_line }}”
+          </p>
           <p v-if="card.hint" class="hint" role="status">Hint: {{ card.hint }}</p>
         </template>
         <template v-else-if="activeCard.answer">

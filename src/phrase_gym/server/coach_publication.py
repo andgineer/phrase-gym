@@ -36,12 +36,9 @@ def _identity(result: CoachResult) -> str:
     kind, card = ("phrase", result.phrase) if result.phrase else ("basic", result.basic)
     hashed = {
         kind: card.model_dump(mode="json") if card else None,
-        "reference": result.reference,
+        "references": result.references,
+        "correction": result.correction.model_dump(mode="json") if result.correction else None,
     }
-    if result.correction:
-        # Added only when present so the digest matches the one older requests recorded.
-        hashed["correction"] = result.correction.model_dump(mode="json")
-        hashed["target"] = result.target
     return f"{result.result_id}:{result_hash(hashed)}"
 
 

@@ -135,8 +135,21 @@ class Practice:
     def log(self) -> list[dict[str, Any]]:
         return self.rows("SELECT * FROM practice_log ORDER BY completed_at, rowid")
 
+    def record_earlier(self, day: str, kind: str = "recall", rating: str = "got_it") -> None:
+        """A finished practice whose item is no longer in the Library."""
+        with self.database.write() as connection:
+            connection.execute(
+                "INSERT INTO practice_log (id, target, sentence_text, lesson_title, language, "
+                "completed_at, learning_date, kind, rating, fsrs_updated, mode) "
+                "VALUES (?, 'earlier', 'Earlier phrase.', 'Earlier', 'en', ?, ?, ?, ?, 1, 'daily')",
+                (str(uuid4()), f"{day}T09:00:00+00:00", day, kind, rating),
+            )
+
     def phrase(self, phrase_id: str) -> dict[str, Any]:
         return self.rows("SELECT * FROM phrases WHERE id=?", phrase_id)[0]
+
+    def sentences(self, phrase_id: str) -> list[dict[str, Any]]:
+        return self.rows("SELECT * FROM sentences WHERE phrase_id=? ORDER BY position", phrase_id)
 
     def make_due(self, *phrase_ids: str, since: timedelta = timedelta(days=2)) -> None:
         earlier = (self.now - since).isoformat()

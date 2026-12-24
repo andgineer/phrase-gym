@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import AudioIcon from './AudioIcon.vue'
 import SavedHistoryPanel from './SavedHistoryPanel.vue'
-defineProps<{ phraseId: string; disabled: boolean; play: (url: string) => Promise<void> }>()
+defineProps<{ sentenceId: string; disabled: boolean; play: (url: string) => Promise<void> }>()
 const expanded = ref(false)
 </script>
 <template>
@@ -15,6 +15,11 @@ const expanded = ref(false)
     >
       <AudioIcon name="history" /> <span aria-hidden="true">{{ expanded ? '▴' : '▾' }}</span>
     </button>
-    <SavedHistoryPanel v-if="expanded" :phrase-id="phraseId" :disabled="disabled" :play="play" />
+    <SavedHistoryPanel
+      v-if="expanded"
+      :sentence-id="sentenceId"
+      :disabled="disabled"
+      :play="play"
+    />
   </div>
 </template>

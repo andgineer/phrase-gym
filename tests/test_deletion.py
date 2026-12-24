@@ -12,6 +12,11 @@ from phrase_gym.server.storage import Database
 from tests.phrase_packages import Package, lesson, make_package, phrase, publish, upload_take
 from tests.practice_client import Practice
 
+NEW_REFERENCE = (
+    "SELECT phrases.id, reference_path FROM phrases "
+    "JOIN sentences ON sentences.phrase_id=phrases.id WHERE item_id=?"
+)
+
 
 def rows(database: Database, sql: str, *parameters: object) -> list[tuple[object, ...]]:
     with database.read() as connection:
@@ -19,7 +24,7 @@ def rows(database: Database, sql: str, *parameters: object) -> list[tuple[object
 
 
 def phrase_files(database: Database, phrase_id: str) -> list[Path]:
-    reference = rows(database, "SELECT reference_path FROM phrases WHERE id=?", phrase_id)
+    reference = rows(database, "SELECT reference_path FROM sentences WHERE phrase_id=?", phrase_id)
     takes = rows(database, "SELECT path FROM recordings WHERE phrase_id=?", phrase_id)
     return [Path(str(row[0])) for row in reference + takes]
 
@@ -39,12 +44,12 @@ def test_delete_removes_phrase_reference_takes_and_open_view(
     database = client.app.state.database
     files = phrase_files(database, str(opened["phrase_id"]))
     assert len(files) == 3 and all(path.is_file() for path in files)
-    [(text,)] = rows(database, "SELECT text FROM phrases WHERE id=?", opened["phrase_id"])
+    [(target,)] = rows(database, "SELECT target FROM phrases WHERE id=?", opened["phrase_id"])
     interrupted = tmp_path / "recordings" / str(opened["phrase_id"]) / "interrupted.pending"
     interrupted.write_bytes(b"partial upload")
     result = client.delete(f"/api/phrases/{opened['phrase_id']}")
     assert result.json() == {
-        "deleted_text": text,
+        "deleted_text": target,
         "cleanup": {"pending": 0, "error": None},
     }
     assert not any(path.exists() for path in files)
@@ -52,15 +57,15 @@ def test_delete_removes_phrase_reference_takes_and_open_view(
     assert rows(database, "SELECT * FROM phrases WHERE id=?", opened["phrase_id"]) == []
     assert rows(database, "SELECT * FROM recordings WHERE phrase_id=?", opened["phrase_id"]) == []
     practice = Practice(client)
-    assert practice.complete(opened, "studied").status_code == 409
-    assert practice.reveal(practice.card())["answer"]["text"] != text
+    assert practice.complete(opened, "not_yet").status_code == 409
+    assert practice.reveal(practice.card())["answer"]["target"] != target
     assert practice.log() == []
     assert client.get(f"/api/phrases/{opened['phrase_id']}").status_code == 404
     assert client.delete(f"/api/phrases/{opened['phrase_id']}").status_code == 404
     found = client.get("/api/phrases", params={"language": "en", "query": "phrase number"}).json()[
         "items"
     ]
-    assert len(found) == 4 and text not in [item["text"] for item in found]
+    assert len(found) == 4 and target not in [item["target"] for item in found]
     assert client.get("/api/lessons?language=en").json()["items"][0]["phrase_count"] == 4
 
 
@@ -94,7 +99,7 @@ def test_reviewed_phrase_deletes_and_keeps_completed_practice(
     practice.finish(review, "got_it")
     assert client.delete(f"/api/phrases/{first['phrase_id']}").status_code == 200
     log = practice.log()
-    assert [(row["phrase_id"], row["phrase_text"]) for row in log] == [
+    assert [(row["phrase_id"], row["sentence_text"]) for row in log] == [
         (None, "Complete phrase number 1."),
         (None, "Complete phrase number 1."),
     ]
@@ -138,9 +143,9 @@ def test_restart_after_deletion_commit_before_file_cleanup(
 ) -> None:
     database = Database(tmp_path)
     files = phrase_files(database, str(opened["phrase_id"]))
-    [(text,)] = rows(database, "SELECT text FROM phrases WHERE id=?", opened["phrase_id"])
+    [(target,)] = rows(database, "SELECT target FROM phrases WHERE id=?", opened["phrase_id"])
     deletion = PhraseDeletion(database, FileCleanup(database))
-    assert deletion.commit(str(opened["phrase_id"])) == text
+    assert deletion.commit(str(opened["phrase_id"])) == target
     assert all(path.is_file() for path in files)
     pending = {str(row[0]) for row in rows(database, "SELECT path FROM cleanup_paths")}
     assert pending == {str(files[0]), str(tmp_path / "recordings" / str(opened["phrase_id"]))}
@@ -168,10 +173,10 @@ def test_replacement_import_uses_fresh_identity_and_paths(
     client.delete(f"/api/phrases/{opened['phrase_id']}")
     replacement = make_package(
         "course-meetings-v2",
-        [lesson("unit-1", "Meetings", [phrase(number, text="Corrected phrase.")])],
+        [lesson("unit-1", "Meetings", [phrase(number, target="phrase")])],
     )
     publish(client, replacement)
-    new = rows(database, "SELECT id, reference_path FROM phrases WHERE item_id=?", item_id)[0]
+    new = rows(database, NEW_REFERENCE, item_id)[0]
     assert new[0] != opened["phrase_id"]
     assert new[1] != str(old_reference)
     pending = {str(row[0]) for row in rows(database, "SELECT path FROM cleanup_paths")}
@@ -188,7 +193,7 @@ def test_orphaned_take_file_does_not_block_folder_cleanup(
     assert not folder.exists()
 
 
-@pytest.mark.parametrize("field", ["id", "phrase_id", "view_token"])
+@pytest.mark.parametrize("field", ["id", "phrase_id", "sentence_id", "view_token"])
 @pytest.mark.parametrize(
     "value",
     [
@@ -203,8 +208,8 @@ def test_unsafe_take_identities_are_rejected(
     client: TestClient, opened: dict[str, object], field: str, value: str
 ) -> None:
     identities = {"id": str(uuid4()), "phrase_id": opened["phrase_id"]}
-    identities |= {"view_token": opened["view_token"], field: value}
-    card = {**opened, "phrase_id": identities["phrase_id"], "view_token": identities["view_token"]}
+    identities |= {name: opened[name] for name in ("sentence_id", "view_token")} | {field: value}
+    card = opened | {name: identities[name] for name in ("phrase_id", "sentence_id", "view_token")}
     assert upload_take(client, card, str(identities["id"])).status_code == 422
 
 
@@ -215,14 +220,16 @@ def test_take_identity_cannot_overwrite_or_delete_another_reference(
     card = Practice(client).card()
     database = client.app.state.database
     other = rows(
-        database, "SELECT id, reference_path FROM phrases WHERE id!=? LIMIT 1", card["phrase_id"]
+        database,
+        "SELECT id, reference_path FROM sentences WHERE phrase_id!=? LIMIT 1",
+        card["phrase_id"],
     )
     other_id, other_reference = str(other[0][0]), Path(str(other[0][1]))
     traversal = f"../../references/{other_id}"
     assert upload_take(client, card, traversal, b"not a reference").status_code == 422
     assert client.delete(f"/api/phrases/{card['phrase_id']}").status_code == 200
     assert other_reference.read_bytes().startswith(b"RIFF")
-    assert client.get(f"/api/phrases/{other_id}/reference").content.startswith(b"RIFF")
+    assert client.get(f"/api/sentences/{other_id}/reference").content.startswith(b"RIFF")
 
 
 def test_cleanup_refuses_a_recorded_folder_outside_phrase_recordings(

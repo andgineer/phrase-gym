@@ -12,21 +12,22 @@ from phrase_gym.coach.speech_backend import Speak
 from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.worker import process_once
 from phrase_gym.contracts.coach_contracts import BasicCard, CoachClaim, CoachSpeechBackend
+from phrase_gym.contracts.import_contracts import HiddenPart
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.reference_wav import pcm_wav
 from tests.coach_client import ClientCoachApi
-from tests.phrase_packages import request_status, submit_coach
+from tests.phrase_packages import request_status, spoken_reference, submit_coach
 
 ENGLISH_CARD = BasicCard(
     target="sign off",
     text="Can you sign off on the draft?",
-    cue="Can you __________ on the draft?",
+    hidden=[HiddenPart(text="sign off")],
     instruction="Complete the sentence.",
 )
 GERMAN_CARD = BasicCard(
     target="Tisch",
     text="Das Buch liegt auf dem Tisch.",
-    cue="Das Buch liegt auf dem __________.",
+    hidden=[HiddenPart(text="Tisch")],
     instruction="Ergänze den Satz.",
 )
 QWEN_AUDIO = pcm_wav(b"\x01\x00" * 48, 24_000)
@@ -108,8 +109,7 @@ def test_worker_routes_only_new_audio_and_publishes_once(
     assert calls == [(f"{chosen} setup", language), ("prepare", request), (chosen, card.text)]
     assert request_status(client, request)["added_count"] == 1
     [item] = client.get(f"/api/phrases?language={language}").json()["items"]
-    reference = f"/api/phrases/{item['id']}/reference"
-    raw = client.get(reference).content
+    raw = spoken_reference(client, item["id"])
     assert raw == (QWEN_AUDIO if chosen == "Qwen" else PIPER_AUDIO)
 
     settings = client.get("/api/settings").json()
@@ -122,7 +122,7 @@ def test_worker_routes_only_new_audio_and_publishes_once(
     assert process_once(api, prep, speech)
     assert request_status(client, resubmitted)["added_count"] == 0
     assert len(client.get(f"/api/phrases?language={language}").json()["items"]) == 1
-    assert client.get(reference).content == raw
+    assert spoken_reference(client, item["id"]) == raw
 
 
 @pytest.mark.parametrize(

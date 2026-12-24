@@ -3,7 +3,7 @@ from typing import Any
 import pytest
 from fastapi.testclient import TestClient
 
-from tests.phrase_packages import coach_card, fresh_request_id, silent_reference
+from tests.phrase_packages import coach_card, coach_references, fresh_request_id, sentence
 
 TYPED = "definately"
 CORRECTION = {"original": "definately", "corrected": "definitely"}
@@ -27,14 +27,13 @@ def replay(client: TestClient, sent: dict[str, Any], **changes: Any):
 
 
 def card(request_id: str, corrected: bool = False) -> dict[str, Any]:
+    spoken = sentence("I definitely agree with you.", "definitely")
     body: dict[str, Any] = {
         "result_id": request_id,
-        "phrase": coach_card(request_id, text="I definitely agree with you."),
-        "reference": silent_reference(),
+        "phrase": coach_card(request_id, target="definitely", sentences=[spoken]),
+        "references": coach_references("s1"),
     }
-    if corrected:
-        body |= {"correction": CORRECTION, "target": "definitely"}
-    return body
+    return body | ({"correction": CORRECTION} if corrected else {})
 
 
 def deliver(client: TestClient, request_id: str, corrected: bool = False):

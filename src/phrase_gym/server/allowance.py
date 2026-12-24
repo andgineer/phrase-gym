@@ -34,14 +34,14 @@ def daily_progress(
     completed = dict(
         connection.execute(
             "SELECT kind, COUNT(*) FROM practice_log WHERE language=? AND learning_date=? "
-            "AND skipped=0 AND mode IN (?, ?) GROUP BY kind",
+            "AND mode IN (?, ?) GROUP BY kind",
             (language, day, *ALLOWANCE_MODES),
         ).fetchall(),
     )
     return PracticeProgress(
         due_completed=completed.get("recall", 0),
         due_allowance=_effective(due_limit, target["due_target"] if target else None),
-        new_completed=completed.get("first_study", 0) + completed.get("new", 0),
+        new_completed=completed.get("new", 0),
         new_allowance=_effective(new_limit, target["new_target"] if target else None),
     )
 

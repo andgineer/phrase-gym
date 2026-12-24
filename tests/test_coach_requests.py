@@ -8,10 +8,11 @@ from phrase_gym.server.app import create_app
 from tests.phrase_packages import (
     coach_card,
     coach_payload,
+    coach_references,
     fresh_request_id,
     prepare_typed,
     publish,
-    silent_reference,
+    sentence,
     submit_coach,
 )
 from tests.practice_client import Practice
@@ -29,7 +30,7 @@ def result(package_id: str, **changes: object) -> dict[str, object]:
     return {
         "result_id": package_id,
         "phrase": coach_card(package_id, **changes),
-        "reference": silent_reference(),
+        "references": coach_references(),
     }
 
 
@@ -149,17 +150,18 @@ def test_typed_phrase_and_word_share_one_coach_lesson_apart_from_courses(
     publish(client, package)
     prepare_typed(client, TYPED)
     word_contexts = [
-        {"situation": "She was __________ to sign the contract. (=unwilling)"},
-        {"situation": "He seemed __________ to talk about it. (=not eager)"},
-        {"situation": "I'm __________ to change the plan now. (=hesitant)"},
+        sentence("She was reluctant to leave.", "reluctant", meaning="unwilling"),
+        sentence(
+            "He seemed reluctant to talk.", "reluctant", sentence_id="s2", meaning="not eager"
+        ),
+        sentence("I'm reluctant to change it.", "reluctant", sentence_id="s3", meaning="hesitant"),
     ]
     prepare_typed(
         client,
         "reluctant",
-        text="She was reluctant to leave.",
+        target="reluctant",
         explanation="Word: reluctant — unwilling and slow to do something.",
-        cues=word_contexts,
-        recall_hints=["relu... / to", "re... / -ant"],
+        sentences=word_contexts,
     )
     titles = [lesson["title"] for lesson in client.get("/api/lessons?language=en").json()["items"]]
     assert titles == ["Meetings", "Coach practice"]
@@ -171,7 +173,7 @@ def test_typed_phrase_and_word_share_one_coach_lesson_apart_from_courses(
     assert details["source_label"] is None
     practice = Practice(client)
     card = practice.card()
-    assert card["cue"]
+    assert card["prompt"]["meaning"]
 
 
 def test_invalid_results_never_become_phrases(client: TestClient) -> None:
@@ -182,11 +184,12 @@ def test_invalid_results_never_become_phrases(client: TestClient) -> None:
     wrong_item["phrase"]["item_id"] = "other-item"  # type: ignore[index]
     assert client.post(url, json=wrong_item).status_code == 409
     bad_audio = result(package_id)
-    bad_audio["reference"] = base64.b64encode(b"not wave").decode()
+    bad_audio["references"]["s1"] = base64.b64encode(b"not wave").decode()
     response = client.post(url, json=bad_audio)
     assert response.status_code == 409
     assert "invalid reference audio" in response.text
-    no_hints = result(package_id, recall_hints=["only one"])
+    no_hints = result(package_id)
+    no_hints["phrase"]["sentences"][0]["hints"] = []  # type: ignore[index]
     assert client.post(url, json=no_hints).status_code == 422
     unknown = result(package_id, target_chunk="strongly believe")
     assert client.post(url, json=unknown).status_code == 422

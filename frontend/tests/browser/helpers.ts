@@ -34,12 +34,45 @@ export function silentReference(): string {
   return wav.toString('base64')
 }
 
-export type ExternalPackage = { package_id: string; lessons: { phrases: { item_id: string }[] }[] }
+// One item whose target is its only sentence; the first word stays visible on the front.
+export function phraseItem(item_id: string, text: string, sentence: object = {}) {
+  return {
+    item_id,
+    target: text,
+    explanation: `Meaning of ${text}`,
+    sentences: [
+      {
+        sentence_id: 's1',
+        text,
+        hidden: [{ text: hiddenPart(text) }],
+        meaning: `sense of ${item_id}`,
+        hints: [`${item_id} hint`, `${item_id} clue`],
+        ...sentence,
+      },
+    ],
+    usage_contexts: ['small talk'],
+  }
+}
+
+const hiddenPart = (text: string) => text.slice(text.indexOf(' ') + 1).replace(/[.?!]$/, '')
+export const frontOf = (text: string) => text.replace(hiddenPart(text), '__________')
+
+export type ExternalPackage = {
+  package_id: string
+  lessons: { phrases: { item_id: string; sentences: { sentence_id: string }[] }[] }[]
+}
 
 // External agents submit complete packages with audio through the API; the browser has no import.
 export async function publishPackage(page: Page, value: ExternalPackage, added: number) {
   const items = value.lessons.flatMap((lesson) => lesson.phrases)
-  const references = Object.fromEntries(items.map((item) => [item.item_id, silentReference()]))
+  const references = Object.fromEntries(
+    items.map((item) => [
+      item.item_id,
+      Object.fromEntries(
+        item.sentences.map((sentence) => [sentence.sentence_id, silentReference()]),
+      ),
+    ]),
+  )
   const response = await page.request.post('/api/imports', {
     data: { package: value, references },
   })
@@ -75,16 +108,29 @@ export async function phraseId(page: Page, text: string): Promise<string> {
   return (await found.json()).items[0].id
 }
 
+// The card with this exact text, whichever phrase it belongs to.
+export async function sentenceId(page: Page, text: string): Promise<string> {
+  const details = await page.request.get(`/api/phrases/${await phraseId(page, text)}`)
+  const { sentences } = (await details.json()) as { sentences: { id: string; text: string }[] }
+  return sentences.find((sentence) => sentence.text === text)!.id
+}
+
+export const referenceUrl = async (page: Page, text: string) =>
+  `/api/sentences/${await sentenceId(page, text)}/reference`
+
 export async function savedTakes(page: Page, text: string) {
-  const id = await phraseId(page, text)
-  return (await (await page.request.get(`/api/phrases/${id}/recordings?limit=100`)).json()).items
+  const id = await sentenceId(page, text)
+  return (await (await page.request.get(`/api/sentences/${id}/recordings?limit=100`)).json()).items
 }
 
 export const phraseSearch = (page: Page) =>
   page.getByRole('searchbox', { name: 'Search phrases or concepts' })
 
+// A row is named by its target and, when it differs, the matching sentence after it.
 export const libraryPhrase = (page: Page, text: string) =>
-  page.getByRole('list', { name: 'Phrases' }).getByRole('button', { name: text, exact: true })
+  page.getByRole('list', { name: 'Phrases' }).getByRole('button', {
+    name: new RegExp(`(^|\\s)${text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}$`),
+  })
 
 export async function revealAnswer(page: Page, tap = false) {
   const show = page.getByRole('button', { name: 'Reveal', exact: true })

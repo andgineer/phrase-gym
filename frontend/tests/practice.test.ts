@@ -20,12 +20,17 @@ function card(token: string, changes: Partial<Card> = {}): Card {
   return {
     view_token: token,
     phrase_id: `phrase-${token}`,
+    sentence_id: `sentence-${token}`,
     mode: 'daily',
     kind: 'recall',
     revealed: false,
     instruction: null,
-    cue: { situation: 'Colleague asks: How is it going?', partner_line: null },
-    other_cue_available: true,
+    prompt: {
+      text: 'Colleague asks: How is it going?',
+      meaning: null,
+      situation: null,
+      partner_line: null,
+    },
     hint_available: true,
     hint: null,
     answer: null,
@@ -139,20 +144,15 @@ it('reconciles a stale view conflict by reading the current view, never reopenin
   expect(practice.pending.value).toBeNull()
 })
 
-it('sends new operation IDs for cue and hint and applies only the open card', async () => {
+it('sends a new operation ID for each hint and applies only the open card', async () => {
   const practice = usePractice(ref<LearningLanguage>('en'))
   practice.view.value = openedState(state(card('first')))
   vi.mocked(api)
     .mockResolvedValueOnce(card('first', { hint: 'far' }))
-    .mockResolvedValueOnce(
-      card('first', { hint: 'far', cue: { situation: 'Friend asks.', partner_line: null } }),
-    )
+    .mockResolvedValueOnce(card('first', { hint: 'so … good' }))
   await practice.hint()
-  await practice.newCue()
-  expect(paths()).toEqual(['/practice/hint', '/practice/cue'])
+  await practice.hint()
+  expect(paths()).toEqual(['/practice/hint', '/practice/hint'])
   expect(body(0).operation_id).not.toBe(body(1).operation_id)
-  expect(practice.view.value.card).toMatchObject({
-    hint: 'far',
-    cue: { situation: 'Friend asks.' },
-  })
+  expect(practice.view.value.card).toMatchObject({ hint: 'so … good' })
 })

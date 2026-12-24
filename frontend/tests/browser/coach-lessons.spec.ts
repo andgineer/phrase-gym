@@ -1,7 +1,14 @@
 import type { Page } from '@playwright/test'
 import { extraPackage } from './extra-package'
 import { expect, test } from './fixtures'
-import { coachField, libraryPhrase, publishPackage, silentReference, reloadFresh } from './helpers'
+import {
+  coachField,
+  libraryPhrase,
+  publishPackage,
+  silentReference,
+  reloadFresh,
+  phraseItem,
+} from './helpers'
 
 test.use({ coachEnabled: false })
 
@@ -23,19 +30,22 @@ async function complete(page: Page, requestId: string, text: string, basic = fal
   const claim = await page.request.post('/api/imports/coach/next')
   expect(await claim.json()).toMatchObject({ package_id: requestId })
   const card = basic
-    ? { basic: { target: text, text, cue: 'b_ a__ l___e', instruction: 'Say the whole phrase.' } }
+    ? {
+        basic: {
+          target: text,
+          text,
+          hidden: text.split(' ').map((word) => ({ text: word.slice(1) })),
+          instruction: 'Say the whole phrase.',
+        },
+      }
     : {
         phrase: {
-          item_id: requestId,
-          text,
-          explanation: 'Use it to be supportive.',
-          cues: [{ situation: 'Someone needs your encouragement.' }],
-          recall_hints: ['hold / g...', 'st... / pace'],
+          ...phraseItem(requestId, text, { hints: ['hold / g...', 'st... / pace'] }),
           usage_contexts: ['encouragement'],
         },
       }
   const result = await page.request.post(`/api/imports/${requestId}/result`, {
-    data: { result_id: requestId, reference: silentReference(), ...card },
+    data: { result_id: requestId, references: { s1: silentReference() }, ...card },
   })
   expect(await result.json()).toMatchObject({ status: 'added', added_count: 1 })
 }

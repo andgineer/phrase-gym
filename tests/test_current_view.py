@@ -50,7 +50,7 @@ def test_current_leaves_an_open_practice_view_and_its_traversal_alone(practice: 
     assert current(practice)["card"] is None
     assert stored(practice) == before
     assert practice.rate(card, "not_yet")["receipt"]["mode"] == "practice"
-    assert practice.complete(daily, "studied").status_code == 409
+    assert practice.complete(daily, "not_yet").status_code == 409
 
 
 def test_current_does_not_close_or_replace_an_old_date_view(practice: Practice) -> None:

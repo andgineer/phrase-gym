@@ -57,18 +57,22 @@ def library_routes(
             raise HTTPException(404, "Phrase not found")
         return found
 
-    @router.get("/phrases/{phrase_id}/recordings")
-    def phrase_recordings(phrase_id: str, offset: Offset = 0, limit: Limit = 10) -> RecordingPage:
-        found = library.recordings(phrase_id, offset, limit)
+    @router.get("/sentences/{sentence_id}/recordings")
+    def sentence_recordings(
+        sentence_id: str,
+        offset: Offset = 0,
+        limit: Limit = 10,
+    ) -> RecordingPage:
+        found = library.recordings(sentence_id, offset, limit)
         if found is None:
-            raise HTTPException(404, "Phrase not found")
+            raise HTTPException(404, "Sentence not found")
         return found
 
-    @router.get("/phrases/{phrase_id}/reference")
-    def reference_audio(phrase_id: str) -> FileResponse:
-        path = library.reference(phrase_id)
+    @router.get("/sentences/{sentence_id}/reference")
+    def reference_audio(sentence_id: str) -> FileResponse:
+        path = library.reference(sentence_id)
         if not path:
-            raise HTTPException(404, "Phrase not found")
+            raise HTTPException(404, "Sentence not found")
         return FileResponse(path, media_type="audio/wav")
 
     return router

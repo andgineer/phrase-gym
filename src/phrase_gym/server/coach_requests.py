@@ -26,7 +26,7 @@ def receipt(row: ImportRecord, result: str | None) -> Receipt:
 
 
 def request_language(row: ImportRecord) -> LearningLanguage:
-    return json.loads(row.payload).get("learning_language", "en")
+    return json.loads(row.payload)["learning_language"]
 
 
 def request_text(row: ImportRecord) -> str:
@@ -34,14 +34,13 @@ def request_text(row: ImportRecord) -> str:
 
 
 def request_work(row: ImportRecord) -> CoachWork:
-    """The languages captured at submission; older requests read as English, translation off."""
     payload = json.loads(row.payload)
     return CoachWork(
         package_id=row.package_id,
         text=payload["text"],
         learning_language=request_language(row),
-        native_language=payload.get("native_language", "en"),
-        translation=payload.get("translation", False),
+        native_language=payload["native_language"],
+        translation=payload["translation"],
     )
 
 
@@ -76,7 +75,7 @@ def destination_exists(connection: sqlite3.Connection, row: ImportRecord) -> boo
 
 
 def missing_destination(row: ImportRecord) -> str:
-    if json.loads(row.payload).get("native_language") == "ru":
+    if json.loads(row.payload)["native_language"] == "ru":
         return "Выбранный урок удалён. Выберите другой урок, чтобы повторить попытку."
     return "The destination lesson was deleted. Choose another lesson to try again."
 

@@ -3,11 +3,11 @@ import AudioIcon from './AudioIcon.vue'
 import { useSavedRecordings } from '../composables/useSavedRecordings'
 
 const props = defineProps<{
-  phraseId: string
+  sentenceId: string
   disabled: boolean
   play: (url: string) => Promise<void>
 }>()
-const takes = useSavedRecordings(() => props.phraseId)
+const takes = useSavedRecordings(() => props.sentenceId)
 </script>
 
 <template>

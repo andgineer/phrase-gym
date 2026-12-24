@@ -396,40 +396,6 @@ export interface paths {
         patch: operations["move_phrase_api_phrases__phrase_id__lesson_patch"];
         trace?: never;
     };
-    "/api/phrases/{phrase_id}/recordings": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Phrase Recordings */
-        get: operations["phrase_recordings_api_phrases__phrase_id__recordings_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/phrases/{phrase_id}/reference": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Reference Audio */
-        get: operations["reference_audio_api_phrases__phrase_id__reference_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/practice/complete": {
         parameters: {
             query?: never;
@@ -441,23 +407,6 @@ export interface paths {
         put?: never;
         /** Complete */
         post: operations["complete_api_practice_complete_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/practice/cue": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** New Cue */
-        post: operations["new_cue_api_practice_cue_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -668,6 +617,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/sentences/{sentence_id}/recordings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Sentence Recordings */
+        get: operations["sentence_recordings_api_sentences__sentence_id__recordings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/sentences/{sentence_id}/reference": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Reference Audio */
+        get: operations["reference_audio_api_sentences__sentence_id__reference_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/settings": {
         parameters: {
             query?: never;
@@ -713,8 +696,8 @@ export interface components {
          */
         BasicCard: {
             correction?: components["schemas"]["CoachCorrection"] | null;
-            /** Cue */
-            cue: string;
+            /** Hidden */
+            hidden: components["schemas"]["HiddenPart"][];
             /** Instruction */
             instruction: string;
             /** Target */
@@ -730,6 +713,8 @@ export interface components {
             explanation: string;
             /** Reference Url */
             reference_url: string;
+            /** Target */
+            target: string;
             /** Text */
             text: string;
             /** Usage Contexts */
@@ -838,12 +823,12 @@ export interface components {
             basic?: components["schemas"]["BasicCard"] | null;
             correction?: components["schemas"]["CoachCorrection"] | null;
             phrase?: components["schemas"]["ImportPhrase"] | null;
-            /** Reference */
-            reference: string;
+            /** References */
+            references: {
+                [key: string]: string;
+            };
             /** Result Id */
             result_id: string;
-            /** Target */
-            target?: string | null;
         };
         /** CoachSubmission */
         CoachSubmission: {
@@ -862,7 +847,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "first_study" | "new" | "recall";
+            kind: "new" | "recall";
             /** Learning Date */
             learning_date: string;
             /**
@@ -874,6 +859,8 @@ export interface components {
             phrase_id: string;
             /** Rating */
             rating: ("not_yet" | "effort" | "got_it" | "easy") | null;
+            /** Sentence Id */
+            sentence_id: string;
             /** Skipped */
             skipped: boolean;
         };
@@ -885,7 +872,7 @@ export interface components {
              * Outcome
              * @enum {string}
              */
-            outcome: "studied" | "not_yet" | "effort" | "got_it" | "easy" | "skipped";
+            outcome: "not_yet" | "effort" | "got_it" | "easy" | "skipped";
             /** Phrase Id */
             phrase_id: string;
             /** View Token */
@@ -898,13 +885,6 @@ export interface components {
             replayed: boolean;
             state: components["schemas"]["PracticeState"] | null;
         };
-        /** Cue */
-        Cue: {
-            /** Partner Line */
-            partner_line?: string | null;
-            /** Situation */
-            situation: string;
-        };
         /** CumulativeWork */
         CumulativeWork: {
             /** Completions */
@@ -913,8 +893,6 @@ export interface components {
             easy: number;
             /** Effort */
             effort: number;
-            /** First Meetings */
-            first_meetings: number;
             /** Got It */
             got_it: number;
             /** New Attempts */
@@ -927,8 +905,6 @@ export interface components {
             recalls: number;
             /** Recordings */
             recordings: number;
-            /** Skipped */
-            skipped: number;
         };
         /** DeletionResult */
         DeletionResult: {
@@ -991,12 +967,15 @@ export interface components {
             /** Version */
             version: string;
         };
-        /** ImportCue */
-        ImportCue: {
-            /** Partner Line */
-            partner_line?: string | null;
-            /** Situation */
-            situation: string;
+        /**
+         * HiddenPart
+         * @description Wording of the sentence that the learner recalls, copied from it exactly.
+         */
+        HiddenPart: {
+            /** Occurrence */
+            occurrence?: number | null;
+            /** Text */
+            text: string;
         };
         /** ImportLesson */
         ImportLesson: {
@@ -1023,20 +1002,21 @@ export interface components {
             /** Retry Helps */
             retry_helps: boolean;
         };
-        /** ImportPhrase */
+        /**
+         * ImportPhrase
+         * @description One learning item: a word sense, construction or chunk with its sentence cards.
+         */
         ImportPhrase: {
-            /** Cues */
-            cues: components["schemas"]["ImportCue"][];
             /** Detailed Explanation */
             detailed_explanation?: string | null;
             /** Explanation */
             explanation: string;
             /** Item Id */
             item_id: string;
-            /** Recall Hints */
-            recall_hints: string[];
-            /** Text */
-            text: string;
+            /** Sentences */
+            sentences: components["schemas"]["ImportSentence"][];
+            /** Target */
+            target: string;
             /** Usage Contexts */
             usage_contexts: string[];
         };
@@ -1045,8 +1025,30 @@ export interface components {
             package: components["schemas"]["PhrasePackage"];
             /** References */
             references: {
-                [key: string]: string;
+                [key: string]: {
+                    [key: string]: string;
+                };
             };
+        };
+        /**
+         * ImportSentence
+         * @description One card: what the learner says, what is hidden from it, and its own support.
+         */
+        ImportSentence: {
+            /** Hidden */
+            hidden: components["schemas"]["HiddenPart"][];
+            /** Hints */
+            hints: string[];
+            /** Meaning */
+            meaning: string;
+            /** Partner Line */
+            partner_line?: string | null;
+            /** Sentence Id */
+            sentence_id: string;
+            /** Situation */
+            situation?: string | null;
+            /** Text */
+            text: string;
         };
         /** ImportStatus */
         ImportStatus: {
@@ -1223,16 +1225,16 @@ export interface components {
             lesson_id: string;
             /** Lesson Title */
             lesson_title: string;
-            /** Reference Url */
-            reference_url: string;
+            /** Sentences */
+            sentences: components["schemas"]["SentenceDetails"][];
             /** Source Label */
             source_label: string | null;
             /** Source Link */
             source_link: string | null;
             /** Studied */
             studied: boolean;
-            /** Text */
-            text: string;
+            /** Target */
+            target: string;
             /** Usage Contexts */
             usage_contexts: string[];
         };
@@ -1266,7 +1268,7 @@ export interface components {
              * Version
              * @constant
              */
-            version: 3;
+            version: 4;
         };
         /** PhrasePage */
         PhrasePage: {
@@ -1281,6 +1283,8 @@ export interface components {
             id: string;
             /** Lesson Title */
             lesson_title: string;
+            /** Target */
+            target: string;
             /** Text */
             text: string;
             /** Usage Contexts */
@@ -1289,7 +1293,6 @@ export interface components {
         /** PracticeCard */
         PracticeCard: {
             answer: components["schemas"]["CardAnswer"] | null;
-            cue: components["schemas"]["Cue"] | null;
             /** Hint */
             hint: string | null;
             /** Hint Available */
@@ -1306,15 +1309,16 @@ export interface components {
              * @enum {string}
              */
             mode: "daily" | "extra" | "practice";
-            /** Other Cue Available */
-            other_cue_available: boolean;
             /** Phrase Id */
             phrase_id: string;
+            prompt: components["schemas"]["Prompt"];
             /** Recordings */
             recordings: components["schemas"]["SavedRecording"][];
             return_days: components["schemas"]["RatingReturnDays"] | null;
             /** Revealed */
             revealed: boolean;
+            /** Sentence Id */
+            sentence_id: string;
             /** View Token */
             view_token: string;
         };
@@ -1402,8 +1406,6 @@ export interface components {
             easy: number;
             /** Effort */
             effort: number;
-            /** First Meetings */
-            first_meetings: number;
             /** Got It */
             got_it: number;
             /** New Attempts */
@@ -1414,8 +1416,6 @@ export interface components {
             recalls: number;
             /** Recordings */
             recordings: number;
-            /** Skipped */
-            skipped: number;
         };
         /** PracticeWeek */
         PracticeWeek: {
@@ -1423,6 +1423,20 @@ export interface components {
             practice_days: number;
             /** Target */
             target: number | null;
+        };
+        /**
+         * Prompt
+         * @description The front of a card: the sentence with its gaps, and the support beside it.
+         */
+        Prompt: {
+            /** Meaning */
+            meaning: string | null;
+            /** Partner Line */
+            partner_line: string | null;
+            /** Situation */
+            situation: string | null;
+            /** Text */
+            text: string;
         };
         /** RatingReturnDays */
         RatingReturnDays: {
@@ -1465,7 +1479,6 @@ export interface components {
             captured_at: string;
             /** Complete */
             complete: boolean;
-            cue?: components["schemas"]["Cue"] | null;
             /** Duration Ms */
             duration_ms?: number | null;
             /** Hint */
@@ -1476,7 +1489,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "first_study" | "new" | "recall";
+            kind: "new" | "recall";
             /** Mime Type */
             mime_type: string;
             /**
@@ -1486,6 +1499,9 @@ export interface components {
             mode: "daily" | "extra" | "practice";
             /** Phrase Id */
             phrase_id: string;
+            prompt: components["schemas"]["Prompt"];
+            /** Sentence Id */
+            sentence_id: string;
             /** View Token */
             view_token: string;
         };
@@ -1511,7 +1527,6 @@ export interface components {
             captured_at: string;
             /** Complete */
             complete: boolean;
-            cue: components["schemas"]["Cue"] | null;
             /** Duration Ms */
             duration_ms: number | null;
             /** Hint */
@@ -1522,7 +1537,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "first_study" | "new" | "recall";
+            kind: "new" | "recall";
             /** Learning Date */
             learning_date: string;
             /** Mime Type */
@@ -1532,8 +1547,18 @@ export interface components {
              * @enum {string}
              */
             mode: "daily" | "extra" | "practice";
+            prompt: components["schemas"]["Prompt"];
             /** Url */
             url: string;
+        };
+        /** SentenceDetails */
+        SentenceDetails: {
+            /** Id */
+            id: string;
+            /** Reference Url */
+            reference_url: string;
+            /** Text */
+            text: string;
         };
         /** Settings */
         Settings: {
@@ -1593,7 +1618,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "first_study" | "new" | "recall";
+            kind: "new" | "recall";
             /** Lesson Title */
             lesson_title: string;
             /**
@@ -1603,10 +1628,11 @@ export interface components {
             mode: "daily" | "extra" | "practice";
             /** Phrase Id */
             phrase_id: string;
-            /** Rating */
-            rating: ("not_yet" | "effort" | "got_it" | "easy") | null;
-            /** Skipped */
-            skipped: boolean;
+            /**
+             * Rating
+             * @enum {string}
+             */
+            rating: "not_yet" | "effort" | "got_it" | "easy";
             /** Text */
             text: string;
         };
@@ -2361,71 +2387,6 @@ export interface operations {
             };
         };
     };
-    phrase_recordings_api_phrases__phrase_id__recordings_get: {
-        parameters: {
-            query?: {
-                offset?: number;
-                limit?: number;
-            };
-            header?: never;
-            path: {
-                phrase_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["RecordingPage"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    reference_audio_api_phrases__phrase_id__reference_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                phrase_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": unknown;
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
     complete_api_practice_complete_post: {
         parameters: {
             query?: never;
@@ -2446,39 +2407,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CompletionResult"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    new_cue_api_practice_cue_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ViewOperation"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PracticeCard"];
                 };
             };
             /** @description Validation Error */
@@ -2857,6 +2785,71 @@ export interface operations {
             header?: never;
             path: {
                 recording_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    sentence_recordings_api_sentences__sentence_id__recordings_get: {
+        parameters: {
+            query?: {
+                offset?: number;
+                limit?: number;
+            };
+            header?: never;
+            path: {
+                sentence_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RecordingPage"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reference_audio_api_sentences__sentence_id__reference_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sentence_id: string;
             };
             cookie?: never;
         };

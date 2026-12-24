@@ -10,10 +10,11 @@ const state = vi.hoisted(() => ({
 const take = {
   id: 'take-for-deleted-phrase',
   phrase_id: 'deleted-phrase',
+  sentence_id: 'deleted-sentence',
   view_token: 'view-token',
   mode: 'daily' as const,
-  kind: 'first_study' as const,
-  cue: null,
+  kind: 'new' as const,
+  prompt: { text: 'So __________.', meaning: 'going well', situation: null, partner_line: null },
   hint: null,
   captured_at: '2026-10-26T08:00:00Z',
   mime_type: 'audio/webm',
@@ -40,7 +41,7 @@ vi.mock('../src/practiceJournal', () => ({
   },
 }))
 vi.mock('../src/takeJournalRecovery', () => ({
-  takePrefix: 'take-v2:',
+  takePrefix: 'take:',
   recoverTake: vi.fn(),
   takeEntries: async () => state.entries,
   acknowledgeTake: vi.fn(),
@@ -55,7 +56,7 @@ vi.mock('../src/api', async (importOriginal) => ({
 beforeEach(() => {
   vi.resetModules()
   state.deleted = []
-  state.entries = [{ key: `take-v2:${take.id}`, value: take }]
+  state.entries = [{ key: `take:${take.id}`, value: take }]
 })
 
 test.each([410, 409, 413, 422])(
@@ -68,7 +69,7 @@ test.each([410, 409, 413, 422])(
       {
         status: 'rejected',
         id: take.id,
-        key: `take-v2:${take.id}`,
+        key: `take:${take.id}`,
         message: 'This phrase was deleted. Discard it from this device.',
       },
     ])
@@ -78,7 +79,7 @@ test.each([410, 409, 413, 422])(
     expect(state.entries).toHaveLength(1)
 
     await takeTransfers.discard(take.id)
-    expect(state.deleted).toEqual([`take-v2:${take.id}`])
+    expect(state.deleted).toEqual([`take:${take.id}`])
     expect(takeTransfers.rejected.value).toEqual([])
     expect(state.entries).toEqual([])
   },

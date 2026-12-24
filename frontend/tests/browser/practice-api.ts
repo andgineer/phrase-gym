@@ -61,10 +61,11 @@ export async function seedTake(
     data: {
       id: randomUUID(),
       phrase_id: card.phrase_id,
+      sentence_id: card.sentence_id,
       view_token: card.view_token,
       mode: card.mode,
       kind: card.kind,
-      cue: card.cue,
+      prompt: card.prompt,
       hint: card.hint,
       captured_at: capturedAt,
       mime_type: 'audio/wav',

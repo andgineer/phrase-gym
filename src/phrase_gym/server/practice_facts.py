@@ -49,22 +49,19 @@ def _totals(
     today: tuple[str, LearningLanguage] | None,
 ) -> PracticeTotals:
     """Today's figures for one language, or everything done in every language."""
-    clause, parameters = ("AND learning_date=? AND language=? ", today) if today else ("", ())
+    clause, parameters = ("WHERE learning_date=? AND language=? ", today) if today else ("", ())
     rows = connection.execute(
         "SELECT kind, rating, COUNT(*) AS count FROM practice_log "  # noqa: S608
-        f"WHERE skipped=0 {clause}GROUP BY kind, rating",
+        f"{clause}GROUP BY kind, rating",
         parameters,
     ).fetchall()
     ratings: dict[str, int] = {}
     for row in rows:
-        if row["rating"]:
-            ratings[row["rating"]] = ratings.get(row["rating"], 0) + row["count"]
+        ratings[row["rating"]] = ratings.get(row["rating"], 0) + row["count"]
     return PracticeTotals(
         completions=sum(row["count"] for row in rows),
-        first_meetings=sum(row["count"] for row in rows if row["kind"] == "first_study"),
-        new_attempts=sum(row["count"] for row in rows if row["kind"] == "new" and row["rating"]),
-        recalls=sum(row["count"] for row in rows if row["kind"] == "recall" and row["rating"]),
-        skipped=0,
+        new_attempts=sum(row["count"] for row in rows if row["kind"] == "new"),
+        recalls=sum(row["count"] for row in rows if row["kind"] == "recall"),
         easy=ratings.get("easy", 0),
         got_it=ratings.get("got_it", 0),
         effort=ratings.get("effort", 0),
@@ -112,7 +109,7 @@ class PracticeFactsService:
             dates = [
                 row[0]
                 for row in connection.execute(
-                    "SELECT DISTINCT learning_date FROM practice_log WHERE skipped=0",
+                    "SELECT DISTINCT learning_date FROM practice_log",
                 )
             ]
             return PracticeFacts(
@@ -140,7 +137,7 @@ class PracticeFactsService:
             rows = fetch_all(
                 connection,
                 PracticeLogRecord,
-                "SELECT * FROM practice_log WHERE language=? AND learning_date=? AND skipped=0 "
+                "SELECT * FROM practice_log WHERE language=? AND learning_date=? "
                 "AND phrase_id IS NOT NULL "
                 "ORDER BY completed_at, rowid LIMIT ? OFFSET ?",
                 (language, learning_date, limit + 1, offset),
@@ -150,12 +147,11 @@ class PracticeFactsService:
                 StudiedPhrase(
                     completion_id=row.id,
                     phrase_id=cast("str", row.phrase_id),
-                    text=row.phrase_text,
+                    text=row.sentence_text,
                     lesson_title=row.lesson_title,
                     mode=row.mode,
                     kind=row.kind,
                     rating=row.rating,
-                    skipped=bool(row.skipped),
                 )
                 for row in rows[:limit]
             ],

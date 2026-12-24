@@ -1,20 +1,15 @@
 import type { Page } from '@playwright/test'
 import { expect } from './fixtures'
-import { libraryPhrase } from './helpers'
+import { libraryPhrase, phraseItem } from './helpers'
 
 const phrase = (item_id: string, text: string) => ({
-  item_id,
-  text,
-  explanation: `Meaning of ${text}`,
+  ...phraseItem(item_id, text),
   detailed_explanation: `Longer help for ${text}`,
-  cues: [{ situation: `Situation for ${text}` }],
-  recall_hints: [`${item_id} hint`, `${item_id} clue`],
-  usage_contexts: ['small talk'],
 })
 export const texts = ['So far, so good.', 'Nice to meet you.', 'That works for me.']
 export const extraPackage = {
   format: 'phrase-gym.package',
-  version: 3,
+  version: 4,
   package_id: 'extra-browser-v1',
   source_id: 'extra-browser-source',
   source_label: 'Extra course',

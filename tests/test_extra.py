@@ -22,14 +22,9 @@ def ids(practice: Practice) -> list[str]:
 
 
 def completed_today(practice: Practice, due: int, new: int) -> None:
-    rows = [("recall", "got_it")] * due + [("new", None)] * new
-    with practice.database.write() as connection:
-        connection.executemany(
-            "INSERT INTO practice_log (id, phrase_id, phrase_text, lesson_title, completed_at, "
-            "learning_date, kind, rating, skipped, fsrs_updated, mode) "
-            "VALUES (?, NULL, 'Earlier phrase.', 'Earlier', ?, '2026-10-28', ?, ?, 0, 0, 'daily')",
-            [(str(uuid4()), practice.now.isoformat(), kind, rating) for kind, rating in rows],
-        )
+    rows = [("recall", "got_it")] * due + [("new", "not_yet")] * new
+    for kind, rating in rows:
+        practice.record_earlier("2026-10-28", kind, rating)
 
 
 def targets(result: dict) -> tuple[int, int]:
@@ -153,7 +148,7 @@ def test_extra_replaces_the_open_view_so_the_old_card_is_stale(practice: Practic
     practice.reveal(old)
     fresh = practice.extra()["state"]["card"]
     assert fresh["view_token"] != old["view_token"]
-    assert practice.complete(old, "studied").status_code == 409
+    assert practice.complete(old, "not_yet").status_code == 409
     assert practice.action("reveal", old).status_code == 409
     assert practice.log() == []
     assert practice.card() == fresh
@@ -200,7 +195,7 @@ def test_changed_payload_or_another_action_under_one_id_conflicts(practice: Prac
     completion = str(uuid4())
     practice.rate(card, "not_yet", completion)
     assert practice.press_extra(operation_id=completion).status_code == 409
-    assert practice.complete(practice.card(), "studied", operation).status_code == 409
+    assert practice.complete(practice.card(), "not_yet", operation).status_code == 409
     assert practice.press_extra("missing-lesson").status_code == 404
     assert len(practice.log()) == 1
 
@@ -214,5 +209,5 @@ def test_late_takes_upload_after_the_extra_view_moves_on(practice: Practice) -> 
     take = str(uuid4())
     assert upload_take(practice.client, card, take).status_code == 200
     assert practice.daily()["progress"] == progress and practice.log() == log
-    history = practice.client.get(f"/api/phrases/{card['phrase_id']}/recordings").json()
+    history = practice.client.get(f"/api/sentences/{card['sentence_id']}/recordings").json()
     assert [(item["id"], item["mode"]) for item in history["items"]] == [(take, "extra")]

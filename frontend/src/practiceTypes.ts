@@ -3,7 +3,7 @@ import type { components } from './api.generated'
 type Upload = components['schemas']['RecordingUpload']
 export type TakeSnapshot = Pick<
   Upload,
-  'phrase_id' | 'view_token' | 'mode' | 'kind' | 'cue' | 'hint'
+  'phrase_id' | 'sentence_id' | 'view_token' | 'mode' | 'kind' | 'prompt' | 'hint'
 >
 export type StoredTake = TakeSnapshot & {
   id: string

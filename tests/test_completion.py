@@ -31,9 +31,9 @@ def recall(practice: Practice) -> Card:
 def test_recall_front_withholds_answer_and_a_rating_needs_reveal(practice: Practice) -> None:
     card = recall(practice)
     assert card["answer"] is None and card["recordings"] == [] and not card["revealed"]
-    assert card["cue"]["situation"].startswith("Meeting situation number")
+    assert card["prompt"]["meaning"].startswith("Meeting situation number")
     assert practice.complete(card, "got_it").status_code == 409
-    assert practice.complete(card, "studied").status_code == 409
+    assert practice.complete(card, "not_yet").status_code == 409
     revealed = practice.reveal(card)
     assert revealed["answer"]["text"].startswith("Complete phrase number")
     assert revealed["view_token"] == card["view_token"]
@@ -52,10 +52,9 @@ def test_first_grade_updates_fsrs_due_and_last_review_together(practice: Practic
     assert after["due_at"] > before["due_at"] and after["due_at"] >= "2026-10-29T23:00:00+00:00"
     assert after["studied_at"] == before["studied_at"]
     row = practice.log()[-1]
-    assert (row["kind"], row["rating"], row["skipped"], row["fsrs_updated"], row["mode"]) == (
+    assert (row["kind"], row["rating"], row["fsrs_updated"], row["mode"]) == (
         "recall",
         "effort",
-        0,
         1,
         "daily",
     )
@@ -102,10 +101,9 @@ def test_failed_save_rolls_back_and_the_same_id_retries(
     assert len(practice.log()) == len(log_before) + 1
 
 
-def test_open_reveal_cue_hint_and_abandon_write_no_log_rows(practice: Practice) -> None:
+def test_open_reveal_hint_and_abandon_write_no_log_rows(practice: Practice) -> None:
     card = recall(practice)
     rows = len(practice.log())
-    practice.choose("cue", card)
     practice.choose("hint", card)
     practice.reveal(card)
     assert practice.card() == practice.reveal(card)
@@ -138,12 +136,11 @@ def test_stale_tab_actions_conflict_even_with_new_ids(practice: Practice) -> Non
     practice.rate(old, "not_yet")
     current = practice.card()
     rows = practice.log()
-    assert practice.complete(old, "studied").status_code == 409
+    assert practice.complete(old, "not_yet").status_code == 409
     assert practice.action("reveal", old).status_code == 409
-    for path in ("cue", "hint"):
-        assert practice.action(path, old, operation_id=str(uuid4())).status_code == 409
+    assert practice.action("hint", old, operation_id=str(uuid4())).status_code == 409
     mismatched = {**current, "phrase_id": old["phrase_id"]}
-    assert practice.complete(mismatched, "studied").status_code == 409
+    assert practice.complete(mismatched, "not_yet").status_code == 409
     assert practice.log() == rows
     assert practice.card() == current
 
@@ -166,7 +163,7 @@ def test_exact_retry_returns_the_original_receipt_after_advances_and_restart(
         retried = Practice(restarted, practice.now)
         assert retried.finish(first, "not_yet", completion_id)["receipt"] == original["receipt"]
         assert retried.complete(first, "skipped", completion_id).status_code == 409
-        assert retried.complete(current, "studied", completion_id).status_code == 409
+        assert retried.complete(current, "got_it", completion_id).status_code == 409
         assert len(retried.log()) == 3
 
 
@@ -176,17 +173,17 @@ def test_deleting_the_open_phrase_invalidates_its_view_without_a_log_row(
     publish(client, make_package(lessons=[lesson("unit", "Unit", [phrase(1), phrase(2)])]))
     practice = Practice(client)
     first = practice.card()
-    first_text = practice.phrase(first["phrase_id"])["text"]
+    first_text = practice.sentences(first["phrase_id"])[0]["text"]
     practice.rate(first, "not_yet")
     open_card = practice.card()
     assert client.delete(f"/api/phrases/{open_card['phrase_id']}").status_code == 200
-    assert practice.complete(open_card, "studied").status_code == 409
+    assert practice.complete(open_card, "not_yet").status_code == 409
     assert practice.daily()["card"] is None
     assert len(practice.log()) == 1
     assert client.delete(f"/api/phrases/{first['phrase_id']}").status_code == 200
     kept = practice.log()[0]
     assert kept["phrase_id"] is None
-    assert (kept["phrase_text"], kept["lesson_title"]) == (first_text, "Unit")
+    assert (kept["sentence_text"], kept["lesson_title"]) == (first_text, "Unit")
 
 
 @pytest.mark.parametrize(
@@ -243,7 +240,7 @@ def test_grading_a_passed_card_logs_the_grade_without_advancing(
         "progress": grade["progress"],
     }
     [logged] = practice.log()
-    assert (logged["id"], logged["rating"], logged["skipped"]) == (completion_id, "effort", 0)
+    assert (logged["id"], logged["rating"]) == (completion_id, "effort")
     scheduled = practice.phrase(card["phrase_id"])
     assert scheduled["last_review"] == practice.now.isoformat()
     assert scheduled["fsrs_json"]

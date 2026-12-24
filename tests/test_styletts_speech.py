@@ -11,9 +11,10 @@ from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.styletts_speech import StyleTTSSpeech
 from phrase_gym.coach.worker import process_once
 from phrase_gym.contracts.coach_contracts import BasicCard
+from phrase_gym.contracts.import_contracts import HiddenPart
 from phrase_gym.contracts.reference_wav import pcm_wav
 from tests.coach_client import ClientCoachApi
-from tests.phrase_packages import request_status, submit_coach
+from tests.phrase_packages import request_status, spoken_reference, submit_coach
 from tests.test_coach_speech_routing import FakeVoice
 
 
@@ -83,7 +84,10 @@ def test_synthesis_uses_isolated_cpu_process_and_validates_audio(tmp_path, monke
 @pytest.mark.parametrize("failure", ["", "setup", "synthesis"])
 def test_worker_serbian_publication_or_explicit_retry_preserves_reference(client, failure):
     card = BasicCard(
-        target="vidimo se", text="vidimo se sutra", cue="__________ sutra", instruction="Dopuni."
+        target="vidimo se",
+        text="vidimo se sutra",
+        hidden=[HiddenPart(text="vidimo se")],
+        instruction="Dopuni.",
     )
 
     class Preparer:
@@ -104,9 +108,9 @@ def test_worker_serbian_publication_or_explicit_retry_preserves_reference(client
         voice.failure = ""
         assert process_once(api, Preparer(), router)
     [phrase] = client.get("/api/phrases?language=sr").json()["items"]
-    reference = client.get(f"/api/phrases/{phrase['id']}/reference").content
+    reference = spoken_reference(client, phrase["id"])
     duplicate = submit_coach(client, "vidimo se", "sr").json()["request_id"]
     assert process_once(api, Preparer(), router)
     assert request_status(client, duplicate)["added_count"] == 0
-    assert client.get(f"/api/phrases/{phrase['id']}/reference").content == reference
+    assert spoken_reference(client, phrase["id"]) == reference
     assert not any(name.startswith("Piper") for name, _ in calls)

@@ -61,7 +61,7 @@ def test_move_preserves_identity_audio_schedule_and_history(client: TestClient) 
         "Destination",
         "Course · Meetings",
     )
-    assert client.get(details["reference_url"]).content.startswith(b"RIFF")
+    assert client.get(details["sentences"][0]["reference_url"]).content.startswith(b"RIFF")
     assert client.get(f"/api/recordings/{take_id}/audio").content == b"complete saved take"
     [found] = client.get("/api/phrases", params={"language": "en", "query": "number 1"}).json()[
         "items"
@@ -77,6 +77,7 @@ def test_move_preserves_identity_audio_schedule_and_history(client: TestClient) 
         == 409
     )
     practice.later(days=1)
+    practice.set_limits(due=20, new=0)
     assert practice.daily(target)["card"]["phrase_id"] == phrase_id
 
 

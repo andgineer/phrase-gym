@@ -14,7 +14,7 @@ from phrase_gym.coach.worker import process_once
 from phrase_gym.contracts.languages import LEARNING_LANGUAGES
 from phrase_gym.contracts.reference_wav import pcm_wav
 from tests.coach_client import ClientCoachApi
-from tests.phrase_packages import request_status
+from tests.phrase_packages import request_status, spoken_reference
 from tests.test_coach_speech_routing import FakePreparer, FakeVoice, submit
 
 EXPECTED = {
@@ -75,7 +75,7 @@ def test_worker_prefers_qwen_and_requires_deliberate_retry(client, language, fai
         assert process_once(api, prep, speech)
     assert request_status(client, request)["added_count"] == 1
     [phrase] = client.get(f"/api/phrases?language={language}").json()["items"]
-    assert client.get(f"/api/phrases/{phrase['id']}/reference").content == AUDIO
+    assert spoken_reference(client, phrase["id"]) == AUDIO
     assert not any(name.startswith("Piper") for name, _ in calls)
 
 

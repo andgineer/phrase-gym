@@ -3,7 +3,6 @@ from contextlib import contextmanager
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
-from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -48,14 +47,8 @@ def set_target(client: TestClient, target: int | None, paused: bool = False) -> 
 
 
 def logged(practice: Practice, *days: str) -> None:
-    with practice.database.write() as connection:
-        connection.executemany(
-            "INSERT INTO practice_log (id, phrase_id, phrase_text, lesson_title, completed_at, "
-            "learning_date, kind, rating, skipped, fsrs_updated, mode) "
-            "VALUES (?, NULL, 'Earlier phrase.', 'Earlier', ?, ?, 'recall', 'got_it', 0, 1, "
-            "'daily')",
-            [(str(uuid4()), f"{day}T09:00:00+00:00", day) for day in days],
-        )
+    for day in days:
+        practice.record_earlier(day)
 
 
 def complete(practice: Practice, card: dict[str, Any], outcome: str) -> dict[str, Any]:
@@ -116,7 +109,7 @@ def test_a_pause_without_a_target_is_saved_and_read_as_not_paused(practice: Prac
     assert week(practice) == {"practice_days": 0, "target": 4}
 
 
-def test_first_meetings_and_grades_count_as_practice_days_but_passing_does_not(
+def test_grades_count_as_practice_days_but_passing_does_not(
     practice: Practice,
 ) -> None:
     publish(practice.client, many(3))
@@ -126,21 +119,12 @@ def test_first_meetings_and_grades_count_as_practice_days_but_passing_does_not(
     assert facts(practice)["streak"]["current"] == 0
     assert week(practice) == {"practice_days": 0, "target": 3}
     practice.later(days=1)
-    with practice.database.write() as connection:
-        connection.execute(
-            "INSERT INTO practice_log (id, phrase_id, phrase_text, lesson_title, completed_at, "
-            "learning_date, kind, rating, skipped, fsrs_updated, mode) VALUES (?, NULL, "
-            "'Earlier phrase.', 'Earlier', '2026-11-03T09:00:00+00:00', '2026-11-03', "
-            "'first_study', NULL, 0, 0, 'daily')",
-            (str(uuid4()),),
-        )
+    practice.record_earlier("2026-11-03", "new", "not_yet")
     practice.later(days=1)
     complete(practice, practice.practise(card["phrase_id"]), "got_it")
-    assert [
-        (row["kind"], row["rating"], row["skipped"], row["mode"]) for row in practice.log()
-    ] == [
-        ("first_study", None, 0, "daily"),
-        ("new", "got_it", 0, "practice"),
+    assert [(row["kind"], row["rating"], row["mode"]) for row in practice.log()] == [
+        ("new", "not_yet", "daily"),
+        ("new", "got_it", "practice"),
     ]
     found = facts(practice)
     assert found["week"] == {"practice_days": 2, "target": 3}
@@ -235,18 +219,18 @@ def fresh_app(directory: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Test
 
 def schedules(practice: Practice) -> dict[str, tuple[Any, ...]]:
     rows = practice.rows(
-        "SELECT text, json_remove(fsrs_json, '$.card_id') AS fsrs, due_at, last_review, "
+        "SELECT target, json_remove(fsrs_json, '$.card_id') AS fsrs, due_at, last_review, "
         "studied_at FROM phrases"
     )
     return {
-        row["text"]: (row["fsrs"], row["due_at"], row["last_review"], row["studied_at"])
+        row["target"]: (row["fsrs"], row["due_at"], row["last_review"], row["studied_at"])
         for row in rows
     }
 
 
 def history(practice: Practice) -> list[tuple[Any, ...]]:
     return [
-        (row["phrase_text"], row["learning_date"], row["kind"], row["rating"], row["skipped"])
+        (row["sentence_text"], row["learning_date"], row["kind"], row["rating"])
         + (row["fsrs_updated"], row["mode"])
         for row in practice.log()
     ]
@@ -267,7 +251,7 @@ def practice_trace(client: TestClient, adjust: list[tuple[int, bool]]) -> list[A
                 set_target(client, *adjust[step % len(adjust)])
             card = state["card"]
             revealed = practice.reveal(card)
-            trace.append((card["mode"], card["kind"], card["cue"], revealed["answer"]["text"]))
+            trace.append((card["mode"], card["kind"], card["prompt"], revealed["answer"]["text"]))
             trace.append((state["progress"], revealed["return_days"]))
             state = practice.finish(card, OUTCOMES[step % len(OUTCOMES)])["state"]
             step += 1

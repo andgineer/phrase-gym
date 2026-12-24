@@ -18,9 +18,11 @@ def library(tmp_path):
     (folder / "references/p1.wav").write_bytes(b"reference")
     (folder / "recordings/p1/t1").write_bytes(b"take")
     with closing(sqlite3.connect(folder / "phrase-gym.sqlite3")) as connection:
-        connection.execute("CREATE TABLE phrases (id TEXT, reference_path TEXT)")
+        connection.execute("CREATE TABLE phrases (id TEXT)")
+        connection.execute("CREATE TABLE sentences (id TEXT, reference_path TEXT)")
         connection.execute("CREATE TABLE recordings (id TEXT, path TEXT, sha256 TEXT)")
-        connection.execute(f"INSERT INTO phrases VALUES ('p1', '{SERVER}/references/p1.wav')")
+        connection.execute("INSERT INTO phrases VALUES ('p1')")
+        connection.execute(f"INSERT INTO sentences VALUES ('s1', '{SERVER}/references/p1.wav')")
         connection.execute(
             "INSERT INTO recordings VALUES ('t1', ?, ?)",
             (f"{SERVER}/recordings/p1/t1", hashlib.sha256(b"take").hexdigest()),

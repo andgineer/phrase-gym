@@ -15,9 +15,11 @@ from tests.phrase_packages import (
     Package,
     lesson,
     make_package,
+    numbered_sentence,
     phrase,
     publish,
     references,
+    sentence,
 )
 
 
@@ -41,7 +43,7 @@ def test_external_agent_supplies_complete_references_without_coach(
         "/api/practice/reveal", json={key: card[key] for key in ("view_token", "phrase_id")}
     ).json()
     assert client.get(card["answer"]["reference_url"]).content.startswith(b"RIFF")
-    supplied["references"]["meeting-4"] = "invalid"
+    supplied["references"]["meeting-4"]["s1"] = "invalid"
     assert client.post("/api/imports", json=supplied).status_code == 409
 
 
@@ -49,10 +51,10 @@ def test_external_bad_reference_rejects_request_without_pending_work(
     client: TestClient, package: Package
 ) -> None:
     supplied = references(package)
-    supplied["meeting-2"] = "broken"
+    supplied["meeting-2"]["s1"] = "broken"
     response = client.post("/api/imports", json={"package": package, "references": supplied})
     assert response.status_code == 409
-    assert "meeting-2" in response.text
+    assert "meeting-2.s1" in response.text
     assert client.get(f"/api/imports/{package['package_id']}").status_code == 404
 
 
@@ -65,9 +67,11 @@ def test_package_without_references_is_rejected(client: TestClient, package: Pac
 
 def test_word_sense_card_accepts_three_contexts(client: TestClient) -> None:
     contexts = [
-        {"situation": f"Context {i}: she was __________ to go. (=unwilling)"} for i in range(3)
+        sentence(f"Context {i}: she was reluctant to go.", "reluctant", sentence_id=f"s{i}")
+        for i in range(3)
     ]
-    single = make_package(lessons=[lesson("words", "Words", [phrase(1, cues=contexts)])])
+    word = phrase(1, target="reluctant", sentences=contexts)
+    single = make_package(lessons=[lesson("words", "Words", [word])])
     assert publish(client, single)["added_count"] == 1
 
 
@@ -95,7 +99,7 @@ def test_reference_budget_fits_transport_and_rejects_oversized_batch(client: Tes
     near_limit = silent_wav(8 * 1024 * 1024)
     accepted = client.post(
         "/api/imports",
-        json={"package": single, "references": {"meeting-1": near_limit}},
+        json={"package": single, "references": {"meeting-1": {"s1": near_limit}}},
     )
     assert accepted.status_code == 202
     assert accepted.json()["status"] == "added"
@@ -108,7 +112,10 @@ def test_reference_budget_fits_transport_and_rejects_oversized_batch(client: Tes
     five_mib = silent_wav(5 * 1024 * 1024)
     rejected = client.post(
         "/api/imports",
-        json={"package": pair, "references": {"first": five_mib, "second": five_mib}},
+        json={
+            "package": pair,
+            "references": {"first": {"s1": five_mib}, "second": {"s1": five_mib}},
+        },
     )
     assert rejected.status_code == 409
     assert "9 MiB batch audio budget" in rejected.text
@@ -116,43 +123,49 @@ def test_reference_budget_fits_transport_and_rejects_oversized_batch(client: Tes
     assert client.get("/api/imports/over-budget-package").status_code == 404
 
 
+def first_sentence(package: Package, index: int) -> dict[str, object]:
+    return package["lessons"][0]["phrases"][index]["sentences"][0]
+
+
+def sentence_at(index: int) -> list[object]:
+    return ["phrases", index, "sentences", 0]
+
+
 @pytest.mark.parametrize(
     ("change", "location"),
     [
-        (lambda p: p["lessons"][0]["phrases"][2].update(text=""), ["phrases", 2, "text"]),
+        (lambda p: first_sentence(p, 2).update(text=""), [*sentence_at(2), "text"]),
+        (lambda p: first_sentence(p, 1).update(hints=[]), [*sentence_at(1), "hints"]),
+        (lambda p: first_sentence(p, 1).update(hints=["Far", "far"]), [*sentence_at(1), "hints"]),
         (
-            lambda p: p["lessons"][0]["phrases"][1].update(recall_hints=["far"]),
-            ["phrases", 1, "recall_hints"],
+            lambda p: first_sentence(p, 0).update(hints=["Complete phrase number 1.", "other"]),
+            sentence_at(0),
         ),
+        (lambda p: first_sentence(p, 0).update(hints=["PHRASE, number 1"]), sentence_at(0)),
+        (lambda p: first_sentence(p, 0).update(hidden=[]), [*sentence_at(0), "hidden"]),
+        (lambda p: first_sentence(p, 0).update(hidden=[{"text": "missing"}]), sentence_at(0)),
+        (lambda p: first_sentence(p, 0).update(text="Complete __________."), sentence_at(0)),
         (
-            lambda p: p["lessons"][0]["phrases"][1].update(recall_hints=["Far", "far"]),
-            ["phrases", 1, "recall_hints"],
-        ),
-        (
-            lambda p: p["lessons"][0]["phrases"][0].update(
-                recall_hints=["Complete phrase number 1.", "other"]
-            ),
-            ["phrases", 0],
-        ),
-        (
-            lambda p: p["lessons"][0]["phrases"][0].update(
-                recall_hints=["complete PHRASE, number 1", "other"]
-            ),
-            ["phrases", 0],
+            lambda p: p["lessons"][0]["phrases"][0].update(target=""),
+            ["phrases", 0, "target"],
         ),
         (
             lambda p: p["lessons"][0]["phrases"][3].update(usage_contexts=[]),
             ["phrases", 3, "usage_contexts"],
         ),
         (
-            lambda p: p["lessons"][0]["phrases"][0].pop("recall_hints"),
-            ["phrases", 0, "recall_hints"],
+            lambda p: p["lessons"][0]["phrases"][0].pop("sentences"),
+            ["phrases", 0, "sentences"],
+        ),
+        (
+            lambda p: p["lessons"][0]["phrases"][1].update(sentences=[numbered_sentence(1)] * 2),
+            ["phrases", 1, "sentences"],
         ),
         (
             lambda p: p["lessons"][0]["phrases"][1].update(
-                cues=[{"situation": f"Context number {i}."} for i in range(4)]
+                sentences=[numbered_sentence(i) for i in range(7)]
             ),
-            ["phrases", 1, "cues"],
+            ["phrases", 1, "sentences"],
         ),
         (lambda p: p["lessons"][0].pop("lesson_id"), ["lesson_id"]),
         (
@@ -185,11 +198,10 @@ def test_a_package_listing_alternative_answers_is_told_to_remove_the_field(
 def test_earlier_format_and_duplicate_identities_are_rejected(
     client: TestClient, package: Package
 ) -> None:
-    package["version"] = 1
-    assert (
-        client.post("/api/imports", json={"package": package, "references": {}}).status_code == 422
-    )
-    package["version"] = 2
+    package["version"] = 3
+    earlier = client.post("/api/imports", json={"package": package, "references": {}})
+    assert earlier.status_code == 422
+    assert earlier.json()["detail"][0]["loc"] == ["body", "package", "version"]
     duplicate_lessons = make_package(
         lessons=[lesson("unit-1", "A", [phrase(1)]), lesson("unit-1", "B", [phrase(2)])]
     )
@@ -245,7 +257,7 @@ def test_source_item_conflict_names_existing_phrase_and_deletion(
     response = client.post("/api/imports", json={"package": other, "references": references(other)})
     assert response.status_code == 409
     assert "phrases.meeting-3" in response.text
-    assert "“Complete phrase number 3.”" in response.text
+    assert "“phrase number 3”" in response.text
     assert "Delete that phrase first" in response.text
     assert table_count(client.app.state.database, "lessons") == 1
 
@@ -256,7 +268,7 @@ def test_same_lesson_and_item_ids_under_another_source_are_separate(
     publish(client, package)
     other = make_package(
         "other-source-package",
-        [lesson("unit-1", "Different title", [phrase(1, text="Another source wording.")])],
+        [lesson("unit-1", "Different title", [phrase(1, target="Another source wording")])],
         "other-source",
     )
     assert publish(client, other)["added_count"] == 1
@@ -295,7 +307,7 @@ def test_case_only_item_ids_keep_distinct_audio(tmp_path: Path) -> None:
             lesson(
                 "unit-1",
                 "Meetings",
-                [phrase(1, item_id="A", text="Upper answer."), phrase(2, item_id="a")],
+                [phrase(1, item_id="A"), phrase(2, item_id="a")],
             )
         ]
     )
@@ -303,7 +315,8 @@ def test_case_only_item_ids_keep_distinct_audio(tmp_path: Path) -> None:
     importer.submit(PhrasePackage.model_validate(package), references(package))
     with importer.database.read() as connection:
         rows = connection.execute(
-            "SELECT id, item_id, reference_path FROM phrases ORDER BY item_id"
+            "SELECT phrases.id, item_id, reference_path FROM phrases "
+            "JOIN sentences ON sentences.phrase_id=phrases.id ORDER BY item_id"
         ).fetchall()
     assert len({row["reference_path"] for row in rows}) == 2
     assert len({row["id"] for row in rows}) == 2
@@ -318,4 +331,4 @@ def test_documented_example_imports_three_lessons(client: TestClient) -> None:
     found = client.get(
         "/api/phrases", params={"language": "en", "query": "progress update"}
     ).json()["items"]
-    assert [item["text"] for item in found] == ["So far, so good."]
+    assert [item["target"] for item in found] == ["So far, so good."]

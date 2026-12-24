@@ -65,16 +65,27 @@ test('a destination listing started before Send cannot roll back a newly accepte
 const typed = 'by and large'
 const card = (requestId: string) => ({
   result_id: requestId,
-  reference: silentReference(),
+  references: { s1: silentReference(), s2: silentReference() },
   phrase: {
     item_id: requestId,
-    text: 'By and large, the plan worked.',
+    target: 'by and large',
     explanation: '**by and large** means “mostly” or “in general”.',
-    cues: [
-      { situation: '__________, the trip went well. (=On the whole)' },
-      { situation: '__________, people liked the change. (=Mostly)' },
+    sentences: [
+      {
+        sentence_id: 's1',
+        text: 'By and large, the plan worked.',
+        hidden: [{ text: 'By and large' }],
+        meaning: 'on the whole',
+        hints: ['by / la...', 'and / large'],
+      },
+      {
+        sentence_id: 's2',
+        text: 'People liked the change, by and large.',
+        hidden: [{ text: 'by and large' }],
+        meaning: 'mostly',
+        hints: ['la... / whole'],
+      },
     ],
-    recall_hints: ['by / la...', 'and / large'],
     usage_contexts: ['summing up'],
   },
 })

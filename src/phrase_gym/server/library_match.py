@@ -1,44 +1,44 @@
-import json
 import sqlite3
-from collections.abc import Mapping
 
 from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.server.item_content import ItemContent
+from phrase_gym.server.records import PhraseRecord, SentenceRecord, fetch_all
+from phrase_gym.server.sentences import phrase_sentences
 
-TEXT_COLUMNS = ("text", "instruction", "explanation", "detailed_explanation")
-JSON_COLUMNS = ("cues_json", "hints_json", "contexts_json")
+ITEM_COLUMNS = ("target", "explanation", "detailed_explanation", "contexts_json")
+SENTENCE_COLUMNS = (
+    "text",
+    "hidden_json",
+    "meaning",
+    "situation",
+    "partner_line",
+    "instruction",
+    "hints_json",
+)
 
 
-def _absent_lines_dropped(value: object) -> object:
-    # An earlier card may store an absent partner line as null rather than leaving it out.
-    if isinstance(value, list):
-        return [
-            {key: part for key, part in item.items() if part is not None}
-            if isinstance(item, dict)
-            else item
-            for item in value
-        ]
-    return value
-
-
-def study_content(card: Mapping[str, object]) -> tuple[object, ...]:
-    """What the learner studies on a card; lesson, audio, identities and schedule are left out."""
-    texts = tuple(card.get(column) for column in TEXT_COLUMNS)
-    structured = tuple(
-        _absent_lines_dropped(json.loads(str(card[column]))) for column in JSON_COLUMNS
-    )
-    return texts + structured
+def _same_sentence(stored: SentenceRecord, wanted: dict[str, object]) -> bool:
+    return all(getattr(stored, column) == wanted[column] for column in SENTENCE_COLUMNS)
 
 
 def library_match(
     connection: sqlite3.Connection,
     language: LearningLanguage,
-    card: Mapping[str, object],
+    item: ItemContent,
 ) -> str | None:
-    wanted = study_content(card)
-    for row in connection.execute(
-        "SELECT * FROM phrases WHERE language=? AND text=? ORDER BY created_at, id",
-        (language, card["text"]),
+    """The item with the same study content; lesson, audio and schedule do not matter."""
+    for phrase in fetch_all(
+        connection,
+        PhraseRecord,
+        "SELECT * FROM phrases WHERE language=? AND target=? ORDER BY created_at, id",
+        (language, item.columns["target"]),
     ):
-        if study_content(dict(row)) == wanted:
-            return row["id"]
+        if any(getattr(phrase, column) != item.columns[column] for column in ITEM_COLUMNS):
+            continue
+        stored = phrase_sentences(connection, phrase.id)
+        if len(stored) == len(item.sentences) and all(
+            _same_sentence(sentence, wanted.columns)
+            for sentence, wanted in zip(stored, item.sentences, strict=True)
+        ):
+            return phrase.id
     return None

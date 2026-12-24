@@ -25,8 +25,8 @@ def facts(practice: Practice) -> dict[str, Any]:
 
 
 ZERO_TOTALS = dict.fromkeys(
-    ["completions", "new_attempts", "recalls", "skipped", "got_it", "effort", "not_yet"]
-    + ["easy", "recordings", "first_meetings"],
+    ["completions", "new_attempts", "recalls", "got_it", "effort", "not_yet"]
+    + ["easy", "recordings"],
     0,
 )
 
@@ -41,14 +41,8 @@ def studied(practice: Practice, day: str, offset: int = 0, limit: int = 10) -> d
 
 
 def logged(practice: Practice, *days: str) -> None:
-    with practice.database.write() as connection:
-        connection.executemany(
-            "INSERT INTO practice_log (id, phrase_id, phrase_text, lesson_title, completed_at, "
-            "learning_date, kind, rating, skipped, fsrs_updated, mode) "
-            "VALUES (?, NULL, 'Earlier phrase.', 'Earlier', ?, ?, 'recall', 'got_it', 0, 1, "
-            "'daily')",
-            [(str(uuid4()), f"{day}T09:00:00+00:00", day) for day in days],
-        )
+    for day in days:
+        practice.record_earlier(day)
 
 
 def rate(practice: Practice, card: Card, outcome: str) -> dict[str, Any]:
@@ -104,9 +98,7 @@ def test_today_counts_cover_daily_extra_and_practice_outcomes(practice: Practice
     assert facts(practice)["today"] == {
         "completions": 7,
         "new_attempts": 1,
-        "first_meetings": 0,
         "recalls": 6,
-        "skipped": 0,
         "easy": 0,
         "got_it": 3,
         "effort": 2,
@@ -116,9 +108,7 @@ def test_today_counts_cover_daily_extra_and_practice_outcomes(practice: Practice
     assert facts(practice)["work"] == {
         "completions": 12,
         "new_attempts": 6,
-        "first_meetings": 0,
         "recalls": 6,
-        "skipped": 0,
         "easy": 0,
         "got_it": 3,
         "effort": 2,
@@ -135,7 +125,7 @@ def test_today_list_pages_chronologically_with_outcome_and_snapshot(practice: Pr
     rated = []
     state = practice.daily()
     while state["card"]:
-        rated.append(practice.phrase(state["card"]["phrase_id"])["text"])
+        rated.append(practice.sentences(state["card"]["phrase_id"])[0]["text"])
         state = practice.rate(state["card"], "not_yet")["state"]
     first = studied(practice, "2026-10-28", limit=2)
     assert [item["text"] for item in first["items"]] == rated[:2]
@@ -147,7 +137,6 @@ def test_today_list_pages_chronologically_with_outcome_and_snapshot(practice: Pr
         "mode": "daily",
         "kind": "new",
         "rating": "not_yet",
-        "skipped": False,
     }
     assert first["next_offset"] == 2
     second = studied(practice, "2026-10-28", offset=2, limit=2)
@@ -164,7 +153,7 @@ def test_today_list_pages_chronologically_with_outcome_and_snapshot(practice: Pr
 def test_deleted_phrase_keeps_its_completed_facts(practice: Practice) -> None:
     publish(practice.client, many(2))
     card = practice.card()
-    text = practice.phrase(card["phrase_id"])["text"]
+    text = practice.sentences(card["phrase_id"])[0]["text"]
     upload_take(practice.client, card, "deleted-take-0001", captured_at=practice.now.isoformat())
     practice.rate(card, "not_yet")
     assert facts(practice)["today"]["recordings"] == 1
@@ -180,7 +169,7 @@ def test_deleted_phrase_keeps_its_completed_facts(practice: Practice) -> None:
     }
     assert found["streak"]["current"] == 1
     assert studied(practice, "2026-10-28")["items"] == []
-    assert practice.log()[0]["phrase_text"] == text
+    assert practice.log()[0]["sentence_text"] == text
     assert found["streak"]["best"] == 1
     assert practice.log()[0]["lesson_title"] == "Meetings"
 
@@ -225,7 +214,7 @@ def test_new_eligible_phrase_continues_the_same_daily_entry(practice: Practice) 
     publish(practice.client, later)
     card = practice.card()
     assert card["kind"] == "new" and card["mode"] == "daily"
-    assert practice.phrase(card["phrase_id"])["text"] == "Complete phrase number 9."
+    assert practice.sentences(card["phrase_id"])[0]["text"] == "Complete phrase number 9."
     practice.rate(card, "not_yet")
     today = facts(practice)["today"]
     assert (today["completions"], today["new_attempts"]) == (2, 2)
@@ -300,7 +289,7 @@ def test_timezone_change_keeps_stored_learning_dates(practice: Practice) -> None
     assert found["today"]["completions"] == 0
     assert found["streak"]["current"] == 1
     assert [item["text"] for item in studied(practice, "2026-10-28")["items"]] == [
-        practice.phrase(card["phrase_id"])["text"],
+        practice.sentences(card["phrase_id"])[0]["text"],
     ]
     practice.rate(practice.card(), "not_yet")
     found = facts(practice)
@@ -354,21 +343,3 @@ def test_long_term_memory_counts_phrases_whose_fsrs_stability_reaches_21_days(
             (rated["id"],),
         )
     assert facts(practice)["library"]["long_term_count"] == 1
-
-
-def test_legacy_skip_is_excluded_from_allowance_history_and_streak(practice: Practice) -> None:
-    publish(practice.client, many(1))
-    practice.set_limits(due=0, new=1)
-    with practice.database.write() as connection:
-        connection.execute(
-            "INSERT INTO practice_log (id, phrase_id, phrase_text, lesson_title, completed_at, "
-            "learning_date, kind, rating, skipped, fsrs_updated, mode) "
-            "VALUES (?, NULL, 'Passed phrase.', 'Earlier', ?, "
-            "'2026-10-28', 'new', NULL, 1, 0, 'daily')",
-            (str(uuid4()), practice.now.isoformat()),
-        )
-    assert practice.daily()["progress"]["new_completed"] == 0
-    assert practice.card()["kind"] == "new"
-    assert facts(practice)["today"] == ZERO_TOTALS
-    assert facts(practice)["streak"]["current"] == 0
-    assert studied(practice, "2026-10-28")["items"] == []

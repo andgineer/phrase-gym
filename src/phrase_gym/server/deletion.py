@@ -3,28 +3,31 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 
+from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.contracts import DeletionResult
 from phrase_gym.server.file_cleanup import FileCleanup
 from phrase_gym.server.practice_views import clear_phrase, load_view
+from phrase_gym.server.sentences import phrase_sentences
 from phrase_gym.server.storage import Database
 
 
 def remove_phrase(
     connection: sqlite3.Connection,
     data_dir: Path,
-    phrase: sqlite3.Row,
+    phrase_id: str,
+    language: LearningLanguage,
     instant: str,
 ) -> None:
-    phrase_id = phrase["id"]
     # Takes live only in the phrase's own folder, which cleanup removes as a whole.
     directory = data_dir / "recordings" / phrase_id
-    paths = [phrase["reference_path"], str(directory)]
+    references = [item.reference_path for item in phrase_sentences(connection, phrase_id)]
+    paths = [*references, str(directory)]
     connection.executemany(
         "INSERT OR IGNORE INTO cleanup_paths (path, phrase_id, recorded_at) VALUES (?,?,?)",
         [(path, phrase_id, instant) for path in paths],
     )
     connection.execute("DELETE FROM recordings WHERE phrase_id=?", (phrase_id,))
-    view = load_view(connection, phrase["language"])
+    view = load_view(connection, language)
     if view and view.phrase_id == phrase_id:
         clear_phrase(connection, view.language)
     # Completed practice keeps its wording snapshot; the log's phrase reference is nulled.
@@ -55,10 +58,16 @@ class PhraseDeletion:
     def commit(self, phrase_id: str) -> str | None:
         with self.database.write() as connection:
             phrase = connection.execute(
-                "SELECT id, text, reference_path, language FROM phrases WHERE id=?",
+                "SELECT target, language FROM phrases WHERE id=?",
                 (phrase_id,),
             ).fetchone()
             if phrase is None:
                 return None
-            remove_phrase(connection, self.database.data_dir, phrase, self.clock().isoformat())
-            return phrase["text"]
+            remove_phrase(
+                connection,
+                self.database.data_dir,
+                phrase_id,
+                phrase["language"],
+                self.clock().isoformat(),
+            )
+            return phrase["target"]

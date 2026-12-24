@@ -16,28 +16,10 @@ their interval previews. Grade memory only. The learner can mirror pitch, stress
 rhythm and intonation as often as they like. Keep the [playback sequence](../decision-recording-and-comparison.md#observable-behavior)
 for both settings.
 
-## 1. Give every sentence its own answer and audio
-
-Replace the old cue list in the Python contracts, database, Coach, import API and Vue
-client. Regenerate the client types. Start a fresh bank in a separate directory with
-fresh schedules. Leave the old database, audio and pending takes intact. No migration.
-
-- One learning item holds one word sense, construction or chunk and one FSRS schedule.
-- Each sentence card holds its complete spoken text, the parts to hide, the meaning,
-  hints and its own reference recording. Derive every gap from that text,
-  including gaps in separate places. Reject missing references or invalid gaps.
-- Bind reveal, recording, upload, comparison and history to the selected sentence.
-  Keep that choice on reload. Search all examples. Move or delete the item as a unit.
-
-**Check** with “Please have the parcel ready by five **at the latest**” and “You'll
-need to be out by noon **at the latest**”. The Library counts one item. Record both,
-reload and replay each take against its own sentence, even if the first upload finished
-late. Test both autoplay modes in muted Chromium and WebKit.
-
 ## 2. Make each cloze a small puzzle
 
 Show one sentence, a separate meaning cue and one useful hint automatically. Remove
-**New cue**, manual hint selection and repetitive instructions. Vary what is hidden.
+manual hint selection and repetitive instructions. Vary what is hidden.
 Choose randomly among equally helpful hints, avoiding immediate repeats when possible.
 One good hint is enough. Keep the same spoken answer for every variation.
 
@@ -100,6 +82,8 @@ Reconcile every source item with its new cards. Recover missing source material 
 resolve rejected entries before declaring coverage complete. Verify all text and audio
 links, then practise real items from each collection over simulated review days.
 Update the learner guides and screenshots.
+
+**important** use GPT-6.3 Astra High for the rebuild. Do not do the job by yourself.
 
 **Check** that the installed app opens the populated bank, every sentence has playable
 audio, every schedule starts fresh and a backup restores the same library. Run review

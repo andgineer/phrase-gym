@@ -3,16 +3,37 @@ from typing import Any
 import pytest
 
 from phrase_gym.coach.card_checks import card_problems
-from phrase_gym.coach.companion_checks import companion_problems, gloss_frame_problems
+from phrase_gym.coach.companion_checks import companion_problems, meaning_problems
 from phrase_gym.coach.misspelling import mentions_typo
-from phrase_gym.contracts.import_contracts import Cue
+from phrase_gym.contracts.import_contracts import ImportSentence
 from phrase_gym.contracts.languages import LearningLanguage
 
 TYPED = "strongly believe"
-GOOD_CUES = [
-    {"situation": "We __________ that the plan will work. (=We truly think)", "partner_line": None},
-    {"situation": "I __________ she is right. (=I am sure)", "partner_line": "Is Ana right?"},
-]
+
+
+def line(text: str, hidden: str, meaning: str, /, *hints: str, **changes: Any) -> dict[str, Any]:
+    return {
+        "text": text,
+        "hidden": [{"text": hidden, "occurrence": None}],
+        "meaning": meaning,
+        "situation": None,
+        "partner_line": None,
+        "hints": list(hints),
+        **changes,
+    }
+
+
+HINTS = ("firm / bel...", "strongly / be...")
+
+
+def believe(*hints: str, **changes: Any) -> dict[str, Any]:
+    text = "We strongly believe that the plan will work."
+    return line(text, TYPED, "truly think", *(hints or HINTS), **changes)
+
+
+ANA = line(
+    "I strongly believe she is right.", TYPED, "am sure", "stro... / fact", partner_line="Is it so?"
+)
 
 
 def answer(kind: str = "phrase", target: str = "strongly believe", **card: Any) -> dict[str, Any]:
@@ -22,15 +43,17 @@ def answer(kind: str = "phrase", target: str = "strongly believe", **card: Any) 
         "kind": kind,
         "target": target,
         "card": {
-            "text": "We strongly believe it works.",
             "explanation": "Target chunk: strongly believe. Say you are sure.",
-            "cues": GOOD_CUES,
-            "recall_hints": ["firm / bel...", "strongly / be..."],
+            "sentences": [believe(), ANA],
             "usage_contexts": ["opinions"],
             "detailed_explanation": None,
             **card,
         },
     }
+
+
+def hinted(*hints: str) -> dict[str, Any]:
+    return answer(sentences=[believe(*hints)])
 
 
 def test_a_well_formed_phrase_card_has_no_problems() -> None:
@@ -40,55 +63,75 @@ def test_a_well_formed_phrase_card_has_no_problems() -> None:
 @pytest.mark.parametrize(
     ("changed", "problem"),
     [
-        (answer(recall_hints=["Strongly / BELIEVE", "strong / bel..."]), "recall_hints.0"),
+        (hinted("Strongly / BELIEVE", "strong / bel..."), "sentences.0: Value error, hints cannot"),
         (
-            answer(cues=[{"situation": "We strongly believe __________.", "partner_line": None}]),
-            "cues.0: the cue shows the complete target",
+            answer(sentences=[believe(partner_line="Do you strongly believe it?")]),
+            "sentences.0: the visible text shows the complete target",
         ),
         (
-            answer(cues=[{"situation": "We ___ that it works.", "partner_line": None}]),
-            "cues.0.situation: use exactly one __________ gap",
-        ),
-        (
-            answer(
-                cues=[
-                    *GOOD_CUES,
-                    {"situation": "They __________ it. (=think)", "partner_line": None},
-                ]
-            ),
-            "cues: a phrase card needs 1 to 2 cues",
-        ),
-        (
-            answer(kind="word", target="reluctant", cues=GOOD_CUES[:1]),
-            "cues: a word card needs 2 to 3 cues",
-        ),
-        (answer(recall_hints=["only one"]), "recall_hints: List should have at least 2 items"),
-        (
-            answer(recall_hints=["strongly / bel...", "strong / beli..."]),
-            "recall_hints.1: “beli...” shows 4 of the 7 letters of a target word",
-        ),
-        (
-            answer(recall_hints=["strongly / believe", "strong / bel..."]),
-            "recall_hints.0: the hint gives the complete target",
+            answer(sentences=[believe(hidden=[{"text": "strongly", "occurrence": None}])]),
+            "sentences.0.hidden: hide the whole target and nothing else",
         ),
         (
             answer(
-                target="Would you rather we", recall_hints=["would / rather / you", "we / ra..."]
+                sentences=[
+                    believe(
+                        hidden=[{"text": "strongly believe that", "occurrence": None}],
+                    ),
+                ],
             ),
-            "recall_hints.0: the hint leaves only 2 of the target's 16 letters hidden",
+            "sentences.0.hidden: hide the whole target and nothing else",
         ),
         (
-            answer(recall_hints=["bel... / the plan", "strong / bel..."]),
-            "recall_hints.0: “the plan” is already visible in a cue",
+            answer(sentences=[believe(hidden=[{"text": "firmly believe", "occurrence": None}])]),
+            "sentences.0: Value error, hidden part “firmly believe” does not occur",
+        ),
+        (
+            answer(sentences=[believe(text="We __________ strongly believe that it works.")]),
+            "sentences.0: Value error, text must be the complete spoken sentence",
         ),
         (
             answer(
-                cues=[
-                    {"situation": "We __________ it. (=strongly believe)", "partner_line": None},
-                ]
+                sentences=[believe(), ANA, line("They strongly believe it.", TYPED, "think", "f")]
             ),
-            "cues.0: the gloss contains the answer “strongly believe”",
+            "sentences: a phrase card needs 1 to 2 sentences",
         ),
+        (
+            answer(kind="word", target="strongly believe", sentences=[ANA]),
+            "sentences: a word card needs 2 to 3 sentences",
+        ),
+        (answer(sentences=[believe(hints=[])]), "sentences.0.hints: List should have at least 1"),
+        (
+            hinted("strongly / bel...", "strong / beli..."),
+            "sentences.0.hints.1: “beli...” shows 4 of the 7 letters of a target word",
+        ),
+        (
+            hinted("we strongly / believe", "strong / bel..."),
+            "sentences.0.hints.0: the hint gives the complete target",
+        ),
+        (
+            answer(
+                target="Would you rather we",
+                sentences=[
+                    line(
+                        "Would you rather we left?",
+                        "Would you rather we",
+                        "Would you prefer us to",
+                        "would / rather / you",
+                    )
+                ],
+            ),
+            "sentences.0.hints.0: the hint leaves only 2 of the target's 16 letters hidden",
+        ),
+        (
+            hinted("bel... / the plan", "strong / bel..."),
+            "sentences.0.hints.0: “the plan” is already visible on the card",
+        ),
+        (
+            answer(sentences=[believe(meaning="strongly believe")]),
+            "sentences.0.meaning: it contains the answer “strongly believe”",
+        ),
+        (answer(sentences=None), "sentences: List should have at least 1 item"),
         (
             answer(accepted_variants=["firmly believe"]),
             "accepted_variants: Extra inputs are not permitted",
@@ -104,18 +147,18 @@ def test_structural_problems_are_named(changed: dict[str, Any], problem: str) ->
     )
 
 
-GERMAN_CUES = [
-    {"situation": "__________ ist offen. (=дверь)", "partner_line": None},
-    {"situation": "Mach bitte __________ zu. (=дверь в комнату)", "partner_line": None},
-]
+DOOR_HINTS = ("T... / aufmachen", "T... / klingeln")
+CLOSE_DOOR = line("Mach bitte die Tür zu.", "die Tür", "дверь в комнату", "T... / leise")
+
+
+def door(*hints: str, **changes: Any) -> dict[str, Any]:
+    return line("Die Tür ist offen.", "Die Tür", "дверь", *(hints or DOOR_HINTS), **changes)
 
 
 def german(**card: Any) -> dict[str, Any]:
     fields = {
-        "text": "Die Tür ist offen.",
         "explanation": "**die Tür** — дверь (женский род, мн. ч. die Türen).",
-        "cues": GERMAN_CUES,
-        "recall_hints": ["T... / aufmachen", "T... / klingeln"],
+        "sentences": [door(), CLOSE_DOOR],
         "usage_contexts": ["дом"],
     }
     return answer(kind="word", target="die Tür", **(fields | card))
@@ -128,12 +171,12 @@ def test_a_german_noun_card_with_its_article_and_fragments_passes() -> None:
 @pytest.mark.parametrize(
     ("hints", "problem"),
     [
-        (["Tü... / aufmachen", "T... / klingeln"], "recall_hints.0: “Tü...” shows 2 of the 3"),
-        (["T... / aufmachen", "T... / klingeln und"], "recall_hints.1: “klingeln und” ends"),
+        (["Tü... / aufmachen", "T... / klingeln"], "sentences.0.hints.0: “Tü...” shows 2 of the 3"),
+        (["T... / aufmachen", "T... / klingeln und"], "sentences.0.hints.1: “klingeln und” ends"),
     ],
 )
 def test_german_hints_count_umlauts_and_articles(hints: list[str], problem: str) -> None:
-    found = card_problems(german(recall_hints=hints), "coach-1", "Tür", "de")
+    found = card_problems(german(sentences=[door(*hints), CLOSE_DOOR]), "coach-1", "Tür", "de")
     assert any(item.startswith(problem) for item in found), found
 
 
@@ -149,8 +192,8 @@ def test_german_hints_count_umlauts_and_articles(hints: list[str], problem: str)
     ],
 )
 def test_measured_hints_from_the_rules_pass(target: str, hint: str) -> None:
-    hints = [hint, "zz... / other"]
-    assert card_problems(answer(target=target, recall_hints=hints), "coach-1", TYPED, "en") == []
+    card = short_answer(target, "phrase", [hint, "zz... / other"])
+    assert card_problems(card, "coach-1", TYPED, "en") == []
 
 
 @pytest.mark.parametrize(
@@ -166,18 +209,17 @@ def test_measured_hints_from_the_rules_pass(target: str, hint: str) -> None:
     ],
 )
 def test_hints_that_give_away_short_targets_are_rejected(target: str, hint: str) -> None:
-    problems = card_problems(
-        answer(target=target, recall_hints=[hint, "zz... / other"]), "c-1", TYPED, "en"
-    )
-    assert any(problem.startswith("recall_hints.0") for problem in problems)
+    card = short_answer(target, "phrase", [hint, "zz... / other"])
+    problems = card_problems(card, "c-1", TYPED, "en")
+    assert any(problem.startswith("sentences.0.hints.0") for problem in problems)
 
 
 def short_answer(target: str, kind: str, hints: list[str], **card: Any) -> dict[str, Any]:
-    cues = [
-        {"situation": f"Context {index}: __________ there. (=sense {index})", "partner_line": None}
+    sentences = [
+        line(f"Context {index}: {target} there.", target, f"sense {index}", *hints)
         for index in range(1, 3)
     ]
-    return answer(kind=kind, target=target, cues=cues, recall_hints=hints, **card)
+    return answer(kind=kind, target=target, sentences=sentences, **card)
 
 
 @pytest.mark.parametrize(
@@ -206,11 +248,11 @@ def test_short_targets_can_still_meet_every_hint_rule(
                 "kind": "phrase",
                 "hints": ["it's / up", "up to / choose"],
             },
-            "recall_hints.0: the hint is the target's opening words in order",
+            "sentences.0.hints.0: the hint is the target's opening words in order",
         ),
         (
             {"target": "draft", "kind": "word", "hints": ["dr... / edit a", "dr... / rough"]},
-            "recall_hints.0: “edit a” ends with the bare word “a”",
+            "sentences.0.hints.0: “edit a” ends with the bare word “a”",
         ),
         (
             {"target": "owe", "kind": "word", "hints": ["o... / money", "o... / money"]},
@@ -218,7 +260,7 @@ def test_short_targets_can_still_meet_every_hint_rule(
         ),
         (
             {"target": "owe", "kind": "word", "hints": ["o... / the bank", "ow... / the bank"]},
-            "recall_hints.1: it shares “bank” with recall_hints.0",
+            "sentences.0.hints.1: it shares “bank” with sentences.0.hints.0",
         ),
     ],
 )
@@ -305,20 +347,11 @@ def test_a_hint_that_really_ends_on_an_article_still_fails(target: str, hint: st
     assert any("ends with the bare word “a”" in problem for problem in problems)
 
 
-def word_card(target: str, text: str, hints: list[str], cues: list[str]) -> dict[str, Any]:
-    return answer(
-        kind="word",
-        target=target,
-        text=text,
-        cues=[{"situation": cue, "partner_line": None} for cue in cues],
-        recall_hints=hints,
-    )
+def word_card(target: str, *sentences: dict[str, Any]) -> dict[str, Any]:
+    return answer(kind="word", target=target, sentences=list(sentences))
 
 
-RISE_CUES = [
-    "Fuel costs keep __________ every month. (=getting higher)",
-    "Our rent __________ by 10% last year. (=got higher)",
-]
+RENT = line("Our rent rose by 10% last year.", "rose", "got higher", "ro... / suddenly")
 
 
 @pytest.mark.parametrize(
@@ -327,112 +360,139 @@ RISE_CUES = [
         (
             word_card(
                 "rise",
-                "Prices rise fast.",
-                ["ri... / getting higher", "ri... / sharply"],
-                RISE_CUES,
+                line(
+                    "Fuel costs rise every month.",
+                    "rise",
+                    "keep getting higher",
+                    "ri... / getting higher",
+                ),
+                RENT,
             ),
-            "recall_hints.0: “getting higher” repeats a cue gloss",
+            "sentences.0.hints.0: “getting higher” repeats the meaning",
         ),
         (
             word_card(
                 "rise",
-                "Prices rise fast.",
-                ["ri... / sharply", "ri... / sharply upward"],
-                RISE_CUES,
+                RENT,
+                line(
+                    "Fuel costs rise every month.",
+                    "rise",
+                    "go up",
+                    "ri... / sharply",
+                    "ri... / sharply upward",
+                ),
             ),
-            "recall_hints.1: it shares “sharply” with recall_hints.0",
-        ),
-        (
-            word_card(
-                "rise", "Prices rise sharply.", ["ri... / prices", "ri... / sharply"], RISE_CUES
-            ),
-            "recall_hints: every companion comes from the example sentence",
+            "sentences.1.hints.1: it shares “sharply” with sentences.1.hints.0",
         ),
         (
             word_card(
                 "posted",
-                "Keep me posted.",
-                ["pos... / waiting for news", "pos... / job interview"],
-                [
-                    "Good luck! Keep me __________. (=updated)",
-                    "Keep me __________ on the results. (=told more about)",
-                ],
+                line("Good luck! Keep me posted.", "posted", "updated", "pos... / waiting"),
+                line(
+                    "Keep me posted on the results.",
+                    "posted",
+                    "told more about",
+                    "pos... / job interview",
+                ),
             ),
-            "cues.1: the gloss ends with “about” before “on”",
+            "sentences.1.meaning: it ends with “about” before “on”",
         ),
         (
             word_card(
                 "unwilling",
-                "She was unwilling to help.",
-                ["unw... / help", "unw... / at first"],
-                [
-                    "He seemed __________ to change. (=not willing to)",
-                    "They were __________ partners. (=reluctant)",
-                ],
+                line(
+                    "He seemed unwilling to change.",
+                    "unwilling",
+                    "not willing to",
+                    "unw... / at first",
+                ),
+                line("They were unwilling partners.", "unwilling", "reluctant", "unw... / forced"),
             ),
-            "cues.0: the gloss ends with “to” before “to”",
+            "sentences.0.meaning: it ends with “to” before “to”",
         ),
         (
             word_card(
                 "keen",
-                "She's keen to start.",
-                ["ke... / to help", "ke... / on football"],
-                [
-                    "I'm __________ to learn. (=Eager)",
-                    "Are you __________ to come? (=eager.)",
-                ],
+                line("I'm keen to learn.", "keen", "Eager", "ke... / on football"),
+                line("Are you keen to come?", "keen", "eager.", "ke... / on football"),
             ),
-            "cues.1: it repeats the gloss of cues.0",
+            "sentences.1.meaning: it repeats the meaning of sentences.0",
         ),
     ],
 )
-def test_companion_and_gloss_frame_rules_name_the_problem(
-    card: dict[str, Any], problem: str
-) -> None:
+def test_companion_and_meaning_rules_name_the_problem(card: dict[str, Any], problem: str) -> None:
     assert any(found.startswith(problem) for found in card_problems(card, "coach-1", TYPED, "en"))
 
 
 @pytest.mark.parametrize(
-    ("target", "text", "hints"),
+    ("target", "hints"),
     [
-        ("rise", "Prices rise sharply.", ["ri... / prices", "ri... / by itself"]),
-        ("go", "Let's go.", ["g... / home", "g... / for a walk"]),
-        ("fit", "These shoes fit.", ["f... / like a glove", "f... / the lock"]),
+        ("rise", ["ri... / prices", "ri... / by itself"]),
+        ("go", ["g... / home", "g... / for a walk"]),
+        ("fit", ["f... / like a glove", "f... / the lock"]),
     ],
 )
-def test_very_short_words_can_meet_the_companion_rules(
-    target: str, text: str, hints: list[str]
-) -> None:
-    card = word_card(
-        target, text, hints, ["We __________ there. (=one)", "They __________ again. (=two)"]
+def test_very_short_words_can_meet_the_companion_rules(target: str, hints: list[str]) -> None:
+    assert card_problems(short_answer(target, "word", hints), "coach-1", TYPED, "en") == []
+
+
+def test_an_inflected_or_split_target_is_left_to_the_reviewer() -> None:
+    split = line(
+        "She speaks neither French nor Italian.",
+        "neither",
+        "not one and not the other",
+        "nei... / languages",
+        hidden=[{"text": "neither", "occurrence": None}, {"text": "nor", "occurrence": None}],
     )
+    assert card_problems(answer(target="neither … nor", sentences=[split]), "c", TYPED, "en") == []
+    inflected = line("She came up with it.", "came up with", "invented", "c... / idea")
+    card = answer(target="come up with", sentences=[inflected])
     assert card_problems(card, "coach-1", TYPED, "en") == []
 
 
+def parsed(sentence: dict[str, Any]) -> ImportSentence:
+    return ImportSentence.model_validate({**sentence, "sentence_id": "s1"})
+
+
 @pytest.mark.parametrize(
-    ("target", "cue"),
+    ("target", "text", "meaning"),
     [
-        ("carry on", "Let's __________ with the plan. (=carry on)"),
-        ("get on", "I __________ with my boss. (=get on)"),
+        ("carry on", "Let's carry on with the plan.", "go on"),
+        ("get on", "I get on with my boss.", "am friendly, on"),
     ],
 )
-def test_a_phrasal_verb_gloss_may_end_on_its_particle(target: str, cue: str) -> None:
-    assert gloss_frame_problems([Cue(situation=cue, partner_line=None)]) == []
+def test_a_phrasal_verb_meaning_may_end_on_its_particle(
+    target: str, text: str, meaning: str
+) -> None:
+    assert meaning_problems("s", parsed(line(text, target, meaning, "x... / y")), target) == []
 
 
-def test_an_empty_gloss_is_not_repeated_by_every_companion() -> None:
-    cues = [Cue(situation="Prices __________ again. (=)", partner_line=None)]
-    hints = ["ri... / sharp increase", "ri... / sea levels"]
-    assert companion_problems(hints, "rise", cues, "Prices rise.", "en") == []
+def test_the_word_after_the_last_gap_decides_the_meaning_frame() -> None:
+    sentence = line(
+        "Pick the kids up from school.",
+        "Pick",
+        "collect from",
+        "p... / car",
+        hidden=[{"text": "Pick", "occurrence": None}, {"text": "up", "occurrence": None}],
+    )
+    problems = meaning_problems("s", parsed(sentence), "pick up")
+    assert problems and "“from” before “from”" in problems[0]
+
+
+def test_a_wordless_meaning_is_not_repeated_by_every_companion() -> None:
+    sentence = line(
+        "Prices rise again.", "rise", "…", "ri... / sharp increase", "ri... / sea levels"
+    )
+    assert companion_problems("s", parsed(sentence), "rise", "en") == []
 
 
 def test_function_words_follow_the_cards_learning_language() -> None:
-    english = answer(recall_hints=["firm / bel...", "strongly / den"])
+    english = hinted("firm / bel...", "strongly / den")
     assert card_problems(english, "coach-1", TYPED, "en") == []
-    german_end = german(recall_hints=["T... / aufmachen", "T... / klingeln den"])
+    german_end = german(sentences=[door("T... / aufmachen", "T... / klingeln den"), CLOSE_DOOR])
     found = card_problems(german_end, "coach-1", "Tür", "de")
-    assert any(item.startswith("recall_hints.1: “klingeln den” ends") for item in found), found
-    english_end = answer(recall_hints=["firm / bel...", "strongly / the"])
+    assert any("hints.1: “klingeln den” ends" in item for item in found), found
+    english_end = hinted("firm / bel...", "strongly / the")
     assert any(
         "ends with the bare word" in item for item in card_problems(english_end, "c-1", TYPED, "en")
     )
@@ -474,8 +534,8 @@ def corrected(original: str, **card: Any) -> dict[str, Any]:
         ({"detailed_explanation": "Не путайте с «die tür»."}, "detailed_explanation"),
         ({"usage_contexts": ["дом", "die tür"]}, "usage_contexts.1"),
         (
-            {"cues": [GERMAN_CUES[0], {"situation": "Not die tür: __________ zu. (=дверь)"}]},
-            "cues.1.situation",
+            {"sentences": [door(), {**CLOSE_DOOR, "situation": "Not die tür"}]},
+            "sentences.1.situation",
         ),
     ],
 )
@@ -507,10 +567,11 @@ def capitalised(card: dict[str, Any]) -> dict[str, Any]:
 
 def test_a_case_only_fix_flags_only_the_lowercase_form() -> None:
     fields = {
-        "text": "Der Hund bellt.",
         "explanation": "**der Hund** — собака.",
-        "cues": GERMAN_CUES,
-        "recall_hints": ["H... / bellen", "H... / Leine"],
+        "sentences": [
+            line("Der Hund bellt.", "Hund", "собака", "H... / Leine"),
+            line("Mein Hund schläft.", "Hund", "пёс", "H... / Korb"),
+        ],
         "usage_contexts": ["Tiere"],
     }
     assert not any(
@@ -522,15 +583,14 @@ def test_a_case_only_fix_flags_only_the_lowercase_form() -> None:
     assert any(item.startswith("usage_contexts.1: do not mention") for item in found), found
 
 
+def house(text: str = "Ich weiß, dass das Haus alt ist.", hidden: str = "dass") -> dict[str, Any]:
+    return line(text, hidden, "то, что", "d... / glauben")
+
+
 def real_word_typo(**card: Any) -> dict[str, Any]:
     fields = {
-        "text": "Ich weiß, dass das Haus alt ist.",
         "explanation": "**dass** — союз «что».",
-        "cues": [
-            {"situation": "Ich glaube, __________ er kommt. (=что)", "partner_line": None},
-            {"situation": "Schön, __________ du da bist. (=что)", "partner_line": None},
-        ],
-        "recall_hints": ["d... / glauben", "d... / hoffen"],
+        "sentences": [house(), line("Schön, dass du da bist.", "dass", "что", "d... / hoffen")],
         "usage_contexts": ["придаточные"],
     }
     return {
@@ -568,11 +628,11 @@ def test_a_real_word_typo_copied_with_its_typed_neighbour_is_found(
 def test_a_real_word_typo_away_from_its_typed_neighbours_is_a_correct_use() -> None:
     typed = "das — Ich weiß, das er kommt."
     assert not mentions_typo("Das Haus ist alt.", "das", "dass", "de", typed)
-    card = real_word_typo(text="Ich weiß, dass er kommt. Das Haus ist alt.")
+    card = real_word_typo(sentences=[house("Ich weiß, dass er kommt. Das Haus ist alt.")])
     assert not any("misspelling" in item for item in card_problems(card, "coach-1", typed, "de"))
-    copied = real_word_typo(text="Ich weiß, das er kommt.")
+    copied = real_word_typo(sentences=[house("Ich weiß, das er kommt.", "das")])
     found = card_problems(copied, "coach-1", typed, "de")
-    assert any(item.startswith("text: do not mention") for item in found), found
+    assert any(item.startswith("sentences.0.text: do not mention") for item in found), found
 
 
 @pytest.mark.parametrize(

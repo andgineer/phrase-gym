@@ -85,11 +85,6 @@ def practice_card_routes(actions: ViewActions, completion: PracticeCompletion) -
         with conflicts():
             return actions.reveal(request)
 
-    @router.post("/cue")
-    def new_cue(request: ViewOperation) -> PracticeCard:
-        with conflicts():
-            return actions.new_cue(request)
-
     @router.post("/hint")
     def hint(request: ViewOperation) -> PracticeCard:
         with conflicts():

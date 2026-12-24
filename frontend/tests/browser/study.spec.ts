@@ -5,8 +5,9 @@ import {
   revealAnswer,
   importPackage,
   libraryPhrase,
-  phraseId,
   savedTakes,
+  phraseItem,
+  referenceUrl,
 } from './helpers'
 
 async function openDaily(page: import('@playwright/test').Page, reveal = true) {
@@ -14,26 +15,19 @@ async function openDaily(page: import('@playwright/test').Page, reveal = true) {
   if (reveal) await revealAnswer(page)
 }
 
-const cards = Array.from({ length: 5 }, (_, index) => ({
-  item_id: `meeting-${index + 1}`,
-  text: [
-    "Let's get started.",
-    'Could you walk me through that?',
-    "I'll get back to you tomorrow.",
-    'That works for me.',
-    'Let me think about it.',
-  ][index],
-  explanation: 'A natural phrase for an ordinary conversation.',
-  cues: [{ situation: `Use the useful expression in situation ${index + 1}.` }],
-  recall_hints: [`hint ${index + 1}`, `clue ${index + 1}`],
-  usage_contexts: ['meetings'],
-}))
+const cards = [
+  "Let's get started.",
+  'Could you walk me through that?',
+  "I'll get back to you tomorrow.",
+  'That works for me.',
+  'Let me think about it.',
+].map((text, index) => phraseItem(`meeting-${index + 1}`, text))
 type Phrase = (typeof cards)[number]
 const lessons = (phrases: Phrase[]) => [{ lesson_id: 'unit-1', title: 'Meetings', phrases }]
 
 const phrasePackage = {
   format: 'phrase-gym.package',
-  version: 3,
+  version: 4,
   package_id: 'browser-five-phrases-v1',
   source_id: 'browser-course-unit-1',
   source_label: 'Browser course · Unit 1',
@@ -101,11 +95,7 @@ test('native recorder keeps variable encoder output and muted playback clocks', 
     package_id: 'native-recorder-v1',
     source_id: 'native-recorder-source',
     lessons: lessons([
-      {
-        ...cards[0],
-        item_id: 'native-recorder-card',
-        text: 'This recording uses the browser encoder.',
-      },
+      phraseItem('native-recorder-card', 'This recording uses the browser encoder.'),
     ]),
   }
   await page.goto('/')
@@ -180,7 +170,7 @@ test('native recorder keeps variable encoder output and muted playback clocks', 
   const [saved] = await savedTakes(page, recorded)
   expect(saved.byte_length).toBeGreaterThan(4)
   expect(saved.mime_type).toMatch(/^audio\//)
-  const reference = `/api/phrases/${await phraseId(page, recorded)}/reference`
+  const reference = await referenceUrl(page, recorded)
   await expect
     .poll(() =>
       page.evaluate(() => (window as unknown as { __playedUrls?: string[] }).__playedUrls ?? []),
@@ -287,7 +277,7 @@ test('recovers complete pending takes and keeps comparison and completion respon
   failSave = false
   await page.evaluate(async () => {
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('phrase-gym.practice.v1', 1)
+      const request = indexedDB.open('phrase-gym.bank.v1', 1)
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)
     })
@@ -298,7 +288,7 @@ test('recovers complete pending takes and keeps comparison and completion respon
       cursor.onsuccess = () => {
         const current = cursor.result
         if (!current) return transaction.abort()
-        if (!String(current.key).startsWith('take-v2:')) return current.continue()
+        if (!String(current.key).startsWith('take:')) return current.continue()
         current.update({
           ...current.value,
           duration_ms: 600,
@@ -376,7 +366,7 @@ test('recovers complete pending takes and keeps comparison and completion respon
   expect([...rated].sort()).toEqual(
     cards
       .slice(0, 2)
-      .map(({ text }) => text)
+      .map(({ target }) => target)
       .sort(),
   )
   await page.getByRole('navigation').getByRole('button', { name: 'Library', exact: true }).click()
@@ -398,11 +388,9 @@ test('restored practice card keeps the original layout and microphone interactio
   await importPackage(page, visualPackage, 1)
   await openDaily(page)
   const card = page.locator('article.practice-card')
-  await expect(card.getByRole('heading', { name: cards[1].text })).toBeVisible()
+  await expect(card.getByRole('heading', { name: cards[1].target })).toBeVisible()
   await expect(page.getByTestId('mode-line')).toHaveText('1 / 5 new')
-  await expect(card.locator('.answer-help > p').first()).toHaveText(
-    'A natural phrase for an ordinary conversation.',
-  )
+  await expect(card.locator('.answer-help > p').first()).toHaveText(cards[1].explanation)
   await expect(card).not.toContainText('Browser course · Unit 1')
   await expect(card.locator('.microphone svg')).toBeVisible()
   expect(await card.evaluate((node) => getComputedStyle(node).borderRadius)).toBe('18px')
@@ -463,32 +451,21 @@ test('restored practice card keeps the original layout and microphone interactio
   })
 })
 
-test('one-time discarded-data reset completes before pending take recovery', async ({ page }) => {
+test('takes kept by an earlier release are neither uploaded nor removed', async ({ page }) => {
   await page.goto('/')
   await expect(page.getByRole('navigation').getByRole('button', { name: 'Coach' })).toBeVisible()
   await page.evaluate(async () => {
-    localStorage.setItem('phrase-gym.reference-exposure.v1.old', 'old')
-    localStorage.setItem('phrase-gym.last-learning-language.v1', 'de')
-    localStorage.setItem('unrelated-app', 'keep')
-    const inbox = await new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('phrase-gym.inbox.v1', 1)
-      request.onupgradeneeded = () => request.result.createObjectStore('draft')
-      request.onsuccess = () => resolve(request.result)
-      request.onerror = () => reject(request.error)
-    })
-    inbox.close()
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('phrase-gym.practice.v1', 1)
+      request.onupgradeneeded = () => request.result.createObjectStore('journal')
       request.onsuccess = () => resolve(request.result)
       request.onerror = () => reject(request.error)
     })
     await new Promise<void>((resolve, reject) => {
       const tx = db.transaction('journal', 'readwrite')
-      const journal = tx.objectStore('journal')
-      journal.delete('journal-reset:original-vue-restoration-20261027-v2')
-      journal.put(
-        { id: 'discarded', status: 'pending', audio: new Uint8Array([1]).buffer },
-        'take-v2:discarded',
+      tx.objectStore('journal').put(
+        { id: 'earlier', status: 'pending', audio: new Uint8Array([1]).buffer },
+        'take-v2:earlier',
       )
       tx.oncomplete = () => resolve()
       tx.onerror = () => reject(tx.error)
@@ -500,28 +477,28 @@ test('one-time discarded-data reset completes before pending take recovery', asy
     uploads++
     await route.continue()
   })
+  // The page restores its own takes before it offers to record.
+  await importPackage(page, phrasePackage, 5)
   await page.reload()
-  await expect(page.getByRole('navigation').getByRole('button', { name: 'Coach' })).toBeVisible()
-  expect(uploads).toBe(0)
+  await openDaily(page)
+  await page.getByRole('button', { name: 'Record a take' }).click()
+  await page.getByRole('button', { name: 'Stop recording' }).click()
+  await expect.poll(() => uploads).toBe(1)
+  await expect(page.getByTestId('pending-uploads')).toHaveCount(0)
   expect(
     await page.evaluate(async () => {
       const db = await new Promise<IDBDatabase>((resolve) => {
         const request = indexedDB.open('phrase-gym.practice.v1', 1)
         request.onsuccess = () => resolve(request.result)
       })
-      const take = await new Promise<unknown>((resolve) => {
-        const request = db.transaction('journal').objectStore('journal').get('take-v2:discarded')
+      const take = await new Promise<{ id: string }>((resolve) => {
+        const request = db.transaction('journal').objectStore('journal').get('take-v2:earlier')
         request.onsuccess = () => resolve(request.result)
       })
       db.close()
-      return {
-        take,
-        exposure: localStorage.getItem('phrase-gym.reference-exposure.v1.old'),
-        language: localStorage.getItem('phrase-gym.last-learning-language.v1'),
-        unrelated: localStorage.getItem('unrelated-app'),
-      }
+      return take.id
     }),
-  ).toEqual({ take: undefined, exposure: null, language: null, unrelated: 'keep' })
+  ).toBe('earlier')
 })
 
 test('playback rejection clears the current control without stopping a newer play', async ({
@@ -646,7 +623,7 @@ test('automatic comparison can be stopped while upload is pending and late end c
     ),
   ).toBe(1)
   releaseUpload()
-  await expect.poll(async () => (await savedTakes(page, cards[1].text)).length).toBe(1)
+  await expect.poll(async () => (await savedTakes(page, cards[1].target)).length).toBe(1)
   await page.getByRole('button', { name: 'Ref' }).click()
   await expect
     .poll(() =>

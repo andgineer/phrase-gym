@@ -4,14 +4,13 @@ import sys
 from pathlib import Path
 
 import uvicorn
-from platformdirs import user_data_path
 
 from phrase_gym.contracts.private_origin import tailscale_host
 from phrase_gym.deploy.library_check import add_check_options, check_library
 from phrase_gym.deploy.server_backup import add_backup_options, install_backup
 from phrase_gym.deploy.server_deploy import add_deploy_options, deploy_server
 from phrase_gym.deploy.service import ServiceError
-from phrase_gym.installation import version_text
+from phrase_gym.installation import library_path, version_text
 from phrase_gym.server.storage import DATABASE_NAME, UnsupportedSchemaError, require_compatible
 
 SHUTDOWN_SECONDS = 3
@@ -29,7 +28,7 @@ def run(args: argparse.Namespace, parser: argparse.ArgumentParser) -> None:
     if args.data_dir:
         os.environ["PHRASE_GYM_DATA_DIR"] = str(args.data_dir.resolve())
     else:
-        os.environ.setdefault("PHRASE_GYM_DATA_DIR", str(user_data_path("phrase-gym")))
+        os.environ.setdefault("PHRASE_GYM_DATA_DIR", str(library_path()))
     data_dir = Path(os.environ["PHRASE_GYM_DATA_DIR"])
     try:
         require_compatible(data_dir)

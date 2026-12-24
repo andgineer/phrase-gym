@@ -17,7 +17,7 @@ from phrase_gym.coach.routing import CLI_PINS, Preparer, Route, RoutedPreparer
 from phrase_gym.coach.server_api import CoachApi
 from phrase_gym.coach.speech_backend import MissingVoiceError
 from phrase_gym.coach.speech_routing import SpeechRouter, configured_speech
-from phrase_gym.contracts.coach_contracts import BasicCard, CoachClaim
+from phrase_gym.contracts.coach_contracts import BASIC_SENTENCE, BasicCard, CoachClaim
 
 # The server holds an idle claim open this long, so new work starts at once without polling.
 WAIT_SECONDS = 24 * 60 * 60
@@ -60,18 +60,20 @@ async def prepare(work: dict[str, object], preparer: Preparer, speech: SpeechRou
         # A setup gap, not a language decision: the same text is prepared once a voice exists.
         raise PreparationError(message("no_voice", claimed.native_language)) from error
     card = await preparer.prepare(claimed)
-    audio = await speak(card.phrase.text if isinstance(card, PreparedPhrase) else card.text)
-    result: dict[str, object] = {
-        "result_id": package_id,
-        "reference": base64.b64encode(audio).decode(),
-    }
+    texts = (
+        {sentence.sentence_id: sentence.text for sentence in card.phrase.sentences}
+        if isinstance(card, PreparedPhrase)
+        else {BASIC_SENTENCE: card.text}
+    )
+    # Every sentence gets its own reference, spoken one at a time.
+    references = {key: base64.b64encode(await speak(text)).decode() for key, text in texts.items()}
+    result: dict[str, object] = {"result_id": package_id, "references": references}
     if isinstance(card, BasicCard):
         result["basic"] = card.model_dump(mode="json", exclude_none=True)
         return result
     result["phrase"] = card.phrase.model_dump(mode="json", exclude_none=True)
     if card.correction:
         result["correction"] = card.correction.model_dump(mode="json")
-        result["target"] = card.target
     return result
 
 

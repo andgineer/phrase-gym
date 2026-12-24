@@ -33,7 +33,8 @@ def test_stopped_directory_copy_restores_practice_references_and_takes(
     shutil.copytree(backup, tmp_path)
     with Database(tmp_path).read() as connection:
         row = connection.execute(
-            "SELECT due_at, last_review, reference_path FROM phrases WHERE id=?",
+            "SELECT due_at, last_review, reference_path FROM phrases "
+            "JOIN sentences ON sentences.phrase_id=phrases.id WHERE phrases.id=?",
             (card["phrase_id"],),
         ).fetchone()
         assert row["due_at"] and row["last_review"]

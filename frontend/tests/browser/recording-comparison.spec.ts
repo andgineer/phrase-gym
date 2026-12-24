@@ -55,7 +55,7 @@ test('front and back stops play reference then the full take, with saved history
   const before = (await playedMedia(page)).length
   await expect(historyTake.locator('time')).toHaveAttribute('datetime', latest.captured_at)
   await expect(historyTake.getByRole('button')).toHaveCount(1)
-  await expect(historyTake).not.toContainText('Cue:')
+  await expect(historyTake).not.toContainText('__________')
   await expect(historyTake).not.toContainText('Answer then:')
   await historyTake.getByRole('button', { name: /^Play recording/ }).click()
   await expect

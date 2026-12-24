@@ -95,6 +95,12 @@
 .phrase-summary:focus-visible {
   outline-offset: -3px;
 }
+.phrase-details .sentence {
+  margin: 16px 0;
+}
+.phrase-details .sentence > p {
+  margin: 0 0 8px;
+}
 .phrase-summary strong {
   font-family: Georgia, serif;
   font-weight: 500;

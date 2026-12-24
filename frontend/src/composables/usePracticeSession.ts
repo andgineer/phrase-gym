@@ -53,9 +53,9 @@ export function usePracticeSession(
     context: async () => {
       const current = displayedCard.value
       if (!current) throw new Error('No practice card is open')
-      const { phrase_id, view_token, mode, kind, cue, hint } = current
-      // IndexedDB cannot clone the card's reactive cue proxy.
-      return { phrase_id, view_token, mode, kind, cue: cue ? { ...cue } : null, hint }
+      const { phrase_id, sentence_id, view_token, mode, kind, prompt, hint } = current
+      // IndexedDB cannot clone the card's reactive prompt proxy.
+      return { phrase_id, sentence_id, view_token, mode, kind, prompt: { ...prompt }, hint }
     },
     retain: takeTransfers.retain,
     finished: async (take: StoredTake) => {

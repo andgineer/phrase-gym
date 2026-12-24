@@ -1,15 +1,15 @@
-import json
 import sqlite3
-from collections.abc import Iterable, Iterator
+from collections.abc import Iterable, Iterator, Mapping
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
 from uuid import uuid4
 
-from phrase_gym.contracts.import_contracts import ImportPhrase, PhrasePackage
+from phrase_gym.contracts.import_contracts import PhrasePackage
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.search_terms import search_key
+from phrase_gym.server.item_content import ItemContent, phrase_content
 from phrase_gym.server.lesson_membership import add_language
 from phrase_gym.server.reference_audio import ImportConflictError
 from phrase_gym.server.storage import write_private
@@ -18,9 +18,9 @@ from phrase_gym.server.storage import write_private
 @dataclass(frozen=True, slots=True)
 class PreparedCard:
     item_id: str
-    # Phrase columns describing the content; identities and positions are added on publication.
-    content: dict[str, object]
-    audio: bytes
+    content: ItemContent
+    # Reference audio by the content's sentence keys.
+    audio: Mapping[str, bytes]
 
 
 @dataclass(frozen=True, slots=True)
@@ -47,34 +47,7 @@ class ReadyBatch:
     cards: list[tuple[str, PreparedCard]]
 
 
-def phrase_content(
-    phrase: ImportPhrase,
-    source_label: str = "",
-    source_link: str | None = None,
-) -> dict[str, object]:
-    cue_text = [part for cue in phrase.cues for part in (cue.situation, cue.partner_line)]
-    return {
-        "source_label": source_label,
-        "source_link": source_link,
-        "text": phrase.text,
-        "explanation": phrase.explanation,
-        "detailed_explanation": phrase.detailed_explanation,
-        "cues_json": json.dumps([cue.model_dump(exclude_none=True) for cue in phrase.cues]),
-        "hints_json": json.dumps(phrase.recall_hints),
-        "contexts_json": json.dumps(phrase.usage_contexts),
-        "variants_json": "[]",
-        "search_primary": search_key(phrase.text, *phrase.usage_contexts),
-        "search_text": search_key(
-            phrase.text,
-            *phrase.usage_contexts,
-            phrase.explanation,
-            phrase.detailed_explanation,
-            *cue_text,
-        ),
-    }
-
-
-def package_batch(package: PhrasePackage, decoded: dict[str, bytes]) -> Batch:
+def package_batch(package: PhrasePackage, decoded: Mapping[str, Mapping[str, bytes]]) -> Batch:
     return Batch(
         package_id=package.package_id,
         source_id=package.source_id,
@@ -120,13 +93,13 @@ def reject_item_conflicts(
 ) -> None:
     for card in cards:
         existing = connection.execute(
-            "SELECT text FROM phrases WHERE source_id=? AND item_id=?",
+            "SELECT target FROM phrases WHERE source_id=? AND item_id=?",
             (source_id, card.item_id),
         ).fetchone()
         if existing:
             raise ImportConflictError(
                 f"phrases.{card.item_id}: this source item is already in the Library as "
-                f"“{existing['text']}”. Delete that phrase first to import a replacement; "
+                f"“{existing['target']}”. Delete that phrase first to import a replacement; "
                 "nothing was imported.",
             )
 
@@ -180,10 +153,35 @@ def ready_external_batch(
     )
 
 
-def _insert_phrase(connection: sqlite3.Connection, row: dict[str, object]) -> None:
+def _insert(connection: sqlite3.Connection, table: str, row: dict[str, object]) -> None:
     columns = ",".join(row)
     placeholders = ",".join(f":{name}" for name in row)
-    connection.execute(f"INSERT INTO phrases ({columns}) VALUES ({placeholders})", row)  # noqa: S608
+    connection.execute(f"INSERT INTO {table} ({columns}) VALUES ({placeholders})", row)  # noqa: S608
+
+
+def _insert_sentences(
+    connection: sqlite3.Connection,
+    phrase_id: str,
+    card: PreparedCard,
+    references: Path,
+    created: list[Path],
+) -> None:
+    for position, sentence in enumerate(card.content.sentences):
+        sentence_id = str(uuid4())
+        destination = references / f"{sentence_id}.wav"
+        created.append(destination)
+        write_private(destination, card.audio[sentence.key])
+        _insert(
+            connection,
+            "sentences",
+            {
+                "id": sentence_id,
+                "phrase_id": phrase_id,
+                "position": position,
+                **sentence.columns,
+                "reference_path": str(destination),
+            },
+        )
 
 
 @contextmanager
@@ -212,23 +210,21 @@ def publish_batch(
     for position, (lesson_id, card) in enumerate(batch.cards):
         # Fresh identities keep a replacement import away from paths awaiting cleanup.
         phrase_id = str(uuid4())
-        destination = references / f"{phrase_id}.wav"
-        created.append(destination)
-        write_private(destination, card.audio)
-        _insert_phrase(
+        _insert(
             connection,
+            "phrases",
             {
                 "id": phrase_id,
                 "lesson_id": lesson_id,
                 "source_id": batch.source_id,
                 "item_id": card.item_id,
                 "language": batch.language,
-                **card.content,
-                "reference_path": str(destination),
+                **card.content.columns,
                 "created_at": created_at,
                 "position": position,
             },
         )
+        _insert_sentences(connection, phrase_id, card, references, created)
     connection.execute(
         "UPDATE imports SET status='added', error=NULL, added_count=?, "
         "result_id=?, result_hash=? WHERE package_id=?",

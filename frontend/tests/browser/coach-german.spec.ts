@@ -51,7 +51,7 @@ async function expectGermanReference(page: Page) {
   await expect
     .poll(async () => (await playedMedia(page)).slice(before))
     .toContainEqual(
-      expect.stringMatching(new RegExp(`/api/phrases/${current.phrase_id}/reference$`)),
+      expect.stringMatching(new RegExp(`/api/sentences/${current.sentence_id}/reference$`)),
     )
 }
 
@@ -65,7 +65,8 @@ test('a German word sent from Coach becomes a German card with Russian meaning',
   await expect(libraryPhrase(page, 'Das ist Tisch.')).toHaveCount(0)
 
   const card = await startGerman(page)
-  await expect(card.locator('.practice-prompt')).toContainText('(=значение')
+  await expect(card.locator('.practice-prompt')).toHaveText('Das ist __________.')
+  await expect(card).toContainText('значение 1')
   await expect(card).not.toContainText('Tisch')
   await revealAnswer(page)
   const answer = page.getByTestId('practice-phrase')

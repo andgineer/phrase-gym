@@ -59,47 +59,77 @@
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "text",
+            "sentences",
             "explanation",
-            "cues",
-            "recall_hints",
             "usage_contexts",
             "detailed_explanation"
           ],
           "properties": {
-            "text": {
-              "type": "string"
-            },
-            "explanation": {
-              "type": "string"
-            },
-            "cues": {
+            "sentences": {
               "type": "array",
               "items": {
                 "type": "object",
                 "additionalProperties": false,
                 "required": [
+                  "text",
+                  "hidden",
+                  "meaning",
                   "situation",
-                  "partner_line"
+                  "partner_line",
+                  "hints"
                 ],
                 "properties": {
-                  "situation": {
+                  "text": {
                     "type": "string"
+                  },
+                  "hidden": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "text",
+                        "occurrence"
+                      ],
+                      "properties": {
+                        "text": {
+                          "type": "string"
+                        },
+                        "occurrence": {
+                          "type": [
+                            "integer",
+                            "null"
+                          ]
+                        }
+                      }
+                    }
+                  },
+                  "meaning": {
+                    "type": "string"
+                  },
+                  "situation": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
                   },
                   "partner_line": {
                     "type": [
                       "string",
                       "null"
                     ]
+                  },
+                  "hints": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
                   }
                 }
               }
             },
-            "recall_hints": {
-              "type": "array",
-              "items": {
-                "type": "string"
-              }
+            "explanation": {
+              "type": "string"
             },
             "usage_contexts": {
               "type": "array",

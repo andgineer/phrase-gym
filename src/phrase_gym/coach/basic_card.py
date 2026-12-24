@@ -7,8 +7,17 @@ from phrase_gym.coach.messages import Message, message
 from phrase_gym.coach.misspelling import typed_form
 from phrase_gym.coach.preparation import PreparationError
 from phrase_gym.contracts.coach_contracts import BasicCard, CoachCorrection
-from phrase_gym.contracts.sentence_gaps import GAP, realizes, shows_target
+from phrase_gym.contracts.import_contracts import HiddenPart
+from phrase_gym.contracts.sentence_gaps import (
+    WRITTEN_GAP,
+    Span,
+    described,
+    masked,
+    realizes,
+    shows_target,
+)
 
+LETTERS = re.compile(r"[^\W\d_]+")
 WORD_CHAR = r"[\w'’\-]"
 TARGET_WORD = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*")
 TAIL_LETTER_WORD = 4
@@ -20,7 +29,7 @@ def contains_target(text: str, target: str) -> bool:
     return bool(words(target) and contains_words(text, words(target)))
 
 
-def _gap(source: str, span: str, target: str) -> str | None:
+def _gap(source: str, span: str, target: str) -> list[Span] | None:
     if not realizes(span, target):
         return None
     pattern = re.compile(rf"(?<!{WORD_CHAR}){re.escape(span)}(?!{WORD_CHAR})")
@@ -31,41 +40,42 @@ def _gap(source: str, span: str, target: str) -> str | None:
     # A gap over the whole source leaves nothing to recall from, so a partial form serves better.
     if not any(character.isalpha() for character in source[:before] + source[after:]):
         return None
-    masked = source[:before] + GAP + source[after:]
-    return None if shows_target(masked, target) else masked
+    gap = [(before, after)]
+    return None if shows_target(masked(source, gap), target) else gap
 
 
-def gapped(source: str | None, target: str, span: str = "") -> str | None:
-    """The source with its span realizing the target, even inflected, replaced by a gap."""
-    if not source or GAP in source:
+def gapped(source: str | None, target: str, span: str = "") -> list[Span] | None:
+    """Where the source realizes the target, even inflected, when a gap there conceals it."""
+    if not source or WRITTEN_GAP.search(source):
         return None
     return (_gap(source, span, target) if span.strip() else None) or _gap(source, target, target)
 
 
-def _hidden(letters: str) -> str:
-    return "".join("_" if character.isalpha() else character for character in letters)
-
-
-def _fragment(word: str, alone: bool) -> str:
+def _concealed(word: str, alone: bool) -> Span:
+    """The inner letters of a word that its partial form hides."""
     # A one-letter word shows only its slot; showing it would show the whole word.
     if len(word) < 2:  # noqa: PLR2004
-        return "_"
+        return 0, 1
     # A lone short word fits too many words by its first letter alone, as S__ for See.
     tail_from = SHORT_ALONE if alone else TAIL_LETTER_WORD
     if len(word) >= LONG_WORD:
         head, tail = min(3, len(word) // 3), 2
     else:
         head, tail = 1, 1 if len(word) >= tail_from else 0
-    return word[:head] + _hidden(word[head : len(word) - tail]) + word[len(word) - tail :]
+    return head, len(word) - tail
 
 
-def partial_form(target: str) -> str | None:
-    """Each word shortened in place with one _ per hidden letter, such as o_ t__ f___e."""
-    alone = len(TARGET_WORD.findall(target)) == 1
-    partial = TARGET_WORD.sub(lambda word: _fragment(word.group(), alone), target)
-    if not any(character.isalpha() for character in partial):
-        return None
-    return None if contains_target(partial, target) else partial
+def partial_form(target: str) -> list[Span]:
+    """The letters each word hides in place, such as o_ t__ f___e; empty when nothing is left."""
+    words_found = list(TARGET_WORD.finditer(target))
+    spans = []
+    for word in words_found:
+        start, end = _concealed(word.group(), alone=len(words_found) == 1)
+        spans += [
+            (word.start() + start + run.start(), word.start() + start + run.end())
+            for run in LETTERS.finditer(word.group()[start:end])
+        ]
+    return spans if LETTERS.search(masked(target, spans)) else []
 
 
 def basic_card(
@@ -75,26 +85,30 @@ def basic_card(
     native_language: str,
     span: str = "",
 ) -> BasicCard | None:
-    """Wording practice from the confirmed target; None when no cue can conceal the answer."""
+    """Wording practice from the confirmed target; None when no gap can conceal the answer."""
     if source and original != target and typed_form(original, target).search(source):
         # The card would reveal and speak the misspelling, so the target is practised alone.
         source = None
-    masked = gapped(source, target, span)
-    cue = masked or partial_form(target)
+    gap = gapped(source, target, span)
+    spans = gap or partial_form(target)
     # A partial form shows letters, so its instruction asks for all of the wording; when that
     # instruction would name the target itself, the plain one serves instead.
-    keys: list[Message] = ["instruction"] if masked else ["whole_instruction", "instruction"]
+    keys: list[Message] = ["instruction"] if gap else ["whole_instruction", "instruction"]
     instructions = [message(key, native_language) for key in keys]
     instruction = next((text for text in instructions if not contains_target(text, target)), None)
-    if not cue or instruction is None:
+    if not spans or instruction is None:
         return None
+    text = source if gap and source else target
     correction = (
         CoachCorrection(original=original, corrected=target) if original != target else None
     )
     return BasicCard(
         target=target,
-        text=source if masked and source else target,
-        cue=cue,
+        text=text,
+        hidden=[
+            HiddenPart(text=part, occurrence=occurrence)
+            for part, occurrence in (described(text, found) for found in spans)
+        ],
         instruction=instruction,
         correction=correction,
     )

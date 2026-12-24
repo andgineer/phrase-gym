@@ -1,36 +1,31 @@
-import re
 from typing import Any
 
 from pydantic import ValidationError
 
 from phrase_gym.coach.companion_checks import (
     companion_problems,
-    gloss_frame_problems,
-    repeated_gloss_problems,
+    meaning_problems,
+    repeated_meaning_problems,
 )
-from phrase_gym.coach.hint_checks import (
-    contains_words,
-    gloss_problems,
-    hint_problems,
-    words,
-)
+from phrase_gym.coach.hint_checks import contains_words, hint_problems, words
 from phrase_gym.coach.misspelling import mentions_typo
-from phrase_gym.contracts.import_contracts import ImportPhrase
+from phrase_gym.contracts.import_contracts import ImportPhrase, ImportSentence, spans_of
 from phrase_gym.contracts.languages import LearningLanguage
-from phrase_gym.contracts.sentence_gaps import GAP
+from phrase_gym.contracts.sentence_gaps import hidden_wording, masked
 
-GAP_RUN = re.compile(r"_{2,}")
-CUE_COUNTS = {"phrase": (1, 2), "word": (2, 3)}
+SENTENCE_COUNTS = {"phrase": (1, 2), "word": (2, 3)}
 
 
-def phrase_of(card: dict[str, Any], item_id: str) -> ImportPhrase:
-    cues = [
-        {key: value for key, value in cue.items() if value is not None}
-        for cue in card.get("cues") or []
-        if isinstance(cue, dict)
+def phrase_of(answer: dict[str, Any], item_id: str) -> ImportPhrase:
+    """The model's card with the identities that the program owns."""
+    card = answer["card"]
+    sentences = [
+        {**sentence, "sentence_id": f"s{index}"} if isinstance(sentence, dict) else sentence
+        for index, sentence in enumerate(card.get("sentences") or [], 1)
     ]
-    fields = {key: value for key, value in card.items() if value is not None}
-    return ImportPhrase.model_validate({**fields, "cues": cues, "item_id": item_id})
+    return ImportPhrase.model_validate(
+        {**card, "sentences": sentences, "target": answer.get("target"), "item_id": item_id},
+    )
 
 
 def _validation_problems(error: ValidationError) -> list[str]:
@@ -40,18 +35,36 @@ def _validation_problems(error: ValidationError) -> list[str]:
     ]
 
 
-def _cue_problems(phrase: ImportPhrase, kind: str, target: list[str]) -> list[str]:
-    problems = []
-    low, high = CUE_COUNTS[kind]
-    if not low <= len(phrase.cues) <= high:
-        problems.append(f"cues: a {kind} card needs {low} to {high} cues")
-    for index, cue in enumerate(phrase.cues):
-        if GAP_RUN.findall(cue.situation) != [GAP]:
-            problems.append(f"cues.{index}.situation: use exactly one {GAP} gap")
-        visible = f"{cue.situation} {cue.partner_line or ''}"
-        if target and contains_words(visible, target):
-            problems.append(f"cues.{index}: the cue shows the complete target")
-    return problems
+def _visible(sentence: ImportSentence) -> str:
+    shown = masked(sentence.text, spans_of(sentence.text, sentence.hidden))
+    return " ".join([shown, sentence.situation or "", sentence.partner_line or ""])
+
+
+def _gap_problems(place: str, sentence: ImportSentence, target: list[str]) -> list[str]:
+    if contains_words(_visible(sentence), target):
+        return [f"{place}: the visible text shows the complete target"]
+    # Another form of the target, or one split by other words, is for the reviewer to judge.
+    hidden = hidden_wording(sentence.text, spans_of(sentence.text, sentence.hidden))
+    if contains_words(sentence.text, target) and words(hidden) != target:
+        return [f"{place}.hidden: hide the whole target and nothing else"]
+    return []
+
+
+def _sentence_problems(
+    place: str,
+    sentence: ImportSentence,
+    target_text: str,
+    language: LearningLanguage,
+) -> list[str]:
+    target = words(target_text)
+    problems = _gap_problems(place, sentence, target)
+    for index, hint in enumerate(sentence.hints):
+        name = f"{place}.hints.{index}"
+        if contains_words(hint, target):
+            problems.append(f"{name}: the hint gives the complete target")
+        problems += hint_problems(name, hint, target_text, _visible(sentence), language)
+    problems += companion_problems(place, sentence, target_text, language)
+    return problems + meaning_problems(place, sentence, target_text)
 
 
 def _whole_words(part: str, whole: str) -> bool:
@@ -83,6 +96,9 @@ def correction_problems(answer: dict[str, Any], typed: str) -> list[str]:
     return [problem for failed, problem in checks if failed]
 
 
+PROGRAM_IDENTITIES = {"item_id": True, "sentences": {"__all__": {"sentence_id"}}}
+
+
 def _shown(value: object, path: str) -> list[tuple[str, str]]:
     if isinstance(value, str):
         return [(path, value)]
@@ -110,7 +126,7 @@ def misspelling_problems(
     return [
         f"{path.lstrip('.')}: do not mention the typed misspelling «{original}»; show only the "
         "corrected wording"
-        for path, text in _shown(phrase.model_dump(exclude={"item_id"}), "")
+        for path, text in _shown(phrase.model_dump(exclude=PROGRAM_IDENTITIES), "")
         if mentions_typo(text, original, corrected, language, typed)
     ]
 
@@ -126,34 +142,19 @@ def card_problems(
     if not isinstance(card, dict):
         return ["card: missing"]
     kind = answer.get("kind")
-    if kind not in CUE_COUNTS:
+    if kind not in SENTENCE_COUNTS:
         return ["kind: must be phrase or word"]
-    target = words(str(answer.get("target") or ""))
-    if not target:
+    if not words(str(answer.get("target") or "")):
         return ["target: missing"]
     try:
-        phrase = phrase_of(card, item_id)
+        phrase = phrase_of(answer, item_id)
     except ValidationError as error:
         return _validation_problems(error)
     problems = correction_problems(answer, typed)
     problems += misspelling_problems(answer, phrase, language, typed)
-    problems += _cue_problems(phrase, kind, target)
-    problems += [
-        f"recall_hints.{index}: the hint gives the complete target"
-        for index, hint in enumerate(phrase.recall_hints)
-        if contains_words(hint, target)
-    ]
-    target_text = str(answer["target"])
-    for index, hint in enumerate(phrase.recall_hints):
-        problems += hint_problems(index, hint, target_text, phrase.cues, language)
-    problems += companion_problems(
-        phrase.recall_hints,
-        target_text,
-        phrase.cues,
-        phrase.text,
-        language,
-    )
-    problems += gloss_frame_problems(phrase.cues)
-    problems += repeated_gloss_problems(phrase.cues)
-    problems += gloss_problems(phrase.cues, target_text)
-    return problems
+    low, high = SENTENCE_COUNTS[kind]
+    if not low <= len(phrase.sentences) <= high:
+        problems.append(f"sentences: a {kind} card needs {low} to {high} sentences")
+    for index, sentence in enumerate(phrase.sentences):
+        problems += _sentence_problems(f"sentences.{index}", sentence, phrase.target, language)
+    return problems + repeated_meaning_problems(phrase)

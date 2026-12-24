@@ -2,7 +2,7 @@ from typing import Any
 
 from fastapi.testclient import TestClient
 
-from tests.phrase_packages import coach_card, coach_payload, silent_reference
+from tests.phrase_packages import coach_card, coach_payload, coach_references
 
 TYPED = "strongly believe"
 
@@ -27,7 +27,7 @@ def finish(client: TestClient, request_id: str, **changes: object) -> None:
         json={
             "result_id": request_id,
             "phrase": coach_card(request_id, **changes),
-            "reference": silent_reference(),
+            "references": coach_references(),
         },
     ).raise_for_status()
 

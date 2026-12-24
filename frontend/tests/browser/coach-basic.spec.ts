@@ -68,7 +68,7 @@ test('a sent sentence becomes one basic card with its gap and matching reference
   await expect
     .poll(async () => (await playedMedia(page)).slice(before))
     .toContainEqual(
-      expect.stringMatching(new RegExp(`/api/phrases/${current.phrase_id}/reference$`)),
+      expect.stringMatching(new RegExp(`/api/sentences/${current.sentence_id}/reference$`)),
     )
 
   // Sending it again prepares it afresh; the identical card is reported instead of added.

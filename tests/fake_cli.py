@@ -72,7 +72,10 @@ STATUS_OUTPUT = {
 
 
 # The fake writes each layer in the language the prompt names, as a model would.
-EXAMPLES = {"German": "Das ist {}."}
+EXAMPLES = {
+    "English": ["She felt {} today.", "They like {} here.", "You know {} too."],
+    "German": ["Das ist {}.", "Hier steht {} heute.", "Wir sagen {} oft."],
+}
 MEANING_WORDS = {"Russian": ("значение", "Цель"), "German": ("Bedeutung", "Ziel")}
 
 
@@ -94,12 +97,22 @@ def card(
         or ("leaky" in typed and step == "prepare")
         or ("sticky" in typed and step in ("prepare", "revise"))
     )
-    own = EXAMPLES.get(learning, "She felt {} today.").format(target) if word else target
     # The first draft copies a source that still holds the typo; a revision writes its own example.
     copied = bool(source) and not (correction and step.startswith("revise") and original in source)
-    cues = [
-        {"situation": f"Context {index}: __________ here. (={sense} {index})", "partner_line": None}
-        for index in range(1, 4 if word else 3)
+    texts = [example.format(target) for example in EXAMPLES[learning][: 3 if word else 2]]
+    if copied:
+        texts[0] = source
+    hints = [f"{first[:half]}... / one", f"{first[: max(1, half - 1)]}... / two"]
+    sentences = [
+        {
+            "text": text,
+            "hidden": [{"text": target, "occurrence": None}],
+            "meaning": f"{sense} {index}",
+            "situation": None,
+            "partner_line": None,
+            "hints": [target, hints[1]] if leaky and index == 1 else hints,
+        }
+        for index, text in enumerate(texts, 1)
     ]
     return {
         "outcome": "ready",
@@ -108,13 +121,8 @@ def card(
         "target": target,
         "correction": correction,
         "card": {
-            "text": source if copied else own,
             "explanation": f"{label}: {target}.",
-            "cues": cues,
-            "recall_hints": [
-                target if leaky else f"{first[:half]}... / one",
-                f"{first[: max(1, half - 1)]}... / two",
-            ],
+            "sentences": sentences,
             "usage_contexts": ["coach test"],
             "detailed_explanation": None,
         },
@@ -203,7 +211,7 @@ def answer(typed: str, step: str, layers: tuple[str, str]) -> dict[str, object]:
         if first or "stubborn" in typed or "picky" in typed:
             findings = [
                 {
-                    "field": "recall_hints.0",
+                    "field": "sentences.0.hints.0",
                     "problem": "The hint gives the whole target.",
                     "correction": "Use a partial form.",
                 }

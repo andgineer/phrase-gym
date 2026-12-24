@@ -23,10 +23,10 @@ def data(tmp_path):
     (folder / "references/p1.wav").write_bytes(b"reference")
     (folder / "recordings/p1/t1").write_bytes(b"take")
     with closing(sqlite3.connect(folder / backup_job.DATABASE_NAME)) as connection:
-        connection.execute("CREATE TABLE phrases (id TEXT, reference_path TEXT)")
+        connection.execute("CREATE TABLE sentences (id TEXT, reference_path TEXT)")
         connection.execute("CREATE TABLE recordings (id TEXT, path TEXT)")
         connection.execute(
-            "INSERT INTO phrases VALUES ('p1', ?)", (str(folder / "references/p1.wav"),)
+            "INSERT INTO sentences VALUES ('s1', ?)", (str(folder / "references/p1.wav"),)
         )
         connection.execute(
             "INSERT INTO recordings VALUES ('t1', ?)", (str(folder / "recordings/p1/t1"),)
@@ -96,7 +96,7 @@ def test_a_backup_holds_the_audio_before_the_database_that_needs_it(data, disk):
     assert backup_job.SNAPSHOT_NAME.match(snapshot)
     assert (disk.folder / "recordings/p1/t1").read_bytes() == b"take"
     with closing(sqlite3.connect(disk.folder / snapshot)) as connection:
-        assert connection.execute("SELECT id FROM phrases").fetchall() == [("p1",)]
+        assert connection.execute("SELECT id FROM sentences").fetchall() == [("s1",)]
 
 
 def add_take(data, name):

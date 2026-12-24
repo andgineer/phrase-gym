@@ -53,7 +53,7 @@ def test_a_whole_sentence_becomes_a_source_gap(client: TestClient, recognizer: R
     status = send(client, recognizer, "We strongly believe this will work")
     assert status["status"] == "added"
     card, answer = practised(client)
-    assert card["cue"]["situation"] == "We __________ this will work"
+    assert card["prompt"]["text"] == "We __________ this will work"
     assert card["instruction"] == "Произнесите пропущенное."
     assert answer["text"] == "We strongly believe this will work"
     assert inbox(client) == []
@@ -65,7 +65,7 @@ def test_a_target_with_its_source_sentence_gaps_that_sentence(
 ) -> None:
     send(client, recognizer, "strongly believe — We strongly believe it works.")
     card, answer = practised(client)
-    assert card["cue"]["situation"] == "We __________ it works."
+    assert card["prompt"]["text"] == "We __________ it works."
     assert answer["text"] == "We strongly believe it works."
 
 
@@ -75,12 +75,12 @@ def test_an_inflected_target_gaps_its_form_in_the_sentence(
     sentence = "She came up with a brilliant plan overnight."
     send(client, recognizer, f"come up with — {sentence}")
     card, answer = practised(client)
-    assert card["cue"]["situation"] == "She __________ a brilliant plan overnight."
+    assert card["prompt"]["text"] == "She __________ a brilliant plan overnight."
     assert answer["text"] == sentence
     [found] = client.get("/api/phrases", params={"language": "en", "query": "come up with"}).json()[
         "items"
     ]
-    assert found["text"] == sentence
+    assert (found["target"], found["text"]) == ("come up with", sentence)
 
 
 @pytest.mark.parametrize(
@@ -92,7 +92,7 @@ def test_a_lone_target_or_faulty_surroundings_get_wording_recall(
 ) -> None:
     send(client, recognizer, typed)
     card, answer = practised(client)
-    assert card["cue"]["situation"] == "def_____ly"
+    assert card["prompt"]["text"] == "def_____ly"
     assert "definitely" not in str(card["instruction"])
     assert (answer["text"], answer["explanation"]) == ("definitely", "")
 
@@ -100,7 +100,7 @@ def test_a_lone_target_or_faulty_surroundings_get_wording_recall(
 def test_a_valid_variant_keeps_its_form(client: TestClient, recognizer: Recognizer) -> None:
     send(client, recognizer, "colour")
     card, answer = practised(client)
-    assert (card["cue"]["situation"], answer["text"]) == ("c____r", "colour")
+    assert (card["prompt"]["text"], answer["text"]) == ("c____r", "colour")
     assert inbox(client) == []
 
 

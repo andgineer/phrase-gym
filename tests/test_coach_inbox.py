@@ -5,8 +5,8 @@ from fastapi.testclient import TestClient
 from tests.phrase_packages import (
     coach_card,
     coach_payload,
+    coach_references,
     fresh_request_id,
-    silent_reference,
     submit_coach,
 )
 
@@ -34,7 +34,7 @@ def publish(client: TestClient, package_id: str) -> int:
         json={
             "result_id": package_id,
             "phrase": coach_card(package_id),
-            "reference": silent_reference(),
+            "references": coach_references(),
         },
     ).status_code
 

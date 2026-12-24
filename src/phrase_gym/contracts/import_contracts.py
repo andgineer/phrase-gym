@@ -4,25 +4,18 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, mod
 
 from phrase_gym.contracts.languages import LearningLanguage, MeaningLanguage
 from phrase_gym.contracts.search_terms import search_key
+from phrase_gym.contracts.sentence_gaps import Span, hidden_spans, hidden_wording
 
 IDENTITY_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
 MAX_PACKAGE_PHRASES = 50
+MAX_ITEM_SENTENCES = 6
+MAX_HIDDEN_PARTS = 6
 MAX_HINT_LENGTH = 40
 MAX_CONTEXT_LENGTH = 60
 
 
 class StrictModel(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-
-
-class Cue(StrictModel):
-    situation: str = Field(min_length=1, max_length=500)
-    partner_line: str | None = Field(default=None, min_length=1, max_length=300)
-
-
-class ImportCue(Cue):
-    # Authored cues need a real context; a basic Coach cue may be a short partial form.
-    situation: str = Field(min_length=5, max_length=500)
 
 
 def _distinct(values: list[str], label: str) -> list[str]:
@@ -34,28 +27,67 @@ def _distinct(values: list[str], label: str) -> list[str]:
     return values
 
 
-class ImportPhrase(StrictModel):
-    item_id: str = Field(pattern=IDENTITY_PATTERN)
+class HiddenPart(StrictModel):
+    """Wording of the sentence that the learner recalls, copied from it exactly."""
+
+    text: str = Field(min_length=1, max_length=500)
+    # Which occurrence is meant when the sentence repeats the wording, counted from 1:
+    # whole words first, then the same letters inside longer words.
+    occurrence: int | None = Field(default=None, ge=1)
+
+
+def spans_of(text: str, hidden: list[HiddenPart]) -> list[Span]:
+    return hidden_spans(text, [(part.text, part.occurrence) for part in hidden])
+
+
+class ImportSentence(StrictModel):
+    """One card: what the learner says, what is hidden from it, and its own support."""
+
+    sentence_id: str = Field(pattern=IDENTITY_PATTERN)
     text: str = Field(min_length=2, max_length=500)
-    # An accurate short translation such as Russian «яд» is complete help without padding.
-    explanation: str = Field(min_length=1, max_length=1000)
-    cues: list[ImportCue] = Field(min_length=1, max_length=3)
-    recall_hints: list[str] = Field(min_length=2, max_length=6)
-    usage_contexts: list[str] = Field(min_length=1, max_length=6)
-    detailed_explanation: str | None = Field(default=None, max_length=2000)
+    hidden: list[HiddenPart] = Field(min_length=1, max_length=MAX_HIDDEN_PARTS)
+    meaning: str = Field(min_length=1, max_length=300)
+    situation: str | None = Field(default=None, min_length=1, max_length=300)
+    partner_line: str | None = Field(default=None, min_length=1, max_length=300)
+    hints: list[str] = Field(min_length=1, max_length=6)
 
-    @field_validator("cues")
-    @classmethod
-    def cues_are_distinct(cls, cues: list[ImportCue]) -> list[ImportCue]:
-        _distinct([cue.situation for cue in cues], "cue situations")
-        return cues
-
-    @field_validator("recall_hints")
+    @field_validator("hints")
     @classmethod
     def hints_are_short_and_distinct(cls, values: list[str]) -> list[str]:
         if any(len(value) > MAX_HINT_LENGTH for value in values):
-            raise ValueError(f"recall hints must be at most {MAX_HINT_LENGTH} characters")
-        return _distinct(values, "recall hints")
+            raise ValueError(f"hints must be at most {MAX_HINT_LENGTH} characters")
+        return _distinct(values, "hints")
+
+    @model_validator(mode="after")
+    def gaps_are_real_and_kept(self) -> "ImportSentence":
+        answers = {
+            search_key(self.text),
+            search_key(hidden_wording(self.text, spans_of(self.text, self.hidden))),
+        }
+        if any(search_key(hint) in answers for hint in self.hints):
+            raise ValueError("hints cannot repeat the complete hidden wording")
+        return self
+
+
+class ImportPhrase(StrictModel):
+    """One learning item: a word sense, construction or chunk with its sentence cards."""
+
+    item_id: str = Field(pattern=IDENTITY_PATTERN)
+    target: str = Field(min_length=1, max_length=200)
+    # An accurate short translation such as Russian «яд» is complete help without padding.
+    explanation: str = Field(min_length=1, max_length=1000)
+    sentences: list[ImportSentence] = Field(min_length=1, max_length=MAX_ITEM_SENTENCES)
+    usage_contexts: list[str] = Field(min_length=1, max_length=6)
+    detailed_explanation: str | None = Field(default=None, max_length=2000)
+
+    @field_validator("sentences")
+    @classmethod
+    def sentences_are_distinct(cls, sentences: list[ImportSentence]) -> list[ImportSentence]:
+        _distinct([sentence.text for sentence in sentences], "sentence texts")
+        identities = [sentence.sentence_id for sentence in sentences]
+        if len(identities) != len(set(identities)):
+            raise ValueError("sentence_id values must be unique within a phrase")
+        return sentences
 
     @field_validator("usage_contexts")
     @classmethod
@@ -63,13 +95,6 @@ class ImportPhrase(StrictModel):
         if any(len(value) > MAX_CONTEXT_LENGTH for value in values):
             raise ValueError(f"usage contexts must be at most {MAX_CONTEXT_LENGTH} characters")
         return _distinct(values, "usage contexts")
-
-    @model_validator(mode="after")
-    def hints_do_not_repeat_the_answer(self) -> "ImportPhrase":
-        answer = search_key(self.text)
-        if any(search_key(hint) == answer for hint in self.recall_hints):
-            raise ValueError("recall hints cannot repeat the complete phrase")
-        return self
 
 
 class ImportLesson(StrictModel):
@@ -80,13 +105,13 @@ class ImportLesson(StrictModel):
 
 class PhrasePackage(StrictModel):
     format: Literal["phrase-gym.package"]
-    version: Literal[3]
+    version: Literal[4]
     package_id: str = Field(pattern=IDENTITY_PATTERN)
     source_id: str = Field(pattern=IDENTITY_PATTERN)
     source_label: str = Field(min_length=1, max_length=200)
     source_link: HttpUrl | None = None
     learning_language: LearningLanguage
-    # Cue glosses and short help; checked against the learner's translation choice on import.
+    # Meaning cues and short help; checked against the learner's translation choice on import.
     meaning_language: MeaningLanguage
     lessons: list[ImportLesson] = Field(min_length=1, max_length=20)
 
@@ -109,7 +134,8 @@ class PhrasePackage(StrictModel):
 
 class ImportRequest(StrictModel):
     package: PhrasePackage
-    references: dict[str, str]
+    # Base64 WAV bytes for every sentence, by item_id and then sentence_id.
+    references: dict[str, dict[str, str]]
 
 
 class ImportStatus(StrictModel):

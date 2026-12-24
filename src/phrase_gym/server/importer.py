@@ -48,7 +48,7 @@ def require_meaning_language(connection: sqlite3.Connection, package: PhrasePack
     choice = "on" if settings.translates(language) else "off"
     raise LanguageMismatchError(
         f"meaning_language must be {expected}: Translation in native language is {choice} "
-        f"for learning_language {language} in Settings, so cue glosses and short help are "
+        f"for learning_language {language} in Settings, so meaning cues and short help are "
         f"in {expected}. Rewrite them in {expected} and declare meaning_language "
         f"{expected}; nothing was imported.",
     )
@@ -67,13 +67,21 @@ class Importer:
     def __init__(self, database: Database):
         self.database = database
 
-    def submit(self, package: PhrasePackage, references: dict[str, str]) -> dict[str, object]:
+    def submit(
+        self,
+        package: PhrasePackage,
+        references: dict[str, dict[str, str]],
+    ) -> dict[str, object]:
         if package.source_id == COACH_SOURCE_ID:
             raise ImportConflictError(
                 f"source_id {COACH_SOURCE_ID} is reserved for the Coach field; use another.",
             )
         payload = package.model_dump_json(exclude_none=True)
-        batch = package_batch(package, decode_references(package, references))
+        sentences = {
+            phrase.item_id: [sentence.sentence_id for sentence in phrase.sentences]
+            for _, phrase in package.phrases()
+        }
+        batch = package_batch(package, decode_references(sentences, references))
         digest = result_hash({"package": payload, "references": references})
         with publication_files() as created, self.database.write() as connection:
             previous = import_row(connection, package.package_id)

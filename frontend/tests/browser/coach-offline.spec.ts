@@ -7,13 +7,24 @@ const typed = 'by and large'
 
 const card = (packageId: string) => ({
   item_id: packageId,
-  text: 'By and large, the plan worked.',
+  target: 'by and large',
   explanation: '**by and large** means “mostly” or “in general”.',
-  cues: [
-    { situation: '__________, the trip went well. (=On the whole)' },
-    { situation: '__________, people liked the change. (=Mostly)' },
+  sentences: [
+    {
+      sentence_id: 's1',
+      text: 'By and large, the plan worked.',
+      hidden: [{ text: 'By and large' }],
+      meaning: 'on the whole',
+      hints: ['by / la...', 'and / large'],
+    },
+    {
+      sentence_id: 's2',
+      text: 'People liked the change, by and large.',
+      hidden: [{ text: 'by and large' }],
+      meaning: 'mostly',
+      hints: ['la... / whole'],
+    },
   ],
-  recall_hints: ['by / la...', 'and / large'],
   usage_contexts: ['summing up'],
 })
 
@@ -79,7 +90,11 @@ test('typed text waits for offline Coach; failures arrive with the facts and can
   for (const id of [requestId, secondId]) {
     expect((await (await page.request.post('/api/imports/coach/next')).json()).package_id).toBe(id)
     await page.request.post(`/api/imports/${id}/result`, {
-      data: { result_id: id, phrase: card(id), reference: silentReference() },
+      data: {
+        result_id: id,
+        phrase: card(id),
+        references: { s1: silentReference(), s2: silentReference() },
+      },
     })
   }
   await page.getByRole('navigation').getByRole('button', { name: 'Practice' }).click()
@@ -108,7 +123,11 @@ test('a content rejection stays in Coach and bold help renders without asterisks
   })
   const phrase = (await (await page.request.post('/api/imports/coach/next')).json()).package_id
   await page.request.post(`/api/imports/${phrase}/result`, {
-    data: { result_id: phrase, phrase: card(phrase), reference: silentReference() },
+    data: {
+      result_id: phrase,
+      phrase: card(phrase),
+      references: { s1: silentReference(), s2: silentReference() },
+    },
   })
   await reloadFresh(page)
   const results = page.getByRole('list', { name: 'Coach results' }).getByRole('listitem')

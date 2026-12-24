@@ -6,11 +6,12 @@ from uuid import uuid4
 
 from fastapi.testclient import TestClient
 
-from tests.phrase_packages import lesson, make_package, phrase, publish, upload_take
+from tests.phrase_packages import lesson, make_package, phrase, publish, sentence, upload_take
 from tests.practice_client import Practice
 
 TABLES = (
     "phrases",
+    "sentences",
     "lessons",
     "practice_log",
     "current_view",
@@ -30,20 +31,22 @@ def snapshot(path: Path) -> dict[str, list[tuple[object, ...]]]:
 def varied(index: int) -> dict[str, object]:
     return phrase(
         index,
-        text=f"Useful expression number {index}.",
+        target=f"expression number {index}",
+        sentences=[
+            sentence(
+                f"Useful expression number {index}.",
+                f"expression number {index}",
+                situation="A colleague mentions the elevator again." if index % 13 == 0 else None,
+                hints=["zebra", f"clue {index}"],
+            )
+        ],
         usage_contexts=["small talk"] if index % 7 == 0 else ["meetings"],
         explanation=(
             "Use it to talk about a deadline."
             if index % 11 == 0
             else "Use it naturally in conversation."
         ),
-        cues=[
-            {"situation": "A colleague mentions the elevator again."}
-            if index % 13 == 0
-            else {"situation": f"Situation number {index}."}
-        ],
         detailed_explanation="«Пока всё хорошо»." if index % 17 == 0 else None,
-        recall_hints=["zebra", f"clue {index}"],
     )
 
 
@@ -191,7 +194,11 @@ def test_details_show_lesson_source_reference_due_and_paged_recordings(
 ) -> None:
     details_phrase = phrase(
         1,
-        text="So far, so good.",
+        target="So far, so good.",
+        sentences=[
+            sentence("So far, so good.", "So far, so good"),
+            sentence("The move? So far, so good.", "So far, so good", sentence_id="s2"),
+        ],
         usage_contexts=["small talk", "progress update"],
         explanation="Things have gone well up to now.",
         detailed_explanation="«Пока всё хорошо».",
@@ -208,30 +215,38 @@ def test_details_show_lesson_source_reference_due_and_paged_recordings(
     practice.rate(card, "not_yet")
 
     details = client.get(f"/api/phrases/{phrase_id}").json()
+    sentences = details.pop("sentences")
     assert details | {"id": "", "lesson_id": ""} == {
         "id": "",
         "lesson_id": "",
-        "text": "So far, so good.",
+        "target": "So far, so good.",
         "explanation": "Things have gone well up to now.",
         "detailed_explanation": "«Пока всё хорошо».",
         "usage_contexts": ["small talk", "progress update"],
         "lesson_title": "Small talk",
         "source_label": "Course · Meetings",
         "source_link": "https://example.test/meetings",
-        "reference_url": f"/api/phrases/{phrase_id}/reference",
         "studied": True,
         "due_date": "2026-10-29",
     }
-    assert client.get(details["reference_url"]).content.startswith(b"RIFF")
-    page = client.get(f"/api/phrases/{phrase_id}/recordings", params={"limit": 2}).json()
+    assert [entry["text"] for entry in sentences] == [
+        "So far, so good.",
+        "The move? So far, so good.",
+    ]
+    spoken = [client.get(entry["reference_url"]).content for entry in sentences]
+    assert all(audio.startswith(b"RIFF") for audio in spoken)
+    assert sentences[0]["id"] == card["sentence_id"]
+    takes = f"/api/sentences/{card['sentence_id']}/recordings"
+    page = client.get(takes, params={"limit": 2}).json()
     assert len(page["items"]) == 2 and page["next_offset"] == 2
     assert (page["items"][0]["mode"], page["items"][0]["kind"]) == ("daily", "new")
     assert page["items"][0]["answer"] == "So far, so good."
-    more = client.get(f"/api/phrases/{phrase_id}/recordings", params={"offset": 2}).json()
+    more = client.get(takes, params={"offset": 2}).json()
     assert len(more["items"]) == 1 and more["next_offset"] is None
     assert {item["id"] for item in page["items"] + more["items"]} == set(take_ids)
     assert client.get("/api/phrases/missing-phrase").status_code == 404
-    assert client.get("/api/phrases/missing-phrase/recordings").status_code == 404
+    assert client.get("/api/sentences/missing-one/recordings").status_code == 404
+    assert client.get("/api/sentences/missing-one/reference").status_code == 404
 
 
 def test_lookup_makes_no_scheduling_writes(client: TestClient, tmp_path: Path) -> None:
@@ -245,8 +260,8 @@ def test_lookup_makes_no_scheduling_writes(client: TestClient, tmp_path: Path) -
     client.get("/api/lessons", params={"language": "en", "query": "meet"})
     client.get("/api/phrases", params={"language": "en", "query": "phrase number"})
     client.get(f"/api/phrases/{review['phrase_id']}")
-    client.get(f"/api/phrases/{review['phrase_id']}/recordings")
-    client.get(f"/api/phrases/{review['phrase_id']}/reference")
+    client.get(f"/api/sentences/{review['sentence_id']}/recordings")
+    client.get(f"/api/sentences/{review['sentence_id']}/reference")
     assert snapshot(tmp_path) == before
     assert practice.card() == review
 
@@ -260,27 +275,9 @@ def test_recording_dates_use_the_learning_timezone(client: TestClient) -> None:
     assert naive.status_code == 422
     earlier = upload_take(client, card, str(uuid4()), captured_at="2026-10-29T01:00:00+03:00")
     assert earlier.status_code == 200
-    recordings = f"/api/phrases/{card['phrase_id']}/recordings"
+    recordings = f"/api/sentences/{card['sentence_id']}/recordings"
     newest = client.get(recordings, params={"limit": 1}).json()["items"][0]
     assert newest["learning_date"] == "2026-10-29"
     assert newest["captured_at"] == "2026-10-28T23:30:00.000+00:00"
     older = client.get(recordings, params={"offset": 1}).json()["items"][0]
     assert older["captured_at"] == "2026-10-28T22:00:00.000+00:00"
-
-
-def test_alternative_answers_stored_on_earlier_cards_stay_but_are_not_shown(
-    client: TestClient, tmp_path: Path
-) -> None:
-    publish(client, make_package())
-    database = tmp_path / "phrase-gym.sqlite3"
-    with closing(sqlite3.connect(database)) as connection, connection:
-        connection.execute("""UPDATE phrases SET variants_json='["Let''s begin."]'""")
-    practice = Practice(client)
-    card = practice.card()
-    revealed = practice.reveal(card)
-    details = client.get(f"/api/phrases/{card['phrase_id']}").json()
-    assert "accepted_variants" not in details
-    assert "accepted_variants" not in revealed["answer"]
-    with closing(sqlite3.connect(database)) as connection:
-        stored = {row[0] for row in connection.execute("SELECT variants_json FROM phrases")}
-    assert stored == {'["Let\'s begin."]'}

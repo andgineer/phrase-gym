@@ -5,7 +5,9 @@ from pathlib import Path
 
 import pytest
 
+from phrase_gym import installation
 from phrase_gym.server import main as cli
+from phrase_gym.server.app import create_app
 from phrase_gym.server.schema_upgrade import SCHEMA_VERSION
 from phrase_gym.server.settings_store import read_settings, write_settings
 from phrase_gym.server.storage import Database, UnsupportedSchemaError
@@ -42,6 +44,31 @@ def test_earlier_schema_is_rejected_without_changing_the_directory(tmp_path: Pat
         Database(directory)
     assert "choose another --data-dir" in str(raised.value)
     assert fingerprint(directory) == before
+
+
+def test_a_library_of_the_previous_release_is_left_exactly_as_it_was(tmp_path: Path) -> None:
+    directory = tmp_path / "previous"
+    before = earlier_directory(directory, EARLIER.replace("'2'", "'15'"))
+    with pytest.raises(UnsupportedSchemaError, match="schema 15"):
+        Database(directory)
+    assert fingerprint(directory) == before
+
+
+def test_the_default_library_is_a_new_folder_beside_the_previous_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("PHRASE_GYM_DATA_DIR", raising=False)
+    monkeypatch.setattr(installation, "user_data_path", lambda name: tmp_path / name)
+    previous = tmp_path / "phrase-gym"
+    before = earlier_directory(previous, EARLIER.replace("'2'", "'15'"))
+    opened = []
+    monkeypatch.setattr(cli.uvicorn, "run", lambda *_, **__: opened.append(create_app()))
+    monkeypatch.setattr(sys, "argv", ["phrase-gym", "run"])
+    cli.main()
+    [app] = opened
+    assert app.state.database.data_dir == tmp_path / "phrase-gym-bank"
+    assert (tmp_path / "phrase-gym-bank" / "phrase-gym.sqlite3").is_file()
+    assert fingerprint(previous) == before
 
 
 def test_newer_schema_is_rejected_without_changing_the_directory(tmp_path: Path) -> None:

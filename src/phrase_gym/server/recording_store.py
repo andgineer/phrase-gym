@@ -1,10 +1,12 @@
 import hashlib
 import json
 import os
+import sqlite3
 from pathlib import Path
 
 from phrase_gym.server.contracts import RecordingReceipt, RecordingUpload
-from phrase_gym.server.records import RecordingRecord, fetch_one
+from phrase_gym.server.records import RecordingRecord, SentenceRecord, fetch_one
+from phrase_gym.server.sentences import find_sentence, sentence_prompt
 from phrase_gym.server.storage import Database, write_private
 
 
@@ -16,12 +18,18 @@ class DeletedPhraseError(ValueError):
     pass
 
 
-def _require_shown_support(upload: RecordingUpload, cues_json: str, hints_json: str) -> None:
-    cues = json.loads(cues_json)
-    if upload.cue and upload.cue.model_dump(exclude_none=True) not in cues:
-        raise RecordingConflictError("Recording cue is not one of this phrase's cues")
-    if upload.hint is not None and upload.hint not in json.loads(hints_json):
-        raise RecordingConflictError("Recording hint is not one of this phrase's hints")
+def _recorded_sentence(
+    connection: sqlite3.Connection,
+    upload: RecordingUpload,
+) -> SentenceRecord:
+    sentence = find_sentence(connection, upload.sentence_id)
+    if sentence is None or sentence.phrase_id != upload.phrase_id:
+        raise RecordingConflictError("Recording does not belong to a known sentence")
+    if upload.prompt != sentence_prompt(sentence):
+        raise RecordingConflictError("Recording prompt is not the one this sentence shows")
+    if upload.hint is not None and upload.hint not in json.loads(sentence.hints_json):
+        raise RecordingConflictError("Recording hint is not one of this sentence's hints")
+    return sentence
 
 
 class RecordingStore:
@@ -56,13 +64,7 @@ class RecordingStore:
                     "This phrase was deleted, so the recording was not saved. "
                     "Discard it from this device.",
                 )
-            phrase = connection.execute(
-                "SELECT text, cues_json, hints_json FROM phrases WHERE id=?",
-                (upload.phrase_id,),
-            ).fetchone()
-            if not phrase:
-                raise RecordingConflictError("Recording does not belong to a known phrase")
-            _require_shown_support(upload, phrase["cues_json"], phrase["hints_json"])
+            sentence = _recorded_sentence(connection, upload)
             directory = self.database.data_dir / "recordings" / upload.phrase_id
             directory.mkdir(parents=True, mode=0o700, exist_ok=True)
             directory.chmod(0o700)
@@ -74,12 +76,13 @@ class RecordingStore:
             write_private(temporary, audio)
             os.replace(temporary, path)
             connection.execute(
-                "INSERT INTO recordings (id,phrase_id,view_token,captured_at,mime_type,"
+                "INSERT INTO recordings (id,phrase_id,sentence_id,view_token,captured_at,mime_type,"
                 "duration_ms,complete,capture_settings_json,path,byte_length,sha256,mode,"
-                "kind,cue_json,hint,answer_snapshot) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "kind,prompt_json,hint,answer_snapshot) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     upload.id,
                     upload.phrase_id,
+                    sentence.id,
                     upload.view_token,
                     upload.captured_at,
                     upload.mime_type,
@@ -91,9 +94,9 @@ class RecordingStore:
                     digest,
                     upload.mode,
                     upload.kind,
-                    upload.cue.model_dump_json(exclude_none=True) if upload.cue else None,
+                    upload.prompt.model_dump_json(),
                     upload.hint,
-                    phrase["text"],
+                    sentence.text,
                 ),
             )
         return RecordingReceipt(

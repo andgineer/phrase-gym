@@ -13,6 +13,7 @@ from tests.phrase_packages import (
     phrase,
     publish,
     references,
+    sentence,
     silent_reference,
     submit_coach,
 )
@@ -33,7 +34,11 @@ def english(count: int) -> Package:
 
 def german(count: int, **changes: str) -> Package:
     cards = [
-        phrase(i, item_id=f"alltag-{i}", text=f"Das ist der Tisch Nummer {i}.")
+        phrase(
+            i,
+            item_id=f"alltag-{i}",
+            sentences=[sentence(f"Das ist der Tisch Nummer {i}.", f"Tisch Nummer {i}")],
+        )
         for i in range(count)
     ]
     package = make_package(
@@ -294,10 +299,11 @@ def test_a_published_german_coach_card_is_german(client: TestClient) -> None:
     sent = submit_coach(client, "Tisch", "de")
     package_id = sent.json()["request_id"]
     client.post("/api/imports/coach/next")
-    card = {"target": "Tisch", "text": "Tisch", "cue": "T__h", "instruction": "Скажите слово."}
+    card = {"target": "Tisch", "text": "Tisch", "instruction": "Скажите слово."}
+    card["hidden"] = [{"text": "isc"}]
     response = client.post(
         f"/api/imports/{package_id}/result",
-        json={"result_id": package_id, "basic": card, "reference": silent_reference()},
+        json={"result_id": package_id, "basic": card, "references": {"s1": silent_reference()}},
     )
     assert response.status_code == 200, response.text
     assert texts(client, "/api/phrases", language="de") == ["Tisch"]

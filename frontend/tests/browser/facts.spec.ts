@@ -3,7 +3,14 @@ import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
 import { card, modeLine } from './extra-package'
 import { finishDaily, setSettings } from './practice-api'
-import { importPackage, publishPackage, rateNew, revealAnswer, syncPage } from './helpers'
+import {
+  importPackage,
+  publishPackage,
+  rateNew,
+  revealAnswer,
+  syncPage,
+  phraseItem,
+} from './helpers'
 
 const texts = [
   'So far, so good.',
@@ -15,7 +22,7 @@ const texts = [
 ]
 const factsPackage = {
   format: 'phrase-gym.package',
-  version: 3,
+  version: 4,
   package_id: 'facts-browser-v1',
   source_id: 'facts-browser-source',
   source_label: 'Facts course',
@@ -25,28 +32,14 @@ const factsPackage = {
     {
       lesson_id: 'small-talk',
       title: 'Small talk',
-      phrases: texts.map((text, index) => ({
-        item_id: `item-${index}`,
-        text,
-        explanation: `Meaning of ${text}`,
-        cues: [{ situation: `Situation for ${text}` }],
-        recall_hints: [`item-${index} hint`, `item-${index} clue`],
-        usage_contexts: ['small talk'],
-      })),
+      phrases: texts.map((text, index) => phraseItem(`item-${index}`, text)),
     },
   ],
 }
 const pagedLessons = Array.from({ length: 21 }, (_, index) => ({
   lesson_id: `unit-${index + 1}`,
   title: `Unit ${index + 1}`,
-  phrases: [
-    {
-      ...factsPackage.lessons[0]!.phrases[0]!,
-      item_id: `paged-${index + 1}`,
-      text: `Paged phrase ${index + 1}.`,
-      cues: [{ situation: `Paged situation ${index + 1}` }],
-    },
-  ],
+  phrases: [phraseItem(`paged-${index + 1}`, `Paged phrase ${index + 1}.`)],
 }))
 // One package holds at most 20 lessons, so the 21st lesson arrives separately.
 const pagedPackages = [pagedLessons.slice(0, 20), pagedLessons.slice(20)].map((lessons, part) => ({

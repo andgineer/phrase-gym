@@ -26,6 +26,7 @@ from phrase_gym.server.practice_views import (
 )
 from phrase_gym.server.records import PhraseRecord, ShownPhraseRecord, ViewRecord, fetch_one
 from phrase_gym.server.scheduling import graded_today, learning_day, schedule
+from phrase_gym.server.sentences import find_sentence
 from phrase_gym.server.storage import Database
 
 
@@ -61,16 +62,18 @@ def _log_grade(
     phrase: ShownPhraseRecord,
     now: datetime,
 ) -> None:
+    sentence = find_sentence(connection, receipt.sentence_id)
+    if sentence is None:
+        raise StaleViewError("This card is no longer current. Open Daily to continue.")
     connection.execute(
-        "INSERT INTO practice_log (id, phrase_id, phrase_text, lesson_title, "
-        "completed_at, learning_date, kind, rating, skipped, fsrs_updated, mode, language) "
-        "VALUES (?,?,?,?,?,?,?,?,0,?,?,?) ON CONFLICT(id) DO UPDATE SET "
-        "completed_at=excluded.completed_at, rating=excluded.rating, skipped=0, "
-        "fsrs_updated=excluded.fsrs_updated",
+        "INSERT INTO practice_log (id, phrase_id, target, sentence_text, lesson_title, "
+        "completed_at, learning_date, kind, rating, fsrs_updated, mode, language) "
+        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
         (
             receipt.completion_id,
             phrase.id,
-            phrase.text,
+            phrase.target,
+            sentence.text,
             phrase.lesson_title,
             now.isoformat(),
             receipt.learning_date,
@@ -104,7 +107,7 @@ class PracticeCompletion:
             ).fetchone()
             if previous:
                 if (
-                    previous["kind"] not in {"completion", "revealed_skip", "pass", "revealed_pass"}
+                    previous["kind"] not in {"completion", "pass", "revealed_pass"}
                     or previous["request_json"] != payload
                 ):
                     raise PracticeConflictError("This completion ID was used for another action")
@@ -114,12 +117,9 @@ class PracticeCompletion:
             day = learning_day(connection, now)
             view = require_view(connection, day, request)
             phrase = view_phrase(connection, view)
-            if view.kind is None:
+            if view.kind is None or view.sentence_id is None:
                 raise StaleViewError("This card is no longer current. Open Daily to continue.")
-            outcome = request.outcome
-            if outcome == "studied":
-                raise PracticeConflictError("Practice completes with a rating or Skip")
-            rating = None if outcome == "skipped" else outcome
+            rating = None if request.outcome == "skipped" else request.outcome
             if rating is None:
                 _pass_card(connection, view, phrase.id)
                 kind = "revealed_pass" if view.revealed and not view.practice else "pass"
@@ -132,6 +132,7 @@ class PracticeCompletion:
             receipt = CompletionReceipt(
                 completion_id=request.completion_id,
                 phrase_id=phrase.id,
+                sentence_id=view.sentence_id,
                 learning_date=day,
                 mode=view_mode(view),
                 kind=view.kind,
@@ -164,7 +165,7 @@ class PracticeCompletion:
                 "SELECT practice_log.rating, practice_log.fsrs_updated, practice_log.language, "
                 "operations.result_json "
                 "FROM operations LEFT JOIN practice_log ON practice_log.id=operations.id "
-                "WHERE operations.id=? AND operations.kind IN ('revealed_pass', 'revealed_skip')",
+                "WHERE operations.id=? AND operations.kind='revealed_pass'",
                 (request.completion_id,),
             ).fetchone()
             if row is None:

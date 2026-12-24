@@ -15,11 +15,11 @@ unless the learner asks to audition or approve the voice.
    wording, attribution, and stable source, lesson and phrase identities.
    Check audio availability before authoring cards. For phrases without source audio or suitable
    external TTS, follow the [Coach inbox fallback](#coach-inbox-fallback).
-3. Identify the reusable chunk in each source example, then author its gap cues and wording
-   hints using the rules below. Keep authored contexts distinct from source quotations.
+3. Identify the reusable chunk in each source example, then write its sentence cards using the
+   rules below. Keep authored sentences distinct from source quotations.
 4. **Review the prepared material in a fresh AI session against these instructions.**
    Assess the findings, address those you find useful, and check your changes before submission.
-5. Prepare one audio reference for every phrase as described below. Reuse supplied source
+5. Prepare one audio reference for every sentence as described below. Reuse supplied source
    recordings. When no audio is supplied, choose an available, authorized TTS tool and a natural
    voice for the learning language.
    Finish both text and audio before submitting a package. The Coach inbox accepts raw text
@@ -36,12 +36,12 @@ unless the learner asks to audition or approve the voice.
 ## Content preparation rules
 
 Prepare material for every phrase in the supplied source. Do not sample, choose only the easiest
-items or exclude phrases. Identify the reusable chunk in each phrase. Use version 3 packages,
+items or exclude phrases. Identify the reusable chunk in each phrase. Use version 4 packages,
 normally 5–10 cards per batch; batch size controls delivery, not source coverage. Split larger
 sources across packages and continue until all source phrases are covered. Group them into the
 course's lessons and preserve attribution and stable identities. A preparation or access failure
 leaves the affected batch incomplete; do not silently omit the item. Reuse the recording
-supplied with each source example as its reference audio.
+supplied with each source example as the reference audio of the sentence with exactly that text.
 
 --8<-- "content-rules.md"
 
@@ -52,14 +52,14 @@ For German material, also apply these notes:
 For a course batch, also check:
 
 1. **Competing chunks:** try likely competing chunks from the entire source, not just this
-   batch, against every cue.
+   batch, against every sentence with its gap.
 2. **Recordings:** preserve the source's phrase-to-recording association.
 3. **Coverage:** map every source phrase to its prepared card and package. All supplied phrases
    must be represented; a smaller batch is not permission to leave the rest out.
 
 Phrase Gym validates structure, not teaching quality. Structural acceptance cannot certify chunk
 selection, effective hints or speech quality. The [research notes](https://github.com/andgineer/phrase-gym/blob/main/specs/research/phrase-prompts.md)
-support effortful retrieval and study before practice; these particular cue and hint rules are
+support effortful retrieval and study before practice; these particular gap and hint rules are
 product choices, not a proven optimum or evidence of automatic conversational use.
 
 ## Schema
@@ -67,13 +67,13 @@ product choices, not a proven optimum or evidence of automatic conversational us
 | Field | Requirement |
 |---|---|
 | `format` | Exactly `phrase-gym.package` |
-| `version` | Exactly `3`; other versions fail clearly |
+| `version` | Exactly `4`; other versions fail clearly |
 | `package_id` | Stable ID for this exact package content; letters, digits, `.`, `_`, `-` |
 | `source_id` | Stable identity for the course/unit/source |
 | `source_label` | Short learner-readable attribution |
 | `source_link` | Optional absolute HTTP(S) attribution URL |
 | `learning_language` | The source language's code from `GET /api/languages` → `catalog` |
-| `meaning_language` | The language of cue glosses, short explanations and usage contexts, derived from the learner's current settings |
+| `meaning_language` | The language of sentence meanings, short explanations and usage contexts, derived from the learner's current settings |
 | `lessons` | 1–20 lessons with at most 50 phrases in total; an ordinary batch has 5–10 phrases |
 
 All reference audio for one package must fit one 9 MiB budget: about 3.5 minutes of speech at 22,050 Hz. Fifty long sentences can exceed it;
@@ -88,14 +88,39 @@ Each phrase requires:
 | Field | Requirement |
 |---|---|
 | `item_id` | Stable ID, unique within the package |
-| `text` | Complete unchanged source example containing the selected chunk; no gap |
-| `explanation` | Name the target chunk and explain its meaning/use; distinguish example context |
-| `cues` | One to three contextual gap cues in `situation`; optional `partner_line`. Phrase cards normally have one or two, word-sense cards two or three |
-| `recall_hints` | Two to six independent alternative hints, normally two diagnostic anchors separated by `/`; at most 40 characters each; never the entire selected chunk |
+| `target` | The word sense, construction or chunk being learned, as the learner should remember it |
+| `explanation` | Name the target and explain its meaning/use; distinguish example context |
+| `sentences` | One to six sentence cards for that target, the clearest first. Phrase cards normally have one or two, word-sense cards two or three |
 | `usage_contexts` | One to six distinct short searchable uses, such as `small talk` or `greetings` |
 | `detailed_explanation` | Optional longer native-language help shown on request |
 
-Unknown fields are rejected, and validation names the lesson, phrase and field to correct.
+All sentences of a phrase share one review schedule. Each sentence requires:
+
+| Field | Requirement |
+|---|---|
+| `sentence_id` | Stable ID, unique within the phrase |
+| `text` | The complete sentence the learner says and its audio speaks; no gap. Keep a source example unchanged |
+| `hidden` | The wording to recall, in sentence order. Each entry's `text` is copied exactly from the sentence; words standing apart are separate entries. Add `occurrence`, counted from 1, when the same wording appears more than once |
+| `meaning` | A short sense cue for the hidden wording in this sentence |
+| `hints` | One to six independent alternative hints, at most 40 characters each; never the entire hidden wording |
+| `situation` | Optional few words, in the learning language, about where the line is said |
+| `partner_line` | Optional short line by the other speaker |
+
+For example, a construction with two separate gaps:
+
+```json
+{
+  "sentence_id": "s1",
+  "text": "She speaks neither French nor Italian.",
+  "hidden": [{ "text": "neither" }, { "text": "nor" }],
+  "meaning": "not one and not the other",
+  "hints": ["nei... / n..."]
+}
+```
+
+Phrase Gym makes the gaps from `text` and rejects hidden wording that is not in it.
+Unknown fields are rejected, and validation names the lesson, phrase, sentence and field to
+correct.
 
 `source_id` plus `lesson_id` identifies the lesson. A later package can add phrases to that
 lesson only with the same title. Packages in different languages can share a course lesson
@@ -107,8 +132,8 @@ existing phrases; do not delete them or change their identities to bypass an imp
 
 The generated machine-readable request schema is available at
 [`frontend/openapi.json`](https://github.com/andgineer/phrase-gym/blob/main/frontend/openapi.json).
-Use the chunk/cue/hint examples above as the teaching model; the OpenAPI schema defines the
-request structure. No variable-slot engine, dialogue graph, audio URL or extra field is needed.
+Use the examples above as the teaching model; the OpenAPI schema defines the request structure.
+No variable-slot engine, dialogue graph, audio URL or extra field is needed.
 
 ### Language fields
 
@@ -119,8 +144,8 @@ request structure. No variable-slot engine, dialogue graph, audio URL or extra f
    use `sr` and preserve the source wording and script.
 2. Read `GET /api/settings` and look up `translation[learning_language]`. If it is `true`, set
    `meaning_language` to `native_language`. If it is `false`, use `learning_language` itself.
-   Write the cue glosses, `explanation` and `usage_contexts` in that meaning language. Use the
-   learning language for `text`, cue frames, wording hints and audio. If you provide
+   Write each `meaning`, `explanation` and `usage_contexts` in that meaning language. Use the
+   learning language for `text`, `situation`, `partner_line`, wording hints and audio. If you provide
    `detailed_explanation`, use `native_language` with either translation setting.
 3. Re-read settings before submitting a new package. If `native_language` has changed since
    preparation, rewrite any `detailed_explanation` in the new native language even when
@@ -137,12 +162,12 @@ The examples below use catalog codes and illustrative settings values.
 | `sr` | `en` | `true` | `sr` | `en` |
 | `de` | `en` | `false` | `de` | `de` |
 
-In the second row, write English glosses and short help for the unchanged Serbian example.
-In the third, write German glosses and short help, with any detailed explanation in English.
+In the second row, write English meanings and short help for the unchanged Serbian example.
+In the third, write German meanings and short help, with any detailed explanation in English.
 
 ## Audio preparation
 
-Use the recording supplied for each phrase, resolving links or embeds from the authorized source.
+Use the recording supplied for each source sentence, resolving links or embeds from the authorized source.
 Trust the source's phrase-to-recording association. Do not listen, transcribe, run ASR, score
 pronunciation or otherwise analyze its speech unless the learner specifically requests that work.
 Do not treat absence of such analysis as a missing acceptance check or an import blocker.
@@ -160,7 +185,7 @@ Preserve the entire recording and its sample rate when accepted. Do not resample
 22,050 Hz by default. Check only file readability, decoding, required format and request size
 limits for submission. Split batches to meet the aggregate budget; do not shorten recordings.
 
-When the source provides no audio, use an authorized, natural-sounding external TTS tool that
+When the source provides no audio, or for a sentence you wrote yourself, use an authorized, natural-sounding external TTS tool that
 suits the learning language. For Serbian, choose a Serbian voice that can read the source's
 script. Use the TTS tool's language or locale identifier for synthesis and the Phrase Gym
 catalog code in the package. The imports API takes the rendered WAV in `references`.
@@ -253,14 +278,14 @@ Send `POST /api/imports` with this request shape:
 
 ```json
 {
-  "package": { "format": "phrase-gym.package", "version": 3, "...": "remaining package fields" },
-  "references": { "phrase-item-id": "base64-encoded WAV bytes" }
+  "package": { "format": "phrase-gym.package", "version": 4, "...": "remaining package fields" },
+  "references": { "phrase-item-id": { "sentence-id": "base64-encoded WAV bytes" } }
 }
 ```
 
 This illustrates the envelope; replace the placeholders with the documented package fields and
-one reference for every `item_id`. Audio belongs in `references`, not inside the package or at a URL.
-Every complete source example must be paired with its matching reference before submission.
+one reference for every sentence, by its phrase's `item_id` and its own `sentence_id`. Audio belongs in `references`, not inside the package or at a URL.
+Each reference speaks exactly that sentence's `text`.
 
 Each reference must be a nonempty playable mono 16-bit PCM WAV at 8,000–48,000 Hz, at most 8 MiB.
 All decoded WAV files together must fit 9 MiB. Base64 expands the audio by about one third; the complete HTTP request

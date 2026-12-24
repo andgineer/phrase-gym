@@ -10,24 +10,21 @@ import {
   phraseSearch,
   revealAnswer,
   type ExternalPackage,
+  phraseItem,
 } from './helpers'
 
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 
 const phrase = (item_id: string, text: string, usage_contexts: string[], situation: string) => ({
-  item_id,
-  text,
-  explanation: `Meaning of ${text}`,
+  ...phraseItem(item_id, text, { situation }),
   detailed_explanation: `Longer help for ${text}`,
-  cues: [{ situation }],
-  recall_hints: [`${item_id} hint`, `${item_id} clue`],
   usage_contexts,
 })
 
 function organizedPackage(packageId: string) {
   return {
     format: 'phrase-gym.package',
-    version: 3,
+    version: 4,
     package_id: packageId,
     source_id: `${packageId}-source`,
     source_label: 'Mobile course',
@@ -78,7 +75,7 @@ test('mobile import, lesson choice, search, details and confirmed Delete', async
   await publishPackage(page, organizedPackage('mobile-library-v1'), 4)
   const active = (await startDaily(page)).card!
   await seedTake(page, active)
-  const drawn = (await (await page.request.get(`/api/phrases/${active.phrase_id}`)).json()).text
+  const drawn = (await (await page.request.get(`/api/phrases/${active.phrase_id}`)).json()).target
   await page.goto('/')
   const card = page.locator('article.practice-card')
   const library = page.getByRole('region', { name: 'Library', exact: true })
@@ -150,7 +147,7 @@ test('mobile import, lesson choice, search, details and confirmed Delete', async
         ),
       ),
     )
-    .toContainEqual(expect.stringMatching(/^\/api\/phrases\/.+\/reference$/))
+    .toContainEqual(expect.stringMatching(/^\/api\/sentences\/.+\/reference$/))
   await noHorizontalScroll(page)
 
   await details.getByRole('button', { name: '← Back' }).tap()
@@ -272,7 +269,7 @@ test('a take pending for a deleted phrase stays recoverable until discarded', as
   expect(
     await page.evaluate(async () => {
       const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('phrase-gym.practice.v1', 1)
+        const request = indexedDB.open('phrase-gym.bank.v1', 1)
         request.onsuccess = () => resolve(request.result)
         request.onerror = () => reject(request.error)
       })
@@ -281,7 +278,7 @@ test('a take pending for a deleted phrase stays recoverable until discarded', as
         request.onsuccess = () => resolve(request.result)
       })
       db.close()
-      return keys.filter((key) => String(key).startsWith('take-v2:'))
+      return keys.filter((key) => String(key).startsWith('take:'))
     }),
   ).toEqual([])
 })
@@ -315,7 +312,7 @@ test('missing longer explanation disables expansion in the library and practice'
   await page.goto('/')
   await importPackage(page, value, 4)
   await page.getByRole('navigation').getByRole('button', { name: 'Library', exact: true }).click()
-  await libraryPhrase(page, first.text).click()
+  await libraryPhrase(page, first.target).click()
   const library = page.locator('.phrase-details')
   await expect(library.getByRole('button', { name: 'More explanation ▾' })).toBeDisabled()
   await expect(library.locator('.answer-help')).toContainText(first.explanation)

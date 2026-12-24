@@ -6,18 +6,66 @@ from uuid import uuid4
 from fastapi.testclient import TestClient
 
 from phrase_gym.coach.piper_speech import PiperSpeech
+from phrase_gym.contracts.reference_wav import pcm_wav
 
 Package = dict[str, Any]
+
+
+def sentence(text: str, *hidden: str, **changes: object) -> dict[str, object]:
+    return {
+        "sentence_id": "s1",
+        "text": text,
+        "hidden": [{"text": part} for part in hidden],
+        "meaning": "What the hidden words mean.",
+        "hints": ["first hint", "second clue"],
+        **changes,
+    }
+
+
+def numbered_sentence(index: int, **changes: object) -> dict[str, object]:
+    return sentence(
+        f"Complete phrase number {index}.",
+        f"phrase number {index}",
+        meaning=f"Meeting situation number {index}.",
+        hints=[f"hint {index}", f"clue {index}"],
+        **changes,
+    )
 
 
 def phrase(index: int, **changes: object) -> dict[str, object]:
     return {
         "item_id": f"meeting-{index}",
-        "text": f"Complete phrase number {index}.",
+        "target": f"phrase number {index}",
         "explanation": "Use it to communicate naturally in a meeting.",
-        "cues": [{"situation": f"Meeting situation number {index}."}],
-        "recall_hints": [f"hint {index}", f"clue {index}"],
+        "sentences": [numbered_sentence(index)],
         "usage_contexts": ["meetings"],
+        **changes,
+    }
+
+
+def deadline_phrase(**changes: object) -> dict[str, object]:
+    """One item with two sentence cards."""
+    return {
+        "item_id": "at-the-latest",
+        "target": "at the latest",
+        "explanation": "**At the latest** names the last acceptable time.",
+        "sentences": [
+            sentence(
+                "Please have the parcel ready by five at the latest.",
+                "at the latest",
+                meaning="not after that time",
+                hints=["at / la..."],
+            ),
+            sentence(
+                "You'll need to be out by noon at the latest.",
+                "at the latest",
+                sentence_id="s2",
+                meaning="no later than that",
+                partner_line="When do we have to leave the flat?",
+                hints=["the la... / deadline"],
+            ),
+        ],
+        "usage_contexts": ["deadlines"],
         **changes,
     }
 
@@ -34,7 +82,7 @@ def make_package(
 ) -> Package:
     return {
         "format": "phrase-gym.package",
-        "version": 3,
+        "version": 4,
         "package_id": package_id,
         "source_id": source_id,
         "source_label": "Course · Meetings",
@@ -50,25 +98,41 @@ def phrases_of(package: Package) -> list[dict[str, Any]]:
     return [item for unit in package["lessons"] for item in unit["phrases"]]
 
 
-def references(package: Package) -> dict[str, str]:
+def longer_reference(extra_ms: int) -> str:
+    """Silent audio whose length tells it apart from the usual fake speech."""
+    return base64.b64encode(pcm_wav(b"\x00\x00" * (22 * (100 + extra_ms)), 22_050)).decode()
+
+
+def references(package: Package) -> dict[str, dict[str, str]]:
     speech = PiperSpeech(None, fake=True)
     language = package["learning_language"]
     return {
-        item["item_id"]: base64.b64encode(
-            asyncio.run(speech.synthesize(item["text"], language)),
-        ).decode()
+        item["item_id"]: {
+            entry["sentence_id"]: base64.b64encode(
+                asyncio.run(speech.synthesize(entry["text"], language)),
+            ).decode()
+            for entry in item["sentences"]
+        }
         for item in phrases_of(package)
     }
 
 
-def publish(client: TestClient, package: Package) -> dict[str, Any]:
+def publish(
+    client: TestClient,
+    package: Package,
+    audio: dict[str, dict[str, str]] | None = None,
+) -> dict[str, Any]:
     response = client.post(
         "/api/imports",
-        json={"package": package, "references": references(package)},
+        json={"package": package, "references": audio or references(package)},
     )
     assert response.status_code == 202, response.text
     assert response.json()["status"] == "added"
     return response.json()
+
+
+def coach_references(*keys: str) -> dict[str, str]:
+    return {key: silent_reference() for key in keys or ("s1", "s2")}
 
 
 def silent_reference() -> str:
@@ -77,19 +141,36 @@ def silent_reference() -> str:
     ).decode()
 
 
-def coach_card(item_id: str, **changes: object) -> dict[str, object]:
+def coach_card(item_id: str, **changes: object) -> dict[str, Any]:
     return {
         "item_id": item_id,
-        "text": "We strongly believe this will help.",
+        "target": "strongly believe",
         "explanation": "Target chunk: strongly believe. Say you are sure about an opinion.",
-        "cues": [
-            {"situation": "We __________ that the plan will work. (=We truly think)"},
-            {"situation": "I __________ she is right about this. (=I am sure)"},
+        "sentences": [
+            sentence(
+                "We strongly believe this will help.",
+                "strongly believe",
+                meaning="truly think",
+                hints=["strong / bel...", "strongly / be..."],
+            ),
+            sentence(
+                "I strongly believe she is right about this.",
+                "strongly believe",
+                sentence_id="s2",
+                meaning="am sure",
+                hints=["stro... / that"],
+            ),
         ],
-        "recall_hints": ["strong / bel...", "strongly / be..."],
         "usage_contexts": ["opinions"],
         **changes,
     }
+
+
+def spoken_reference(client: TestClient, phrase_id: str, position: int = 0) -> bytes:
+    sentences = client.get(f"/api/phrases/{phrase_id}").json()["sentences"]
+    response = client.get(sentences[position]["reference_url"])
+    assert response.status_code == 200, response.text
+    return response.content
 
 
 COACH_TEST_LESSON = "Coach practice"
@@ -130,12 +211,13 @@ def prepare_typed(client: TestClient, typed: str, **changes: object) -> dict[str
         "provider": "autodetect",
         "speech_backend": "auto",
     }
+    card = coach_card(work["package_id"], **changes)
     response = client.post(
         f"/api/imports/{work['package_id']}/result",
         json={
             "result_id": work["package_id"],
-            "phrase": coach_card(work["package_id"], **changes),
-            "reference": silent_reference(),
+            "phrase": card,
+            "references": coach_references(*(entry["sentence_id"] for entry in card["sentences"])),
         },
     )
     assert response.status_code == 200, response.text
@@ -155,10 +237,11 @@ def upload_take(
         json={
             "id": take_id,
             "phrase_id": card["phrase_id"],
+            "sentence_id": card["sentence_id"],
             "view_token": card["view_token"],
             "mode": card["mode"],
             "kind": card["kind"],
-            "cue": card["cue"],
+            "prompt": card["prompt"],
             "hint": card["hint"],
             "captured_at": captured_at,
             "mime_type": "audio/webm",

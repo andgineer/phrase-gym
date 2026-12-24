@@ -47,24 +47,33 @@ onMounted(load)
     <button class="quiet back" @click="emit('back')">← Back</button>
     <p v-if="error" role="alert" class="error">{{ error }}</p>
     <template v-if="phrase">
-      <h1 :lang="language">{{ phrase.text }}</h1>
+      <h1 :lang="language">{{ phrase.target }}</h1>
       <div class="row-actions">
         <CardMenu
           :disabled="disabled"
           :show-history="false"
           allow-move
           @move="moving = true"
-          @remove="emit('remove', { id: phrase.id, text: phrase.text })"
+          @remove="emit('remove', { id: phrase.id, text: phrase.target })"
         />
         <button class="primary" :disabled="disabled" @click="emit('practice', phrase.id)">
           Practice
         </button>
       </div>
-      <div class="audio-controls" role="group" aria-label="Audio controls">
-        <button :disabled="disabled" @click="play(phrase.reference_url)">
-          <AudioIcon name="reference" /> Ref
-        </button>
-        <SavedHistory :phrase-id="phrase.id" :disabled="disabled" :play="play" />
+      <div
+        v-for="sentence in phrase.sentences"
+        :key="sentence.id"
+        class="sentence"
+        role="group"
+        :aria-label="sentence.text"
+      >
+        <p v-if="sentence.text !== phrase.target" :lang="language">{{ sentence.text }}</p>
+        <div class="audio-controls">
+          <button :disabled="disabled" @click="play(sentence.reference_url)">
+            <AudioIcon name="reference" /> Ref
+          </button>
+          <SavedHistory :sentence-id="sentence.id" :disabled="disabled" :play="play" />
+        </div>
       </div>
       <PhraseExplanation
         :explanation="phrase.explanation"

@@ -4,7 +4,17 @@ from phrase_gym.coach.basic_card import basic_card, confirmed_card, gapped, part
 from phrase_gym.coach.messages import message
 from phrase_gym.coach.preparation import PreparationError
 from phrase_gym.coach.recognition import recognition_problem, recognized_card
-from phrase_gym.contracts.coach_contracts import CoachWork
+from phrase_gym.contracts.coach_contracts import BasicCard, CoachWork
+from phrase_gym.contracts.import_contracts import spans_of
+from phrase_gym.contracts.sentence_gaps import Span, masked
+
+
+def shown(text: str, spans: list[Span] | None) -> str | None:
+    return masked(text, spans) if spans else None
+
+
+def front(card: BasicCard) -> str:
+    return masked(card.text, spans_of(card.text, card.hidden))
 
 
 def work(text: str, native_language: str = "en") -> CoachWork:
@@ -39,7 +49,7 @@ def work(text: str, native_language: str = "en") -> CoachWork:
 def test_a_partial_form_keeps_every_word_in_order_without_showing_any(
     target: str, partial: str | None
 ) -> None:
-    assert partial_form(target) == partial
+    assert shown(target, partial_form(target)) == partial
 
 
 @pytest.mark.parametrize(
@@ -57,7 +67,7 @@ def test_a_partial_form_keeps_every_word_in_order_without_showing_any(
 def test_a_gap_replaces_exactly_one_whole_target_span(
     source: str | None, target: str, cue: str | None
 ) -> None:
-    assert gapped(source, target) == cue
+    assert shown(source or "", gapped(source, target)) == cue
 
 
 @pytest.mark.parametrize(
@@ -75,7 +85,7 @@ def test_the_span_realizing_the_target_is_gapped_even_when_inflected(
     span: str, cue: str | None
 ) -> None:
     source = "She came up with a brilliant plan overnight."
-    assert gapped(source, "come up with", span) == cue
+    assert shown(source, gapped(source, "come up with", span)) == cue
 
 
 def test_a_span_found_twice_falls_back_to_the_literal_target() -> None:
@@ -84,13 +94,14 @@ def test_a_span_found_twice_falls_back_to_the_literal_target() -> None:
     leaky = "She came up with a plan to come up with more."
     assert gapped(leaky, "come up with", "came up with") is None
     assert gapped("We believe it, we believe.", "believe", "believe") is None
-    assert gapped("Yes, I believe so.", "believe", "believed") == "Yes, I __________ so."
+    literal = gapped("Yes, I believe so.", "believe", "believed")
+    assert shown("Yes, I believe so.", literal) == "Yes, I __________ so."
 
 
 def test_a_target_that_is_its_whole_source_gets_a_partial_form() -> None:
     assert gapped("Wie geht's?", "Wie geht's?", "Wie geht's?") is None
     card = basic_card("Wie geht's?", "Wie geht's?", "Wie geht's?", "ru", "Wie geht's?")
-    assert card and (card.text, card.cue) == ("Wie geht's?", "W__ g___'s?")
+    assert card and (card.text, front(card)) == ("Wie geht's?", "W__ g___'s?")
     assert card.instruction == "Произнесите слово или фразу целиком."
 
 
@@ -102,17 +113,17 @@ def test_a_gap_is_refused_while_another_form_of_the_target_stays_visible() -> No
 @pytest.mark.parametrize("target", ["misunderstanding", "responsibilities", "straightforward"])
 def test_a_long_word_gets_a_partial_form_card(target: str) -> None:
     card = basic_card(target, target, None, "en")
-    assert card and card.text == target and target[:3] in card.cue
+    assert card and card.text == target and target[:3] in front(card)
 
 
 def test_a_card_reveals_the_source_only_when_its_gap_works() -> None:
     gap = basic_card("strongly believe", "strongly believe", "We strongly believe it works.", "en")
-    assert gap and (gap.text, gap.cue) == (
+    assert gap and (gap.text, front(gap)) == (
         "We strongly believe it works.",
         "We __________ it works.",
     )
     alone = basic_card("believe", "belive", "We believed it.", "en")
-    assert alone and (alone.text, alone.cue) == ("believe", "be___ve")
+    assert alone and (alone.text, front(alone)) == ("believe", "be___ve")
     assert alone.correction and alone.correction.original == "belive"
     assert basic_card("I", "I", None, "en") is None
 
@@ -120,7 +131,7 @@ def test_a_card_reveals_the_source_only_when_its_gap_works() -> None:
 def test_an_inflected_sentence_gap_reveals_the_sentence_and_studies_the_target() -> None:
     source = "She came up with a brilliant plan overnight."
     card = basic_card("come up with", "come up with", source, "en", "came up with")
-    assert card and (card.target, card.text, card.cue) == (
+    assert card and (card.target, card.text, front(card)) == (
         "come up with",
         source,
         "She __________ a brilliant plan overnight.",
@@ -137,7 +148,7 @@ def test_the_instruction_is_in_the_captured_native_language(
     sentence = "We strongly believe it works."
     found = answer(source=sentence, source_span="strongly believe", source_usable=True)
     card = recognized_card(found, work(f"strongly believe — {sentence}", language))
-    assert (card.cue, card.instruction) == ("We __________ it works.", instruction)
+    assert (front(card), card.instruction) == ("We __________ it works.", instruction)
 
 
 @pytest.mark.parametrize(
@@ -146,7 +157,7 @@ def test_the_instruction_is_in_the_captured_native_language(
 )
 def test_a_partial_form_asks_for_the_whole_wording(language: str, instruction: str) -> None:
     card = recognized_card(answer(), work("strongly believe", language))
-    assert (card.cue, card.instruction) == ("st____ly be___ve", instruction)
+    assert (front(card), card.instruction) == ("st____ly be___ve", instruction)
 
 
 def answer(**changes: object) -> dict[str, object]:
@@ -195,7 +206,7 @@ def test_a_source_too_long_for_a_card_leaves_the_target_alone() -> None:
     source = "We strongly believe " + "and so on " * 60 + "it."
     accepted = answer(source=source, source_span="strongly believe", source_usable=True)
     card = recognized_card(accepted, work(f"strongly believe — {source}"))
-    assert (card.text, card.cue) == ("strongly believe", "st____ly be___ve")
+    assert (card.text, front(card)) == ("strongly believe", "st____ly be___ve")
 
 
 @pytest.mark.parametrize("language", ["en", "ru"])
@@ -226,11 +237,11 @@ def test_a_lone_short_word_keeps_a_partial_form_without_showing_itself(
     target: str, partial: str
 ) -> None:
     card = basic_card(target, target, None, "ru")
-    assert card and card.cue == partial and card.text == target
+    assert card and front(card) == partial and card.text == target
 
 
 def test_short_words_inside_a_phrase_keep_their_reviewed_form() -> None:
-    assert partial_form("on the fence") == "o_ t__ f___e"
+    assert shown("on the fence", partial_form("on the fence")) == "o_ t__ f___e"
 
 
 def test_a_separable_verb_split_in_its_sentence_falls_back_to_a_partial_form() -> None:
@@ -243,7 +254,7 @@ def test_a_separable_verb_split_in_its_sentence_falls_back_to_a_partial_form() -
         source_usable=True,
     )
     card = recognized_card(found, work(f"anrufen — {sentence}", "ru"))
-    assert (card.text, card.cue) == ("anrufen", "an___en")
+    assert (card.text, front(card)) == ("anrufen", "an___en")
     assert card.instruction == "Произнесите слово или фразу целиком."
 
 
@@ -265,11 +276,11 @@ def test_a_source_with_the_typo_is_neither_shown_nor_spoken(
     target: str, typed: str, source: str, partial: str
 ) -> None:
     card = confirmed_card(target, typed, source, typed, "ru")
-    assert (card.text, card.cue) == (target, partial)
+    assert (card.text, front(card)) == (target, partial)
     assert card.correction is not None
     assert typed not in card.model_dump_json(exclude={"correction"})
 
 
 def test_a_corrected_target_keeps_a_source_without_the_typo() -> None:
     card = confirmed_card("Hund", "hund", "Der Hund bellt laut.", "Hund", "ru")
-    assert (card.text, card.cue) == ("Der Hund bellt laut.", "Der __________ bellt laut.")
+    assert (card.text, front(card)) == ("Der Hund bellt laut.", "Der __________ bellt laut.")

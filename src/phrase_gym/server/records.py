@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from phrase_gym.contracts.languages import LearningLanguage
-from phrase_gym.server.contracts import ActiveCardKind, CardKind, PracticeMode
+from phrase_gym.server.contracts import CardKind, PracticeMode
 from phrase_gym.server.practice_contracts import Rating
 
 CoachNoticeOutcome = Literal["corrected", "in_library", "rejected"]
@@ -30,24 +30,17 @@ class PhraseRecord(ScheduleRecord):
     item_id: str
     source_label: str
     source_link: str | None
-    text: str
+    language: LearningLanguage
+    target: str
     explanation: str
     detailed_explanation: str | None
-    cues_json: str
-    hints_json: str
     contexts_json: str
-    # Kept unread: earlier cards may hold alternative answers that are no longer shown.
-    variants_json: str
     search_primary: str
     search_text: str
-    reference_path: str
     created_at: str
     position: int
     fsrs_json: str | None
-    last_cue: int | None
-    # Set only on basic Coach cards, whose cue needs a generic instruction.
-    instruction: str | None
-    language: LearningLanguage
+    last_sentence_id: str | None
     # How the Coach request that created the card finished, so its replays are checked exactly.
     coach_receipt: str | None
 
@@ -55,6 +48,22 @@ class PhraseRecord(ScheduleRecord):
 @dataclass(frozen=True, slots=True)
 class ShownPhraseRecord(PhraseRecord):
     lesson_title: str
+
+
+@dataclass(frozen=True, slots=True)
+class SentenceRecord:
+    id: str
+    phrase_id: str
+    position: int
+    text: str
+    hidden_json: str
+    # Basic Coach cards have no meaning; a generic instruction stands in for it.
+    meaning: str | None
+    situation: str | None
+    partner_line: str | None
+    instruction: str | None
+    hints_json: str
+    reference_path: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,11 +87,11 @@ class ViewRecord:
     lesson_id: str | None
     skipped_json: str
     phrase_id: str | None
+    sentence_id: str | None
     view_token: str | None
-    kind: ActiveCardKind | None
+    kind: CardKind | None
     practice: int
     revealed: int
-    cue_index: int | None
     hint_index: int | None
     operations_json: str
 
@@ -91,6 +100,7 @@ class ViewRecord:
 class RecordingRecord:
     id: str
     phrase_id: str
+    sentence_id: str
     view_token: str
     captured_at: str
     mime_type: str
@@ -102,7 +112,7 @@ class RecordingRecord:
     sha256: str
     mode: PracticeMode
     kind: CardKind
-    cue_json: str | None
+    prompt_json: str
     hint: str | None
     answer_snapshot: str
 
@@ -111,16 +121,16 @@ class RecordingRecord:
 class PracticeLogRecord:
     id: str
     phrase_id: str | None
-    phrase_text: str
+    target: str
+    sentence_text: str
     lesson_title: str
+    language: LearningLanguage
     completed_at: str
     learning_date: str
-    kind: CardKind
-    rating: Rating | None
-    skipped: int
-    fsrs_updated: int
     mode: PracticeMode
-    language: LearningLanguage
+    kind: CardKind
+    rating: Rating
+    fsrs_updated: int
 
 
 @dataclass(frozen=True, slots=True)

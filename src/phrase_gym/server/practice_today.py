@@ -45,11 +45,11 @@ class TodayPractice:
                 lesson_id=lesson_id,
                 skipped_json="[]",
                 phrase_id=None,
+                sentence_id=None,
                 view_token=None,
                 kind=None,
                 practice=0,
                 revealed=0,
-                cue_index=None,
                 hint_index=None,
                 operations_json="{}",
             )

@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 from pydantic import Field, field_validator, model_validator
 
 from phrase_gym.contracts.coach_contracts import CoachProvider, CoachSpeechBackend
-from phrase_gym.contracts.import_contracts import Cue, StrictModel
+from phrase_gym.contracts.import_contracts import StrictModel
 from phrase_gym.contracts.languages import LearningLanguage, MeaningLanguage, NativeLanguage
 
 PAGE_LIMIT = 100
@@ -12,21 +12,31 @@ MAX_DAILY_LIMIT = 500
 # A seven-day target would turn one missed day into a lost week.
 MAX_WEEKLY_TARGET = 6
 PracticeMode = Literal["daily", "extra", "practice"]
-ActiveCardKind = Literal["new", "recall"]
-CardKind = Literal["first_study", "new", "recall"]
+CardKind = Literal["new", "recall"]
 ReturnPace = Literal["often", "balanced", "rarely"]
 # Take identities become file names: no separators or dots, and lowercase so that IDs differing
 # only by case cannot share a file on case-insensitive filesystems.
 STORED_ID_PATTERN = r"^[a-z0-9][a-z0-9_-]{7,99}$"
 
 
+class Prompt(StrictModel):
+    """The front of a card: the sentence with its gaps, and the support beside it."""
+
+    text: str
+    meaning: str | None
+    situation: str | None
+    partner_line: str | None
+
+
 class RecordingUpload(StrictModel):
     id: str = Field(pattern=STORED_ID_PATTERN)
     phrase_id: str = Field(pattern=STORED_ID_PATTERN)
+    # The sentence the learner was shown while speaking, however late the upload arrives.
+    sentence_id: str = Field(pattern=STORED_ID_PATTERN)
     view_token: str = Field(pattern=STORED_ID_PATTERN)
     mode: PracticeMode
     kind: CardKind
-    cue: Cue | None = None
+    prompt: Prompt
     hint: str | None = Field(default=None, max_length=100)
     captured_at: str = Field(min_length=10, max_length=64)
     mime_type: str = Field(min_length=3, max_length=100)
@@ -124,7 +134,7 @@ class SavedRecording(StrictModel):
     url: str
     mode: PracticeMode
     kind: CardKind
-    cue: Cue | None
+    prompt: Prompt
     hint: str | None
     answer: str
 
@@ -151,6 +161,8 @@ class LessonPage(StrictModel):
 
 class PhraseSummary(StrictModel):
     id: str
+    target: str
+    # The first sentence that matches the search, so a result shows why it was found.
     text: str
     usage_contexts: list[str]
     lesson_title: str
@@ -161,9 +173,16 @@ class PhrasePage(StrictModel):
     next_offset: int | None
 
 
-class PhraseDetails(StrictModel):
+class SentenceDetails(StrictModel):
     id: str
     text: str
+    reference_url: str
+
+
+class PhraseDetails(StrictModel):
+    id: str
+    target: str
+    sentences: list[SentenceDetails]
     explanation: str
     detailed_explanation: str | None
     usage_contexts: list[str]
@@ -171,7 +190,6 @@ class PhraseDetails(StrictModel):
     lesson_title: str
     source_label: str | None
     source_link: str | None
-    reference_url: str
     studied: bool
     due_date: str | None
 

@@ -1,7 +1,7 @@
 {
   "format": "phrase-gym.package",
-  "version": 3,
-  "package_id": "course-meetings-unit-1-v2",
+  "version": 4,
+  "package_id": "course-meetings-unit-1-v3",
   "source_id": "course-meetings-unit-1",
   "source_label": "Meetings course · Unit 1",
   "source_link": "https://example.com/course/meetings/unit-1",
@@ -14,32 +14,117 @@
       "phrases": [
         {
           "item_id": "begin-meeting",
-          "text": "Let's get started.",
-          "explanation": "Suggest beginning an activity when everyone is ready.",
-          "cues": [
-            { "situation": "Everyone has joined the call. Begin the meeting." },
-            { "situation": "The workshop room is full and it is time to begin." }
+          "target": "Let's get started",
+          "explanation": "**Let's get started** suggests beginning when everyone is ready.",
+          "sentences": [
+            {
+              "sentence_id": "s1",
+              "text": "Let's get started.",
+              "hidden": [
+                {
+                  "text": "Let's get started"
+                }
+              ],
+              "meaning": "We should begin",
+              "partner_line": "Everyone is here now.",
+              "hints": [
+                "get / started"
+              ]
+            },
+            {
+              "sentence_id": "s2",
+              "text": "Coffee's ready, so let's get started.",
+              "hidden": [
+                {
+                  "text": "let's get started"
+                }
+              ],
+              "meaning": "we can begin now",
+              "hints": [
+                "let's / st..."
+              ]
+            }
           ],
-          "recall_hints": ["get …", "let us"],
-          "usage_contexts": ["meetings", "starting a call"]
+          "usage_contexts": [
+            "meetings",
+            "starting a call"
+          ]
         },
         {
           "item_id": "clarify-process",
-          "text": "Could you walk me through that?",
-          "explanation": "Ask someone to explain a process step by step.",
-          "cues": [
-            { "situation": "A colleague described a process too quickly. Ask for a guided explanation." }
+          "target": "Could you walk me through",
+          "explanation": "**Could you walk me through** asks for a step-by-step explanation.",
+          "sentences": [
+            {
+              "sentence_id": "s1",
+              "text": "Could you walk me through that?",
+              "hidden": [
+                {
+                  "text": "Could you walk me through"
+                }
+              ],
+              "meaning": "Please explain step by step",
+              "partner_line": "The refund goes out automatically.",
+              "hints": [
+                "walk / through"
+              ]
+            },
+            {
+              "sentence_id": "s2",
+              "text": "Could you walk me through the last invoice?",
+              "hidden": [
+                {
+                  "text": "Could you walk me through"
+                }
+              ],
+              "meaning": "Can you take me step by step over",
+              "hints": [
+                "walk / th..."
+              ]
+            }
           ],
-          "recall_hints": ["walk", "me through"],
-          "usage_contexts": ["meetings", "asking for an explanation"]
+          "usage_contexts": [
+            "meetings",
+            "asking for an explanation"
+          ]
         },
         {
           "item_id": "reply-later",
-          "text": "I'll get back to you tomorrow.",
-          "explanation": "Promise a later response after you have time to check.",
-          "cues": [{ "situation": "You need a day to confirm the figures before answering." }],
-          "recall_hints": ["get back", "to you"],
-          "usage_contexts": ["work email", "delaying an answer"]
+          "target": "get back to you",
+          "explanation": "**Get back to you** promises a later reply after checking.",
+          "sentences": [
+            {
+              "sentence_id": "s1",
+              "text": "I'll get back to you tomorrow.",
+              "hidden": [
+                {
+                  "text": "get back to you"
+                }
+              ],
+              "meaning": "answer you later",
+              "partner_line": "Can you confirm the figures?",
+              "hints": [
+                "back / reply"
+              ]
+            },
+            {
+              "sentence_id": "s2",
+              "text": "The clinic will get back to you with the results.",
+              "hidden": [
+                {
+                  "text": "get back to you"
+                }
+              ],
+              "meaning": "contact you again",
+              "hints": [
+                "back / you"
+              ]
+            }
+          ],
+          "usage_contexts": [
+            "work email",
+            "delaying an answer"
+          ]
         }
       ]
     },
@@ -49,23 +134,66 @@
       "phrases": [
         {
           "item_id": "accept-plan",
-          "text": "That works for me.",
-          "explanation": "Confirm that a proposed plan or time is suitable.",
-          "cues": [
-            { "partner_line": "How about Thursday at ten?", "situation": "Accept the proposed meeting time." }
+          "target": "That works for me",
+          "explanation": "**That works for me** confirms that a plan or time is suitable.",
+          "sentences": [
+            {
+              "sentence_id": "s1",
+              "text": "That works for me.",
+              "hidden": [
+                {
+                  "text": "That works for me"
+                }
+              ],
+              "meaning": "That time suits me",
+              "partner_line": "How about Thursday at ten?",
+              "hints": [
+                "works / me"
+              ]
+            }
           ],
-          "recall_hints": ["works", "for me"],
-          "usage_contexts": ["scheduling", "agreeing to a plan"]
+          "usage_contexts": [
+            "scheduling",
+            "agreeing to a plan"
+          ]
         },
         {
           "item_id": "consider-option",
-          "text": "Let me think about it.",
-          "explanation": "Ask for time before deciding or responding.",
-          "cues": [
-            { "situation": "Someone offers you a new responsibility and you do not want to decide immediately." }
+          "target": "Let me think about it",
+          "explanation": "**Let me think about it** asks for time before deciding.",
+          "sentences": [
+            {
+              "sentence_id": "s1",
+              "text": "Let me think about it.",
+              "hidden": [
+                {
+                  "text": "Let me think about it"
+                }
+              ],
+              "meaning": "I want to decide later",
+              "partner_line": "Would you like to lead the project?",
+              "hints": [
+                "let / th..."
+              ]
+            },
+            {
+              "sentence_id": "s2",
+              "text": "Both flats look good. Let me think about it overnight.",
+              "hidden": [
+                {
+                  "text": "Let me think about it"
+                }
+              ],
+              "meaning": "Give me time to consider this",
+              "hints": [
+                "think / it"
+              ]
+            }
           ],
-          "recall_hints": ["think", "about it"],
-          "usage_contexts": ["decisions", "delaying an answer"]
+          "usage_contexts": [
+            "decisions",
+            "delaying an answer"
+          ]
         }
       ]
     },
@@ -75,14 +203,41 @@
       "phrases": [
         {
           "item_id": "so-far-so-good",
-          "text": "So far, so good.",
-          "recall_hints": ["far", "so … good"],
-          "usage_contexts": ["small talk", "progress update"],
-          "cues": [
-            { "situation": "Colleague asks: How's it going?" },
-            { "situation": "Friend asks: How's the new job?" }
+          "target": "So far, so good.",
+          "explanation": "**So far, so good** says that things have gone well up to now.",
+          "sentences": [
+            {
+              "sentence_id": "s1",
+              "text": "So far, so good.",
+              "hidden": [
+                {
+                  "text": "So far, so good"
+                }
+              ],
+              "meaning": "Everything has gone well until now",
+              "partner_line": "How's the new job?",
+              "hints": [
+                "far / good"
+              ]
+            },
+            {
+              "sentence_id": "s2",
+              "text": "Two exams down, one to go. So far, so good.",
+              "hidden": [
+                {
+                  "text": "So far, so good"
+                }
+              ],
+              "meaning": "No problems up to now",
+              "hints": [
+                "so ... / g..."
+              ]
+            }
           ],
-          "explanation": "Things have gone well up to now.",
+          "usage_contexts": [
+            "small talk",
+            "progress update"
+          ],
           "detailed_explanation": "«Пока всё хорошо». Короткий ответ о том, как идут дела сейчас. Он говорит о результате до этого момента, а не обещает, что дальше всё будет так же."
         }
       ]

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from 'vue'
 import { takeTransfers } from './takeTransfers'
-import { resetDiscardedLearnerDataOnce } from './discardedLearnerData'
 import type { DeletionTarget } from './libraryTypes'
 import LibraryPanel from './components/LibraryPanel.vue'
 import SettingsPanel from './components/SettingsPanel.vue'
@@ -105,7 +104,6 @@ async function initialize() {
   initialized.value = false
   startupError.value = ''
   try {
-    await resetDiscardedLearnerDataOnce()
     await Promise.all([loadPreferences(), loadLanguageLine(), takeTransfers.recover()])
     resolve()
     initialized.value = true
@@ -183,7 +181,6 @@ usePageReturn(() => Promise.all([loadPreferences(), loadLanguageLine().catch(() 
         @browse="session.browse"
         @show="session.reveal"
         @details="practice.toggleDetails()"
-        @new-cue="practice.newCue"
         @hint="practice.hint"
         @complete="session.complete"
         @grade-skipped="practice.gradeSkipped"

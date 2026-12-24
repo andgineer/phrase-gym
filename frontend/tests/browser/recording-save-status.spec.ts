@@ -98,10 +98,7 @@ test('a local write failure stays a capture error', async ({ page }) => {
   await page.evaluate(() => {
     const put = IDBObjectStore.prototype.put
     IDBObjectStore.prototype.put = function (value: unknown, key?: IDBValidKey) {
-      if (
-        String(key).startsWith('take-v2:') &&
-        (value as { status?: string }).status === 'pending'
-      ) {
+      if (String(key).startsWith('take:') && (value as { status?: string }).status === 'pending') {
         throw new DOMException('Browser recording storage is full', 'QuotaExceededError')
       }
       return put.call(this, value, key)

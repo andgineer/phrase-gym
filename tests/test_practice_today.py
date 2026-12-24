@@ -109,6 +109,6 @@ def test_extra_restores_skipped_phrases_before_the_allowance_is_used(
     assert extra["progress"]["due_allowance"] == extra["progress"]["new_allowance"] == 5
     assert practice.log() == []
     after = practice.rows("SELECT * FROM phrases ORDER BY position")
-    assert [row | {"last_cue": None} for row in after] == [
-        row | {"last_cue": None} for row in before
+    assert [row | {"last_sentence_id": None} for row in after] == [
+        row | {"last_sentence_id": None} for row in before
     ]

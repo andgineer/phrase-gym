@@ -29,7 +29,7 @@ async function sendWord(page: Page): Promise<string> {
 async function openCard(page: Page) {
   await tab(page, 'Library').click()
   await libraryPhrase(page, cardText).click()
-  await expect(details(page).getByRole('heading', { name: cardText })).toBeVisible()
+  await expect(details(page).getByRole('heading', { name: word })).toBeVisible()
 }
 
 test('a resent word after deleting its card follows the current help choice', async ({ page }) => {
@@ -51,10 +51,10 @@ test('a resent word after deleting its card follows the current help choice', as
   await details(page).getByRole('button', { name: 'More actions' }).click()
   await details(page).getByRole('button', { name: 'Delete phrase…' }).click()
   await page
-    .getByRole('dialog', { name: `Delete “${cardText}”?` })
+    .getByRole('dialog', { name: `Delete “${word}”?` })
     .getByRole('button', { name: 'Delete permanently' })
     .click()
-  await expect(page.getByText(`Deleted “${cardText}”.`)).toBeVisible()
+  await expect(page.getByText(`Deleted “${word}”.`)).toBeVisible()
 
   const again = await sendWord(page)
   expect(again).not.toBe(first)

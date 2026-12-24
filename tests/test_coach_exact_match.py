@@ -19,6 +19,7 @@ from tests.phrase_packages import (
     make_package,
     phrase,
     publish,
+    sentence,
     silent_reference,
     upload_take,
 )
@@ -50,11 +51,19 @@ def other_reference() -> str:
 
 
 def result(request_id: str, reference: str | None = None, **changes: object) -> dict[str, Any]:
+    card = coach_card(request_id, **changes)
+    audio = reference or silent_reference()
     return {
         "result_id": request_id,
-        "phrase": coach_card(request_id, **changes),
-        "reference": reference or silent_reference(),
+        "phrase": card,
+        "references": {entry["sentence_id"]: audio for entry in card["sentences"]},
     }
+
+
+def changed_sentence(position: int, **changes: object) -> dict[str, object]:
+    sentences = coach_card("card")["sentences"]
+    sentences[position] |= changes
+    return {"sentences": sentences}
 
 
 def finish(client: TestClient, request_id: str, **changes: object) -> dict[str, Any]:
@@ -91,7 +100,7 @@ def test_an_identical_card_sent_twice_while_waiting_is_kept_once(client: TestCli
         "added_count": 0,
     }
     [card] = phrases(client)
-    assert len(references(client)) == 1
+    assert len(references(client)) == 2
     assert inbox(client) == [
         {
             "request_id": second,
@@ -143,21 +152,18 @@ def test_an_exact_match_leaves_the_learned_card_untouched(client: TestClient) ->
 @pytest.mark.parametrize(
     "change",
     [
-        {"cues": [{"situation": "We __________ that the plan will work. (=We truly think)"}]},
+        {"sentences": coach_card("card")["sentences"][:1]},
+        {"sentences": coach_card("card")["sentences"][::-1]},
+        {"target": "Strongly believe"},
         {"explanation": "Target chunk: strongly believe. Say you are certain."},
         {"detailed_explanation": "Подробнее о выражении."},
-        {"recall_hints": ["strongly / be...", "strong / bel..."]},
         {"usage_contexts": ["Opinions"]},
-        {"text": "we strongly believe this will help."},
-        {
-            "cues": [
-                {
-                    "situation": "We __________ that the plan will work. (=We truly think)",
-                    "partner_line": "Are you sure?",
-                },
-                {"situation": "I __________ she is right about this. (=I am sure)"},
-            ]
-        },
+        changed_sentence(0, text="we strongly believe this will help."),
+        changed_sentence(0, hints=["strongly / be...", "strong / bel..."]),
+        changed_sentence(0, hidden=[{"text": "believe"}]),
+        changed_sentence(1, meaning="am certain"),
+        changed_sentence(1, partner_line="Are you sure?"),
+        changed_sentence(1, situation="In a meeting"),
     ],
 )
 def test_a_card_that_differs_in_one_detail_is_kept_beside_the_first(
@@ -167,7 +173,6 @@ def test_a_card_that_differs_in_one_detail_is_kept_beside_the_first(
     later = send(client)
     assert finish(client, later, **change)["added_count"] == 1
     assert len(phrases(client)) == 2
-    assert len(references(client)) == 2
     assert inbox(client) == []
 
     practice = Practice(client)
@@ -182,17 +187,18 @@ def test_a_card_that_differs_in_one_detail_is_kept_beside_the_first(
 
 
 def test_a_basic_card_differs_from_a_phrase_card_with_the_same_wording(client: TestClient) -> None:
-    finish(client, send(client, "we strongly believe"), text="We strongly believe.")
+    line = sentence("We strongly believe.", "strongly believe", meaning="truly think")
+    finish(client, send(client, "we strongly believe"), sentences=[line])
     request_id = send(client, "we strongly believe")
     basic = {
         "target": "strongly believe",
         "text": "We strongly believe.",
-        "cue": "We __________.",
+        "hidden": [{"text": "strongly believe"}],
         "instruction": "Произнесите пропущенное.",
     }
     response = client.post(
         f"/api/imports/{request_id}/result",
-        json={"result_id": request_id, "basic": basic, "reference": silent_reference()},
+        json={"result_id": request_id, "basic": basic, "references": {"s1": silent_reference()}},
     )
     assert response.json()["added_count"] == 1
     assert len(phrases(client)) == 2
@@ -233,7 +239,7 @@ def test_concurrent_identical_cards_publish_once_without_orphaned_audio(
         thread.join()
     assert sorted(outcome["added_count"] for outcome in outcomes) == [0, 0, 0, 1]  # type: ignore[index]
     assert len(phrases(client)) == 1
-    assert len(references(client)) == 1
+    assert len(references(client)) == 2
     assert [item["outcome"] for item in inbox(client)] == ["in_library"] * 3
     assert stored_requests(client) == []
 
@@ -248,13 +254,16 @@ def test_removing_the_matched_card_clears_its_notice(client: TestClient) -> None
 
 
 def test_deleting_a_lesson_clears_the_notices_of_its_cards(client: TestClient) -> None:
-    finish(client, send(client, "definately"), text="I definitely agree.")
+    card = {
+        "target": "definitely",
+        "sentences": [sentence("I definitely agree.", "definitely", meaning="without doubt")],
+    }
+    finish(client, send(client, "definately"), **card)
     request_id = send(client, "definately")
     correction = {"original": "definately", "corrected": "definitely"}
     client.post(
         f"/api/imports/{request_id}/result",
-        json=result(request_id, text="I definitely agree.")
-        | {"correction": correction, "target": "definitely"},
+        json=result(request_id, **card) | {"correction": correction},
     ).raise_for_status()
     assert [item["outcome"] for item in inbox(client)] == ["in_library"]
     [coach] = client.get("/api/lessons/destinations?language=en").json()

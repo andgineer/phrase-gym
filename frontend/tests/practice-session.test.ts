@@ -79,12 +79,17 @@ const progress = { due_completed: 0, due_allowance: 20, new_completed: 0, new_al
 const card = (token: string, revealed = true): Card => ({
   view_token: token,
   phrase_id: `phrase-${token}`,
+  sentence_id: `sentence-${token}`,
   mode: 'daily',
   kind: 'recall',
   revealed,
   instruction: null,
-  cue: { situation: 'Colleague asks: How is it going?', partner_line: null },
-  other_cue_available: false,
+  prompt: {
+    text: 'Colleague asks: How is it going?',
+    meaning: null,
+    situation: null,
+    partner_line: null,
+  },
   hint_available: true,
   hint: null,
   answer: null,
@@ -95,6 +100,7 @@ const state = (current: Card | null): PracticeState => ({ card: current, progres
 const revealed = (token: string): Card => ({
   ...card(token),
   answer: {
+    target: 'so far, so good',
     text: 'So far, so good.',
     explanation: 'Going well up to now.',
     detailed_explanation: null,

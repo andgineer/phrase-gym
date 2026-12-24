@@ -16,7 +16,7 @@ Python is chosen for straightforward local iteration and the Coach's speech/mode
 
 ## Package and commands
 
-Ship one `phrase-gym` Python distribution from one `pyproject.toml` and `uv.lock`. Keep all Python application source under `src/phrase_gym/server/`, `src/phrase_gym/coach/`, `src/phrase_gym/contracts/` and `src/phrase_gym/deploy/`. `contracts/` holds the validated exchange shapes and the pure text rules they enforce that both the server and Coach use: languages, imported phrases and cues, Coach work and results, sentence gaps and search keys. It depends on neither side, so Coach validates exactly what the server accepts without loading the server; the server's own API shapes stay in the server. The server never imports Coach, and Coach never imports the server package, FastAPI or uvicorn; tests enforce both directions. Put server HTTP adapters under `server/api/`; keep command parsing and dispatch small in each side's `main.py`. Server flags, such as port, override configuration. Each module has one focused responsibility and follows the repository size boundary.
+Ship one `phrase-gym` Python distribution from one `pyproject.toml` and `uv.lock`. Keep all Python application source under `src/phrase_gym/server/`, `src/phrase_gym/coach/`, `src/phrase_gym/contracts/` and `src/phrase_gym/deploy/`. `contracts/` holds the validated exchange shapes and the pure text rules they enforce that both the server and Coach use: languages, imported phrases and their sentence cards, Coach work and results, sentence gaps and search keys. It depends on neither side, so Coach validates exactly what the server accepts without loading the server; the server's own API shapes stay in the server. The server never imports Coach, and Coach never imports the server package, FastAPI or uvicorn; tests enforce both directions. Put server HTTP adapters under `server/api/`; keep command parsing and dispatch small in each side's `main.py`. Server flags, such as port, override configuration. Each module has one focused responsibility and follows the repository size boundary.
 
 Core dependencies support the server alone. Coach provisions Piper, Qwen and Serbian StyleTTS2 in separate, pinned per-user environments under the [reference speech decision](decision-external-preparation-agent.md#reference-speech). The optional `coach` extra can supply later preparation dependencies, and the `deploy` extra is reserved for deployment tooling. The same wheel contains all four source areas, even in a lean installation. Keep the [installed package instructions](../docs/src/en/installation.md) independent of checkout tooling. Server startup and CLI help work with core dependencies alone. Server runtime code must remain independent of Coach and deployment tooling. The separate server and Coach processes use the same installed distribution.
 
@@ -54,7 +54,7 @@ Rows that are read whole or passed between functions are typed records whose fie
 
 A SQLAlchemy 2.1 proof of concept against this codebase (November 2026) found no reason to adopt an ORM:
 
-- The SQL surface is small: 89 SQL calls in 3,160 lines of server code over 13 tables, four upgrade steps and a 61-line upgrade runner, with five runtime dependencies. SQL text is assembled only from fixed fragments (the search, lesson and date filters, the cue-or-hint column name, the shared schedule column list and the phrase insert), and every value is passed as a parameter.
+- The SQL surface is small: 89 SQL calls in 3,160 lines of server code over 13 tables, four upgrade steps and a 61-line upgrade runner, with five runtime dependencies. SQL text is assembled only from fixed fragments (the search, lesson and date filters, the shared schedule column list and the phrase and sentence inserts), and every value is passed as a parameter.
 - The actual weakness was 155 column names read as strings, which the type checker cannot see; it flags the same typo on an ORM class. Tests against a real SQLite file caught such typos. Typed records close this gap for rows read whole or passed between functions, without a dependency.
 - By default the ORM lost updates: two writers read the same phrase and the second save silently overwrote the first. Restoring the up-front write lock took about ten lines of connection hooks, and a first attempt left the database locked.
 - The ported rating save issued four statements where the current code issues two. The ported search took 24 lines against about 15, and table declarations took 59 lines for 3 of the 13 tables while duplicating the schema upgrade steps.
@@ -168,7 +168,9 @@ Reuse useful Python code from Git and useful behavior/tests from both prototypes
 **Fresh bank for progressive practice.** Create a separate data directory and schema
 baseline. The previous bank, import format, review history and FSRS state need no
 conversion or compatibility path. The old ratings cannot establish successful recall.
-Refuse to initialize over an existing incompatible library. Preserve the original
+Refuse to initialize over an existing incompatible library. The bank has its own default
+data directory and its own browser storage for pending takes, so both versions can stay
+installed side by side. Preserve the original
 database, references, recordings and pending browser takes. Never attach an old upload
 to a new sentence. Keep a complete [backup](#backup-and-restore) for use with the
 matching previous version. Starting fresh grants no permission to erase or deploy.

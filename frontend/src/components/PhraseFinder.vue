@@ -59,12 +59,18 @@ defineExpose({ reload: phrases.reload })
       <li v-for="(phrase, index) in phrases.items.value" :key="phrase.id">
         <button
           class="phrase-summary"
-          :aria-labelledby="`phrase-result-${index}`"
+          :aria-labelledby="`phrase-result-${index} phrase-result-${index}-text`"
           :aria-describedby="`phrase-result-${index}-use phrase-result-${index}-lesson`"
           :disabled="disabled"
           @click="emit('open', phrase.id)"
         >
-          <strong :id="`phrase-result-${index}`" :lang="language">{{ phrase.text }}</strong>
+          <strong :id="`phrase-result-${index}`" :lang="language">{{ phrase.target }}</strong>
+          <span
+            v-if="phrase.text !== phrase.target"
+            :id="`phrase-result-${index}-text`"
+            :lang="language"
+            >{{ phrase.text }}</span
+          >
           <span :id="`phrase-result-${index}-use`" class="purpose"
             >Used for: {{ phrase.usage_contexts.join(' · ') }}</span
           >

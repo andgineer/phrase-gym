@@ -3,16 +3,12 @@ import sqlite3
 import pytest
 from fastapi.testclient import TestClient
 
-from phrase_gym.server.app import create_app
 from tests.phrase_packages import (
     coach_card,
+    coach_references,
     fresh_request_id,
-    lesson,
-    make_package,
-    phrase,
-    publish,
     request_status,
-    silent_reference,
+    sentence,
 )
 
 
@@ -45,7 +41,7 @@ def prepared(client: TestClient, request_id: str, **card: object):
         f"/api/imports/{request_id}/result",
         json={
             "result_id": request_id,
-            "reference": silent_reference(),
+            "references": coach_references(),
             **(card or {"phrase": coach_card(request_id)}),
         },
     )
@@ -80,7 +76,11 @@ def test_each_send_keeps_its_own_destination(client: TestClient) -> None:
     prepared(
         client,
         later["request_id"],
-        phrase=coach_card(later["request_id"], text="Strongly believe it."),
+        phrase=coach_card(
+            later["request_id"],
+            sentences=[sentence("They strongly believe it.", "strongly believe")],
+        ),
+        references=coach_references("s1"),
     ).raise_for_status()
     titles = sorted(
         item["lesson_title"] for item in client.get("/api/phrases?language=en").json()["items"]
@@ -118,7 +118,7 @@ def test_publication_failure_rolls_back_cards_references_and_status(client: Test
     with database.write() as connection:
         connection.execute("DROP TRIGGER stop_publication")
     assert prepared(client, request_id).json()["added_count"] == 1
-    assert len(list((database.data_dir / "references").iterdir())) == 1
+    assert len(list((database.data_dir / "references").iterdir())) == 2
 
 
 @pytest.mark.parametrize("claim", [False, True])
@@ -156,69 +156,3 @@ def test_deleted_destination_requires_a_new_choice(client: TestClient, claim: bo
     assert prepared(client, replacement["request_id"]).json()["status"] == "added"
     [found] = client.get("/api/phrases?language=en").json()["items"]
     assert found["lesson_title"] == "Replacement"
-
-
-@pytest.mark.parametrize("old_lesson_exists", [False, True])
-def test_upgrade_keeps_old_destinations_and_external_identities(
-    client: TestClient,
-    old_lesson_exists: bool,
-) -> None:
-    publish(client, make_package("first", [lesson("unit-1", "Meetings", [phrase(1)])]))
-    [external] = destinations(client)
-    [old_phrase] = client.get("/api/phrases?language=en").json()["items"]
-    client.delete(f"/api/phrases/{old_phrase['id']}").raise_for_status()
-    database = client.app.state.database
-    with database.write() as connection:
-        connection.execute("DROP TABLE lesson_languages")
-        connection.execute("DROP TABLE coach_notices")
-        connection.execute("ALTER TABLE phrases DROP COLUMN coach_receipt")
-        connection.execute("ALTER TABLE imports DROP COLUMN destination_id")
-        connection.execute("ALTER TABLE imports ADD COLUMN dismissed INTEGER NOT NULL DEFAULT 0")
-        connection.execute("ALTER TABLE imports ADD COLUMN correction_json TEXT")
-        connection.execute("UPDATE meta SET value='13' WHERE key='schema_version'")
-        if old_lesson_exists:
-            connection.execute(
-                "INSERT INTO lessons VALUES ('legacy-lesson', 'phrase-gym-coach', "
-                "'added-with-coach', 'Added with Coach', 'Added with Coach', "
-                "'added with coach', '2026-11-01T09:00:00+00:00', 0)",
-            )
-            connection.execute(
-                "INSERT INTO imports (package_id, content_hash, payload, status, kind, created_at) "
-                'VALUES (\'coach-deleted\', \'h\', \'{"text":"Tisch","learning_language":"de"}\', '
-                "'added', 'coach', '2026-11-01T09:00:00+00:00')",
-            )
-        connection.execute(
-            "INSERT INTO imports (package_id, content_hash, payload, status, kind, created_at) "
-            "VALUES ('coach-old', 'h', '{\"text\":\"strongly believe\"}', "
-            "'preparing', 'coach', '2026-11-01T10:00:00+00:00')",
-        )
-    with TestClient(create_app()) as upgraded:
-        legacy = next(
-            item for item in destinations(upgraded) if item["title"] == "Added with Coach"
-        )
-        assert external in destinations(upgraded)
-        if old_lesson_exists:
-            assert legacy["id"] == "legacy-lesson"
-            assert destinations(upgraded, "de") == [legacy]
-        else:
-            assert destinations(upgraded, "de") == []
-        assert upgraded.post("/api/imports/coach/next").json() == {
-            "package_id": "coach-old",
-            "text": "strongly believe",
-            "learning_language": "en",
-            "native_language": "en",
-            "translation": False,
-            "provider": "autodetect",
-            "speech_backend": "auto",
-        }
-        assert prepared(upgraded, "coach-old").json()["status"] == "added"
-        [published] = upgraded.get("/api/phrases?language=en").json()["items"]
-        details = upgraded.get(f"/api/phrases/{published['id']}").json()
-        assert details["lesson_id"] == legacy["id"]
-        assert details["source_label"] is None
-        publish(upgraded, make_package("next", [lesson("unit-1", "Meetings", [phrase(2)])]))
-        [new_import] = upgraded.get(
-            "/api/phrases",
-            params={"language": "en", "lesson_id": external["id"]},
-        ).json()["items"]
-        assert new_import["text"] == "Complete phrase number 2."

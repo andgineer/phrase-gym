@@ -11,7 +11,8 @@ Design practice controls for a mobile phone screen. Keep visible button labels s
 
 Keep **Start**, the responsive practice card and the full-width microphone in their
 usual positions. Show the selected clue with the puzzle. Keep **Reveal** on the front
-and **Ref / Mine / Compare** on the back. Remove **New cue** and the hint picker.
+and **Ref / Mine / Compare** on the back. The learner picks
+neither the sentence nor the hint.
 Keep the existing Anki-style **Again / Hard / Good / Easy** row with interval previews
 exactly as it is on graded cards. Add no explanations, extra ratings or confirmation.
 Keep **Previous card** and **Skip** navigation while card content scrolls.
@@ -92,7 +93,7 @@ Keep a stable completion ID. Study, reconstruction, Skip, reveal and recording c
 no rating row. Indexed log counts drive allowances and activity. Preserve completed
 facts on deletion without a separate attempt history or mastery score.
 
-Saved takes retain their own cue/help/answer snapshots and stable take IDs without an attempt foreign key; a recording is useful even when no completion occurred.
+Saved takes retain their own sentence, puzzle and hint snapshots and stable take IDs without an attempt foreign key; a recording is useful even when no completion occurred.
 
 ## Current views and retries
 

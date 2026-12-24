@@ -5,11 +5,10 @@ import sqlite3
 from contextlib import closing
 from pathlib import Path
 
-from platformdirs import user_data_path
-
 from phrase_gym.deploy.library_move import RECORDING_DEPTH, REFERENCE_DEPTH, audio_tail
 from phrase_gym.deploy.server_unit import DATABASE_NAME
 from phrase_gym.deploy.service import ServiceError
+from phrase_gym.installation import library_path
 
 
 def add_check_options(parser: argparse.ArgumentParser) -> None:
@@ -17,14 +16,14 @@ def add_check_options(parser: argparse.ArgumentParser) -> None:
         "folder",
         type=Path,
         nargs="?",
-        default=Path(os.environ.get("PHRASE_GYM_DATA_DIR") or user_data_path("phrase-gym")),
+        default=Path(os.environ.get("PHRASE_GYM_DATA_DIR") or library_path()),
         help="Data folder with the database and audio (default: %(default)s)",
     )
 
 
 def damaged_audio(library: Path, connection: sqlite3.Connection) -> list[str]:
     damaged = []
-    for (stored,) in connection.execute("SELECT reference_path FROM phrases"):
+    for (stored,) in connection.execute("SELECT reference_path FROM sentences"):
         tail = audio_tail(stored, REFERENCE_DEPTH)
         path = library / tail
         if not path.is_file() or not path.stat().st_size:

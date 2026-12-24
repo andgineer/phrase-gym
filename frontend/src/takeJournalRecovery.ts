@@ -1,7 +1,7 @@
 import { journalEntries, journalModify } from './practiceJournal'
 import type { StoredTake } from './practiceTypes'
 
-export const takePrefix = 'take-v2:'
+export const takePrefix = 'take:'
 export async function takeEntries() {
   return journalEntries<StoredTake>(takePrefix)
 }

@@ -56,14 +56,14 @@ def test_a_corrected_card_is_reviewed_again_before_publication(
 ) -> None:
     attempt = tmp_path / "attempt"
     prepared = asyncio.run(prepare_card(typed(text), cli, attempt))
-    assert prepared.phrase.text == f"She felt {text} today."
+    assert prepared.phrase.sentences[0].text == f"She felt {text} today."
     assert prepared.correction is None
     assert calls(attempt) == steps
 
 
 def test_a_second_revision_that_fails_its_checks_is_not_published(cli: Cli, tmp_path: Path) -> None:
     attempt = tmp_path / "attempt"
-    with pytest.raises(PreparationError, match="failed its checks: recall_hints.0"):
+    with pytest.raises(PreparationError, match="failed its checks: sentences.0: "):
         asyncio.run(prepare_card(typed("stubborn"), cli, attempt))
     assert calls(attempt) == ["prepare", "review", "revise", "review-2", "revise-2"]
     assert len(list(attempt.glob("*-prompt.md"))) == 5

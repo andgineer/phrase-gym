@@ -3,9 +3,7 @@ import type { PracticeFacts, StudiedPhrase } from '../src/factsTypes'
 export const today = {
   completions: 27,
   new_attempts: 5,
-  first_meetings: 0,
   recalls: 20,
-  skipped: 2,
   easy: 0,
   got_it: 18,
   effort: 2,
@@ -38,6 +36,5 @@ export const item = (changes: Partial<StudiedPhrase>): StudiedPhrase => ({
   mode: 'daily',
   kind: 'recall',
   rating: 'effort',
-  skipped: false,
   ...changes,
 })

@@ -16,7 +16,6 @@ from phrase_gym.server.storage import Database
 from tests.phrase_packages import lesson, make_package, phrase, publish, submit_coach
 from tests.practice_client import Practice
 from tests.test_learning_languages import finish_daily
-from tests.test_schema_upgrade import schema_5_directory
 
 MONDAY = datetime(2026, 11, 2, 9, tzinfo=UTC)
 
@@ -71,12 +70,6 @@ def test_any_catalog_language_can_be_added_and_an_empty_hidden_one_leaves_the_li
     assert [item["language"] for item in line(client)["languages"]] == ["en", "de", "sr"]
     assert line(client)["shown"] == ["en", "de"]
     assert act(client, "show", "xx").status_code == 422
-
-
-def test_an_upgraded_learner_database_keeps_both_languages_shown(tmp_path: Path) -> None:
-    database = Database(schema_5_directory(tmp_path / "data"))
-    with database.read() as connection:
-        assert read_shown_languages(connection) == ["en", "de"]
 
 
 def store_line(connection: sqlite3.Connection, shown: list[str]) -> None:

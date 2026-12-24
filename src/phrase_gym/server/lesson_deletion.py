@@ -33,7 +33,7 @@ class LessonDeletion:
                 return None
             title = lesson["title"]
             phrases = connection.execute(
-                "SELECT id, reference_path, language FROM phrases WHERE lesson_id=? ORDER BY id",
+                "SELECT id, language FROM phrases WHERE lesson_id=? ORDER BY id",
                 (lesson_id,),
             ).fetchall()
             phrase_ids = [phrase["id"] for phrase in phrases]
@@ -57,7 +57,13 @@ class LessonDeletion:
                 )
             instant = datetime.now(UTC).isoformat()
             for phrase in phrases:
-                remove_phrase(connection, self.database.data_dir, phrase, instant)
+                remove_phrase(
+                    connection,
+                    self.database.data_dir,
+                    phrase["id"],
+                    phrase["language"],
+                    instant,
+                )
             connection.execute(
                 "UPDATE current_view SET lesson_id=NULL WHERE lesson_id=?",
                 (lesson_id,),

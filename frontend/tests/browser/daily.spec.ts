@@ -10,25 +10,16 @@ import {
   playedMedia,
   savedTakes,
   moveServerClock,
+  phraseItem,
 } from './helpers'
 
-const cues = [
-  { situation: 'Colleague asks: How is it going?' },
-  { situation: 'Friend asks: How is the new job?', partner_line: 'So, how is it?' },
-]
-const phrase = (item_id: string, text: string, extra: object = {}) => ({
-  item_id,
-  text,
-  explanation: `Meaning of ${text}`,
+const phrase = (item_id: string, text: string, sentence: object = {}) => ({
+  ...phraseItem(item_id, text, sentence),
   detailed_explanation: `Longer help for ${text}`,
-  cues: [{ situation: `Situation for ${text}` }],
-  recall_hints: [`${item_id} hint`, `${item_id} clue`],
-  usage_contexts: ['small talk'],
-  ...extra,
 })
 const dailyPackage = {
   format: 'phrase-gym.package',
-  version: 3,
+  version: 4,
   package_id: 'daily-browser-v1',
   source_id: 'daily-browser-source',
   source_label: 'Daily course',
@@ -39,7 +30,7 @@ const dailyPackage = {
       lesson_id: 'small-talk',
       title: 'Small talk',
       phrases: [
-        phrase('so-far', 'So far, so good.', { cues, recall_hints: ['far', 'so … good'] }),
+        phrase('so-far', 'So far, so good.', { hints: ['far', 'so … good'] }),
         phrase('nice', 'Nice to meet you.'),
       ],
     },
@@ -84,10 +75,8 @@ test('silent Daily resumes a revealed card, rates and skips with automatic advan
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   await expect(modeLine(page)).toHaveText('1 / 20 due')
   await expect(page.getByTestId('practice-phrase')).toHaveCount(0)
-  const prompt = card(page).locator('.practice-prompt')
-  const firstCue = await prompt.textContent()
-  await card(page).getByRole('button', { name: 'New cue' }).click()
-  await expect(prompt).not.toHaveText(firstCue ?? '')
+  await expect(card(page).locator('.practice-prompt')).toHaveText('So __________.')
+  await expect(card(page)).toContainText('sense of so-far')
   await card(page).getByRole('button', { name: 'Hint' }).click()
   await expect(card(page).getByText(/^Hint: (far|so … good)$/)).toBeVisible()
   await expect(card(page)).not.toContainText('So far, so good.')
@@ -178,7 +167,7 @@ test('Delete on a revealed back confirms, then advances without a grade', async 
   await page.getByRole('button', { name: 'Delete phrase…' }).click()
   await confirm.getByRole('button', { name: 'Delete permanently' }).click()
   await expect(modeLine(page)).toHaveText('1 / 20 due')
-  await expect(card(page).locator('.practice-prompt')).toHaveText('Situation for Nice to meet you.')
+  await expect(card(page).locator('.practice-prompt')).toHaveText('Nice __________.')
 })
 
 test.describe('mobile', () => {
@@ -240,7 +229,7 @@ test('passing a new card leaves its slot free and offers it again on Start', asy
   await expect(card(page)).toHaveCount(0)
   const response = await page.request.get('/api/practice/facts?language=en')
   const facts = await response.json()
-  expect(facts.today).toMatchObject({ new_attempts: 1, recalls: 0, skipped: 0, not_yet: 1 })
+  expect(facts.today).toMatchObject({ new_attempts: 1, recalls: 0, not_yet: 1 })
   expect(facts.library).toMatchObject({ new_count: 1, later_count: 1, due_count: 0 })
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   await expect(modeLine(page)).toHaveText('2 / 5 new')
@@ -258,18 +247,18 @@ test('Delete is available before reveal and keeps the answer hidden in confirmat
   const remove = page.getByRole('button', { name: 'Delete phrase…' })
   const confirm = page.getByRole('dialog', { name: 'Delete this phrase?' })
   const prompt = card(page).locator('.practice-prompt')
-  const cue = await prompt.innerText()
+  const shown = await prompt.innerText()
   await more.click()
   await remove.click()
   await expect(confirm).toBeVisible()
   await expect(confirm).not.toContainText('So far, so good.')
   await confirm.getByRole('button', { name: 'Cancel' }).click()
-  await expect(prompt).toHaveText(cue)
+  await expect(prompt).toHaveText(shown)
   await expect(page.getByTestId('practice-phrase')).toHaveCount(0)
   await more.click()
   await remove.click()
   await confirm.getByRole('button', { name: 'Delete permanently' }).click()
-  await expect(card(page).locator('.practice-prompt')).toHaveText('Situation for Nice to meet you.')
+  await expect(card(page).locator('.practice-prompt')).toHaveText('Nice __________.')
 })
 
 test('deleting a reviewed graded phrase keeps its history and the current card', async ({

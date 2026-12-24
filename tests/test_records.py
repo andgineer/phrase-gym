@@ -10,6 +10,7 @@ from phrase_gym.server.records import (
     PhraseRecord,
     PracticeLogRecord,
     RecordingRecord,
+    SentenceRecord,
     ViewRecord,
     fetch_all,
     fetch_one,
@@ -21,6 +22,7 @@ from phrase_gym.server.storage import Database
     ("table", "record"),
     [
         ("phrases", PhraseRecord),
+        ("sentences", SentenceRecord),
         ("lessons", LessonRecord),
         ("current_view", ViewRecord),
         ("recordings", RecordingRecord),

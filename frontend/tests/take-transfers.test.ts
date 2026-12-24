@@ -8,13 +8,20 @@ const state = vi.hoisted(() => ({
   post: vi.fn<(body: { id: string; audio_base64: string; complete: boolean }) => Promise<void>>(),
 }))
 
+const prompt = {
+  text: 'So __________.',
+  meaning: 'going well',
+  situation: null,
+  partner_line: null,
+}
 const take: StoredTake = {
   id: 'take-race',
   phrase_id: 'phrase-race',
+  sentence_id: 'sentence-race',
   view_token: 'view-race',
   mode: 'daily',
   kind: 'recall',
-  cue: { situation: 'Colleague asks: How is it going?' },
+  prompt,
   hint: 'far',
   captured_at: '2026-10-26T08:00:00Z',
   mime_type: 'audio/webm',
@@ -40,7 +47,7 @@ vi.mock('../src/practiceJournal', () => ({
   journalGet: async (key: string) => state.rows.get(key),
 }))
 vi.mock('../src/takeJournalRecovery', () => ({
-  takePrefix: 'take-v2:',
+  takePrefix: 'take:',
   recoverTake: vi.fn(),
   takeEntries: async () => Array.from(state.rows, ([key, value]) => ({ key, value })),
   acknowledgeTake: async (key: string, uploaded: StoredTake) => {
@@ -89,7 +96,7 @@ function holdPost() {
 }
 
 test('re-reads the finalized journal row after acquiring take ownership', async () => {
-  const key = `take-v2:${take.id}`
+  const key = `take:${take.id}`
   state.rows.set(key, take)
   state.beforeLock.mockImplementationOnce(() => {
     state.rows.set(key, {
@@ -104,10 +111,12 @@ test('re-reads the finalized journal row after acquiring take ownership', async 
   expect(state.post).toHaveBeenCalledExactlyOnceWith(
     expect.objectContaining({
       id: 'take-race',
+      phrase_id: 'phrase-race',
+      sentence_id: 'sentence-race',
       view_token: 'view-race',
       mode: 'daily',
       kind: 'recall',
-      cue: { situation: 'Colleague asks: How is it going?' },
+      prompt,
       hint: 'far',
       duration_ms: 500,
       complete: true,

@@ -28,7 +28,7 @@ def test_study_recordings_and_restart(
         assert stat.S_IMODE(reference.stat().st_mode) == 0o600
     practice = Practice(client)
     card = practice.reveal(practice.card())
-    text = practice.phrase(card["phrase_id"])["text"]
+    [text] = [entry["text"] for entry in practice.sentences(card["phrase_id"])]
     assert card["answer"]["text"] == text
     phrase_id = card["phrase_id"]
     audio = b"final-encoder-tail"
@@ -36,6 +36,8 @@ def test_study_recordings_and_restart(
     upload = {
         "id": recording_id,
         "phrase_id": phrase_id,
+        "sentence_id": card["sentence_id"],
+        "prompt": card["prompt"],
         "view_token": card["view_token"],
         "mode": "daily",
         "kind": "new",
@@ -65,13 +67,13 @@ def test_study_recordings_and_restart(
     with TestClient(create_app()) as restarted:
         assert restarted.get(f"/api/recordings/{recording_id}/audio").content == audio
         next_card = Practice(restarted, practice.now).card()
-        assert next_card["answer"] is None and next_card["cue"]
-        history = restarted.get(f"/api/phrases/{phrase_id}/recordings").json()
+        assert next_card["answer"] is None and next_card["prompt"]["meaning"]
+        history = restarted.get(f"/api/sentences/{card['sentence_id']}/recordings").json()
         assert [item["id"] for item in history["items"]] == [recording_id]
         assert history["items"][0]["mode"] == "daily"
         assert history["items"][0]["kind"] == "new"
         assert history["items"][0]["answer"] == text
-        assert history["items"][0]["cue"] is None
+        assert history["items"][0]["prompt"] == card["prompt"]
 
 
 def test_local_boundary_rejects_unrelated_websites(client: TestClient) -> None:
