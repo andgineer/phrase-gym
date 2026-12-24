@@ -1,0 +1,5 @@
+Checking ubuntu@vm
+Only the published release is deployed, not this source checkout.
+Installing phrase-gym 0.9.0
+Database backup: /tmp/pytest-of-runner/pytest-0/test_deploy_installs_this_rele0/backups/phrase-gym-20261224-093920.sqlite3
+Starting the service
