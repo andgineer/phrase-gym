@@ -1,0 +1,4 @@
+Checking ubuntu@vm
+Installing phrase-gym 9.1.0.dev2
+Database backup: none, the server has no library yet
+Starting the service

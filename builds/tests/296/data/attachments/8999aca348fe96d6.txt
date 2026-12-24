@@ -1,0 +1,5 @@
+Checking ubuntu@vm
+Only the published release is deployed, not this source checkout.
+Installing phrase-gym 0.9.1
+Database backup: none, the server has no library yet
+Starting the service
