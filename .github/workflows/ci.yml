@@ -103,9 +103,10 @@ jobs:
     # Only this job writes gh-pages, so a release's own copy of CI never queues behind the docs site.
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
+    # The docs workflow writes to gh-pages too. Without `queue: max` a pending job is cancelled.
     concurrency:
       group: github-pages
-      cancel-in-progress: false
+      queue: max
     steps:
       - uses: actions/download-artifact@v4
         with:
@@ -113,7 +114,6 @@ jobs:
           path: server-test-results
       - name: Load Allure history
         uses: actions/checkout@v4
-        continue-on-error: true
         with:
           ref: gh-pages
           path: gh-pages-dir
