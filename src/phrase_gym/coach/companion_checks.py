@@ -1,5 +1,5 @@
 from phrase_gym.coach.check_words import MINOR_WORDS
-from phrase_gym.coach.hint_checks import contains_words, letters, parse_hint, words
+from phrase_gym.coach.hint_checks import HintAnswer, contains_words, parse_hint, words
 from phrase_gym.contracts.import_contracts import ImportPhrase, ImportSentence, spans_of
 from phrase_gym.contracts.languages import LearningLanguage
 
@@ -18,14 +18,12 @@ def companion_problems(
     place: str,
     meaning_text: str,
     hints: list[str],
-    target_text: str,
-    language: LearningLanguage,
+    answer: HintAnswer,
 ) -> list[str]:
     problems = []
-    target = [letters(word) for word in words(target_text) if letters(word)]
     seen: dict[str, int] = {}
     for index, hint in enumerate(hints):
-        own = sum(parse_hint(f"{place}.hints.{index}", hint, target, language).companions, [])
+        own = sum(parse_hint(f"{place}.hints.{index}", hint, answer).companions, [])
         phrase = words(" ".join(own))
         meaning = words(meaning_text)
         if len(phrase) > 1 and (
@@ -36,7 +34,7 @@ def companion_problems(
                 f"{place}.hints.{index}: “{' '.join(own)}” repeats the meaning; "
                 "use a collocate, situation or sentence frame instead",
             )
-        for word in sorted(_content(own, language)):
+        for word in sorted(_content(own, answer.language)):
             if word in seen:
                 problems.append(
                     f"{place}.hints.{index}: it shares “{word}” with {place}.hints.{seen[word]}; "

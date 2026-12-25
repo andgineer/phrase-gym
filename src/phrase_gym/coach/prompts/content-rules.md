@@ -157,10 +157,12 @@ hint beside the sentence from the start and avoids an immediate repeat when poss
 kind of clue between alternatives when each kind is equally helpful: first letters (`n… / n…`),
 a word of the target with a fragment, a picture in words, or the number of words. An idiom's
 literal picture is a good clue when it leads to the wording: `picture sitting between two gardens`
-for **on the fence**. When the task is to build a form from given words, as with a verb followed by
-an -ing form, each full-recall hint names those words whole in their base form:
-`suggest + take` for **suggest taking**. First letters alone would turn it into guessing
-which verb was meant. For the day
+for **on the fence**. When the target is a verb pattern followed by an -ing form, the task is to
+build that form. Each full-recall hint then names the words whole, joined by ` + `, with the last
+verb in its base form: `suggest + take` for **suggest taking**, `look forward to + hear` for **look
+forward to hearing**. First letters alone would turn it into guessing which verb was meant. An
+easier puzzle that hides the -ing form gives the base verb the same way: `take`. This stated task is
+the only exception to the letter limits below. For the day
 question, `day / been` and `been / so far` are two alternatives. `day` and `been` are merely one
 hint split into weak pieces. Never write an ordered ladder, assume a previous hint was seen, or put
 complementary fragments in separate entries. Reversing slash order, changing punctuation
@@ -213,7 +215,8 @@ complete it. Hide a part that still takes thought: the second half of a pair, th
 expression, or the end of a word after its first letters. Never hide only an article or another word that the visible rest gives away; the
 connecting words of a fixed expression can still be a puzzle of their own. Give adjacent words
 separate parts when their number is the clue. Never hide a word outside the sentence's `hidden`
-wording. Two easier puzzles hide different parts.
+wording. The visible words, meaning, situation and partner line of every puzzle must not contain
+the wording it hides: `Which side of the fence are you on?` gives away a hidden `fence`. Two easier puzzles hide different parts.
 
 The hints of an easier puzzle follow the same rules for the words it hides: they never give those
 words completely and add something the visible part does not already show. A hint of the full

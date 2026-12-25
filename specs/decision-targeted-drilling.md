@@ -96,10 +96,16 @@ answer. A sentence without one always asks for full recall. One clue appears wit
 puzzle from the start. The puzzle and its clue stay the same until that appearance ends.
 Puzzles are chosen from stored content, so practice never waits for Coach.
 
-No clue may list all the hidden words, in any order, or finish the words that a partial
-form leaves open. In Coach's cards two or more complete words also give away less than half
-of the answer: **take / granted** would leave only fillers. Dots stand wherever letters are
-missing, so **steh…** misleads for **aufstehen**.
+Nothing visible beside a gap may contain its wording: not the rest of the sentence, the
+meaning, the situation or the partner line. A lone connecting word such as **for** or
+**nor** may recur there.
+
+No clue may list all the hidden words, in any order, show nearly all of them in shortened
+form, or finish a word that a partial form leaves open. In Coach's cards two or more
+complete words also give away less than half of the answer: **take / granted** would leave
+only fillers. The exception is building an -ing form, where the clue states the base verb
+whole: **enjoy + cook**. Dots stand wherever letters are missing, so **steh…** misleads for
+**aufstehen**.
 
 Give each authored puzzle one strong clue. Add alternatives only when each works independently
 at the same level of support. The app chooses among those at random, avoiding immediate

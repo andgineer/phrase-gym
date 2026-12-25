@@ -4,6 +4,7 @@ import pytest
 
 from phrase_gym.coach.card_checks import card_problems
 from phrase_gym.coach.companion_checks import companion_problems, meaning_problems
+from phrase_gym.coach.hint_checks import HintAnswer
 from phrase_gym.coach.misspelling import mentions_typo
 from phrase_gym.contracts.import_contracts import ImportSentence
 from phrase_gym.contracts.languages import LearningLanguage
@@ -80,7 +81,7 @@ def test_a_well_formed_phrase_card_has_no_problems() -> None:
         (hinted("Strongly / BELIEVE", "strong / bel..."), "sentences.0: Value error, hints cannot"),
         (
             answer(sentences=[believe(partner_line="Do you strongly believe it?")]),
-            "sentences.0: the visible text shows the complete target",
+            "sentences.0: Value error, the visible partner line shows the hidden wording",
         ),
         (
             answer(
@@ -120,7 +121,7 @@ def test_a_well_formed_phrase_card_has_no_problems() -> None:
         ),
         (answer(sentences=[believe(hints=[])]), "sentences.0.hints: List should have at least 1"),
         (
-            hinted("strongly / bel...", "strong / beli..."),
+            hinted("strongly / bel...", "firm / beli..."),
             "sentences.0.hints.1: “beli...” shows 4 of the 7 letters of a target word",
         ),
         (
@@ -149,12 +150,12 @@ def test_a_well_formed_phrase_card_has_no_problems() -> None:
             "sentences.0.hints.0: the hint leaves only 2 of the target's 16 letters hidden",
         ),
         (
-            hinted("bel... / the plan", "strong / bel..."),
+            hinted("bel... / the plan", "firm / bel..."),
             "sentences.0.hints.0: “the plan” is already visible on the card",
         ),
         (
             answer(sentences=[believe(meaning="strongly believe")]),
-            "sentences.0.meaning: it contains the answer “strongly believe”",
+            "sentences.0: Value error, the visible meaning shows the hidden wording",
         ),
         (answer(sentences=None), "sentences: List should have at least 1 item"),
         (
@@ -244,7 +245,8 @@ def test_measured_hints_from_the_rules_pass(target: str, hint: str) -> None:
 def test_hints_that_give_away_short_targets_are_rejected(target: str, hint: str) -> None:
     card = short_answer(target, "phrase", [hint, "zz... / other"])
     problems = card_problems(card, "c-1", TYPED, "en")
-    assert any(problem.startswith("sentences.0.hints.0") for problem in problems)
+    named = ("sentences.0.hints.0", "sentences.0: Value error, hints cannot")
+    assert any(problem.startswith(named) for problem in problems), problems
 
 
 def short_answer(target: str, kind: str, hints: list[str], **card: Any) -> dict[str, Any]:
@@ -517,7 +519,7 @@ def test_a_wordless_meaning_is_not_repeated_by_every_companion() -> None:
         "Prices rise again.", "rise", "…", "ri... / sharp increase", "ri... / sea levels"
     )
     hints = sentence["hints"]
-    assert companion_problems("s", sentence["meaning"], hints, "rise", "en") == []
+    assert companion_problems("s", sentence["meaning"], hints, HintAnswer("rise", "en")) == []
 
 
 def test_function_words_follow_the_cards_learning_language() -> None:
@@ -567,10 +569,6 @@ def corrected(original: str, **card: Any) -> dict[str, Any]:
         ({"explanation": "**die Tür** — дверь. Исправлено, было: «die tür»."}, "explanation"),
         ({"detailed_explanation": "Не путайте с «die tür»."}, "detailed_explanation"),
         ({"usage_contexts": ["дом", "die tür"]}, "usage_contexts.1"),
-        (
-            {"sentences": [door(), {**CLOSE_DOOR, "situation": "Not die tür"}]},
-            "sentences.1.situation",
-        ),
     ],
 )
 def test_a_card_never_quotes_the_typed_misspelling(card: dict[str, Any], path: str) -> None:
@@ -579,6 +577,14 @@ def test_a_card_never_quotes_the_typed_misspelling(card: dict[str, Any], path: s
         f"{path}: do not mention the typed misspelling «die tür»; show only the corrected wording"
         in found
     )
+
+
+def test_a_misspelling_is_found_beside_a_sentence() -> None:
+    sentences = [door(), {**CLOSE_DOOR, "situation": "Not die Tüür"}]
+    [problem] = card_problems(
+        corrected("die Tüür", sentences=sentences), "coach-1", "die Tüür", "de"
+    )
+    assert problem.startswith("sentences.1.situation: do not mention the typed misspelling")
 
 
 def test_a_capitalisation_fix_still_allows_the_corrected_wording() -> None:

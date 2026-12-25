@@ -18,7 +18,9 @@ def parts(*wording: str | dict[str, Any]) -> list[dict[str, Any]]:
     return [{"text": part} if isinstance(part, str) else part for part in wording]
 
 
-def built(text: str, full: list[str], hints: list[str], *easier: dict[str, Any]) -> ImportSentence:
+def built(
+    text: str, full: list[Any], hints: list[str], *easier: dict[str, Any], **beside: str
+) -> ImportSentence:
     return ImportSentence.model_validate(
         {
             "sentence_id": "s1",
@@ -27,6 +29,7 @@ def built(text: str, full: list[str], hints: list[str], *easier: dict[str, Any])
             "meaning": "the sense",
             "hints": hints,
             "easier": list(easier),
+            **beside,
         }
     )
 
@@ -137,3 +140,152 @@ def test_an_easier_puzzle_hides_less_and_never_gives_the_answer(
 def test_a_hint_never_lists_the_whole_answer_in_any_order(hint: str) -> None:
     with pytest.raises(ValidationError, match="cannot repeat the complete hidden wording"):
         built(NEITHER, ["neither", "nor"], [hint])
+
+
+@pytest.mark.parametrize(
+    ("text", "full", "easier", "beside", "place"),
+    [
+        (FENCE, ["on the fence"], [], {"meaning": "on the fence"}, "meaning"),
+        (
+            FENCE,
+            ["on the fence"],
+            [],
+            {"partner_line": "Still on the FENCE about moving?"},
+            "partner line",
+        ),
+        (FENCE, ["on the fence"], [], {"situation": "Sitting on the fence"}, "situation"),
+        (
+            FENCE,
+            ["on the fence"],
+            ["fence"],
+            {"partner_line": "Which side of the fence are you on?"},
+            "partner line",
+        ),
+        (
+            "I suggest taking a break.",
+            ["suggest taking"],
+            ["taking"],
+            {"partner_line": "Did you suggest taking a break?"},
+            "partner line",
+        ),
+        (
+            KEY,
+            ["der Schlüssel"],
+            ["der", "üssel"],
+            {"situation": "Schlüssel verloren"},
+            "situation",
+        ),
+        (
+            NEITHER,
+            ["neither", "nor"],
+            [],
+            {"partner_line": "Neither tea nor coffee?"},
+            "partner line",
+        ),
+        (
+            GRANTED,
+            ["take it for granted"],
+            ["take", "granted"],
+            {"partner_line": "I take my health for granted."},
+            "partner line",
+        ),
+        ("I go home.", ["go"], [], {"partner_line": "Do you go now?"}, "partner line"),
+    ],
+)
+def test_nothing_beside_the_gap_shows_the_answer(
+    text: str, full: list[str], easier: list[str], beside: dict[str, str], place: str
+) -> None:
+    puzzles = [easy(*easier)] if easier else []
+    with pytest.raises(ValidationError, match=f"the visible {place} shows the hidden wording"):
+        built(text, full, ["a clue"], *puzzles, **beside)
+
+
+def test_the_answer_elsewhere_in_the_sentence_is_refused() -> None:
+    twice = "On the fence? Yes, still on the fence."
+    second = [{"text": "on the fence"}]
+    with pytest.raises(ValidationError, match="the visible sentence shows the hidden wording"):
+        built(twice, second, ["a clue"])
+
+
+@pytest.mark.parametrize(
+    ("text", "full", "easier", "beside"),
+    [
+        (
+            GRANTED,
+            ["take it for granted"],
+            ["it", "for"],
+            {"partner_line": "Thanks for the help, I need it.", "situation": "Is it good for you?"},
+        ),
+        (GRANTED, ["take it for granted"], ["for"], {"partner_line": "Thanks for coming."}),
+        (NEITHER, ["neither", "nor"], ["nor"], {"situation": "nor any other"}),
+        (NEITHER, ["neither", "nor"], ["nor"], {"meaning": "She doesn't speak either language"}),
+        (NEITHER, ["neither", "nor"], [], {"partner_line": "Does neither of them help?"}),
+        (KEY, ["der Schlüssel"], ["der", "üssel"], {"situation": "in der Küche"}),
+        ("The article is about art.", ["art"], [], {"partner_line": "Which article?"}),
+    ],
+)
+def test_common_words_and_other_words_beside_the_gap_are_fine(
+    text: str, full: list[str], easier: list[str], beside: dict[str, str]
+) -> None:
+    built(text, full, ["a clue"], *([easy(*easier)] if easier else []), **beside)
+
+
+@pytest.mark.parametrize(
+    ("text", "full", "hint", "easier"),
+    [
+        (KEY, ["der Schlüssel"], "Schlüssel", ["der", "üssel"]),
+        (KEY, ["der Schlüssel"], "der + üs…sel", ["der", "üssel"]),
+        (KEY, ["der Schlüssel"], "Schl…üssel", ["der", "üssel"]),
+        (KEY, ["der Schlüssel"], "Schlüsse…", ["der", "üssel"]),
+        (KEY, ["der Schlüssel"], "üsse…", ["der", "üssel"]),
+        (KEY, ["der Schlüssel"], "der Schlüsse…", []),
+        (KEY, ["der Schlüssel"], "Schlüsse…", []),
+        (KEY, ["der Schlüssel"], "der / Schl… / …üssel", []),
+        ("Ich will aufstehen.", ["aufstehen"], "auf…stehen", []),
+        ("Ich will aufstehen.", ["aufstehen"], "auf…stehe…", []),
+        ("Ich will aufstehen.", ["aufstehen"], "stehen", ["stehen"]),
+        ("Ich will aufstehen.", ["aufstehen"], "stehe…", ["stehen"]),
+        ("I enjoy cooking.", ["enjoy cooking"], "enjoy + cook", ["enjoy", "ook"]),
+        ("Please reach out to me.", ["reach out"], "reach / ou…", []),
+    ],
+)
+def test_a_hint_never_finishes_a_word_or_nearly_the_whole_answer(
+    text: str, full: list[str], hint: str, easier: list[str]
+) -> None:
+    puzzles = [easy(*easier, hint=hint)] if easier else []
+    with pytest.raises(ValidationError, match="hints cannot"):
+        built(text, full, ["a clue"] if easier else [hint], *puzzles)
+
+
+@pytest.mark.parametrize(
+    ("text", "full", "hint", "easier"),
+    [
+        (KEY, ["der Schlüssel"], "Sch… / Tür", ["der", "üssel"]),
+        (KEY, ["der Schlüssel"], "der / Sch…", []),
+        ("Ich will aufstehen.", ["aufstehen"], "ste… / um sieben", ["stehen"]),
+        ("Ich will aufstehen.", ["aufstehen"], "auf… / Wecker", []),
+        (
+            "I look forward to meeting you.",
+            ["look forward to meeting"],
+            "look forward to + meet",
+            [],
+        ),
+        ("I suggest understanding it.", ["suggest understanding"], "suggest + understand", []),
+        (NEITHER, ["neither", "nor"], "nei… / n…", []),
+        ("She owes me.", ["owes"], "o… / money", []),
+        ("We strongly believe it.", ["strongly believe"], "strong / bel…", []),
+    ],
+)
+def test_a_hint_that_leaves_real_work_is_kept(
+    text: str, full: list[str], hint: str, easier: list[str]
+) -> None:
+    puzzles = [easy(*easier, hint=hint)] if easier else []
+    built(text, full, ["a clue"] if easier else [hint], *puzzles)
+
+
+def test_a_verb_stated_by_the_full_hint_may_stand_beside_the_easier_gap() -> None:
+    line = ("I suggest understanding it.", ["suggest understanding"])
+    puzzle = easy("understanding", hint="understand")
+    built(*line, ["suggest + understand"], puzzle)
+    with pytest.raises(ValidationError, match="hints cannot complete “understanding”"):
+        built(*line, ["sug…"], puzzle)

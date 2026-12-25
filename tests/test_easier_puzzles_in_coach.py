@@ -86,7 +86,7 @@ def problems(
             "I suggest taking a break.",
             ["suggest taking"],
             ["suggest + take"],
-            [easy("taking", hints=["take"])],
+            [easy("taking", hints=["take", "suggest + take"])],
             "think we should have",
             "en",
         ),
@@ -107,6 +107,51 @@ def problems(
             [easy("stehen", hints=["ste...", "...ste... / Wecker"])],
             "вставать",
             "de",
+        ),
+        (
+            "enjoy cooking",
+            "I enjoy cooking at home.",
+            ["enjoy cooking"],
+            ["enjoy + cook", "enjoy + cook / spices"],
+            [easy("cooking", hints=["cook", "base verb: cook"])],
+            "like to make food",
+            "en",
+        ),
+        (
+            "suggest going",
+            "I suggest going by train.",
+            ["suggest going"],
+            ["suggest + go"],
+            [easy("going", hints=["go / station"]), easy("suggest", hints=["sug..."])],
+            "think we should travel",
+            "en",
+        ),
+        (
+            "look forward to meeting",
+            "I look forward to meeting your team.",
+            ["look forward to meeting"],
+            ["look forward to + meet"],
+            [easy("meeting", hints=["meet"]), easy("forward", hints=["for... / ahead"])],
+            "will be happy to see",
+            "en",
+        ),
+        (
+            "mind opening",
+            "Would you mind opening the window?",
+            ["mind opening"],
+            ["mind + open"],
+            [easy("opening", hints=["open"])],
+            "be kind enough to let air in through",
+            "en",
+        ),
+        (
+            "suggest planning",
+            "I suggest planning ahead.",
+            ["suggest planning"],
+            ["suggest + plan"],
+            [easy("planning", hints=["plan"])],
+            "think we should prepare",
+            "en",
         ),
     ],
 )
@@ -132,8 +177,8 @@ def fence(hints: list[str], *easier: dict[str, Any]) -> list[str]:
     [
         (fence([GARDENS]), "sentences.0.easier: add a puzzle that shows part"),
         (
-            fence([GARDENS], easy("fence", hints=["fenc..."])),
-            "sentences.0.easier.0.hints.0: “fenc...” shows 4 of the 5 letters",
+            fence([GARDENS], easy("fence", hints=["fen..."])),
+            "sentences.0.easier.0.hints.0: “fen...” shows 3 of the 5 letters",
         ),
         (
             fence([GARDENS], easy("fence", hints=["still / f..."])),
@@ -165,11 +210,11 @@ def fence(hints: list[str], *easier: dict[str, Any]) -> list[str]:
                 "Ich muss um sieben aufstehen.",
                 ["aufstehen"],
                 ["auf... / Wecker"],
-                easy("stehen", hints=["stehe..."]),
+                easy("stehen", hints=["steh..."]),
                 meaning="вставать",
                 language="de",
             ),
-            "sentences.0.easier.0.hints.0: “stehe...” shows 5 of the 6 letters",
+            "sentences.0.easier.0.hints.0: “steh...” shows 4 of the 6 letters",
         ),
         (
             problems(
@@ -186,6 +231,51 @@ def fence(hints: list[str], *easier: dict[str, Any]) -> list[str]:
 )
 def test_puzzle_problems_name_their_place(found: list[str], problem: str) -> None:
     assert any(item.startswith(problem) for item in found), found
+
+
+@pytest.mark.parametrize(
+    ("target", "text", "hints", "easier", "language"),
+    [
+        ("aufstehen", "Ich will aufstehen.", ["auf... + ...steh..."], [], "de"),
+        ("der Schlüssel", "Wo ist der Schlüssel?", ["der + Schlüsse"], [], "de"),
+        ("der Schlüssel", "Wo ist der Schlüssel?", ["Schlüsse…"], [], "de"),
+        ("cooking", "Italian cooking is great.", ["cook + kitchen"], [], "en"),
+        ("enjoy cooking", "I enjoy cooking at home.", ["enjoy / cook"], [], "en"),
+        ("enjoy cooking", "I enjoy cooking at home.", ["enjoy + cook..."], [], "en"),
+        ("enjoy cooking", "I enjoy cooking at home.", ["enjoy + cooki"], [], "en"),
+        ("in the morning", "See you in the morning.", ["in the + morn"], [], "en"),
+        (
+            "enjoy cooking",
+            "I enjoy cooking at home.",
+            ["en... / spices"],
+            [easy("cooking", hints=["cook"])],
+            "en",
+        ),
+    ],
+)
+def test_only_a_stated_base_verb_escapes_the_letter_limits(
+    target: str,
+    text: str,
+    hints: list[str],
+    easier: list[dict[str, Any]],
+    language: LearningLanguage,
+) -> None:
+    found = problems(target, text, [target], hints, *easier, language=language)
+    assert any("letters" in item or "hints cannot" in item for item in found), found
+
+
+def test_every_problem_of_a_sentence_is_named_at_once() -> None:
+    [found] = problems(
+        "on the fence",
+        "I'm still on the fence about moving.",
+        ["on the fence"],
+        ["on the fenc…"],
+        easy("fence", hints=["the fence"]),
+        meaning="on the fence",
+    )
+    assert "the visible meaning shows the hidden wording “on the fence”" in found
+    assert "hints cannot complete “fence”: “on the fenc…”" in found
+    assert "easier.0: hints cannot repeat the complete hidden wording: “the fence”" in found
 
 
 def test_a_one_letter_answer_needs_no_easier_puzzle() -> None:

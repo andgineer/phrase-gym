@@ -2,16 +2,13 @@ import re
 from dataclasses import dataclass, field
 
 from phrase_gym.coach.check_words import FUNCTION_WORDS
+from phrase_gym.contracts.hint_words import ELLIPSIS, SEPARATORS, letters
 from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.contracts.puzzle_rules import MIN_HIDDEN_SHARE, MIN_INNER_PART
 from phrase_gym.contracts.word_text import folded, marks_as_letters
 
-ELLIPSIS = re.compile(r"\.\.\.|…")
 WORD = re.compile(r"[\w']+")
-SEPARATORS = re.compile(r"[/,·+]")
 MIN_WORD_PAIR = 2
-MIN_INNER_PART = 4
-# A shortened word may show at most half its letters; over a quarter of the target stays hidden.
-MIN_HIDDEN_SHARE = 0.25
 
 
 def words(text: str) -> list[str]:
@@ -24,12 +21,17 @@ def contains_words(text: str, target: list[str]) -> bool:
     return any(found[index : index + len(target)] == target for index in range(len(found)))
 
 
-def letters(text: str) -> str:
-    comparable = folded(text)
-    lettered = marks_as_letters(comparable)
-    return "".join(
-        shown for shown, letter in zip(comparable, lettered, strict=True) if letter.isalpha()
-    )
+@dataclass(frozen=True, slots=True)
+class HintAnswer:
+    """What a puzzle asks for, with the base verbs that its task states."""
+
+    text: str
+    language: LearningLanguage
+    bases: frozenset[str] = frozenset()
+
+    @property
+    def words(self) -> list[str]:
+        return [letters(word) for word in words(self.text) if letters(word)]
 
 
 def _fragment(token: str) -> tuple[re.Pattern[str], int] | None:
@@ -70,20 +72,24 @@ class HintParts:
     companions: list[list[str]] = field(default_factory=list)
     problems: list[str] = field(default_factory=list)
     dangling: list[str] = field(default_factory=list)
+    states_task: bool = False
 
 
 def parse_hint(
     field_name: str,
     hint: str,
-    target: list[str],
-    language: LearningLanguage,
+    answer: HintAnswer,
 ) -> HintParts:
     parts = HintParts()
+    target, language = answer.words, answer.language
     free = list(range(len(target)))
     for chunk in SEPARATORS.split(hint):
         companions: list[str] = []
         tokens = [token for token in chunk.split() if letters(token)]
         for token in tokens:
+            if letters(token) in answer.bases and not ELLIPSIS.search(token):
+                parts.states_task = "+" in hint
+                continue
             matched = _match(token, target, free)
             if matched is None:
                 companions.append(token)
@@ -132,12 +138,14 @@ def _bare(token: str, language: LearningLanguage) -> bool:
 def hint_problems(
     field_name: str,
     hint: str,
-    target_text: str,
+    answer: HintAnswer,
     visible: str,
-    language: LearningLanguage,
 ) -> list[str]:
-    target = [letters(word) for word in words(target_text) if letters(word)]
-    parts = parse_hint(field_name, hint, target, language)
+    target = answer.words
+    parts = parse_hint(field_name, hint, answer)
+    if parts.states_task:
+        # “enjoy + cook” names the words to build from, so only its shortened words are measured.
+        return parts.problems
     problems = parts.problems
     for companions in parts.companions:
         companion = words(" ".join(companions))

@@ -1,8 +1,45 @@
-from collections.abc import Sequence
+import re
+from collections.abc import Collection, Sequence
+from typing import NamedTuple
 
+from phrase_gym.contracts.hint_words import ELLIPSIS, hint_tokens, letters
 from phrase_gym.contracts.search_terms import search_key
-from phrase_gym.contracts.sentence_gaps import WORD, WRITTEN_GAP, Span, hidden_wording
+from phrase_gym.contracts.sentence_gaps import WORD, WRITTEN_GAP, Span, hidden_wording, masked
 from phrase_gym.contracts.word_text import marks_as_letters
+
+# A shortened hint that hides less than this share of a word or answer gives it away.
+MIN_HIDDEN_SHARE = 0.25
+# Longer undotted letters inside a word are part of it; shorter ones are words such as "it".
+MIN_INNER_PART = 4
+# Words this short, such as "for", "nor" and "der", recur in any text without giving a gap away.
+CONNECTING_LETTERS = 3
+
+
+class AnswerWord(NamedTuple):
+    """A word that a puzzle hides, wholly or in part."""
+
+    text: str
+    letters: str
+    hidden: frozenset[int]
+
+    @property
+    def cut(self) -> bool:
+        return len(self.hidden) < len(self.letters)
+
+
+def answer_words(text: str, spans: Sequence[Span]) -> list[AnswerWord]:
+    found = []
+    for word in WORD.finditer(marks_as_letters(text)):
+        hidden: set[int] = set()
+        for start, end in spans:
+            first, last = max(start, word.start()), min(end, word.end())
+            if first < last:
+                before = len(letters(text[word.start() : first]))
+                hidden |= set(range(before, before + len(letters(text[first:last]))))
+        if hidden:
+            wording = text[word.start() : word.end()]
+            found.append(AnswerWord(wording, letters(wording), frozenset(hidden)))
+    return found
 
 
 def _hidden_letters(text: str, spans: Sequence[Span]) -> set[int]:
@@ -29,11 +66,110 @@ def complete_words(text: str, spans: Sequence[Span]) -> str:
     )
 
 
-def require_fair_hint(text: str, spans: Sequence[Span], hint: str) -> None:
+def _places(token: str, wording: str) -> set[int]:
+    """Which letters of the wording a hint word shows."""
+    if not ELLIPSIS.search(token):
+        shown = letters(token)
+        start = wording.find(shown) if len(shown) >= MIN_INNER_PART else -1
+        if shown == wording:
+            start = 0
+        return set(range(start, start + len(shown))) if start >= 0 else set()
+    pieces = [letters(piece) for piece in ELLIPSIS.split(token)]
+    pattern = ".*".join(f"({re.escape(piece)})" if piece else "" for piece in pieces)
+    found = re.fullmatch(pattern, wording)
+    groups = range(1, found.re.groups + 1) if found else ()
+    return {at for group in groups if found for at in range(*found.span(group))}
+
+
+def _shown(token: str, word: AnswerWord) -> set[int]:
+    places = _places(token, word.letters)
+    if word.cut:
+        # Beside “auf______” a hint can also continue the visible letters, as “ste…” does.
+        start = min(word.hidden)
+        rest = "".join(word.letters[at] for at in sorted(word.hidden))
+        if len(rest) == max(word.hidden) - start + 1:
+            places |= {start + at for at in _places(token, rest)}
+    return places & word.hidden
+
+
+def _revealed(words: list[AnswerWord], hint: str, bases: Collection[str]) -> list[str]:
+    shown: list[set[int]] = [set() for _ in words]
+    shortened = [False for _ in words]
+    for token in hint_tokens(hint):
+        fresh = [
+            set()
+            if not word.cut and letters(token) in bases
+            else _shown(token, word) - shown[index]
+            for index, word in enumerate(words)
+        ]
+        best = max(range(len(words)), key=lambda index: len(fresh[index]))
+        if fresh[best]:
+            shown[best] |= fresh[best]
+            shortened[best] |= letters(token) != words[best].letters or bool(ELLIPSIS.search(token))
+    problems = [
+        f"hints cannot complete “{word.text}”: “{hint}”"
+        for word, places, short in zip(words, shown, shortened, strict=True)
+        if (word.cut or short)
+        and len(word.hidden) - len(places) < len(word.hidden) * MIN_HIDDEN_SHARE
+    ]
+    total = sum(len(word.hidden) for word in words)
+    left = total - sum(map(len, shown))
+    if not problems and any(shortened) and left < total * MIN_HIDDEN_SHARE:
+        problems = [f"hints cannot show nearly the whole hidden wording: “{hint}”"]
+    return problems
+
+
+def unfair_hint(
+    text: str,
+    spans: Sequence[Span],
+    hint: str,
+    bases: Collection[str] = (),
+) -> list[str]:
     """A hint leaves something to recall, in whatever order it lists the hidden words."""
     if WRITTEN_GAP.search(hint):
-        raise ValueError(f"hints cannot contain a gap: “{hint}”")
+        return [f"hints cannot contain a gap: “{hint}”"]
     shown = set(search_key(hint).split())
     answers = (hidden_wording(text, spans), complete_words(text, spans))
     if any(set(search_key(answer).split()) <= shown for answer in answers):
-        raise ValueError(f"hints cannot repeat the complete hidden wording: “{hint}”")
+        return [f"hints cannot repeat the complete hidden wording: “{hint}”"]
+    return _revealed(answer_words(text, spans), hint, bases)
+
+
+def _distinctive(wording: str) -> bool:
+    return any(len(word) > CONNECTING_LETTERS for word in search_key(wording).split())
+
+
+def _follows_in_order(parts: Sequence[str], shown: str) -> bool:
+    position = 0
+    for part in parts:
+        found = shown.find(search_key(part), position)
+        if found < 0:
+            return False
+        # The next part may start with the space that ends this one.
+        position = found + len(search_key(part)) - 1
+    return True
+
+
+def shown_answers(
+    text: str,
+    spans: Sequence[Span],
+    beside: dict[str, str | None],
+    *,
+    full: bool,
+) -> list[str]:
+    """Nothing around the gaps shows what belongs in them."""
+    words = answer_words(text, spans)
+    answer = " ".join(word.text for word in words)
+    parts = [complete_words(text, [span]) for span in spans]
+    # A lone connecting word gives nothing away, unless it is the very target of full recall.
+    leaks = [answer] if len(words) > 1 or full or _distinctive(answer) else []
+    leaks += [word.text for word in words if word.cut and _distinctive(word.text)]
+    problems = []
+    for place, value in {"sentence": masked(text, spans), **beside}.items():
+        shown = search_key(value)
+        found = next((leak for leak in leaks if search_key(leak) in shown), None)
+        if found is None and len(parts) > 1 and _distinctive(answer):
+            found = " … ".join(parts) if _follows_in_order(parts, shown) else None
+        if found:
+            problems.append(f"the visible {place} shows the hidden wording “{found}”")
+    return problems

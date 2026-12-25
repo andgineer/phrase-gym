@@ -101,8 +101,8 @@ All sentences of a phrase share one review schedule. Each sentence requires:
 | `sentence_id` | Stable ID, unique within the phrase |
 | `text` | The complete sentence the learner says and its audio speaks; no gap. Keep a source example unchanged |
 | `hidden` | The wording to recall, in sentence order. Each entry's `text` is copied exactly from the sentence; words standing apart are separate entries. When the same wording appears more than once, add `occurrence`, counted from 1, left to right. Only whole words count, not the same letters inside a longer word |
-| `meaning` | A short sense cue for the hidden wording in this sentence |
-| `hints` | One to six independent alternative hints, at most 40 characters each; never the entire hidden wording |
+| `meaning` | A short sense cue for the hidden wording in this sentence; never the wording itself |
+| `hints` | One to six independent alternative hints, at most 40 characters each; never the entire hidden wording, nearly all its letters, or a shortened word with less than a quarter of its letters missing |
 | `easier` | One or two easier puzzles of the same sentence, at most four. Each has its own `hidden` and `hints`. It hides only part of what the sentence's `hidden` covers and restores the same `text`. Without one, the learner always gets full recall |
 | `situation` | Optional few words, in the learning language, about where the line is said |
 | `partner_line` | Optional short line by the other speaker |
@@ -126,6 +126,9 @@ For example, a construction with two separate gaps and an easier puzzle that hid
 
 Phrase Gym makes the gaps from `text` and rejects hidden wording that is not in it. It shows one
 puzzle with one of its hints from the start, so no hint or visible part may give the answer away.
+For every puzzle it rejects a `meaning`, `situation`, `partner_line` or visible part of `text` that
+contains the hidden wording, and a hint that contains or completes a word shown only partly, such
+as `Schlüssel` or `üs…sel` beside `Schl_____`.
 Unknown fields are rejected, and validation names the lesson, phrase, sentence and field to
 correct.
 

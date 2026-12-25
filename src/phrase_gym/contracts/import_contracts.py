@@ -11,8 +11,14 @@ from pydantic import (
     model_validator,
 )
 
+from phrase_gym.contracts.hint_words import task_bases
 from phrase_gym.contracts.languages import LearningLanguage, MeaningLanguage
-from phrase_gym.contracts.puzzle_rules import require_easier, require_fair_hint
+from phrase_gym.contracts.puzzle_rules import (
+    answer_words,
+    require_easier,
+    shown_answers,
+    unfair_hint,
+)
 from phrase_gym.contracts.sentence_gaps import Part, Span, hidden_spans
 from phrase_gym.contracts.word_text import folded
 
@@ -99,21 +105,57 @@ class ImportSentence(StrictModel):
     @model_validator(mode="after")
     def puzzles_are_fair(self) -> "ImportSentence":
         full = spans_of(self.text, self.hidden)
-        for hint in self.hints:
-            require_fair_hint(self.text, full, hint)
+        given = self.given_verbs()
+        problems = self._puzzle_problems(full, self.hints, given, full=True)
         seen: list[list[Span]] = []
         for index, puzzle in enumerate(self.easier):
             try:
                 spans = spans_of(self.text, puzzle.hidden)
                 require_easier(self.text, full, spans)
-                for hint in puzzle.hints:
-                    require_fair_hint(self.text, spans, hint)
                 if spans in seen:
                     raise ValueError("this puzzle repeats an earlier one")
             except ValueError as error:
-                raise ValueError(f"easier.{index}: {error}") from error
+                problems.append(f"easier.{index}: {error}")
+                continue
             seen.append(spans)
+            found = self._puzzle_problems(spans, puzzle.hints, given, full=False)
+            problems += [f"easier.{index}: {problem}" for problem in found]
+        if problems:
+            # An author fixes a sentence in one pass only when every problem is named.
+            raise ValueError("; ".join(problems))
         return self
+
+    def _puzzle_problems(
+        self,
+        spans: list[Span],
+        hints: list[str],
+        given: frozenset[str],
+        *,
+        full: bool,
+    ) -> list[str]:
+        beside = {
+            "meaning": self.meaning,
+            "situation": self.situation,
+            "partner line": self.partner_line,
+        }
+        problems = shown_answers(self.text, spans, beside, full=full)
+        return problems + [
+            problem
+            for hint in hints
+            for problem in unfair_hint(
+                self.text,
+                spans,
+                hint,
+                () if full and "+" not in hint else given,
+            )
+        ]
+
+    def given_verbs(self) -> frozenset[str]:
+        """Base verbs that a full-recall hint such as “enjoy + cook” states as the task."""
+        answer = [
+            word.letters for word in answer_words(self.text, spans_of(self.text, self.hidden))
+        ]
+        return frozenset().union(*(task_bases(hint, answer) for hint in self.hints))
 
 
 class ImportPhrase(StrictModel):

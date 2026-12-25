@@ -8,14 +8,15 @@ from phrase_gym.coach.companion_checks import (
     repeated_meaning_problems,
 )
 from phrase_gym.coach.hint_checks import (
+    HintAnswer,
     contains_words,
     hint_problems,
-    letters,
     misplaced_fragments,
     parse_hint,
     words,
 )
 from phrase_gym.coach.misspelling import mentions_typo
+from phrase_gym.contracts.hint_words import letters
 from phrase_gym.contracts.import_contracts import ImportPhrase, ImportSentence, spans_of
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.puzzle_rules import complete_words
@@ -67,8 +68,7 @@ def _puzzle_problems(
     place: str,
     sentence: ImportSentence,
     puzzle: tuple[list[Span], list[str]],
-    answer: str,
-    language: LearningLanguage,
+    answer: HintAnswer,
 ) -> list[str]:
     """The hints of one puzzle, each judged with what that puzzle leaves visible."""
     spans, hints = puzzle
@@ -76,16 +76,16 @@ def _puzzle_problems(
     spoken = complete_words(sentence.text, spans_of(sentence.text, sentence.hidden))
     missing = hidden_wording(sentence.text, spans)
     # Beside “auf______” a hint can also continue the visible letters, as “ste...” does.
-    pieces = [letters(piece) for piece in words(missing) if piece not in words(answer)]
+    pieces = " ".join(piece for piece in words(missing) if piece not in words(answer.text))
     problems = []
     for index, hint in enumerate(hints):
         name = f"{place}.hints.{index}"
-        if contains_words(hint, words(answer)):
+        if contains_words(hint, words(answer.text)):
             problems.append(f"{name}: the hint gives the complete target")
-        problems += hint_problems(name, hint, answer, visible, language)
-        problems += parse_hint(name, hint, pieces, language).problems
+        problems += hint_problems(name, hint, answer, visible)
+        problems += parse_hint(name, hint, HintAnswer(pieces, answer.language)).problems
         problems += misplaced_fragments(name, hint, f"{spoken} {missing}")
-    return problems + companion_problems(place, sentence.meaning, hints, answer, language)
+    return problems + companion_problems(place, sentence.meaning, hints, answer)
 
 
 def _sentence_problems(
@@ -96,14 +96,16 @@ def _sentence_problems(
 ) -> list[str]:
     full = spans_of(sentence.text, sentence.hidden)
     problems = _gap_problems(place, sentence, full, words(target_text))
-    problems += _puzzle_problems(place, sentence, (full, sentence.hints), target_text, language)
+    given = sentence.given_verbs()
+    target = HintAnswer(target_text, language, given)
+    problems += _puzzle_problems(place, sentence, (full, sentence.hints), target)
     if not sentence.easier and len(letters(complete_words(sentence.text, full))) > 1:
         problems.append(f"{place}.easier: add a puzzle that shows part of the hidden wording")
     for index, puzzle in enumerate(sentence.easier):
         spans = spans_of(sentence.text, puzzle.hidden)
-        answer = complete_words(sentence.text, spans)
+        answer = HintAnswer(complete_words(sentence.text, spans), language, given)
         name = f"{place}.easier.{index}"
-        problems += _puzzle_problems(name, sentence, (spans, puzzle.hints), answer, language)
+        problems += _puzzle_problems(name, sentence, (spans, puzzle.hints), answer)
     return problems + meaning_problems(place, sentence, target_text)
 
 
