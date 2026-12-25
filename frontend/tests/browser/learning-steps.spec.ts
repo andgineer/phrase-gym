@@ -264,6 +264,55 @@ for (const left of ['the entry', 'a full example', 'an unsolved puzzle'] as cons
     expect((await facts(page)).today).toMatchObject({ completions: 3, new_attempts: 2, recalls: 1 })
   })
 
+// Hiding the page interrupts a recording at once; a page behind another window keeps recording.
+for (const hides of [false, true])
+  test(`a recording left running overnight ${
+    hides ? 'in the background' : 'behind another window'
+  } is saved to its own sentence`, async ({ page }) => {
+    const began = new Date('2026-11-02T11:00:00Z')
+    await moveBothClocks(page, began)
+    await publish(page, numbered(2))
+    await page.goto('/')
+    await start(page)
+    const spoken = (await shownCard(page)).answer.text as string
+    const other = spoken === 'Item 0 is here.' ? 'Item 1 is here.' : 'Item 0 is here.'
+    await button(page, 'Record a take').click()
+    await expect(button(page, 'Stop recording')).toBeVisible()
+    expect(await savedTakes(page, spoken)).toEqual([])
+
+    if (hides) await setHidden(page, true)
+    await moveBothClocks(page, new Date(began.getTime() + day))
+    if (hides) await setHidden(page, false)
+    else await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+    await expect(card(page)).toHaveCount(0)
+    await expect(offered(page)).toHaveText('0 due2 new')
+    await expect.poll(async () => (await savedTakes(page, spoken)).length).toBe(1)
+    const [take] = await savedTakes(page, spoken)
+    expect(take).toMatchObject({ complete: !hides, stage: 'discover', answer: spoken })
+    expect(take.byte_length).toBeGreaterThan(0)
+    expect(await savedTakes(page, other)).toEqual([])
+    expect((await facts(page)).work.completions).toBe(0)
+  })
+
+test('Library Practice left open overnight returns to the details of its phrase', async ({
+  page,
+}) => {
+  const began = new Date('2026-11-02T11:00:00Z')
+  await moveBothClocks(page, began)
+  await publish(page, [fencePhrase])
+  await page.goto('/#en/library')
+  await libraryPhrase(page, fence).click()
+  const practise = page.getByRole('main').getByRole('button', { name: 'Practice', exact: true })
+  await practise.click()
+  await expect(card(page)).toBeVisible()
+  await setHidden(page, true)
+  await moveBothClocks(page, new Date(began.getTime() + day))
+  await setHidden(page, false)
+  await expect(card(page)).toHaveCount(0)
+  await expect(page.getByRole('group', { name: fence })).toBeVisible()
+  await expect(practise).toBeVisible()
+})
+
 test('coming back on the same day leaves the open card alone', async ({ page }) => {
   const began = new Date('2026-11-02T11:00:00Z')
   await moveBothClocks(page, began)
