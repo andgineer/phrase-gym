@@ -1,0 +1,4 @@
+Coach is preparing “zzqx” (en).
+Coach could not prepare “zzqx”: Это не английское слово и не выражение. (details: /tmp/pytest-of-runner/pytest-0/test_rejected_input_explains_i0/attempts/20261225-123251-115918-coach-6bef8534-3bcd-4df6-940f-950074f4b8d0)
+Coach is preparing “zzqx” (en).
+Coach could not prepare “zzqx”: Это не английское слово и не выражение. (details: /tmp/pytest-of-runner/pytest-0/test_rejected_input_explains_i0/attempts/20261225-123251-243680-coach-1030d784-a0e2-4cc1-83dc-4391e8839c1e)
