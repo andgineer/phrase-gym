@@ -50,7 +50,9 @@ def choose_puzzle(
     """A puzzle of this support; a sentence without easier puzzles always asks for full recall."""
     puzzles = sentence_puzzles(sentence)
     positions = range(1, len(puzzles)) if support == "easier" and len(puzzles) > 1 else [0]
-    puzzle = choose(rng, positions, sentence.last_puzzle)
+    # Two puzzles can share their only hint, so a fresh hint matters more than a fresh gap.
+    fresh = [at for at in positions if set(puzzles[at].hints) - {previous_hint}]
+    puzzle = choose(rng, fresh or positions, sentence.last_puzzle)
     hints = puzzles[puzzle].hints
     if not hints:
         return PuzzleChoice(puzzle, None)

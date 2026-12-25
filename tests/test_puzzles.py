@@ -191,6 +191,20 @@ def test_puzzles_and_hints_vary_without_an_immediate_repeat(client: TestClient) 
             assert hints == {"Two short words", "t… · gr…", "gr…", "a gift nobody thanks for"}
 
 
+def test_puzzles_that_share_their_only_hint_do_not_follow_each_other(client: TestClient) -> None:
+    line = {**GRANTED["sentences"][0]}
+    line["easier"] = [
+        easier("it", "for", hints=["Two short words"]),
+        easier("take", "granted", hints=["a gift nobody thanks for"]),
+        easier("granted", hints=["a gift nobody thanks for"]),
+    ]
+    practice = practised(client, {**GRANTED, "sentences": [line]})
+    cards = [shown(practice, "easier") for _ in range(100)]
+    pairs = zip(cards, cards[1:], strict=False)
+    assert all(before["hint"] != after["hint"] for before, after in pairs)
+    assert len({card["prompt"]["text"] for card in cards}) == 3
+
+
 def test_a_hint_is_not_repeated_on_the_next_sentence_when_another_helps(client: TestClient) -> None:
     lines = [
         sentence(
