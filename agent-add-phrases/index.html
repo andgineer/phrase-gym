@@ -461,10 +461,10 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#select-the-chunk-before-writing-the-cue" class="md-nav__link">
+  <a href="#select-the-chunk-before-writing-the-sentences" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Select the chunk before writing the cue
+        Select the chunk before writing the sentences
       </span>
     </span>
   </a>
@@ -472,10 +472,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#build-a-natural-gap-cue" class="md-nav__link">
+  <a href="#write-the-complete-sentence-first-then-hide-the-target" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Build a natural gap cue
+        Write the complete sentence first, then hide the target
       </span>
     </span>
   </a>
@@ -483,10 +483,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#make-the-gloss-immediately-understandable" class="md-nav__link">
+  <a href="#make-the-meaning-immediately-understandable" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Make the gloss immediately understandable
+        Make the meaning immediately understandable
       </span>
     </span>
   </a>
@@ -494,10 +494,10 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#write-varied-hints-for-recalling-the-exact-wording" class="md-nav__link">
+  <a href="#write-hints-for-recalling-the-exact-wording" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
-        Write varied hints for recalling the exact wording
+        Write hints for recalling the exact wording
       </span>
     </span>
   </a>
@@ -658,11 +658,11 @@ unless the learner asks to audition or approve the voice.</p>
    wording, attribution, and stable source, lesson and phrase identities.
    Check audio availability before authoring cards. For phrases without source audio or suitable
    external TTS, follow the <a href="#coach-inbox-fallback">Coach inbox fallback</a>.</li>
-<li>Identify the reusable chunk in each source example, then author its gap cues and wording
-   hints using the rules below. Keep authored contexts distinct from source quotations.</li>
+<li>Identify the reusable chunk in each source example, then write its sentence cards using the
+   rules below. Keep authored sentences distinct from source quotations.</li>
 <li><strong>Review the prepared material in a fresh AI session against these instructions.</strong>
    Assess the findings, address those you find useful, and check your changes before submission.</li>
-<li>Prepare one audio reference for every phrase as described below. Reuse supplied source
+<li>Prepare one audio reference for every sentence as described below. Reuse supplied source
    recordings. When no audio is supplied, choose an available, authorized TTS tool and a natural
    voice for the learning language.
    Finish both text and audio before submitting a package. The Coach inbox accepts raw text
@@ -678,147 +678,153 @@ unless the learner asks to audition or approve the voice.</p>
 </ol>
 <h2 id="content-preparation-rules">Content preparation rules</h2>
 <p>Prepare material for every phrase in the supplied source. Do not sample, choose only the easiest
-items or exclude phrases. Identify the reusable chunk in each phrase. Use version 3 packages,
+items or exclude phrases. Identify the reusable chunk in each phrase. Use version 4 packages,
 normally 5–10 cards per batch; batch size controls delivery, not source coverage. Split larger
 sources across packages and continue until all source phrases are covered. Group them into the
 course's lessons and preserve attribution and stable identities. A preparation or access failure
 leaves the affected batch incomplete; do not silently omit the item. Reuse the recording
-supplied with each source example as its reference audio.</p>
+supplied with each source example as the reference audio of the sentence with exactly that text.</p>
 <p>The learning goal is to retrieve reusable wording in speech: for example, <strong>strongly believe</strong>,
 <strong>totally convinced</strong>, <strong>Trust me</strong>, or <strong>Here's another great thing about that</strong>. An entire
 sentence about AI or onboarding is a study example, not automatically the learning target.
 A single word is prepared as one word-sense card, described after the phrase rules.</p>
-<p>Every card uses three language layers. The answer, the example <code>text</code>, the wording around each
-cue gap and the wording fragments in hints are in the learning language. The meaning layer, which
-is every cue gloss, <code>explanation</code> and <code>usage_contexts</code>, is in the native language when the learner
+<p>One card teaches one target through one or more complete sentences. The learner sees one sentence
+at a time with the target hidden, says the whole sentence aloud, then hears a recording of exactly
+that sentence. Every sentence therefore stands on its own: it has its own hidden wording, meaning
+cue, hints and reference audio.</p>
+<p>Every card uses three language layers. Each sentence <code>text</code>, any <code>situation</code> or <code>partner_line</code> and
+the wording fragments in hints are in the learning language. The meaning layer, which is every
+<code>meaning</code>, <code>explanation</code> and <code>usage_contexts</code>, is in the native language when the learner
 has turned on translation for this learning language, and otherwise in the learning language
 itself. <code>detailed_explanation</code> is always in the learner's native language. The examples in these
 rules are English cards with an English meaning layer; apply the same rules in every language.</p>
-<h3 id="select-the-chunk-before-writing-the-cue">Select the chunk before writing the cue</h3>
+<h3 id="select-the-chunk-before-writing-the-sentences">Select the chunk before writing the sentences</h3>
 <p>In each source example, identify the useful conventional expression and its boundaries.
 Choose a coherent chunk that serves a transferable purpose, such as expressing confidence,
 adding a benefit or referring to evidence. Keep its essential collocation and grammar together.
 Do not select an arbitrary substring or make the learner reconstruct incidental product details.
 Prefer one target per card; other useful expressions in the sentence can remain visible context.
-A self-contained routine such as <strong>So far, so good.</strong> can itself be the whole target.</p>
-<p>Keep <code>text</code> as the complete source example, unchanged; the card's reference audio speaks it. A
-source example that contains a typo the card corrects is not used: write your own natural
-example instead, so the card never shows or speaks the misspelling. In
-<code>explanation</code>, name the target chunk explicitly and explain its meaning/use briefly. Keep this
-learner-facing help short; distinguish example context without repeating preparation boilerplate.
+A self-contained routine such as <strong>So far, so good.</strong> can itself be the whole target. Write the
+chosen wording in <code>target</code>.</p>
+<p>A supplied source example is the first sentence, with its <code>text</code> unchanged. A source example that
+contains a typo the card corrects is not used: write your own natural sentence instead, so the
+card never shows or speaks the misspelling. Never attribute an authored sentence to the source.
+In <code>explanation</code>, name the target chunk explicitly and explain its meaning/use briefly. Keep this
+learner-facing help short, and make it hold for every sentence of the card without repeating
+preparation boilerplate.
 Help text is plain text: in <code>explanation</code> and <code>detailed_explanation</code>, bold written as <code>**...**</code>
 around the target or a contrasted expression is the only formatting allowed.
 On any card, phrase or word, contrast the target with at most one likely confusable expression:
 keep the contrast short and accurate, state where the two overlap, and check each of its claims
-separately.
-Do not add a <code>target_chunk</code> field or other undocumented fields.
-A changed context in a cue is an authored exercise, never a quotation attributed to the source.</p>
-<h3 id="build-a-natural-gap-cue">Build a natural gap cue</h3>
-<p>Keep the exercise fast: a short conversational line with one <code>__________</code> gap, followed by a
-plain meaning gloss in <code>(=...)</code>, written in the meaning-layer language. The gap hides the whole
-selected chunk. Each gap takes the target exactly as written: never write a cue whose sentence
-needs a plural or another inflected form of it, such as <code>three other __________</code> for <strong>colour</strong>.
+separately.</p>
+<h3 id="write-the-complete-sentence-first-then-hide-the-target">Write the complete sentence first, then hide the target</h3>
+<p>Write <code>text</code> as the complete, natural line the learner will say, never with a gap. Keep it short
+and conversational. It is synthesized as spoken audio, so choose a line worth imitating.</p>
+<p>Then list in <code>hidden</code> the wording the learner must recall, copied exactly from <code>text</code> with the same
+letters and punctuation inside it. The app removes those parts and shows a gap in their place.
+Hide the whole target and nothing else: leave the final full stop, the date or the object visible
+when it is outside the target. Use one part for wording that stands together, such as
+<code>at the latest</code>. Use separate parts, in sentence order, only when other words stand between them,
+such as <code>neither</code> and <code>nor</code> in <strong>She speaks neither French nor Italian.</strong> When the same wording
+occurs more than once in the sentence, give the <code>occurrence</code> to hide, counted from 1, left to
+right. Count whole words only, not the same letters inside a longer word.</p>
+<p>Use the target exactly as written in every sentence you author: never write a sentence that
+needs a plural or another inflected form of it, such as <code>three other colours</code> for <strong>colour</strong>. A
+supplied source sentence may contain an inflected form; hide the form that stands there.
 Visible words provide incidental context; an optional <code>partner_line</code> supplies the other person's
-short turn.
-Do not replace this format with a scene description, role instructions or a paragraph to analyze.
-For a complete routine, the response may be just the gap and gloss. Use a constant gap length,
-not one underscore per letter or word. Do not reveal target initials or assemble part of the
-answer in the cue body; requested wording support belongs in hints. A subject or auxiliary can
-remain visible only when it is outside the selected chunk.</p>
-<p>Prefer two natural contexts with different propositions that accept the same unchanged chunk.
-One good cue is better than a forced second. Changing only a greeting or person's name is not
-a different context, and neither are two cues that repeat one sentence frame with another object
-or time (<code>__________ while I restart my laptop</code> and <code>__________ while I find the total</code>); add a
-genuinely different conversational proposition or keep one cue.
-For example, a greeting and "You've had a busy morning" provide different lead-ins to a day
-question. Insert the chunk into each cue and read the result, including any partner turn:
-grammar, punctuation, meaning and referents must all work. If a response refers to "the repairs"
-or "your ticket", establish those details in the exchange instead of expecting the learner
-to infer them from an unrelated or vague partner turn. A plausible guess is not an established
-referent: make it explicit in the partner turn or omit that optional turn. Check the exchange
-with speaker labels: the learner's "you" addresses the partner, and the partner's "you"
-addresses the learner. A request checking whether the partner can do work must not follow a
-partner turn assigning that work to the learner. Keep any follow-up question short. Another natural expression may fit; do not distort the cue to force
-one unique answer or label a sensible alternative a language error.</p>
-<h3 id="make-the-gloss-immediately-understandable">Make the gloss immediately understandable</h3>
-<p>The gloss gives the missing expression's meaning in ordinary words of the meaning-layer
-language: a paraphrase when that is the learning language, a natural translation of the chunk
-when it is the native language. It is not an
-instruction to the learner, a grammatical analysis or an abstract label. Prefer <code>=How is your
-day so far?</code> to <code>=Ask about today up to now</code>, and <code>=That can be tough</code> to <code>=Recognize a real
-difficulty</code>. Use enough words to make the meaning clear; shortest is not automatically best.</p>
+short turn, and an optional <code>situation</code> states in a few words where the line is said. Leave both
+out when the sentence is clear without them. Do not write scene descriptions, role instructions or
+a paragraph to analyze. For a complete routine, the hidden part can be the whole sentence, and a
+<code>partner_line</code> or <code>situation</code> then gives the context. A subject or auxiliary can remain visible
+only when it is outside the selected chunk.</p>
+<p>Prefer two natural sentences with different propositions that use the same unchanged chunk.
+One good sentence is better than a forced second. Changing only a greeting or person's name is not
+a different context, and neither are two sentences that repeat one frame with another object
+or time (<code>Bear with me while I restart my laptop.</code> and <code>Bear with me while I find the total.</code>);
+add a genuinely different conversational proposition or keep one sentence.
+Read each sentence with its partner turn: grammar, punctuation, meaning and referents must all
+work. If a response refers to "the repairs" or "your ticket", establish those details in the
+exchange instead of expecting the learner to infer them from an unrelated or vague partner turn. A
+plausible guess is not an established referent: make it explicit in the partner turn or omit that
+optional turn. Check the exchange with speaker labels: the learner's "you" addresses the partner,
+and the partner's "you" addresses the learner. A request checking whether the partner can do work
+must not follow a partner turn assigning that work to the learner. Another natural expression may
+fit the gap; do not distort the sentence to force one unique answer or label a sensible alternative
+a language error.</p>
+<h3 id="make-the-meaning-immediately-understandable">Make the meaning immediately understandable</h3>
+<p><code>meaning</code> stands beside the sentence and gives the hidden wording's meaning in ordinary words of
+the meaning-layer language: a paraphrase when that is the learning language, a natural translation
+of the chunk when it is the native language. It is not an
+instruction to the learner, a grammatical analysis or an abstract label. Prefer <code>How is your
+day so far?</code> to <code>Ask about today up to now</code>, and <code>That can be tough</code> to <code>Recognize a real
+difficulty</code>. Use enough words to make the meaning clear; shortest is not automatically best.
+Write it as plain text without brackets, quotation marks or an equals sign.</p>
 <p>Preserve the expression's intention and sentence frame: who acts, whose preference or opinion
 is requested, whether the response is a question or a statement, and its time, polarity,
-certainty and strength. A neutral inquiry about someone's day must not become <code>=Having a good
-day?</code>; it does not assume a positive day. For <strong>Would you rather we</strong>, use <code>=Would you prefer
-us to...</code> or <code>=Would you like us to... instead?</code> when the context supports an alternative.
+certainty and strength. A neutral inquiry about someone's day must not become <code>Having a good
+day?</code>; it does not assume a positive day. For <strong>Would you rather we</strong>, use <code>Would you prefer
+us to...</code> or <code>Would you like us to... instead?</code> when the context supports an alternative.
 The visible continuation supplies the proposed action or the alternatives. When only one new
-option is visible, retain <code>prefer</code> or an explicit <code>instead</code> in the gloss; <code>Would you like us to...</code>
+option is visible, retain <code>prefer</code> or an explicit <code>instead</code>; <code>Would you like us to...</code>
 alone loses the comparison with the current plan. When both options are visibly joined by <code>or</code>,
 that continuation already supplies the comparison. Do not replace this
-frame with <code>=Which task...</code> or <code>=Which should we do?</code>: the latter also changes preference into
+frame with <code>Which task...</code> or <code>Which should we do?</code>: the latter also changes preference into
 advice. Do not invent an alternative, condition or confirmation request absent from the exchange.
 Keep meaningful distinctions in duration, eventual outcome and degree: a broad time expression
 must not erase a long-horizon meaning, and a vague addition must not replace an emphatic one.
-Keep the distinguishing meaning explicit in both glosses, including the one varied for context.
-For <strong>In the long run</strong>, <code>=Over the long term</code> and <code>=Over a longer period</code> preserve the horizon;
-<code>=Given enough time</code> only says that sufficient time must pass. Daily repetition in the visible
-context does not supply the missing long-term meaning. Vary wording around the essential
+Keep the distinguishing meaning explicit beside every sentence, including the one varied for
+context. For <strong>In the long run</strong>, <code>Over the long term</code> and <code>Over a longer period</code> preserve the
+horizon; <code>Given enough time</code> only says that sufficient time must pass. Daily repetition in the
+visible context does not supply the missing long-term meaning. Vary wording around the essential
 meaning rather than replacing it with a broader nearby idea.
-Paraphrase the chunk, not a new claim about a subject or action already supplied outside the gap.
-For a connector, give a connector-like gloss rather than another complete content statement.</p>
-<p>Word each cue's gloss differently while preserving the same intention: two cues of one card never
-share a gloss. For <strong>This would allow you to</strong>, <code>=This would let you</code> and <code>=You would be able to</code>
-are clear alternatives. Common words shared with the target are not automatically a leak, but copying the
-complete target or giving its sentence opening as a wording scaffold is not a meaning gloss.
-A gloss must not contain the target: the learner could read it into the gap without retrieving
-anything. A gloss adds no meaning the target lacks, such as a purpose or a result, and uses
-plain wording with no idiom or word harder than the target. A gloss fits the gap's
-grammatical frame: the sentence still reads correctly with the gloss in the gap, so an
-adjective slot gets an adjective phrase, the subject stays the one who acts, and a gloss does
-not end on a preposition when the cue continues with its own preposition (<code>=told more about</code>
-before <code>on the results</code>). A phrasal verb's particle may end a gloss (<code>=carry on</code> before
+Paraphrase the chunk, not a new claim about a subject or action already visible in the sentence.
+For a connector, give a connector-like meaning rather than another complete content statement.</p>
+<p>Word the meaning of each sentence differently while preserving the same intention: two sentences of
+one card never share it. For <strong>This would allow you to</strong>, <code>This would let you</code> and <code>You would be
+able to</code> are clear alternatives. Common words shared with the target are not automatically a leak,
+but copying the complete target or giving its opening as a wording scaffold is not a meaning.
+The meaning must not contain the target: the learner could read it into the gap without retrieving
+anything. It adds nothing the target lacks, such as a purpose or a result, and uses
+plain wording with no idiom or word harder than the target. It fits the gap's
+grammatical frame: the sentence still reads correctly with the meaning in the gap, so an
+adjective slot gets an adjective phrase, the subject stays the one who acts, and it does
+not end on a preposition when the sentence continues with its own preposition (<code>told more about</code>
+before <code>on the results</code>). A phrasal verb's particle may end it (<code>carry on</code> before
 <code>with the plan</code>).</p>
-<p>The learner retrieves the chunk and may say the completed cue sentence. Self-rating concerns
-that chunk's form and appropriate use, not the original example's incidental content. Revealed
-<code>text</code> and audio remain the original source example; they need not repeat a cue's new proposition.
-The API has one example/reference per card, not generated answer/audio pairs for every cue.
-Do not create duplicate cards per context or claim automatic evaluation. The learner rates their
-own answer against the revealed target, and cards list no alternative answers. When a close form
+<p>The learner says the completed sentence. Self-rating concerns the hidden wording's form and
+appropriate use, not incidental slips elsewhere. The learner rates their
+own answer against the revealed sentence, and cards list no alternative answers. When a close form
 matters, such as <strong>Bear with us</strong> for <strong>Bear with me</strong>, mention it in one sentence of the
-explanation; a hint or gloss still never gives away the target.</p>
-<h3 id="write-varied-hints-for-recalling-the-exact-wording">Write varied hints for recalling the exact wording</h3>
-<p>The gloss supplies meaning. Each requested <code>recall_hints</code> entry must independently help the
-learner reconstruct the studied wording. Normally combine two diagnostic words or short
-fragments in a single hint, separated by <code>/</code>: for <strong>How has your day been so far?</strong>, use
+explanation; a hint or meaning still never gives away the target.</p>
+<h3 id="write-hints-for-recalling-the-exact-wording">Write hints for recalling the exact wording</h3>
+<p>The meaning supplies sense. Each entry in a sentence's <code>hints</code> must independently help the
+learner reconstruct the hidden wording of that sentence. Normally combine two diagnostic words or
+short fragments in a single hint, separated by <code>/</code>: for <strong>How has your day been so far?</strong>, use
 <code>day / been</code>. These are memory anchors, not a sentence opening or an answer to read aloud.
 The anchors need not be in sentence order. Choose words that distinguish this expression;
 <code>so far</code> alone, generic function words alone, abstract labels such as <code>speaker credibility</code>,
 and another meaning paraphrase do not provide adequate wording support. Combining several
 function words does not fix this: every ordinary hint needs a diagnostic content word, a
 recognizable part of one, or a distinctive fixed marker. A pair like <code>that / but it</code> is still
-weak. Test the second hint just as strictly as the first.</p>
+weak.</p>
 <p>Before writing hints, identify the chunk's diagnostic lexical core (its useful verb, adjective,
 noun or fixed idiomatic marker). Keep at least one such anchor, or a recognizable fragment of
 it, in every ordinary hint. Do not replace all core wording with auxiliary verbs, pronouns,
-time markers or location tails just to make the second hint different. For a longer question
+time markers or location tails just to make another hint different. For a longer question
 about what keeps someone busy, <code>been / over there</code> loses the useful wording; <code>keeping / busy</code>
-and <code>busy / over there</code> both retain it. Reusing the strongest anchor is better than inventing
-a weak alternative. Check the weakest hint alone, hiding all the others, before accepting the
-card. In short tense-focused routines, an auxiliary can itself be diagnostic, as in the day
-question below; judge its role in this particular expression rather than banning auxiliaries.</p>
-<p>Provide two to six genuinely different complete hints, each at most 40 characters. <strong>Two hints
-means two alternative memory aids, not two halves of one good hint.</strong> For the day question,
-<code>day / been</code> and <code>been / so far</code> are two alternatives. <code>day</code> and <code>been</code> are merely the first
-hint split into weak pieces. Important anchors may appear in more than one hint; vary the
-other support rather than forcing disjoint words. Reversing slash order, changing punctuation
-or clipping the same word in two arbitrary places does not create a useful second hint.</p>
-<p>Each entry must work on its own with every cue for that card. The app shows one randomly
-selected hint on request and avoids an immediate repeat when possible. Never write an ordered
-ladder, assume a previous hint was seen, or put complementary fragments in separate entries
-that only help when combined. Do not pad the list with weak hints to reach the minimum.</p>
+and <code>busy / over there</code> both retain it. In short tense-focused routines, an auxiliary can itself be
+diagnostic, as in the day question; judge its role in this particular expression rather than
+banning auxiliaries.</p>
+<p>Give each sentence one strong hint of at most 40 characters. Add a second or third only when it is
+an equally strong alternative that works without the others: the app shows one randomly selected
+hint of the current sentence on request and avoids an immediate repeat when possible. For the day
+question, <code>day / been</code> and <code>been / so far</code> are two alternatives. <code>day</code> and <code>been</code> are merely one
+hint split into weak pieces. Never write an ordered ladder, assume a previous hint was seen, or put
+complementary fragments in separate entries. Reversing slash order, changing punctuation
+or clipping the same word in two arbitrary places does not create a useful second hint. Do not pad
+the list.</p>
 <p>Keep meaningful retrieval work after each hint. Never provide the entire selected chunk,
-including all its words separated by slashes, even if the full source sentence is longer.
+including all its words separated by slashes, even if the full sentence is longer.
 Do not supply an almost-complete response with only a trivial article or pronoun missing.
 Check this after ignoring slashes: leaving out only "that" is not meaningful retrieval. Replace
 one revealing anchor with a useful fragment or choose another pair so the learner must recover
@@ -826,13 +832,13 @@ substantial wording. Do this check separately for every hint, not just the first
 Measure it: any shortened word, written with <code>...</code> or not, shows at most half of that word's letters
 (<code>cha...</code> for <strong>charge</strong>, <code>fe...</code> for <strong>fence</strong>, <code>relu...</code> for <strong>reluctant</strong>); ignoring
 slashes, more than a quarter of the target's letters stay hidden; and a hint's other words are
-not already visible in a cue, where they would add nothing. A hint is not the target's opening
+not already visible in its sentence, situation or partner line, where they would add nothing. A
+hint is not the target's opening
 words in order (<code>it's / up</code> for <strong>It's up to you</strong>) and does not end on a bare article,
 possessive, demonstrative or conjunction (<code>edit a</code>). Each companion is a word that goes with the
 target (a collocate), a situation, or a sentence frame, always in the target's own sense: never a
-paraphrase that repeats a gloss and never a memory trick from another sense of the word. No two
-hints share a companion word other than small grammatical words, and on a card with two or more
-hints at least one companion comes from outside the example sentence in <code>text</code>. A hint never
+paraphrase that repeats the meaning and never a memory trick from another sense of the word. No two
+hints of one sentence share a companion word other than small grammatical words. A hint never
 contains the
 expression the card contrasts; when a fragment or word in a hint also fits that expression, its
 companion must tell the two apart (<code>rem... / me about</code>, not <code>rem... / alarm</code>, for <strong>remind</strong>
@@ -846,90 +852,86 @@ fragment; an ordinary associated word can accompany it when a second target word
 the answer. Do not turn hints into grammar puzzles such as <code>-ing opener</code>, <code>ability modal</code>,
 <code>ends in to</code> or <code>-ing after preposition</code>. These require analysis rather than reminding the learner
 of words. Prefer lexical anchors even when the expression includes a modal or a preposition.
-Avoid meaningless slivers such as <code>i...</code> and <code>...t</code>. If two useful independent hints cannot be
-written for the chosen target, flag that card for review rather than claiming arbitrary hints
-are effective. Requested help remains supported retrieval, not successful unaided recall.</p>
-<p>These are authored examples, not source quotations. Each hint column is a separate alternative:</p>
+Avoid meaningless slivers such as <code>i...</code> and <code>...t</code>. If no useful independent hint can be
+written for the chosen target, flag that card for review rather than claiming an arbitrary hint
+is effective. Requested help remains supported retrieval, not successful unaided recall.</p>
+<p>These are authored examples, not source quotations. Each row is one sentence of a card:</p>
 <table>
 <thead>
 <tr>
-<th>Selected chunk</th>
-<th>Cue 1</th>
-<th>Cue 2</th>
-<th>Hint 1</th>
-<th>Hint 2</th>
+<th>Target</th>
+<th><code>text</code></th>
+<th><code>hidden</code></th>
+<th><code>meaning</code></th>
+<th><code>hints</code></th>
 </tr>
 </thead>
 <tbody>
 <tr>
+<td>at the latest</td>
+<td>Please have the parcel ready by five at the latest.</td>
+<td><code>at the latest</code></td>
+<td>not after that time</td>
+<td><code>at / la...</code></td>
+</tr>
+<tr>
+<td>at the latest</td>
+<td>You'll need to be out by noon at the latest.</td>
+<td><code>at the latest</code></td>
+<td>no later than that</td>
+<td><code>the la... / deadline</code></td>
+</tr>
+<tr>
 <td>How has your day been so far?</td>
-<td>Thanks for coming, Maya. __________ (=How is your day so far?)</td>
-<td>You've had a busy morning. __________ (=How has today been for you?)</td>
-<td><code>day / been</code></td>
-<td><code>been / so far</code></td>
+<td>How has your day been so far?</td>
+<td><code>How has your day been so far?</code></td>
+<td>How is your day so far?</td>
+<td><code>day / been</code>, <code>been / so far</code></td>
 </tr>
 <tr>
 <td>This would allow you to</td>
-<td>We could send the agenda today. __________ prepare your questions. (=This would let you)</td>
-<td>We could offer remote access. __________ work from home. (=You would be able to)</td>
+<td>We could offer remote access. This would allow you to work from home.</td>
+<td><code>This would allow you to</code></td>
+<td>You would be able to</td>
 <td><code>would / allow</code></td>
-<td><code>allow / you</code></td>
 </tr>
 <tr>
 <td>Would you rather we</td>
-<td>__________ moved the meeting to Friday? (=Would you prefer us to...)</td>
-<td>__________ updated the slides or rehearsed first? (=Would you like us to...)</td>
+<td>Would you rather we moved the meeting to Friday?</td>
+<td><code>Would you rather we</code></td>
+<td>Would you prefer us to...</td>
 <td><code>rather / we</code></td>
-<td><code>would / rather</code></td>
 </tr>
 <tr>
-<td>That's not quite what we had in mind</td>
-<td>__________. (=Not exactly what we intended)</td>
-<td>__________. (=Our idea was a little different)</td>
-<td><code>quite / mind</code></td>
-<td><code>not quite / had</code></td>
-</tr>
-<tr>
-<td>Can you tell me more about</td>
-<td>__________ the scheduling problems? (=Please explain in more detail)</td>
-<td>__________ the support your team needs? (=Could you give me more details?)</td>
-<td><code>tell / about</code></td>
-<td><code>can / more</code></td>
-</tr>
-<tr>
-<td>How does that sound to you?</td>
-<td>We could split the cost equally. __________ (=What do you think of that idea?)</td>
-<td>I propose moving the meeting to Friday. __________ (=What's your reaction to that suggestion?)</td>
-<td><code>does / sound</code></td>
-<td><code>sound / you</code></td>
+<td>neither … nor</td>
+<td>She speaks neither French nor Italian.</td>
+<td><code>neither</code>, <code>nor</code></td>
+<td>not one and not the other</td>
+<td><code>nei... / n...</code></td>
 </tr>
 </tbody>
 </table>
-<p>For the <strong>not quite</strong> examples, add a short proposed action as <code>partner_line</code>, such as
-"We could replace the training with an email" or "Would a two-day workshop suit your team?".
-The response is completely blank because the entire routine is the target. In the other
-examples, visible context does not need to be memorized as part of the expression.</p>
+<p>The visible words do not need to be memorized as part of the expression. For the day question the
+whole routine is the target, so nothing of the sentence stays visible, and a short <code>partner_line</code>
+such as "Thanks for coming, Maya." would lead into it only if the learner were answering it.</p>
 <h3 id="prepare-a-word-sense-card">Prepare a word-sense card</h3>
-<p>A word-sense card teaches one sense of one word through short comprehensible chunks. It uses
+<p>A word-sense card teaches one sense of one word through short comprehensible sentences. It uses
 the same fields as a phrase card; there is no separate word structure or extra field.</p>
 <p>Choose the intended sense from the supplied context, such as the sentence the word came from.
 Without context, choose the most common useful sense for the learner's level. Teach only that sense on
 the card; another sense needs its own card.</p>
 <ul>
-<li><code>text</code>: the supplied source sentence unchanged when there is one without a corrected typo;
-  otherwise one short, natural sentence that uses the word in the chosen sense. It is the
-  revealed example.</li>
+<li><code>sentences</code>: two or three short sentences with different propositions, all using the word in the
+  chosen sense. The supplied source sentence comes first, unchanged, when there is one without a
+  corrected typo. Hide only the word. Each authored sentence takes the word exactly as studied.
+  Choose surroundings that help identify the word.</li>
+<li><code>meaning</code>: a short sense cue for the hidden word that fits that sentence.</li>
 <li><code>explanation</code>: name the word and its part of speech, then define the chosen sense in plain
   words of the meaning-layer language that are easier than the word itself, for example
   <strong>reluctant</strong> (adjective):
   unwilling and slow to do something because you do not want to. Mention article, plural or
   another form only when it matters for using the word.</li>
-<li><code>cues</code>: two or three short contexts with different propositions. Each replaces the target
-  word with one <code>__________</code> gap in a frame that takes the word exactly as studied, and adds a
-  short sense gloss
-  in <code>(=...)</code> when the context alone would allow other words. The learner says the completed
-  chunk; rating concerns the target sense and form, not unrelated slips elsewhere.</li>
-<li><code>recall_hints</code>: meaningful partial forms with an ordinary associated word, such as
+<li><code>hints</code>: a meaningful partial form with an ordinary associated word, such as
   <code>relu... / to admit</code> or <code>relu... / to leave</code>; never the complete word. Prefer a collocate
   or context word to a synonym: a synonym in a hint is a different answer the learner can
   simply read out.</li>
@@ -943,29 +945,31 @@ practical default; a definition the learner understands is not yet spoken retrie
 <ol>
 <li><strong>Useful target:</strong> check that the selected chunk is worth reusing beyond this example.
    Check the boundaries; hide its complete lexical core rather than only an easy filler word.
-   For a word-sense card, check that every cue, the definition and the example use one sense.</li>
-<li><strong>Completion:</strong> insert the target exactly as written into every cue and read the whole
-   sentence; a cue that needs a plural or another inflected form of it fails. Check grammar,
+   For a word-sense card, check that every sentence and the definition use one sense.</li>
+<li><strong>Sentences:</strong> read every <code>text</code> aloud in your head as the learner would say it. Check grammar,
    naturalness, intended meaning and a coherent referent for words such as “that” or “it”.
-   Read the gloss as a quick meaning cue: reject instructions, cryptic labels, changed intentions
-   or a different question/frame. Compare both glosses; vary naturally without semantic drift.
-   Check that no gloss contains the target, adds meaning, is harder than the target, breaks
-   the gap's grammatical frame or repeats another cue's gloss, and that each gloss agrees with
-   its own cue's visible context: a zipped pocket keeps keys from being lost, so a gloss about
-   forgetting where they are contradicts that cue.</li>
-<li><strong>Discrimination:</strong> try likely competing expressions for every cue.
+   Check that <code>hidden</code> is copied exactly from <code>text</code>, covers the whole target and nothing else, and
+   that an authored sentence uses the target exactly as written. Remove the hidden wording and check
+   that what remains is a fair front.
+   Read the meaning as a quick cue: reject instructions, cryptic labels, changed intentions
+   or a different question/frame. Compare the meanings; vary naturally without semantic drift.
+   Check that no meaning contains the target, adds meaning, is harder than the target, breaks
+   the gap's grammatical frame or repeats another sentence's, and that each agrees with
+   its own sentence: a zipped pocket keeps keys from being lost, so a meaning about
+   forgetting where they are contradicts that sentence.</li>
+<li><strong>Discrimination:</strong> try likely competing expressions in every gap.
    Check whether syntax and meaning distinguish them; allow natural alternatives.
    Assess how each requested wording hint helps identify the intended chunk without giving it all.</li>
-<li><strong>Hints:</strong> check every hint separately against every cue. Consider which part of the exact wording
-   it should activate and what the learner must still recall. Reject full-chunk answers, repeated
-   meaning glosses, generic labels, peripheral words alone and one useful pair split into separate
+<li><strong>Hints:</strong> check every hint separately against its sentence. Consider which part of the exact
+   wording it should activate and what the learner must still recall. Reject full-chunk answers,
+   repeated meanings, generic labels, peripheral words alone and one useful pair split into separate
    entries. Check that every hint is a complete alternative, not a permutation or a dependent step.
    Check short-target exceptions carefully and correct weak hints. Apply the measured hint
    limits to every hint of every card, however short the target. Check that every companion is
    a collocate, situation or sentence frame in the target's own sense, and that a hint sharing a
    fragment or word with the contrasted expression still points only to the target.</li>
-<li><strong>Transferable context:</strong> keep the target constant across cues while changing useful context;
-   two cues that repeat one sentence frame are not different contexts. Do not demand
+<li><strong>Transferable context:</strong> keep the target constant across sentences while changing useful context;
+   two sentences that repeat one frame are not different contexts. Do not demand
    memorization of the original sentence's business claim or technical vocabulary.</li>
 <li><strong>Honest support:</strong> identify the chunk or word in the explanation. Teach only the wording
    being studied: never mention, quote or explain a misspelling the learner typed. For a
@@ -979,42 +983,44 @@ practical default; a definition the learner understands is not yet spoken retrie
 </ol>
 <p>For German material, also apply these notes:</p>
 <h3 id="german-cards">German cards</h3>
-<p>These notes apply only when the learning language is German. A beginner's cue gives the meaning
-of a short chunk in the meaning-layer language and asks for the German chunk. The answer, the
-revealed <code>text</code> and the wording fragments in hints stay German. The examples below assume a
+<p>These notes apply only when the learning language is German. A beginner sees the meaning
+of a short chunk in the meaning-layer language and recalls the German chunk. Every sentence
+<code>text</code> and the wording fragments in hints stay German. The examples below assume a
 Russian meaning layer.</p>
 <ul>
 <li><strong>Nouns:</strong> practise a noun with its definite article, such as <strong>die Tür</strong>, and make the article
-  part of the <code>target</code> and of the gap. When it helps, the explanation names the gender and the
+  part of the <code>target</code> and of the hidden wording. When it helps, the explanation names the gender and the
   plural, for example <strong>die Tür</strong> (женский род, мн. ч. <strong>die Türen</strong>). When the gender depends on
   the sense, choose the sense from the context and give the article of that sense, as for
-  <strong>der Leiter</strong> (руководитель) and <strong>die Leiter</strong> (лестница). Use cue frames in which the
-  answer keeps its article and form as studied, usually as the subject: <code>__________ ist offen. (=дверь)</code>.</li>
+  <strong>der Leiter</strong> (руководитель) and <strong>die Leiter</strong> (лестница). Write sentences in which the
+  noun keeps its article and form as studied, usually as the subject: <strong>Die Tür ist offen.</strong> hides
+  <code>Die Tür</code> with the meaning <code>дверь</code>.</li>
 <li><strong>Capitalisation is part of the word.</strong> A capitalised noun and a lowercase word with the same
   letters are different words, such as <strong>das Essen</strong> (еда) and <strong>essen</strong> (есть), or <strong>der Arm</strong>
   (рука) and <strong>arm</strong> (бедный). Keep the form the learner typed and never correct one into the
   other. A noun written in lowercase directly after an article, such as <strong>die tür</strong>, is an
   obvious typo for <strong>die Tür</strong>.</li>
-<li><strong>Separable verbs</strong> split in a main clause: <strong>einkaufen</strong> becomes <strong>Ich kaufe heute ein</strong>. A gap
-  covers one contiguous span only, so a cue for a separable verb uses a frame in which the verb
-  stays whole, such as after a modal verb: <code>Ich muss heute noch __________. (=сходить за
-  покупками)</code> for <strong>einkaufen</strong>. Never gap only the stem or only the prefix.</li>
-<li><strong>Beginner frames:</strong> build the visible German frame from a few very common words, or give the
-  gap alone with its gloss. The gloss translates the missing chunk as the frame uses it.</li>
+<li><strong>Separable verbs</strong> split in a main clause: <strong>einkaufen</strong> becomes <strong>Ich kaufe heute ein</strong>. Write
+  authored sentences in which the verb stays whole, such as after a modal verb: <strong>Ich muss heute
+  noch einkaufen.</strong> hides <code>einkaufen</code> with the meaning <code>сходить за покупками</code>. In a supplied
+  sentence that splits the verb, hide both parts separately, <code>kaufe</code> and <code>ein</code>; never hide only
+  the stem or only the prefix.</li>
+<li><strong>Beginner frames:</strong> build the visible part of the sentence from a few very common words, or make the
+  chunk the whole sentence. The meaning translates the hidden chunk as the sentence uses it.</li>
 <li><strong>Hints</strong> combine a German fragment of the target with a German companion, such as
   <code>T... / aufmachen</code> for <strong>die Tür</strong>, under the measured hint rules above.</li>
 </ul>
 <p>For a course batch, also check:</p>
 <ol>
 <li><strong>Competing chunks:</strong> try likely competing chunks from the entire source, not just this
-   batch, against every cue.</li>
+   batch, against every sentence with its gap.</li>
 <li><strong>Recordings:</strong> preserve the source's phrase-to-recording association.</li>
 <li><strong>Coverage:</strong> map every source phrase to its prepared card and package. All supplied phrases
    must be represented; a smaller batch is not permission to leave the rest out.</li>
 </ol>
 <p>Phrase Gym validates structure, not teaching quality. Structural acceptance cannot certify chunk
 selection, effective hints or speech quality. The <a href="https://github.com/andgineer/phrase-gym/blob/main/specs/research/phrase-prompts.md">research notes</a>
-support effortful retrieval and study before practice; these particular cue and hint rules are
+support effortful retrieval and study before practice; these particular gap and hint rules are
 product choices, not a proven optimum or evidence of automatic conversational use.</p>
 <h2 id="schema">Schema</h2>
 <table>
@@ -1031,7 +1037,7 @@ product choices, not a proven optimum or evidence of automatic conversational us
 </tr>
 <tr>
 <td><code>version</code></td>
-<td>Exactly <code>3</code>; other versions fail clearly</td>
+<td>Exactly <code>4</code>; other versions fail clearly</td>
 </tr>
 <tr>
 <td><code>package_id</code></td>
@@ -1055,7 +1061,7 @@ product choices, not a proven optimum or evidence of automatic conversational us
 </tr>
 <tr>
 <td><code>meaning_language</code></td>
-<td>The language of cue glosses, short explanations and usage contexts, derived from the learner's current settings</td>
+<td>The language of sentence meanings, short explanations and usage contexts, derived from the learner's current settings</td>
 </tr>
 <tr>
 <td><code>lessons</code></td>
@@ -1082,20 +1088,16 @@ exactly one of them.</p>
 <td>Stable ID, unique within the package</td>
 </tr>
 <tr>
-<td><code>text</code></td>
-<td>Complete unchanged source example containing the selected chunk; no gap</td>
+<td><code>target</code></td>
+<td>The word sense, construction or chunk being learned, as the learner should remember it</td>
 </tr>
 <tr>
 <td><code>explanation</code></td>
-<td>Name the target chunk and explain its meaning/use; distinguish example context</td>
+<td>Name the target and explain its meaning/use; distinguish example context</td>
 </tr>
 <tr>
-<td><code>cues</code></td>
-<td>One to three contextual gap cues in <code>situation</code>; optional <code>partner_line</code>. Phrase cards normally have one or two, word-sense cards two or three</td>
-</tr>
-<tr>
-<td><code>recall_hints</code></td>
-<td>Two to six independent alternative hints, normally two diagnostic anchors separated by <code>/</code>; at most 40 characters each; never the entire selected chunk</td>
+<td><code>sentences</code></td>
+<td>One to six sentence cards for that target, the clearest first. Phrase cards normally have one or two, word-sense cards two or three</td>
 </tr>
 <tr>
 <td><code>usage_contexts</code></td>
@@ -1107,7 +1109,57 @@ exactly one of them.</p>
 </tr>
 </tbody>
 </table>
-<p>Unknown fields are rejected, and validation names the lesson, phrase and field to correct.</p>
+<p>All sentences of a phrase share one review schedule. Each sentence requires:</p>
+<table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Requirement</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>sentence_id</code></td>
+<td>Stable ID, unique within the phrase</td>
+</tr>
+<tr>
+<td><code>text</code></td>
+<td>The complete sentence the learner says and its audio speaks; no gap. Keep a source example unchanged</td>
+</tr>
+<tr>
+<td><code>hidden</code></td>
+<td>The wording to recall, in sentence order. Each entry's <code>text</code> is copied exactly from the sentence; words standing apart are separate entries. When the same wording appears more than once, add <code>occurrence</code>, counted from 1, left to right. Only whole words count, not the same letters inside a longer word</td>
+</tr>
+<tr>
+<td><code>meaning</code></td>
+<td>A short sense cue for the hidden wording in this sentence</td>
+</tr>
+<tr>
+<td><code>hints</code></td>
+<td>One to six independent alternative hints, at most 40 characters each; never the entire hidden wording</td>
+</tr>
+<tr>
+<td><code>situation</code></td>
+<td>Optional few words, in the learning language, about where the line is said</td>
+</tr>
+<tr>
+<td><code>partner_line</code></td>
+<td>Optional short line by the other speaker</td>
+</tr>
+</tbody>
+</table>
+<p>For example, a construction with two separate gaps:</p>
+<div class="highlight"><pre><span></span><code><span class="p">{</span>
+<span class="w">  </span><span class="nt">"sentence_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"s1"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"She speaks neither French nor Italian."</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"hidden"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"neither"</span><span class="w"> </span><span class="p">},</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"text"</span><span class="p">:</span><span class="w"> </span><span class="s2">"nor"</span><span class="w"> </span><span class="p">}],</span>
+<span class="w">  </span><span class="nt">"meaning"</span><span class="p">:</span><span class="w"> </span><span class="s2">"not one and not the other"</span><span class="p">,</span>
+<span class="w">  </span><span class="nt">"hints"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"nei... / n..."</span><span class="p">]</span>
+<span class="p">}</span>
+</code></pre></div>
+<p>Phrase Gym makes the gaps from <code>text</code> and rejects hidden wording that is not in it.
+Unknown fields are rejected, and validation names the lesson, phrase, sentence and field to
+correct.</p>
 <p><code>source_id</code> plus <code>lesson_id</code> identifies the lesson. A later package can add phrases to that
 lesson only with the same title. Packages in different languages can share a course lesson
 by reusing its <code>source_id</code>, <code>lesson_id</code> and title. Use the course's stable lesson key in the
@@ -1117,8 +1169,8 @@ Repeating it while that phrase is in the Library is rejected without overwriting
 existing phrases; do not delete them or change their identities to bypass an import conflict.</p>
 <p>The generated machine-readable request schema is available at
 <a href="https://github.com/andgineer/phrase-gym/blob/main/frontend/openapi.json"><code>frontend/openapi.json</code></a>.
-Use the chunk/cue/hint examples above as the teaching model; the OpenAPI schema defines the
-request structure. No variable-slot engine, dialogue graph, audio URL or extra field is needed.</p>
+Use the examples above as the teaching model; the OpenAPI schema defines the request structure.
+No variable-slot engine, dialogue graph, audio URL or extra field is needed.</p>
 <h3 id="language-fields">Language fields</h3>
 <ol>
 <li>Find the material's language by <code>name</code> in <code>GET /api/languages</code> → <code>catalog</code>. Copy that
@@ -1128,8 +1180,8 @@ request structure. No variable-slot engine, dialogue graph, audio URL or extra f
    use <code>sr</code> and preserve the source wording and script.</li>
 <li>Read <code>GET /api/settings</code> and look up <code>translation[learning_language]</code>. If it is <code>true</code>, set
    <code>meaning_language</code> to <code>native_language</code>. If it is <code>false</code>, use <code>learning_language</code> itself.
-   Write the cue glosses, <code>explanation</code> and <code>usage_contexts</code> in that meaning language. Use the
-   learning language for <code>text</code>, cue frames, wording hints and audio. If you provide
+   Write each <code>meaning</code>, <code>explanation</code> and <code>usage_contexts</code> in that meaning language. Use the
+   learning language for <code>text</code>, <code>situation</code>, <code>partner_line</code>, wording hints and audio. If you provide
    <code>detailed_explanation</code>, use <code>native_language</code> with either translation setting.</li>
 <li>Re-read settings before submitting a new package. If <code>native_language</code> has changed since
    preparation, rewrite any <code>detailed_explanation</code> in the new native language even when
@@ -1173,10 +1225,10 @@ request structure. No variable-slot engine, dialogue graph, audio URL or extra f
 </tr>
 </tbody>
 </table>
-<p>In the second row, write English glosses and short help for the unchanged Serbian example.
-In the third, write German glosses and short help, with any detailed explanation in English.</p>
+<p>In the second row, write English meanings and short help for the unchanged Serbian example.
+In the third, write German meanings and short help, with any detailed explanation in English.</p>
 <h2 id="audio-preparation">Audio preparation</h2>
-<p>Use the recording supplied for each phrase, resolving links or embeds from the authorized source.
+<p>Use the recording supplied for each source sentence, resolving links or embeds from the authorized source.
 Trust the source's phrase-to-recording association. Do not listen, transcribe, run ASR, score
 pronunciation or otherwise analyze its speech unless the learner specifically requests that work.
 Do not treat absence of such analysis as a missing acceptance check or an import blocker.</p>
@@ -1191,7 +1243,7 @@ requires it; this is format adaptation, not speech analysis or permission to edi
 Preserve the entire recording and its sample rate when accepted. Do not resample everything to
 22,050 Hz by default. Check only file readability, decoding, required format and request size
 limits for submission. Split batches to meet the aggregate budget; do not shorten recordings.</p>
-<p>When the source provides no audio, use an authorized, natural-sounding external TTS tool that
+<p>When the source provides no audio, or for a sentence you wrote yourself, use an authorized, natural-sounding external TTS tool that
 suits the learning language. For Serbian, choose a Serbian voice that can read the source's
 script. Use the TTS tool's language or locale identifier for synthesis and the Phrase Gym
 catalog code in the package. The imports API takes the rendered WAV in <code>references</code>.
@@ -1269,13 +1321,13 @@ See <a href="../piper-voice/">Coach’s voices</a> for first-use downloads and l
 <h2 id="api-handoff">API handoff</h2>
 <p>Send <code>POST /api/imports</code> with this request shape:</p>
 <div class="highlight"><pre><span></span><code><span class="p">{</span>
-<span class="w">  </span><span class="nt">"package"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"phrase-gym.package"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="mi">3</span><span class="p">,</span><span class="w"> </span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"remaining package fields"</span><span class="w"> </span><span class="p">},</span>
-<span class="w">  </span><span class="nt">"references"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"phrase-item-id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"base64-encoded WAV bytes"</span><span class="w"> </span><span class="p">}</span>
+<span class="w">  </span><span class="nt">"package"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"format"</span><span class="p">:</span><span class="w"> </span><span class="s2">"phrase-gym.package"</span><span class="p">,</span><span class="w"> </span><span class="nt">"version"</span><span class="p">:</span><span class="w"> </span><span class="mi">4</span><span class="p">,</span><span class="w"> </span><span class="nt">"..."</span><span class="p">:</span><span class="w"> </span><span class="s2">"remaining package fields"</span><span class="w"> </span><span class="p">},</span>
+<span class="w">  </span><span class="nt">"references"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"phrase-item-id"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="w"> </span><span class="nt">"sentence-id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"base64-encoded WAV bytes"</span><span class="w"> </span><span class="p">}</span><span class="w"> </span><span class="p">}</span>
 <span class="p">}</span>
 </code></pre></div>
 <p>This illustrates the envelope; replace the placeholders with the documented package fields and
-one reference for every <code>item_id</code>. Audio belongs in <code>references</code>, not inside the package or at a URL.
-Every complete source example must be paired with its matching reference before submission.</p>
+one reference for every sentence, by its phrase's <code>item_id</code> and its own <code>sentence_id</code>. Audio belongs in <code>references</code>, not inside the package or at a URL.
+Each reference speaks exactly that sentence's <code>text</code>.</p>
 <p>Each reference must be a nonempty playable mono 16-bit PCM WAV at 8,000–48,000 Hz, at most 8 MiB.
 All decoded WAV files together must fit 9 MiB. Base64 expands the audio by about one third; the complete HTTP request
 must fit 16 MiB. These limits apply per request. Split larger courses into packages, preserving
