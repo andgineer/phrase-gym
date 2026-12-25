@@ -155,8 +155,6 @@ test('dark palette covers pages, card controls, counts, progress and history', a
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390)
   }
   await page.getByRole('button', { name: 'Start', exact: true }).tap()
-  expect(await color(page, '.tinted')).toBe('rgb(48, 67, 57)')
-  await page.getByRole('button', { name: 'Hint', exact: true }).tap()
   expect(await color(page, '.hint', 'color')).toBe('rgb(165, 209, 184)')
   expect(await color(page, '.practice-progress')).toBe('rgb(64, 87, 74)')
   await revealAnswer(page, true)

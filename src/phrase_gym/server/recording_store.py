@@ -5,8 +5,9 @@ import sqlite3
 from pathlib import Path
 
 from phrase_gym.server.contracts import RecordingReceipt, RecordingUpload
+from phrase_gym.server.puzzles import puzzle_prompt, sentence_puzzles
 from phrase_gym.server.records import RecordingRecord, SentenceRecord, fetch_one
-from phrase_gym.server.sentences import find_sentence, sentence_prompt
+from phrase_gym.server.sentences import find_sentence
 from phrase_gym.server.storage import Database, write_private
 
 
@@ -25,10 +26,15 @@ def _recorded_sentence(
     sentence = find_sentence(connection, upload.sentence_id)
     if sentence is None or sentence.phrase_id != upload.phrase_id:
         raise RecordingConflictError("Recording does not belong to a known sentence")
-    if upload.prompt != sentence_prompt(sentence):
-        raise RecordingConflictError("Recording prompt is not the one this sentence shows")
-    if upload.hint is not None and upload.hint not in json.loads(sentence.hints_json):
-        raise RecordingConflictError("Recording hint is not one of this sentence's hints")
+    puzzles = [
+        puzzle
+        for puzzle in sentence_puzzles(sentence)
+        if upload.prompt == puzzle_prompt(sentence, puzzle)
+    ]
+    if not puzzles:
+        raise RecordingConflictError("Recording prompt is not one of this sentence's puzzles")
+    if upload.hint is not None and not any(upload.hint in puzzle.hints for puzzle in puzzles):
+        raise RecordingConflictError("Recording hint is not one of this puzzle's hints")
     return sentence
 
 

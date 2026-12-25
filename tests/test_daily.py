@@ -29,7 +29,7 @@ def test_new_phrase_hides_answer_and_first_grade_initializes_schedule(
     publish(practice.client, package)
     card = practice.card()
     assert card["kind"] == "new" and card["mode"] == "daily" and not card["revealed"]
-    assert card["prompt"]["meaning"] and card["hint"] is None
+    assert card["prompt"]["meaning"] and card["hint"]
     assert card["answer"] is None and card["recordings"] == []
     assert practice.complete(card, "not_yet").status_code == 409
     assert practice.complete(card, "not_yet").status_code == 409

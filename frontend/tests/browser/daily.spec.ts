@@ -77,7 +77,6 @@ test('silent Daily resumes a revealed card, rates and skips with automatic advan
   await expect(page.getByTestId('practice-phrase')).toHaveCount(0)
   await expect(card(page).locator('.practice-prompt')).toHaveText('So __________.')
   await expect(card(page)).toContainText('sense of so-far')
-  await card(page).getByRole('button', { name: 'Hint' }).click()
   await expect(card(page).getByText(/^Hint: (far|so … good)$/)).toBeVisible()
   await expect(card(page)).not.toContainText('So far, so good.')
   await card(page).getByRole('button', { name: 'Reveal' }).click()

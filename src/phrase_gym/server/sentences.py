@@ -1,8 +1,5 @@
-import json
 import sqlite3
 
-from phrase_gym.contracts.sentence_gaps import masked
-from phrase_gym.server.contracts import Prompt
 from phrase_gym.server.records import SentenceRecord, fetch_all, fetch_one
 
 
@@ -24,16 +21,6 @@ def find_sentence(
         SentenceRecord,
         "SELECT * FROM sentences WHERE id=?",
         (sentence_id,),
-    )
-
-
-def sentence_prompt(sentence: SentenceRecord) -> Prompt:
-    """The front of the card, derived from the spoken text so that it can never disagree."""
-    return Prompt(
-        text=masked(sentence.text, json.loads(sentence.hidden_json)),
-        meaning=sentence.meaning,
-        situation=sentence.situation,
-        partner_line=sentence.partner_line,
     )
 
 

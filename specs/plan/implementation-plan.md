@@ -16,24 +16,6 @@ their interval previews. Grade memory only. The learner can mirror pitch, stress
 rhythm and intonation as often as they like. Keep the [playback sequence](../decision-recording-and-comparison.md#observable-behavior)
 for both settings.
 
-## 2. Make each cloze a small puzzle
-
-Show one sentence, a separate meaning cue and one useful hint automatically. Remove
-manual hint selection and repetitive instructions. Vary what is hidden.
-Choose randomly among equally helpful hints, avoiding immediate repeats when possible.
-One good hint is enough. Keep the same spoken answer for every variation.
-
-| Practise | Easier puzzle | Full recall | Clue |
-|---|---|---|---|
-| German A1 word with article | Wo ist ___ Schl_____? | Wo ist _____? | Где ключ? · артикль + Sch… |
-| Construction | She speaks neither French _____ Italian. | She speaks _____ French _____ Italian. | She doesn't speak either language · n… / n… |
-| English B2+ chunk | I’m still on the _____ about moving. | I’m still _____ about moving. | Undecided · picture sitting between two gardens |
-
-**Check** that the answers are **der Schlüssel**, **neither … nor** and **on the fence**.
-Also hide connecting words in **take _____ _____ granted**, vary initial letters and
-imagery, and keep **suggest + take** visible for **I _____ a break** when teaching
-**suggest taking**. Every puzzle must work with Coach stopped.
-
 ## 3. Teach first, then schedule recall
 
 Use the same four steps in Daily, Extra and Practice from the Library.

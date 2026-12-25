@@ -103,22 +103,29 @@ All sentences of a phrase share one review schedule. Each sentence requires:
 | `hidden` | The wording to recall, in sentence order. Each entry's `text` is copied exactly from the sentence; words standing apart are separate entries. When the same wording appears more than once, add `occurrence`, counted from 1, left to right. Only whole words count, not the same letters inside a longer word |
 | `meaning` | A short sense cue for the hidden wording in this sentence |
 | `hints` | One to six independent alternative hints, at most 40 characters each; never the entire hidden wording |
+| `easier` | One or two easier puzzles of the same sentence, at most four. Each has its own `hidden` and `hints`. It hides only part of what the sentence's `hidden` covers and restores the same `text`. Without one, the learner always gets full recall |
 | `situation` | Optional few words, in the learning language, about where the line is said |
 | `partner_line` | Optional short line by the other speaker |
 
-For example, a construction with two separate gaps:
+An entry in an easier puzzle's `hidden` can name the start or end of a word, such as `üssel` in
+`Schlüssel`. When those letters also occur as a whole word, or more than once, add
+`"inside_word": true`; `occurrence` then counts every place where the letters occur inside a word.
+
+For example, a construction with two separate gaps and an easier puzzle that hides only the second:
 
 ```json
 {
   "sentence_id": "s1",
   "text": "She speaks neither French nor Italian.",
   "hidden": [{ "text": "neither" }, { "text": "nor" }],
-  "meaning": "not one and not the other",
-  "hints": ["nei... / n..."]
+  "meaning": "She doesn't speak either language",
+  "hints": ["n… / n…"],
+  "easier": [{ "hidden": [{ "text": "nor" }], "hints": ["n… / n…"] }]
 }
 ```
 
-Phrase Gym makes the gaps from `text` and rejects hidden wording that is not in it.
+Phrase Gym makes the gaps from `text` and rejects hidden wording that is not in it. It shows one
+puzzle with one of its hints from the start, so no hint or visible part may give the answer away.
 Unknown fields are rejected, and validation names the lesson, phrase, sentence and field to
 correct.
 
@@ -144,7 +151,8 @@ No variable-slot engine, dialogue graph, audio URL or extra field is needed.
    use `sr` and preserve the source wording and script.
 2. Read `GET /api/settings` and look up `translation[learning_language]`. If it is `true`, set
    `meaning_language` to `native_language`. If it is `false`, use `learning_language` itself.
-   Write each `meaning`, `explanation` and `usage_contexts` in that meaning language. Use the
+   Write each `meaning`, `explanation` and `usage_contexts` in that meaning language, and any hint
+   that describes a picture or names a missing article. Use the
    learning language for `text`, `situation`, `partner_line`, wording hints and audio. If you provide
    `detailed_explanation`, use `native_language` with either translation setting.
 3. Re-read settings before submitting a new package. If `native_language` has changed since

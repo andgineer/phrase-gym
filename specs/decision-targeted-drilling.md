@@ -90,6 +90,17 @@ same learning item can support these different challenges.
 | Practise connecting words | take _____ _____ granted | Two short words |
 | Retrieve the whole chunk | _____ | Assume something without appreciating it · 4 words · t… g… |
 
+Every sentence has full recall, which hides the whole target. Its easier puzzles leave
+part of that wording visible and never hide anything else, so each has the same spoken
+answer. A sentence without one always asks for full recall. One clue appears with the
+puzzle from the start. The puzzle and its clue stay the same until that appearance ends.
+Puzzles are chosen from stored content, so practice never waits for Coach.
+
+No clue may list all the hidden words, in any order, or finish the words that a partial
+form leaves open. In Coach's cards two or more complete words also give away less than half
+of the answer: **take / granted** would leave only fillers. Dots stand wherever letters are
+missing, so **steh…** misleads for **aufstehen**.
+
 Give each authored puzzle one strong clue. Add alternatives only when each works independently
 at the same level of support. The app chooses among those at random, avoiding immediate
 repetition where possible. Do not force a slash pair, a minimum of two hints or every
@@ -119,10 +130,10 @@ This language review complements the [mechanical and audio checks](decision-exte
 
 When only wording is confirmed, teach only that form. Use a verified source sentence
 and voice that complete sentence, including an inflection such as **came up with**
-for **come up with**. If only a term is safe, show it first, then practise a meaningful
-partial form such as **def_____ly** and voice **definitely**. Keep the whole word as
-the spoken response. A form-only card has no invented meaning or sense-specific
-examples. Keep bare nouns as supplied and use a native-language instruction for the
-whole response. Exclude sentences containing the original typo from practice and
-speech. Keep corrections in the Coach notice. Withhold an unusable puzzle. The [provider decision](decision-external-preparation-agent.md#preparation-by-provider)
+for **come up with**. The easier puzzle shows some letters of each hidden
+word. If only a term is safe, show it first, then practise a meaningful partial form
+such as **def_____ly** and voice **definitely**. Keep the whole word as the spoken response. A form-only card has no invented meaning or sense-specific
+examples. Keep bare nouns as supplied. A partial form on its own uses a native-language
+instruction for the whole response; a sentence with a gap needs none. Exclude sentences
+containing the original typo from practice and speech. Keep corrections in the Coach notice. Withhold an unusable puzzle. The [provider decision](decision-external-preparation-agent.md#preparation-by-provider)
 defines when this limited material is available.

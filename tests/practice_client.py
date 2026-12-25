@@ -91,11 +91,6 @@ class Practice:
         assert response.status_code == 200, response.text
         return response.json()
 
-    def choose(self, path: str, card: Card, operation_id: str | None = None) -> Card:
-        response = self.action(path, card, operation_id=operation_id or str(uuid4()))
-        assert response.status_code == 200, response.text
-        return response.json()
-
     def complete(
         self, card: Card, outcome: str, completion_id: str | None = None
     ) -> httpx.Response:

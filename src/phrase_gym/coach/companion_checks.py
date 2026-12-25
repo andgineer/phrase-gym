@@ -16,19 +16,20 @@ def _content(companions: list[str], language: LearningLanguage) -> set[str]:
 
 def companion_problems(
     place: str,
-    sentence: ImportSentence,
+    meaning_text: str,
+    hints: list[str],
     target_text: str,
     language: LearningLanguage,
 ) -> list[str]:
     problems = []
     target = [letters(word) for word in words(target_text) if letters(word)]
     seen: dict[str, int] = {}
-    for index, hint in enumerate(sentence.hints):
+    for index, hint in enumerate(hints):
         own = sum(parse_hint(f"{place}.hints.{index}", hint, target, language).companions, [])
         phrase = words(" ".join(own))
-        meaning = words(sentence.meaning)
+        meaning = words(meaning_text)
         if len(phrase) > 1 and (
-            contains_words(sentence.meaning, phrase)
+            contains_words(meaning_text, phrase)
             or (meaning and contains_words(" ".join(phrase), meaning))
         ):
             problems.append(

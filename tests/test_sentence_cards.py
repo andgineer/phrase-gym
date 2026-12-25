@@ -73,10 +73,10 @@ def test_an_item_keeps_one_schedule_while_its_sentences_take_turns(practice: Pra
 
 def test_each_sentence_reveals_and_hints_its_own_wording_and_audio(practice: Practice) -> None:
     first = practice.card()
-    assert practice.choose("hint", first)["hint"] == "at / la..."
+    assert first["hint"] == "at / la..."
     first_answer = practice.reveal(first)["answer"]
     second = next_card(practice, first)
-    assert practice.choose("hint", second)["hint"] == "the la... / deadline"
+    assert second["hint"] == "the la... / deadline"
     second_answer = practice.reveal(second)["answer"]
     assert (first_answer["text"], second_answer["text"]) == (PARCEL, NOON)
     assert first_answer["target"] == second_answer["target"] == "at the latest"

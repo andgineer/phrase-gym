@@ -6,7 +6,7 @@ import { installFakeMedia } from './fake-media'
 test.use({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true })
 test.beforeEach(async ({ page }) => installFakeMedia(page))
 
-test('phone card keeps controls still across reveal, hint, history and explanation', async ({
+test('phone card keeps controls still across reveal, history and explanation', async ({
   page,
 }, testInfo) => {
   await page.goto('/')
@@ -29,15 +29,10 @@ test('phone card keeps controls still across reveal, hint, history and explanati
         }),
       )
   const frontBounds = await fixedBounds()
-  expect(frontBounds).toHaveLength(4)
+  expect(frontBounds).toHaveLength(3)
   const front = await mic.boundingBox()
   const row = page.locator('.card-controls')
-  const controls = await row.boundingBox()
-  await page.getByRole('button', { name: 'Hint', exact: true }).tap()
   await expect(page.locator('.hint')).toBeVisible()
-  expect(await mic.boundingBox()).toEqual(front)
-  expect(await row.boundingBox()).toEqual(controls)
-  expect(await fixedBounds()).toEqual(frontBounds)
   await page.getByRole('button', { name: 'Reveal', exact: true }).tap()
   await expect(page.getByTestId('practice-phrase')).toBeVisible()
   expect(await mic.boundingBox()).toEqual(front)

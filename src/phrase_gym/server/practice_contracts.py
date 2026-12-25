@@ -35,10 +35,10 @@ class PracticeCard(StrictModel):
     mode: PracticeMode
     kind: CardKind
     revealed: bool
-    # A generic task line for basic Coach cards; an authored meaning explains itself.
+    # Tells a basic Coach card's partial form apart: the whole wording is spoken.
     instruction: str | None
     prompt: Prompt
-    hint_available: bool
+    # Null only on a basic Coach card, which has no authored clue.
     hint: str | None
     answer: CardAnswer | None
     # Null when another grade on this learning day would not reschedule the phrase.
@@ -67,10 +67,6 @@ class OpenDaily(StrictModel):
 class ViewAction(StrictModel):
     view_token: str = Field(min_length=8, max_length=100)
     phrase_id: str = Field(min_length=8, max_length=100)
-
-
-class ViewOperation(ViewAction):
-    operation_id: OperationId
 
 
 class CompletionRequest(ViewAction):

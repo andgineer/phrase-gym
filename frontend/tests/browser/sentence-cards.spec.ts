@@ -17,7 +17,11 @@ import { setSettings } from './practice-api'
 const parcel = 'Please have the parcel ready by five at the latest.'
 const noon = "You'll need to be out by noon at the latest."
 const hidden = [{ text: 'at the latest' }]
-const deadline = phraseItem('at-the-latest', parcel, { hidden, meaning: 'not after that time' })
+const deadline = phraseItem('at-the-latest', parcel, {
+  hidden,
+  meaning: 'not after that time',
+  hints: ['at / la...', 'a deadline'],
+})
 const twoSentences = {
   format: 'phrase-gym.package',
   version: 4,

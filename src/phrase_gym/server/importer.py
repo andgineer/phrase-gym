@@ -76,7 +76,8 @@ class Importer:
             raise ImportConflictError(
                 f"source_id {COACH_SOURCE_ID} is reserved for the Coach field; use another.",
             )
-        payload = package.model_dump_json(exclude_none=True)
+        # Leaving defaults out keeps a retry identical when a later release adds an optional field.
+        payload = package.model_dump_json(exclude_none=True, exclude_defaults=True)
         sentences = {
             phrase.item_id: [sentence.sentence_id for sentence in phrase.sentences]
             for _, phrase in package.phrases()

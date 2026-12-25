@@ -4,17 +4,17 @@ from pydantic import Field, model_validator
 
 from phrase_gym.contracts.import_contracts import (
     IDENTITY_PATTERN,
-    HiddenPart,
     ImportPhrase,
+    PuzzlePart,
     StrictModel,
+    spans_of,
 )
 from phrase_gym.contracts.languages import LearningLanguage, NativeLanguage
+from phrase_gym.contracts.puzzle_rules import require_easier
 from phrase_gym.contracts.search_terms import search_key
 from phrase_gym.contracts.sentence_gaps import (
-    Part,
     Span,
     cuts_word,
-    hidden_spans,
     hidden_wording,
     masked,
     realizes,
@@ -46,32 +46,33 @@ class CoachCorrection(StrictModel):
     corrected: str = Field(min_length=1, max_length=200)
 
 
-class BasicPart(HiddenPart):
-    """Hidden wording that can also name letters inside a word, for a partial form."""
-
-    inside_word: bool = False
-
-
 class BasicCard(StrictModel):
     """Wording practice for a confirmed target, without authored meaning or examples."""
 
     target: str = Field(min_length=1, max_length=200)
     text: str = Field(min_length=1, max_length=500)
-    hidden: list[BasicPart] = Field(min_length=1)
-    instruction: str = Field(min_length=1, max_length=200)
+    hidden: list[PuzzlePart] = Field(min_length=1)
+    # The same gap with some letters shown; a card that is already a partial form has none.
+    easier: list[PuzzlePart] = Field(default_factory=list)
+    # Only a partial form needs telling that the whole wording is spoken.
+    instruction: str | None = Field(default=None, min_length=1, max_length=200)
     correction: CoachCorrection | None = None
 
     def spans(self) -> list[Span]:
-        parts = [Part(part.text, part.occurrence, part.inside_word) for part in self.hidden]
-        return hidden_spans(self.text, parts)
+        return spans_of(self.text, self.hidden)
+
+    def easier_spans(self) -> list[Span]:
+        return spans_of(self.text, self.easier) if self.easier else []
 
     @model_validator(mode="after")
     def gaps_conceal_the_target(self) -> "BasicCard":
         spans = self.spans()
         visible = masked(self.text, spans)
         target = search_key(self.target)
-        if target in search_key(visible) or target in search_key(self.instruction):
+        if target in search_key(visible) or target in search_key(self.instruction or ""):
             raise ValueError("the visible text and instruction must conceal the target")
+        if self.easier:
+            require_easier(self.text, spans, self.easier_spans())
         if any(cuts_word(self.text, span) for span in spans):
             if target not in search_key(self.text):
                 raise ValueError("a partial form must belong to the target")

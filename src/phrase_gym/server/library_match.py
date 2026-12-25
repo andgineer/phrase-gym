@@ -14,6 +14,7 @@ SENTENCE_COLUMNS = (
     "partner_line",
     "instruction",
     "hints_json",
+    "easier_json",
 )
 
 

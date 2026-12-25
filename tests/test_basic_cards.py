@@ -1,7 +1,6 @@
 import base64
 import sqlite3
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -19,7 +18,7 @@ from tests.practice_client import Practice
 
 SENTENCE = "We strongly believe this will work"
 GAPPED = "We __________ this will work"
-INSTRUCTION = "Say the missing wording."
+INSTRUCTION = "Say the whole word or phrase."
 
 
 def parts(*texts: str) -> list[dict[str, str]]:
@@ -31,7 +30,6 @@ def basic(**changes: object) -> dict[str, object]:
         "target": "strongly believe",
         "text": SENTENCE,
         "hidden": parts("strongly believe"),
-        "instruction": INSTRUCTION,
         **changes,
     }
 
@@ -91,9 +89,8 @@ def test_a_basic_card_practises_the_source_gap_and_reveals_the_sentence_with_its
     practice = Practice(client)
     card = practice.card()
     prompt = {"text": GAPPED, "meaning": None, "situation": None, "partner_line": None}
-    assert (card["instruction"], card["prompt"]) == (INSTRUCTION, prompt)
-    assert (card["hint_available"], card["answer"]) == (False, None)
-    assert practice.action("hint", card, operation_id=str(uuid4())).status_code == 409
+    assert (card["instruction"], card["prompt"]) == (None, prompt)
+    assert (card["hint"], card["answer"]) == (None, None)
     answer = practice.reveal(card)["answer"]
     assert answer["text"] == SENTENCE
     assert (answer["explanation"], answer["usage_contexts"]) == ("", [])
@@ -157,6 +154,8 @@ def test_a_failed_publication_leaves_no_partial_card(
         {"hidden": []},
         {"hidden": parts("firmly believe")},
         {"instruction": "Say strongly believe."},
+        {"easier": parts("strongly believe")},
+        {"easier": parts("this")},
         {"text": "We think this will work"},
         {"text": "We totally doubt this will work"},
         {"hidden": parts("believe this")},
@@ -253,12 +252,16 @@ def test_a_corrected_wording_is_shown_in_the_coach_inbox_and_never_on_the_card(
     request_id = claimed(client, "definately")
     correction = {"original": "definately", "corrected": "definitely"}
     card = basic(
-        target="definitely", text="definitely", hidden=parts("inite"), correction=correction
+        target="definitely",
+        text="definitely",
+        hidden=parts("inite"),
+        instruction=INSTRUCTION,
+        correction=correction,
     )
     assert post_result(client, request_id, card).json()["status"] == "added"
     practice = Practice(client)
     shown = practice.card()
-    assert shown["prompt"]["text"] == "def_____ly"
+    assert (shown["prompt"]["text"], shown["instruction"]) == ("def_____ly", INSTRUCTION)
     answer = practice.reveal(shown)["answer"]
     assert (answer["text"], answer["explanation"]) == ("definitely", "")
     assert "definately" not in str(shown) + str(answer)

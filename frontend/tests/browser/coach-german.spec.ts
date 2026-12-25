@@ -65,7 +65,7 @@ test('a German word sent from Coach becomes a German card with Russian meaning',
   await expect(libraryPhrase(page, 'Das ist Tisch.')).toHaveCount(0)
 
   const card = await startGerman(page)
-  await expect(card.locator('.practice-prompt')).toHaveText('Das ist __________.')
+  await expect(card.locator('.practice-prompt')).toHaveText('Das ist Ti___.')
   await expect(card).toContainText('значение 1')
   await expect(card).not.toContainText('Tisch')
   await revealAnswer(page)

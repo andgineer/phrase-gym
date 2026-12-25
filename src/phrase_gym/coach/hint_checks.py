@@ -7,7 +7,9 @@ from phrase_gym.contracts.word_text import folded, marks_as_letters
 
 ELLIPSIS = re.compile(r"\.\.\.|…")
 WORD = re.compile(r"[\w']+")
-MIN_OPENING_WORDS = 2
+SEPARATORS = re.compile(r"[/,·+]")
+MIN_WORD_PAIR = 2
+MIN_INNER_PART = 4
 # A shortened word may show at most half its letters; over a quarter of the target stays hidden.
 MIN_HIDDEN_SHARE = 0.25
 
@@ -36,10 +38,10 @@ def _fragment(token: str) -> tuple[re.Pattern[str], int] | None:
     if not shown:
         return None
     if len(pieces) == 1:
-        # A shortened word counts even without "...": any proper part of a target word.
-        return (
-            (re.compile(f".*{re.escape(shown[0])}.*"), len(shown[0])) if len(shown[0]) > 1 else None
-        )
+        # A shortened word counts even without "...", unlike a small word such as "it" within "fit".
+        before = ".*" if len(shown[0]) >= MIN_INNER_PART else ""
+        pattern = re.compile(f"{before}{re.escape(shown[0])}.*")
+        return (pattern, len(shown[0])) if len(shown[0]) > 1 else None
     body = ".+".join(re.escape(piece) for piece in shown)
     pattern = (".+" if not pieces[0] else "") + body + (".+" if not pieces[-1] else "")
     return re.compile(pattern), sum(len(piece) for piece in shown)
@@ -78,7 +80,7 @@ def parse_hint(
 ) -> HintParts:
     parts = HintParts()
     free = list(range(len(target)))
-    for chunk in re.split(r"[/,]", hint):
+    for chunk in SEPARATORS.split(hint):
         companions: list[str] = []
         tokens = [token for token in chunk.split() if letters(token)]
         for token in tokens:
@@ -103,6 +105,24 @@ def parse_hint(
         if tokens and companions and tokens[-1] == companions[-1] and _bare(tokens[-1], language):
             parts.dangling.append(" ".join(companions))
     return parts
+
+
+def misplaced_fragments(field_name: str, hint: str, wording: str) -> list[str]:
+    """Shortened words whose dots promise another word, such as “steh...” for aufstehen."""
+    answer = [letters(word) for word in words(wording)]
+    problems = []
+    for token in SEPARATORS.sub(" ", hint).split():
+        fragment = _fragment(token) if ELLIPSIS.search(token) else None
+        if fragment is None or any(fragment[0].fullmatch(word) for word in answer):
+            continue
+        pieces = [letters(piece) for piece in ELLIPSIS.split(token)]
+        whole = next((word for word in answer if all(piece in word for piece in pieces)), None)
+        if whole:
+            problems.append(
+                f"{field_name}: “{token}” does not fit “{whole}”; "
+                "put the dots on every side where letters are missing",
+            )
+    return problems
 
 
 def _bare(token: str, language: LearningLanguage) -> bool:
@@ -136,8 +156,14 @@ def hint_problems(
             f"{field_name}: the hint leaves only {total - parts.shown} of the target's "
             f"{total} letters hidden; keep more than a quarter hidden",
         )
+    given = sum(len(target[word]) for word in parts.whole_words)
+    if len(parts.whole_words) >= MIN_WORD_PAIR and given * 2 >= total:
+        problems.append(
+            f"{field_name}: the hint hands over {given} of the target's {total} letters as "
+            "complete words; shorten one of them",
+        )
     opening = parts.whole_words
-    if len(opening) >= MIN_OPENING_WORDS and opening == list(range(len(opening))):
+    if len(opening) >= MIN_WORD_PAIR and opening == list(range(len(opening))):
         problems.append(
             f"{field_name}: the hint is the target's opening words in order; "
             "anchor on words from different parts of it",

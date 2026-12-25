@@ -1,16 +1,28 @@
-from typing import Literal
+from collections.abc import Sequence
+from typing import Annotated, Literal
 
-from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    ConfigDict,
+    Field,
+    HttpUrl,
+    field_validator,
+    model_validator,
+)
 
 from phrase_gym.contracts.languages import LearningLanguage, MeaningLanguage
-from phrase_gym.contracts.search_terms import search_key
-from phrase_gym.contracts.sentence_gaps import Part, Span, hidden_spans, hidden_wording
+from phrase_gym.contracts.puzzle_rules import require_easier, require_fair_hint
+from phrase_gym.contracts.sentence_gaps import Part, Span, hidden_spans
 from phrase_gym.contracts.word_text import folded
 
 IDENTITY_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
 MAX_PACKAGE_PHRASES = 50
 MAX_ITEM_SENTENCES = 6
 MAX_HIDDEN_PARTS = 6
+# A partial form hides letters in every word, so it needs more parts than whole wording does.
+MAX_PUZZLE_PARTS = 12
+MAX_EASIER_PUZZLES = 4
 MAX_HINT_LENGTH = 40
 MAX_CONTEXT_LENGTH = 60
 
@@ -27,6 +39,19 @@ def _distinct(values: list[str], label: str) -> list[str]:
     return values
 
 
+def _short_distinct_hints(values: list[str]) -> list[str]:
+    if any(len(value) > MAX_HINT_LENGTH for value in values):
+        raise ValueError(f"hints must be at most {MAX_HINT_LENGTH} characters")
+    return _distinct(values, "hints")
+
+
+Hints = Annotated[
+    list[str],
+    Field(min_length=1, max_length=6),
+    AfterValidator(_short_distinct_hints),
+]
+
+
 class HiddenPart(StrictModel):
     """Wording of the sentence that the learner recalls, copied from it exactly."""
 
@@ -34,9 +59,28 @@ class HiddenPart(StrictModel):
     # Counted from 1, left to right, when the sentence repeats the wording as a whole word.
     occurrence: int | None = Field(default=None, ge=1)
 
+    def named(self) -> Part:
+        return Part(self.text, self.occurrence)
 
-def spans_of(text: str, hidden: list[HiddenPart]) -> list[Span]:
-    return hidden_spans(text, [Part(part.text, part.occurrence) for part in hidden])
+
+class PuzzlePart(HiddenPart):
+    """Hidden wording that can also name letters inside a word, for a partial form."""
+
+    inside_word: bool = False
+
+    def named(self) -> Part:
+        return Part(self.text, self.occurrence, self.inside_word)
+
+
+def spans_of(text: str, hidden: Sequence[HiddenPart]) -> list[Span]:
+    return hidden_spans(text, [part.named() for part in hidden])
+
+
+class EasierPuzzle(StrictModel):
+    """The same sentence and answer with only part of the hidden wording left to recall."""
+
+    hidden: list[PuzzlePart] = Field(min_length=1, max_length=MAX_PUZZLE_PARTS)
+    hints: Hints
 
 
 class ImportSentence(StrictModel):
@@ -44,27 +88,31 @@ class ImportSentence(StrictModel):
 
     sentence_id: str = Field(pattern=IDENTITY_PATTERN)
     text: str = Field(min_length=2, max_length=500)
+    # Full recall hides the whole target; each easier puzzle hides less of the same wording.
     hidden: list[HiddenPart] = Field(min_length=1, max_length=MAX_HIDDEN_PARTS)
     meaning: str = Field(min_length=1, max_length=300)
     situation: str | None = Field(default=None, min_length=1, max_length=300)
     partner_line: str | None = Field(default=None, min_length=1, max_length=300)
-    hints: list[str] = Field(min_length=1, max_length=6)
-
-    @field_validator("hints")
-    @classmethod
-    def hints_are_short_and_distinct(cls, values: list[str]) -> list[str]:
-        if any(len(value) > MAX_HINT_LENGTH for value in values):
-            raise ValueError(f"hints must be at most {MAX_HINT_LENGTH} characters")
-        return _distinct(values, "hints")
+    hints: Hints
+    easier: list[EasierPuzzle] = Field(default_factory=list, max_length=MAX_EASIER_PUZZLES)
 
     @model_validator(mode="after")
-    def gaps_are_real_and_kept(self) -> "ImportSentence":
-        answers = {
-            search_key(self.text),
-            search_key(hidden_wording(self.text, spans_of(self.text, self.hidden))),
-        }
-        if any(search_key(hint) in answers for hint in self.hints):
-            raise ValueError("hints cannot repeat the complete hidden wording")
+    def puzzles_are_fair(self) -> "ImportSentence":
+        full = spans_of(self.text, self.hidden)
+        for hint in self.hints:
+            require_fair_hint(self.text, full, hint)
+        seen: list[list[Span]] = []
+        for index, puzzle in enumerate(self.easier):
+            try:
+                spans = spans_of(self.text, puzzle.hidden)
+                require_easier(self.text, full, spans)
+                for hint in puzzle.hints:
+                    require_fair_hint(self.text, spans, hint)
+                if spans in seen:
+                    raise ValueError("this puzzle repeats an earlier one")
+            except ValueError as error:
+                raise ValueError(f"easier.{index}: {error}") from error
+            seen.append(spans)
         return self
 
 

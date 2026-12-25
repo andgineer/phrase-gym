@@ -101,10 +101,9 @@ def test_failed_save_rolls_back_and_the_same_id_retries(
     assert len(practice.log()) == len(log_before) + 1
 
 
-def test_open_reveal_hint_and_abandon_write_no_log_rows(practice: Practice) -> None:
+def test_open_reveal_and_abandon_write_no_log_rows(practice: Practice) -> None:
     card = recall(practice)
     rows = len(practice.log())
-    practice.choose("hint", card)
     practice.reveal(card)
     assert practice.card() == practice.reveal(card)
     practice.later(days=1)
@@ -138,7 +137,6 @@ def test_stale_tab_actions_conflict_even_with_new_ids(practice: Practice) -> Non
     rows = practice.log()
     assert practice.complete(old, "not_yet").status_code == 409
     assert practice.action("reveal", old).status_code == 409
-    assert practice.action("hint", old, operation_id=str(uuid4())).status_code == 409
     mismatched = {**current, "phrase_id": old["phrase_id"]}
     assert practice.complete(mismatched, "not_yet").status_code == 409
     assert practice.log() == rows

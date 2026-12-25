@@ -44,7 +44,7 @@
   margin: 0 0 12px;
 }
 .front-controls {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .card-controls button {
@@ -57,11 +57,6 @@
   padding: 0 3px;
   font-size: 14px;
   white-space: nowrap;
-}
-.tinted {
-  background: #e8eee4;
-  color: #294f43;
-  border-color: #e8eee4;
 }
 .practice-card .microphone {
   display: flex;
@@ -177,7 +172,6 @@
   .card-menu-panel {
     background: #25352e;
   }
-  .tinted,
   .lesson-picker.compact input {
     background: #304339;
     color: #c4efd1;

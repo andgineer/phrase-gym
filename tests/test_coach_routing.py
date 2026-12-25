@@ -79,8 +79,8 @@ def run(client: TestClient, preparer: object, text: str) -> dict[str, object]:
 
 def card_kind(client: TestClient) -> list[str]:
     with client.app.state.database.read() as connection:
-        rows = connection.execute("SELECT instruction FROM sentences WHERE position=0").fetchall()
-    return sorted("basic" if row["instruction"] else "enriched" for row in rows)
+        rows = connection.execute("SELECT meaning FROM sentences WHERE position=0").fetchall()
+    return sorted("enriched" if row["meaning"] else "basic" for row in rows)
 
 
 PREPARED = ["prepare", "review"]

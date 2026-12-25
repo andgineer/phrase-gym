@@ -1,22 +1,9 @@
 <script setup lang="ts">
-defineProps<{ disabled: boolean; hint: boolean }>()
-defineEmits<{ hint: []; reveal: [] }>()
+defineProps<{ disabled: boolean }>()
+defineEmits<{ reveal: [] }>()
 </script>
 <template>
   <div class="card-controls front-controls">
-    <button class="tinted" :disabled="disabled || !hint" @click="$emit('hint')">
-      <svg
-        class="audio-icon"
-        aria-hidden="true"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-      >
-        <path d="M9 18h6m-5 3h4M8 14a6 6 0 1 1 8 0l-1 3H9z" />
-      </svg>
-      Hint
-    </button>
     <button class="primary" :disabled="disabled" @click="$emit('reveal')">
       <svg
         class="audio-icon"

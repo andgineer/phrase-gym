@@ -28,7 +28,19 @@
               "meaning": "We should begin",
               "partner_line": "Everyone is here now.",
               "hints": [
-                "get / started"
+                "get / st..."
+              ],
+              "easier": [
+                {
+                  "hidden": [
+                    {
+                      "text": "started"
+                    }
+                  ],
+                  "hints": [
+                    "time to open the meeting"
+                  ]
+                }
               ]
             },
             {
@@ -42,6 +54,18 @@
               "meaning": "we can begin now",
               "hints": [
                 "let's / st..."
+              ],
+              "easier": [
+                {
+                  "hidden": [
+                    {
+                      "text": "get started"
+                    }
+                  ],
+                  "hints": [
+                    "g... / st..."
+                  ]
+                }
               ]
             }
           ],
@@ -66,7 +90,19 @@
               "meaning": "Please explain step by step",
               "partner_line": "The refund goes out automatically.",
               "hints": [
-                "walk / through"
+                "walk / thr..."
+              ],
+              "easier": [
+                {
+                  "hidden": [
+                    {
+                      "text": "walk me through"
+                    }
+                  ],
+                  "hints": [
+                    "w... / on the screen"
+                  ]
+                }
               ]
             },
             {
@@ -80,6 +116,18 @@
               "meaning": "Can you take me step by step over",
               "hints": [
                 "walk / th..."
+              ],
+              "easier": [
+                {
+                  "hidden": [
+                    {
+                      "text": "walk me through"
+                    }
+                  ],
+                  "hints": [
+                    "w... / thr..."
+                  ]
+                }
               ]
             }
           ],
@@ -105,6 +153,18 @@
               "partner_line": "Can you confirm the figures?",
               "hints": [
                 "back / reply"
+              ],
+              "easier": [
+                {
+                  "hidden": [
+                    {
+                      "text": "back to you"
+                    }
+                  ],
+                  "hints": [
+                    "b... / reply"
+                  ]
+                }
               ]
             },
             {
@@ -117,7 +177,19 @@
               ],
               "meaning": "contact you again",
               "hints": [
-                "back / you"
+                "back / y..."
+              ],
+              "easier": [
+                {
+                  "hidden": [
+                    {
+                      "text": "get back"
+                    }
+                  ],
+                  "hints": [
+                    "g... / b..."
+                  ]
+                }
               ]
             }
           ],
@@ -148,7 +220,19 @@
               "meaning": "That time suits me",
               "partner_line": "How about Thursday at ten?",
               "hints": [
-                "works / me"
+                "works / m..."
+              ],
+              "easier": [
+                {
+                  "hidden": [
+                    {
+                      "text": "works for me"
+                    }
+                  ],
+                  "hints": [
+                    "w... / me"
+                  ]
+                }
               ]
             }
           ],
@@ -174,6 +258,18 @@
               "partner_line": "Would you like to lead the project?",
               "hints": [
                 "let / th..."
+              ],
+              "easier": [
+                {
+                  "hidden": [
+                    {
+                      "text": "think about it"
+                    }
+                  ],
+                  "hints": [
+                    "th... / decision"
+                  ]
+                }
               ]
             },
             {
@@ -187,6 +283,18 @@
               "meaning": "Give me time to consider this",
               "hints": [
                 "think / it"
+              ],
+              "easier": [
+                {
+                  "hidden": [
+                    {
+                      "text": "think about it"
+                    }
+                  ],
+                  "hints": [
+                    "th... / ab..."
+                  ]
+                }
               ]
             }
           ],
@@ -217,7 +325,19 @@
               "meaning": "Everything has gone well until now",
               "partner_line": "How's the new job?",
               "hints": [
-                "far / good"
+                "far / g..."
+              ],
+              "easier": [
+                {
+                  "hidden": [
+                    {
+                      "text": "good"
+                    }
+                  ],
+                  "hints": [
+                    "g... / smiling face"
+                  ]
+                }
               ]
             },
             {
@@ -231,6 +351,18 @@
               "meaning": "No problems up to now",
               "hints": [
                 "so ... / g..."
+              ],
+              "easier": [
+                {
+                  "hidden": [
+                    {
+                      "text": "so good"
+                    }
+                  ],
+                  "hints": [
+                    "thumbs up"
+                  ]
+                }
               ]
             }
           ],

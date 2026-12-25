@@ -2,12 +2,14 @@ import sqlite3
 import stat
 import sys
 from contextlib import closing
+from datetime import UTC, datetime
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
 
 from phrase_gym.server import schema_upgrade, storage
+from phrase_gym.server.current_practice import CurrentPractice
 from phrase_gym.server.library import LibraryService
 from phrase_gym.server.schema_upgrade import STEPS, statements
 from phrase_gym.server.settings_store import read_settings
@@ -115,6 +117,28 @@ def test_the_first_bank_finds_its_phrases_by_the_current_search_key(tmp_path: Pa
     with library.database.read() as connection:
         titles = connection.execute("SELECT search_text FROM lessons").fetchone()[0]
     assert titles == " au café पानी course "
+
+
+OPEN_VIEW = """
+UPDATE phrases SET last_sentence_id='sentence-1';
+INSERT INTO current_view (language, traversal_id, learning_date, origin, lesson_id, skipped_json,
+  phrase_id, sentence_id, view_token, kind, practice, revealed, hint_index, operations_json)
+VALUES ('en', 'traversal-1', '2026-12-25', 'daily', NULL, '[]', 'phrase-1', 'sentence-1',
+  'token-1', 'new', 0, 0, {hint}, '{{"op": 1}}');
+"""
+
+
+@pytest.mark.parametrize(("hint", "shown"), [("1", "glass"), ("NULL", "w…")])
+def test_a_card_left_open_in_the_first_bank_keeps_its_sentence_and_hint(
+    tmp_path: Path, hint: str, shown: str
+) -> None:
+    bank = tmp_path / "bank"
+    library_at(bank, 16, FIRST_BANK + OPEN_VIEW.format(hint=hint))
+    database = Database(bank)
+    now = datetime(2026, 12, 25, 12, tzinfo=UTC)
+    card = CurrentPractice(database, lambda: now).read("en").card
+    assert card and (card.sentence_id, card.view_token) == ("sentence-1", "token-1")
+    assert (card.prompt.text, card.hint) == ("मुझे __________ चाहिए।", shown)
 
 
 def test_failed_upgrade_step_leaves_the_database_at_its_old_version(

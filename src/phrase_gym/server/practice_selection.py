@@ -5,7 +5,9 @@ from datetime import datetime
 
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.allowance import daily_progress
-from phrase_gym.server.practice_views import clear_phrase, load_view, show_phrase
+from phrase_gym.server.contracts import CardKind
+from phrase_gym.server.practice_views import Appearance, clear_phrase, load_view, show_phrase
+from phrase_gym.server.puzzles import USUAL_SUPPORT
 from phrase_gym.server.records import PhraseRecord, ViewRecord, fetch_all
 from phrase_gym.server.scheduling import effective_due
 
@@ -53,7 +55,7 @@ def draw_phrase(
     now: datetime,
     day: str,
     rng: random.Random,
-) -> tuple[PhraseRecord, str] | None:
+) -> tuple[PhraseRecord, CardKind] | None:
     progress = daily_progress(connection, day, view.language)
     due_left = max(progress.due_allowance - progress.due_completed, 0)
     new_left = max(progress.new_allowance - progress.new_completed, 0)
@@ -84,4 +86,4 @@ def advance(
         clear_phrase(connection, language)
         return
     phrase, kind = drawn
-    show_phrase(connection, phrase, kind, rng)
+    show_phrase(connection, phrase, Appearance(kind, USUAL_SUPPORT[kind]), rng)

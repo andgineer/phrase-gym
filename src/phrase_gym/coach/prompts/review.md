@@ -18,11 +18,11 @@ The preparing session followed the card format and content rules below.
 
 Inspect the draft strictly against the content rules below, especially the inspection checklist:
 target choice and sense, every complete sentence, its hidden parts, its meaning, every hint on
-its own with its sentence, competing answers, explanation and help. Apply the measured hint
+its own with its sentence, every easier puzzle with its hints, competing answers, explanation and help. Apply the measured hint
 limits and the meaning rules to every card, however short the target. Check that every sentence
 the draft authored uses the target exactly as written and that `hidden` covers the whole target
-and nothing else. Check that every hint companion is a collocate, situation or sentence frame in
-the target's own sense, and that no two sentences repeat one frame.
+and nothing else. Check that every hint companion is a collocate, situation, sentence frame or
+an idiom's literal picture, and that no two sentences repeat one frame.
 Check `correction`: it is null when the typed wording is valid, including a regional spelling,
 capitalisation or colloquial variant, and it names the exact typed span and its single plausible
 correction when the input has an obvious typo. Report any card field that mentions, quotes or

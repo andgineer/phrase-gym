@@ -30,7 +30,6 @@ const card = (token: string): Card => ({
     situation: null,
     partner_line: null,
   },
-  hint_available: true,
   hint: null,
   answer: null,
   return_days: null,
@@ -77,14 +76,14 @@ it('acknowledges a replayed Extra when another tab owns the view', async () => {
   expect(practice.view.value.message).toBe('Extra was saved. Press Start to continue.')
 })
 
-it('a conflicting hint shows the current card read without changing it', async () => {
+it('a conflicting reveal shows the current card read without changing it', async () => {
   const practice = usePractice(ref<LearningLanguage>('en'))
   practice.view.value = openedState(state(card('old')))
   vi.mocked(api)
     .mockRejectedValueOnce(new ApiError('This card is no longer current.', 409))
     .mockResolvedValueOnce(state(card('current')))
-  await practice.hint()
-  expect(posted()).toEqual(['/practice/hint'])
+  await practice.reveal()
+  expect(posted()).toEqual(['/practice/reveal'])
   expect(practice.view.value.card?.view_token).toBe('current')
   expect(practice.error.value).toContain('Showing the current card.')
 })

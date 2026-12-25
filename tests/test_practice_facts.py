@@ -86,10 +86,13 @@ def test_today_counts_cover_daily_extra_and_practice_outcomes(practice: Practice
     practice.rate_all_new()
     practice.later(days=1)
     state = practice.daily()
-    for outcome in ["got_it", "effort", "not_yet", "skipped", "got_it"]:
+    recalls = ["got_it", "effort", "not_yet", "skipped", "got_it"]
+    kinds = []
+    while state["card"]:
+        kinds.append(state["card"]["kind"])
+        outcome = "not_yet" if kinds[-1] == "new" else recalls.pop(0)
         state = rate(practice, state["card"], outcome)["state"]
-    assert state["card"]["kind"] == "new"
-    practice.rate(state["card"], "not_yet")
+    assert sorted(kinds) == ["new", *["recall"] * 5]
     extra = practice.extra()["state"]
     assert extra["card"]["kind"] == "recall"
     rate(practice, extra["card"], "got_it")
@@ -266,7 +269,6 @@ def test_reveal_open_and_abandon_do_not_count_a_day(practice: Practice) -> None:
     practice.rate_all_new()
     practice.later(days=1)
     card = practice.card()
-    practice.choose("hint", card)
     practice.reveal(card)
     practice.daily()
     practice.practise(card["phrase_id"])

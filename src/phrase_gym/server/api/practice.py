@@ -22,7 +22,6 @@ from phrase_gym.server.practice_contracts import (
     PracticeCard,
     PracticeState,
     ViewAction,
-    ViewOperation,
 )
 from phrase_gym.server.practice_today import PracticeToday, TodayPractice
 from phrase_gym.server.practice_views import PracticeConflictError
@@ -84,11 +83,6 @@ def practice_card_routes(actions: ViewActions, completion: PracticeCompletion) -
     def reveal(request: ViewAction) -> PracticeCard:
         with conflicts():
             return actions.reveal(request)
-
-    @router.post("/hint")
-    def hint(request: ViewOperation) -> PracticeCard:
-        with conflicts():
-            return actions.hint(request)
 
     @router.post("/complete")
     def complete(request: CompletionRequest) -> CompletionResult:

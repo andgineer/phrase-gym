@@ -103,6 +103,8 @@ def card(
     if copied:
         texts[0] = source
     hints = [f"{first[:half]}... / one", f"{first[: max(1, half - 1)]}... / two"]
+    # An easier puzzle hides the last word of an expression or the end of a single word.
+    tail = first[half:] if word else target.split()[-1]
     sentences = [
         {
             "text": text,
@@ -111,6 +113,9 @@ def card(
             "situation": None,
             "partner_line": None,
             "hints": [target, hints[1]] if leaky and index == 1 else hints,
+            "easier": [
+                {"hidden": [{"text": tail, "occurrence": None}], "hints": [f"last {index}"]}
+            ],
         }
         for index, text in enumerate(texts, 1)
     ]

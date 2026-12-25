@@ -194,7 +194,6 @@ def test_a_basic_card_differs_from_a_phrase_card_with_the_same_wording(client: T
         "target": "strongly believe",
         "text": "We strongly believe.",
         "hidden": [{"text": "strongly believe"}],
-        "instruction": "Произнесите пропущенное.",
     }
     response = client.post(
         f"/api/imports/{request_id}/result",

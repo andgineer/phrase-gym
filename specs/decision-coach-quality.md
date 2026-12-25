@@ -17,6 +17,21 @@ does not make every sampled output correct or establish learning effectiveness.
 Exact-form cues, correction handling, language separation and Russian help for German
 remain in place. The [limits of the learning evidence](research/README.md#what-this-does-not-establish) apply independently of card quality.
 
+## Easier puzzles
+
+**Accept the puzzle and hint rules on the Claude subscription route; the Codex route is
+unmeasured.** On 2026-12-25 twelve requests with synthetic inputs ran on
+`claude-opus-5-5`, medium: nine English and German inputs, then three of them again after
+the rules they exercised were corrected. Eleven produced a card. The implementer inspected
+every output. Each puzzle restored its sentence, hid only part of the target and carried a
+hint that left something to recall. The one failure was **aufstehen** with **auf** left
+visible: the checks refused **ste…**, which correctly continues the visible letters. The
+repeated request produced a card.
+
+The Codex subscription (`gpt-6.1-sol`) was out of quota, and no other model stood in for
+it. No independent blind review has judged these cards, and the held-out inputs were not
+rerun, so card quality as a whole is not compared with the earlier samples.
+
 ## Serbian content assessment
 
 **Accept the sampled Serbian cards and retain the current behavior.** The 2026-12-16

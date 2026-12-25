@@ -67,10 +67,7 @@ def test_a_paid_german_card_has_a_russian_meaning_layer_and_german_wording(
 ) -> None:
     assert send(client, paid_preparer(vendor, tmp_path), "Tisch")["status"] == "added"
     card, answer = revealed(client)
-    assert (card["prompt"]["text"], card["prompt"]["meaning"]) == (
-        "Das ist __________.",
-        "значение 1",
-    )
+    assert (card["prompt"]["text"], card["prompt"]["meaning"]) == ("Das ist Ti___.", "значение 1")
     assert (answer["text"], answer["explanation"]) == ("Das ist Tisch.", "Цель: Tisch.")
     assert Practice(client).daily(language="en")["card"] is None
 

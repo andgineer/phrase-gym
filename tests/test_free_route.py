@@ -36,6 +36,14 @@ def practised(client: TestClient) -> tuple[dict[str, object], dict[str, object]]
     return card, practice.reveal(card)["answer"]
 
 
+def full_recall(client: TestClient) -> dict[str, object]:
+    """The front that the same card shows once it comes back after its first grade."""
+    practice = Practice(client)
+    practice.rate(practice.card(), "got_it")
+    practice.later(days=60)
+    return practice.card()
+
+
 def inbox(client: TestClient) -> list[dict[str, object]]:
     return client.get("/api/coach/inbox").json()["items"]
 
@@ -53,9 +61,11 @@ def test_a_whole_sentence_becomes_a_source_gap(client: TestClient, recognizer: R
     status = send(client, recognizer, "We strongly believe this will work")
     assert status["status"] == "added"
     card, answer = practised(client)
-    assert card["prompt"]["text"] == "We __________ this will work"
-    assert card["instruction"] == "Произнесите пропущенное."
+    assert card["prompt"]["text"] == "We st____ly be___ve this will work"
     assert answer["text"] == "We strongly believe this will work"
+    recalled = full_recall(client)
+    assert recalled["prompt"]["text"] == "We __________ this will work"
+    assert card["instruction"] is recalled["instruction"] is None
     assert inbox(client) == []
     assert not list(recognizer.attempts.iterdir())
 
@@ -65,8 +75,9 @@ def test_a_target_with_its_source_sentence_gaps_that_sentence(
 ) -> None:
     send(client, recognizer, "strongly believe — We strongly believe it works.")
     card, answer = practised(client)
-    assert card["prompt"]["text"] == "We __________ it works."
+    assert card["prompt"]["text"] == "We st____ly be___ve it works."
     assert answer["text"] == "We strongly believe it works."
+    assert full_recall(client)["prompt"]["text"] == "We __________ it works."
 
 
 def test_an_inflected_target_gaps_its_form_in_the_sentence(
@@ -75,8 +86,9 @@ def test_an_inflected_target_gaps_its_form_in_the_sentence(
     sentence = "She came up with a brilliant plan overnight."
     send(client, recognizer, f"come up with — {sentence}")
     card, answer = practised(client)
-    assert card["prompt"]["text"] == "She __________ a brilliant plan overnight."
+    assert card["prompt"]["text"] == "She c__e u_ w__h a brilliant plan overnight."
     assert answer["text"] == sentence
+    assert full_recall(client)["prompt"]["text"] == "She __________ a brilliant plan overnight."
     [found] = client.get("/api/phrases", params={"language": "en", "query": "come up with"}).json()[
         "items"
     ]

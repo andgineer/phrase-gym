@@ -181,7 +181,6 @@ usePageReturn(() => Promise.all([loadPreferences(), loadLanguageLine().catch(() 
         @browse="session.browse"
         @show="session.reveal"
         @details="practice.toggleDetails()"
-        @hint="practice.hint"
         @complete="session.complete"
         @grade-skipped="practice.gradeSkipped"
         @remove="pendingDelete = $event"

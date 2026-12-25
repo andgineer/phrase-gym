@@ -90,7 +90,6 @@ const card = (token: string, revealed = true): Card => ({
     situation: null,
     partner_line: null,
   },
-  hint_available: true,
   hint: null,
   answer: null,
   return_days: null,
@@ -183,7 +182,7 @@ it('cancels old-phrase playback when a conflict reconciles to another card', asy
   vi.mocked(api)
     .mockRejectedValueOnce(new ApiError('This card is no longer current.', 409))
     .mockResolvedValueOnce(state(card('b', false)))
-  await session.practice.hint()
+  await session.practice.reveal()
   await nextTick()
   expect(session.practice.view.value.card?.view_token).toBe('b')
   expect(media.stopPlayback).toHaveBeenCalled()

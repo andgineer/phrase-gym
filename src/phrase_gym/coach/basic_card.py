@@ -6,7 +6,8 @@ from phrase_gym.coach.hint_checks import contains_words, words
 from phrase_gym.coach.messages import Message, message
 from phrase_gym.coach.misspelling import typed_form
 from phrase_gym.coach.preparation import PreparationError
-from phrase_gym.contracts.coach_contracts import BasicCard, BasicPart, CoachCorrection
+from phrase_gym.contracts.coach_contracts import BasicCard, CoachCorrection
+from phrase_gym.contracts.import_contracts import PuzzlePart
 from phrase_gym.contracts.sentence_gaps import (
     WRITTEN_GAP,
     Span,
@@ -81,6 +82,29 @@ def partial_form(target: str) -> list[Span]:
     return spans if LETTERS.search(masked(target, spans)) else []
 
 
+def _partial_gap(text: str, gap: list[Span]) -> list[Span]:
+    """The letters to hide in place of whole gaps, so the same sentence is easier to complete."""
+    return [
+        (start + first, start + last)
+        for start, end in gap
+        for first, last in partial_form(text[start:end])
+    ]
+
+
+def _parts(text: str, spans: list[Span]) -> list[PuzzlePart]:
+    return [
+        PuzzlePart(text=part.text, occurrence=part.occurrence, inside_word=part.inside_word)
+        for part in (described(text, span) for span in spans)
+    ]
+
+
+def _instruction(target: str, native_language: str) -> str | None:
+    """Asks for all of a partial form, unless that wording would name the target itself."""
+    keys: list[Message] = ["whole_instruction", "instruction"]
+    instructions = [message(key, native_language) for key in keys]
+    return next((text for text in instructions if not contains_target(text, target)), None)
+
+
 def basic_card(
     target: str,
     original: str,
@@ -94,12 +118,8 @@ def basic_card(
         source = None
     gap = gapped(source, target, span)
     spans = gap or partial_form(target)
-    # A partial form shows letters, so its instruction asks for all of the wording; when that
-    # instruction would name the target itself, the plain one serves instead.
-    keys: list[Message] = ["instruction"] if gap else ["whole_instruction", "instruction"]
-    instructions = [message(key, native_language) for key in keys]
-    instruction = next((text for text in instructions if not contains_target(text, target)), None)
-    if not spans or instruction is None:
+    instruction = None if gap else _instruction(target, native_language)
+    if not spans or not (gap or instruction):
         return None
     text = source if gap and source else target
     correction = (
@@ -108,10 +128,8 @@ def basic_card(
     return BasicCard(
         target=target,
         text=text,
-        hidden=[
-            BasicPart(text=part.text, occurrence=part.occurrence, inside_word=part.inside_word)
-            for part in (described(text, found) for found in spans)
-        ],
+        hidden=_parts(text, spans),
+        easier=_parts(text, _partial_gap(text, spans)) if gap else [],
         instruction=instruction,
         correction=correction,
     )

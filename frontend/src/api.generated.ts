@@ -498,23 +498,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/practice/hint": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Hint */
-        post: operations["hint_api_practice_hint_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/practice/phrase": {
         parameters: {
             query?: never;
@@ -696,27 +679,14 @@ export interface components {
          */
         BasicCard: {
             correction?: components["schemas"]["CoachCorrection"] | null;
+            /** Easier */
+            easier?: components["schemas"]["PuzzlePart"][];
             /** Hidden */
-            hidden: components["schemas"]["BasicPart"][];
+            hidden: components["schemas"]["PuzzlePart"][];
             /** Instruction */
-            instruction: string;
+            instruction?: string | null;
             /** Target */
             target: string;
-            /** Text */
-            text: string;
-        };
-        /**
-         * BasicPart
-         * @description Hidden wording that can also name letters inside a word, for a partial form.
-         */
-        BasicPart: {
-            /**
-             * Inside Word
-             * @default false
-             */
-            inside_word: boolean;
-            /** Occurrence */
-            occurrence?: number | null;
             /** Text */
             text: string;
         };
@@ -927,6 +897,16 @@ export interface components {
             /** Deleted Text */
             deleted_text: string;
         };
+        /**
+         * EasierPuzzle
+         * @description The same sentence and answer with only part of the hidden wording left to recall.
+         */
+        EasierPuzzle: {
+            /** Hidden */
+            hidden: components["schemas"]["PuzzlePart"][];
+            /** Hints */
+            hints: string[];
+        };
         /** ExistingLesson */
         ExistingLesson: {
             /**
@@ -1050,6 +1030,8 @@ export interface components {
          * @description One card: what the learner says, what is hidden from it, and its own support.
          */
         ImportSentence: {
+            /** Easier */
+            easier?: components["schemas"]["EasierPuzzle"][];
             /** Hidden */
             hidden: components["schemas"]["HiddenPart"][];
             /** Hints */
@@ -1310,8 +1292,6 @@ export interface components {
             answer: components["schemas"]["CardAnswer"] | null;
             /** Hint */
             hint: string | null;
-            /** Hint Available */
-            hint_available: boolean;
             /** Instruction */
             instruction: string | null;
             /**
@@ -1450,6 +1430,21 @@ export interface components {
             partner_line: string | null;
             /** Situation */
             situation: string | null;
+            /** Text */
+            text: string;
+        };
+        /**
+         * PuzzlePart
+         * @description Hidden wording that can also name letters inside a word, for a partial form.
+         */
+        PuzzlePart: {
+            /**
+             * Inside Word
+             * @default false
+             */
+            inside_word: boolean;
+            /** Occurrence */
+            occurrence?: number | null;
             /** Text */
             text: string;
         };
@@ -1662,15 +1657,6 @@ export interface components {
         };
         /** ViewAction */
         ViewAction: {
-            /** Phrase Id */
-            phrase_id: string;
-            /** View Token */
-            view_token: string;
-        };
-        /** ViewOperation */
-        ViewOperation: {
-            /** Operation Id */
-            operation_id: string;
             /** Phrase Id */
             phrase_id: string;
             /** View Token */
@@ -2583,39 +2569,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["GradeSkippedResult"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    hint_api_practice_hint_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ViewOperation"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PracticeCard"];
                 };
             };
             /** @description Validation Error */

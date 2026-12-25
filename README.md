@@ -7,7 +7,7 @@
 
 You hear “Could you walk me through it?” and want to use it yourself. Send it to Coach, with
 the original sentence if you have it. Coach builds a card with an explanation, situations that
-call for the phrase, hints for when you get stuck, and reference audio.
+call for the phrase, a hint for the wording, and reference audio.
 
 Working through a language course? Give your AI agent a lesson and the Phrase Gym import guide.
 It picks useful expressions, builds the exercises, reuses suitable recordings from the course,
@@ -21,7 +21,7 @@ and generates audio where it’s missing. The finished lesson goes straight into
 </table>
 
 - **Use the phrase in different situations.** The same expression can come up in a meeting,
-  a phone call, or a chat with a friend. Say it from the prompt and ask for a hint if the wording
+  a phone call, or a chat with a friend. Say it from the prompt, with a hint in case the wording
   escapes you.
 - **Hear how you said it.** Record your reply and play it back alongside the reference.
   Your takes stay with the phrase so you can revisit them later.
@@ -53,7 +53,7 @@ a card shows and when it offers help.
   [Listening and speaking study](https://doi.org/10.1111/modl.12123)
 - **Give the meaning and leave the wording to recall.** In a study of word combinations, filling
   a gap after studying the phrase gave the best delayed results among the formats tested. I
-  adapted that for speech with a meaning in parentheses and an optional hint like “far / good.”
+  adapted that for speech with a separate meaning and a short hint like “far / g…”.
   [Gap-fill study](https://doi.org/10.1111/modl.70007)
 
 [Research notes and the decisions they informed](specs/research/README.md)

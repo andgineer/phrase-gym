@@ -7,12 +7,25 @@ from phrase_gym.coach.companion_checks import companion_problems, meaning_proble
 from phrase_gym.coach.misspelling import mentions_typo
 from phrase_gym.contracts.import_contracts import ImportSentence
 from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.contracts.sentence_gaps import described
 
 TYPED = "strongly believe"
 
 
+def easier_puzzle(text: str, hidden: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Hides only the last word of the wording, or the end of a single word."""
+    wording = hidden[-1]["text"]
+    start, end = text.find(wording), text.find(wording) + len(wording)
+    if start < 0 or (len(hidden) == 1 and len(wording) < 2):
+        return []
+    if len(hidden) == 1:
+        start = text.rfind(" ", start, end) + 1 if " " in wording else (start + end + 1) // 2
+    part = described(text, (start, end))._asdict()
+    return [{"hidden": [part], "hints": ["final piece"]}]
+
+
 def line(text: str, hidden: str, meaning: str, /, *hints: str, **changes: Any) -> dict[str, Any]:
-    return {
+    built = {
         "text": text,
         "hidden": [{"text": hidden, "occurrence": None}],
         "meaning": meaning,
@@ -21,6 +34,7 @@ def line(text: str, hidden: str, meaning: str, /, *hints: str, **changes: Any) -
         "hints": list(hints),
         **changes,
     }
+    return {"easier": easier_puzzle(built["text"], built["hidden"]), **built}
 
 
 HINTS = ("firm / bel...", "strongly / be...")
@@ -69,7 +83,11 @@ def test_a_well_formed_phrase_card_has_no_problems() -> None:
             "sentences.0: the visible text shows the complete target",
         ),
         (
-            answer(sentences=[believe(hidden=[{"text": "strongly", "occurrence": None}])]),
+            answer(
+                sentences=[
+                    believe("firm / bel...", hidden=[{"text": "strongly", "occurrence": None}])
+                ]
+            ),
             "sentences.0.hidden: hide the whole target and nothing else",
         ),
         (
@@ -107,6 +125,13 @@ def test_a_well_formed_phrase_card_has_no_problems() -> None:
         ),
         (
             hinted("we strongly / believe", "strong / bel..."),
+            "sentences.0: Value error, hints cannot repeat the complete hidden wording",
+        ),
+        (
+            answer(
+                target="come up with",
+                sentences=[line("She came up with it.", "came up with", "had", "come up with")],
+            ),
             "sentences.0.hints.0: the hint gives the complete target",
         ),
         (
@@ -183,7 +208,12 @@ def test_german_hints_count_umlauts_and_articles(hints: list[str], problem: str)
 @pytest.mark.parametrize(
     ("target", "hint"),
     [
-        ("Would you rather we", "would / rather"),
+        ("Would you rather we", "wo... / rather"),
+        ("This would allow you to", "wo... / allow"),
+        ("neither … nor", "n… / n…"),
+        ("suggest taking", "suggest + take"),
+        ("on the fence", "picture sitting between two gardens"),
+        ("on the fence", "3 words · f…"),
         ("How has your day been so far?", "been / so far"),
         ("That sounds fun!", "sounds / f..."),
         ("with a grain of salt", "a gr... / salt"),
@@ -200,6 +230,9 @@ def test_measured_hints_from_the_rules_pass(target: str, hint: str) -> None:
     ("target", "hint"),
     [
         ("I'm on the fence", "on / fen..."),
+        ("Would you rather we", "would / rather"),
+        ("take it for granted", "take / granted"),
+        ("get the hang of", "hang / of"),
         ("charge", "char... / extra"),
         ("charge", "ch...ge / for a service"),
         ("reach out", "reach / o..."),
@@ -483,7 +516,8 @@ def test_a_wordless_meaning_is_not_repeated_by_every_companion() -> None:
     sentence = line(
         "Prices rise again.", "rise", "…", "ri... / sharp increase", "ri... / sea levels"
     )
-    assert companion_problems("s", parsed(sentence), "rise", "en") == []
+    hints = sentence["hints"]
+    assert companion_problems("s", sentence["meaning"], hints, "rise", "en") == []
 
 
 def test_function_words_follow_the_cards_learning_language() -> None:

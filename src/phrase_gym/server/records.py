@@ -63,7 +63,11 @@ class SentenceRecord:
     partner_line: str | None
     instruction: str | None
     hints_json: str
+    easier_json: str
     reference_path: str
+    # What its latest appearance showed, so that the next one can differ.
+    last_puzzle: int | None
+    last_hint: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -92,8 +96,8 @@ class ViewRecord:
     kind: CardKind | None
     practice: int
     revealed: int
+    puzzle_index: int | None
     hint_index: int | None
-    operations_json: str
 
 
 @dataclass(frozen=True, slots=True)

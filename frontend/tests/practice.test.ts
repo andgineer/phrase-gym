@@ -31,7 +31,6 @@ function card(token: string, changes: Partial<Card> = {}): Card {
       situation: null,
       partner_line: null,
     },
-    hint_available: true,
     hint: null,
     answer: null,
     return_days: null,
@@ -49,10 +48,10 @@ const paths = () => vi.mocked(api).mock.calls.map(([path]) => path)
 
 it('ignores a late card for a superseded appearance and reconciles replayed completions', () => {
   const view = openedState(state(card('current')))
-  expect(updatedCard(view, card('old', { hint: 'far' }))).toBe(view)
-  expect(updatedCard(view, card('current', { hint: 'far' }), true)).toMatchObject({
+  expect(updatedCard(view, card('old', { revealed: true }))).toBe(view)
+  expect(updatedCard(view, card('current', { revealed: true }), true)).toMatchObject({
     detailsOpen: true,
-    card: { hint: 'far' },
+    card: { revealed: true },
   })
   const pending = {
     completion_id: 'done-1',
@@ -142,17 +141,4 @@ it('reconciles a stale view conflict by reading the current view, never reopenin
   expect(practice.view.value.card?.view_token).toBe('replacement')
   expect(practice.error.value).toContain('changed in another tab')
   expect(practice.pending.value).toBeNull()
-})
-
-it('sends a new operation ID for each hint and applies only the open card', async () => {
-  const practice = usePractice(ref<LearningLanguage>('en'))
-  practice.view.value = openedState(state(card('first')))
-  vi.mocked(api)
-    .mockResolvedValueOnce(card('first', { hint: 'far' }))
-    .mockResolvedValueOnce(card('first', { hint: 'so … good' }))
-  await practice.hint()
-  await practice.hint()
-  expect(paths()).toEqual(['/practice/hint', '/practice/hint'])
-  expect(body(0).operation_id).not.toBe(body(1).operation_id)
-  expect(practice.view.value.card).toMatchObject({ hint: 'so … good' })
 })

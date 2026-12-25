@@ -47,6 +47,19 @@ def test_external_agent_supplies_complete_references_without_coach(
     assert client.post("/api/imports", json=supplied).status_code == 409
 
 
+def test_a_retry_that_spells_out_an_unused_optional_field_is_the_same_package(
+    client: TestClient, package: Package
+) -> None:
+    first = client.post(
+        "/api/imports", json={"package": package, "references": references(package)}
+    )
+    for item in package["lessons"][0]["phrases"]:
+        for line in item["sentences"]:
+            line |= {"easier": [], "situation": None}
+    supplied = {"package": package, "references": references(package)}
+    assert client.post("/api/imports", json=supplied).json() == first.json()
+
+
 def test_external_bad_reference_rejects_request_without_pending_work(
     client: TestClient, package: Package
 ) -> None:

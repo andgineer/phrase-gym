@@ -6,7 +6,7 @@ from fastapi.testclient import TestClient
 from tests.phrase_packages import Package, lesson, phrase, publish, sentence, upload_take
 from tests.practice_client import Practice
 
-HINTS = ["far", "so … good", "up to now"]
+HINTS = ["far", "so … good"]
 
 
 @pytest.fixture
@@ -22,35 +22,11 @@ def practice(client: TestClient, package: Package) -> Practice:
     return practice
 
 
-def test_hint_chooses_other_values_and_exact_retries_repeat(practice: Practice) -> None:
-    card = practice.card()
-    assert card["hint"] is None and card["hint_available"]
-    first_hint = practice.choose("hint", card)
-    hint_operation = str(uuid4())
-    second_hint = practice.choose("hint", card, hint_operation)
-    assert {first_hint["hint"], second_hint["hint"]} <= set(HINTS)
-    assert second_hint["hint"] != first_hint["hint"]
-    assert second_hint["answer"] is None
-    later = practice.choose("hint", card)
-    assert practice.choose("hint", card, hint_operation)["hint"] == second_hint["hint"]
-    assert practice.card()["hint"] == later["hint"]
-    assert practice.log()[-1]["kind"] == "new"
-
-
-def test_new_phrase_offers_a_hint_without_revealing(client: TestClient, package: Package) -> None:
-    publish(client, package)
-    practice = Practice(client)
-    card = practice.card()
-    assert card["kind"] == "new"
-    hinted = practice.choose("hint", card)
-    assert hinted["hint"] and hinted["answer"] is None
-
-
 def test_takes_keep_their_support_snapshots_and_upload_after_the_view_moves_on(
     practice: Practice,
 ) -> None:
     client = practice.client
-    card = practice.choose("hint", practice.card())
+    card = practice.card()
     front_take = str(uuid4())
     assert upload_take(client, card, front_take).status_code == 200
     invented = {**card["prompt"], "text": "Invented __________."}

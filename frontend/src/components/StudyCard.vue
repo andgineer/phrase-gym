@@ -37,7 +37,6 @@ const emit = defineEmits<{
   control: []
   show: []
   details: []
-  hint: []
   complete: [outcome: Outcome]
   gradeSkipped: [completionId: string, rating: Rating]
   remove: [target: DeletionTarget]
@@ -140,13 +139,7 @@ const progressValue = computed(() => {
       <span :style="{ width: `${Math.min(progressValue * 100, 100)}%` }" />
     </div>
     <article class="card practice-card study">
-      <FrontControls
-        v-if="front"
-        :disabled="busy || audioBusy"
-        :hint="card.hint_available"
-        @hint="emit('hint')"
-        @reveal="emit('show')"
-      />
+      <FrontControls v-if="front" :disabled="busy || audioBusy" @reveal="emit('show')" />
       <BackControls
         v-else
         :disabled="audioBusy"
@@ -190,7 +183,7 @@ const progressValue = computed(() => {
           <p v-if="card.prompt.partner_line" class="partner-line" :lang="language">
             “{{ card.prompt.partner_line }}”
           </p>
-          <p v-if="card.hint" class="hint" role="status">Hint: {{ card.hint }}</p>
+          <p v-if="card.hint" class="hint">Hint: {{ card.hint }}</p>
         </template>
         <template v-else-if="activeCard.answer">
           <h2 ref="phraseHeading" tabindex="-1" :lang="language" data-testid="practice-phrase">

@@ -15,19 +15,33 @@
               }
             ]
           },
+          "easier": {
+            "items": {
+              "$ref": "#/components/schemas/PuzzlePart"
+            },
+            "title": "Easier",
+            "type": "array"
+          },
           "hidden": {
             "items": {
-              "$ref": "#/components/schemas/BasicPart"
+              "$ref": "#/components/schemas/PuzzlePart"
             },
             "minItems": 1,
             "title": "Hidden",
             "type": "array"
           },
           "instruction": {
-            "maxLength": 200,
-            "minLength": 1,
-            "title": "Instruction",
-            "type": "string"
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Instruction"
           },
           "target": {
             "maxLength": 200,
@@ -45,44 +59,9 @@
         "required": [
           "target",
           "text",
-          "hidden",
-          "instruction"
+          "hidden"
         ],
         "title": "BasicCard",
-        "type": "object"
-      },
-      "BasicPart": {
-        "additionalProperties": false,
-        "description": "Hidden wording that can also name letters inside a word, for a partial form.",
-        "properties": {
-          "inside_word": {
-            "default": false,
-            "title": "Inside Word",
-            "type": "boolean"
-          },
-          "occurrence": {
-            "anyOf": [
-              {
-                "minimum": 1.0,
-                "type": "integer"
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Occurrence"
-          },
-          "text": {
-            "maxLength": 500,
-            "minLength": 1,
-            "title": "Text",
-            "type": "string"
-          }
-        },
-        "required": [
-          "text"
-        ],
-        "title": "BasicPart",
         "type": "object"
       },
       "CardAnswer": {
@@ -711,6 +690,36 @@
         "title": "DeletionResult",
         "type": "object"
       },
+      "EasierPuzzle": {
+        "additionalProperties": false,
+        "description": "The same sentence and answer with only part of the hidden wording left to recall.",
+        "properties": {
+          "hidden": {
+            "items": {
+              "$ref": "#/components/schemas/PuzzlePart"
+            },
+            "maxItems": 12,
+            "minItems": 1,
+            "title": "Hidden",
+            "type": "array"
+          },
+          "hints": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Hints",
+            "type": "array"
+          }
+        },
+        "required": [
+          "hidden",
+          "hints"
+        ],
+        "title": "EasierPuzzle",
+        "type": "object"
+      },
       "ExistingLesson": {
         "additionalProperties": false,
         "properties": {
@@ -1056,6 +1065,14 @@
         "additionalProperties": false,
         "description": "One card: what the learner says, what is hidden from it, and its own support.",
         "properties": {
+          "easier": {
+            "items": {
+              "$ref": "#/components/schemas/EasierPuzzle"
+            },
+            "maxItems": 4,
+            "title": "Easier",
+            "type": "array"
+          },
           "hidden": {
             "items": {
               "$ref": "#/components/schemas/HiddenPart"
@@ -1893,10 +1910,6 @@
             ],
             "title": "Hint"
           },
-          "hint_available": {
-            "title": "Hint Available",
-            "type": "boolean"
-          },
           "instruction": {
             "anyOf": [
               {
@@ -1971,7 +1984,6 @@
           "revealed",
           "instruction",
           "prompt",
-          "hint_available",
           "hint",
           "answer",
           "return_days",
@@ -2342,6 +2354,40 @@
           "partner_line"
         ],
         "title": "Prompt",
+        "type": "object"
+      },
+      "PuzzlePart": {
+        "additionalProperties": false,
+        "description": "Hidden wording that can also name letters inside a word, for a partial form.",
+        "properties": {
+          "inside_word": {
+            "default": false,
+            "title": "Inside Word",
+            "type": "boolean"
+          },
+          "occurrence": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurrence"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "PuzzlePart",
         "type": "object"
       },
       "RatingReturnDays": {
@@ -2949,37 +2995,6 @@
           "phrase_id"
         ],
         "title": "ViewAction",
-        "type": "object"
-      },
-      "ViewOperation": {
-        "additionalProperties": false,
-        "properties": {
-          "operation_id": {
-            "maxLength": 100,
-            "minLength": 8,
-            "pattern": "^[A-Za-z0-9_-]+$",
-            "title": "Operation Id",
-            "type": "string"
-          },
-          "phrase_id": {
-            "maxLength": 100,
-            "minLength": 8,
-            "title": "Phrase Id",
-            "type": "string"
-          },
-          "view_token": {
-            "maxLength": 100,
-            "minLength": 8,
-            "title": "View Token",
-            "type": "string"
-          }
-        },
-        "required": [
-          "view_token",
-          "phrase_id",
-          "operation_id"
-        ],
-        "title": "ViewOperation",
         "type": "object"
       }
     }
@@ -4209,44 +4224,6 @@
           }
         },
         "summary": "Grade Skipped"
-      }
-    },
-    "/api/practice/hint": {
-      "post": {
-        "operationId": "hint_api_practice_hint_post",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ViewOperation"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/PracticeCard"
-                }
-              }
-            },
-            "description": "Successful Response"
-          },
-          "422": {
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/HTTPValidationError"
-                }
-              }
-            },
-            "description": "Validation Error"
-          }
-        },
-        "summary": "Hint"
       }
     },
     "/api/practice/phrase": {

@@ -4,9 +4,10 @@ sentence about AI or onboarding is a study example, not automatically the learni
 A single word is prepared as one word-sense card, described after the phrase rules.
 
 One card teaches one target through one or more complete sentences. The learner sees one sentence
-at a time with the target hidden, says the whole sentence aloud, then hears a recording of exactly
+at a time with all or part of the target hidden, beside its meaning and one hint, says the whole
+sentence aloud, then hears a recording of exactly
 that sentence. Every sentence therefore stands on its own: it has its own hidden wording, meaning
-cue, hints and reference audio.
+cue, hints, easier puzzles and reference audio.
 
 Every card uses three language layers. Each sentence `text`, any `situation` or `partner_line` and
 the wording fragments in hints are in the learning language. The meaning layer, which is every
@@ -80,7 +81,9 @@ a language error.
 
 `meaning` stands beside the sentence and gives the hidden wording's meaning in ordinary words of
 the meaning-layer language: a paraphrase when that is the learning language, a natural translation
-of the chunk when it is the native language. It is not an
+of the chunk when it is the native language. When the hidden words stand apart, or the sentence
+is a beginner's short line, it can give the sense of the whole sentence instead, such as
+`She doesn't speak either language` for **neither … nor**. It is not an
 instruction to the learner, a grammatical analysis or an abstract label. Prefer `How is your
 day so far?` to `Ask about today up to now`, and `That can be tough` to `Recognize a real
 difficulty`. Use enough words to make the meaning clear; shortest is not automatically best.
@@ -150,7 +153,14 @@ banning auxiliaries.
 
 Give each sentence one strong hint of at most 40 characters. Add a second or third only when it is
 an equally strong alternative that works without the others: the app shows one randomly selected
-hint of the current sentence on request and avoids an immediate repeat when possible. For the day
+hint beside the sentence from the start and avoids an immediate repeat when possible. Vary the
+kind of clue between alternatives when each kind is equally helpful: first letters (`n… / n…`),
+a word of the target with a fragment, a picture in words, or the number of words. An idiom's
+literal picture is a good clue when it leads to the wording: `picture sitting between two gardens`
+for **on the fence**. When the task is to build a form from given words, as with a verb followed by
+an -ing form, each full-recall hint names those words whole in their base form:
+`suggest + take` for **suggest taking**. First letters alone would turn it into guessing
+which verb was meant. For the day
 question, `day / been` and `been / so far` are two alternatives. `day` and `been` are merely one
 hint split into weak pieces. Never write an ordered ladder, assume a previous hint was seen, or put
 complementary fragments in separate entries. Reversing slash order, changing punctuation
@@ -162,33 +172,60 @@ including all its words separated by slashes, even if the full sentence is longe
 Do not supply an almost-complete response with only a trivial article or pronoun missing.
 Check this after ignoring slashes: leaving out only "that" is not meaningful retrieval. Replace
 one revealing anchor with a useful fragment or choose another pair so the learner must recover
-substantial wording. Do this check separately for every hint, not just the first.
+substantial wording. Do this check separately for every hint, not just the first. Never
+hand over half of the target or more in two or more complete words: for **take it for granted**,
+`take / granted` leaves only filler to recall, while `t… / granted` does not.
 Measure it: any shortened word, written with `...` or not, shows at most half of that word's letters
-(`cha...` for **charge**, `fe...` for **fence**, `relu...` for **reluctant**); ignoring
+(`cha...` for **charge**, `fe...` for **fence**, `relu...` for **reluctant**); the dots stand
+wherever letters are missing, so `steh...` is wrong for **aufstehen**, unless an easier puzzle
+already shows `auf` and the gap starts there; ignoring
 slashes, more than a quarter of the target's letters stay hidden; and a hint's other words are
 not already visible in its sentence, situation or partner line, where they would add nothing. A
 hint is not the target's opening
 words in order (`it's / up` for **It's up to you**) and does not end on a bare article,
 possessive, demonstrative or conjunction (`edit a`). Each companion is a word that goes with the
 target (a collocate), a situation, or a sentence frame, always in the target's own sense: never a
-paraphrase that repeats the meaning and never a memory trick from another sense of the word. No two
+paraphrase that repeats the meaning and, apart from an idiom's literal picture, never a memory
+trick from another sense of the word. No two
 hints of one sentence share a companion word other than small grammatical words. A hint never
 contains the
 expression the card contrasts; when a fragment or word in a hint also fits that expression, its
 companion must tell the two apart (`rem... / me about`, not `rem... / alarm`, for **remind**
 against **remember**), and no companion may pull against the target's meaning.
 For short chunks, meaningful word fragments can preserve useful work: `sounds / f...` and
-`that / fun` help retrieve **That sounds fun!**. For a two-word echo such as **Is it?**, lexical
+`s... / fun` help retrieve **That sounds fun!**. For a two-word echo such as **Is it?**, lexical
 pairs would reveal the answer; a compact construction reminder such as `be -> question` or
 `echo "it's"` can instead help reconstruct it from the partner's statement. Reserve construction
 reminders for such auxiliary echo replies. Other short expressions need a recognizable wording
 fragment; an ordinary associated word can accompany it when a second target word would reveal
 the answer. Do not turn hints into grammar puzzles such as `-ing opener`, `ability modal`,
-`ends in to` or `-ing after preposition`. These require analysis rather than reminding the learner
+`ends in to` or `-ing after preposition`; naming the article a noun needs is fine. These require analysis rather than reminding the learner
 of words. Prefer lexical anchors even when the expression includes a modal or a preposition.
 Avoid meaningless slivers such as `i...` and `...t`. If no useful independent hint can be
 written for the chosen target, flag that card for review rather than claiming an arbitrary hint
-is effective. Requested help remains supported retrieval, not successful unaided recall.
+is effective.
+
+### Write easier puzzles of the same sentence
+
+The sentence's `hidden` wording is full recall. Each `easier` puzzle is the same sentence with the
+same spoken answer, but it leaves part of that wording visible, so a learner who has just met it can
+complete it. Hide a part that still takes thought: the second half of a pair, the core word of an
+expression, or the end of a word after its first letters. Never hide only an article or another word that the visible rest gives away; the
+connecting words of a fixed expression can still be a puzzle of their own. Give adjacent words
+separate parts when their number is the clue. Never hide a word outside the sentence's `hidden`
+wording. Two easier puzzles hide different parts.
+
+The hints of an easier puzzle follow the same rules for the words it hides: they never give those
+words completely and add something the visible part does not already show. A hint of the full
+puzzle can serve here too when it still helps and gives nothing away.
+
+| Target | Full recall | Easier puzzle | Its `hidden` | Its `hints` |
+|---|---|---|---|---|
+| neither … nor | She speaks ___ French ___ Italian. | She speaks neither French ___ Italian. | `nor` | `n… / n…` |
+| on the fence | I'm still ___ about moving. | I'm still on the ___ about moving. | `fence` | `picture sitting between two gardens` |
+| take it for granted | Don't ___. | Don't take it for ___. | `granted` | `gr...` |
+| take it for granted | Don't ___. | Don't take ___ ___ granted. | `it`, `for` | `two short words` |
+| reluctant | He was ___ to admit it. | He was reluc___ to admit it. | `tant` | `dragging your feet` |
 
 These are authored examples, not source quotations. Each row is one sentence of a card:
 
@@ -197,9 +234,9 @@ These are authored examples, not source quotations. Each row is one sentence of 
 | at the latest | Please have the parcel ready by five at the latest. | `at the latest` | not after that time | `at / la...` |
 | at the latest | You'll need to be out by noon at the latest. | `at the latest` | no later than that | `the la... / deadline` |
 | How has your day been so far? | How has your day been so far? | `How has your day been so far?` | How is your day so far? | `day / been`, `been / so far` |
-| This would allow you to | We could offer remote access. This would allow you to work from home. | `This would allow you to` | You would be able to | `would / allow` |
-| Would you rather we | Would you rather we moved the meeting to Friday? | `Would you rather we` | Would you prefer us to... | `rather / we` |
-| neither … nor | She speaks neither French nor Italian. | `neither`, `nor` | not one and not the other | `nei... / n...` |
+| This would allow you to | We could offer remote access. This would allow you to work from home. | `This would allow you to` | You would be able to | `wo... / allow` |
+| Would you rather we | Would you rather we moved the meeting to Friday? | `Would you rather we` | Would you prefer us to... | `wo... / rather` |
+| neither … nor | She speaks neither French nor Italian. | `neither`, `nor` | She doesn't speak either language | `n… / n…` |
 
 The visible words do not need to be memorized as part of the expression. For the day question the
 whole routine is the target, so nothing of the sentence stays visible, and a short `partner_line`
@@ -253,24 +290,26 @@ practical default; a definition the learner understands is not yet spoken retrie
    forgetting where they are contradicts that sentence.
 3. **Discrimination:** try likely competing expressions in every gap.
    Check whether syntax and meaning distinguish them; allow natural alternatives.
-   Assess how each requested wording hint helps identify the intended chunk without giving it all.
+   Assess how each wording hint helps identify the intended chunk without giving it all.
 4. **Hints:** check every hint separately against its sentence. Consider which part of the exact
    wording it should activate and what the learner must still recall. Reject full-chunk answers,
    repeated meanings, generic labels, peripheral words alone and one useful pair split into separate
    entries. Check that every hint is a complete alternative, not a permutation or a dependent step.
    Check short-target exceptions carefully and correct weak hints. Apply the measured hint
    limits to every hint of every card, however short the target. Check that every companion is
-   a collocate, situation or sentence frame in the target's own sense, and that a hint sharing a
+   a collocate, situation, sentence frame or an idiom's literal picture, and that a hint sharing a
    fragment or word with the contrasted expression still points only to the target.
-5. **Transferable context:** keep the target constant across sentences while changing useful context;
+5. **Easier puzzles:** put each easier puzzle's hidden parts back and check that the sentence is
+   unchanged. Check that it hides less than the full puzzle, still leaves something worth
+   recalling, and that its hints do not give away the words it hides.
+6. **Transferable context:** keep the target constant across sentences while changing useful context;
    two sentences that repeat one frame are not different contexts. Do not demand
    memorization of the original sentence's business claim or technical vocabulary.
-6. **Honest support:** identify the chunk or word in the explanation. Teach only the wording
+7. **Honest support:** identify the chunk or word in the explanation. Teach only the wording
    being studied: never mention, quote or explain a misspelling the learner typed. For a
    corrected word, no field, including `detailed_explanation`, discusses its spelling or the
    letters that were wrong, in any language. When the target has a well-known lookalike or
    near-synonym that learners confuse, such as **lose** and **loose**, make that the card's one
    contrast. Check every claim in the contrast on its own,
    including the stated overlap.
-   Do not append repeated disclaimers to learner explanations. Study precedes recall;
-   requested help is supported retrieval.
+   Do not append repeated disclaimers to learner explanations. Study precedes recall.

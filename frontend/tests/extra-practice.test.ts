@@ -32,7 +32,6 @@ function card(token: string, changes: Partial<Card> = {}): Card {
       situation: null,
       partner_line: null,
     },
-    hint_available: true,
     hint: null,
     answer: null,
     return_days: null,

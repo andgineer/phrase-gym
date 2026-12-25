@@ -76,7 +76,8 @@
                   "meaning",
                   "situation",
                   "partner_line",
-                  "hints"
+                  "hints",
+                  "easier"
                 ],
                 "properties": {
                   "text": {
@@ -123,6 +124,47 @@
                     "type": "array",
                     "items": {
                       "type": "string"
+                    }
+                  },
+                  "easier": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "hidden",
+                        "hints"
+                      ],
+                      "properties": {
+                        "hidden": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "additionalProperties": false,
+                            "required": [
+                              "text",
+                              "occurrence"
+                            ],
+                            "properties": {
+                              "text": {
+                                "type": "string"
+                              },
+                              "occurrence": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              }
+                            }
+                          }
+                        },
+                        "hints": {
+                          "type": "array",
+                          "items": {
+                            "type": "string"
+                          }
+                        }
+                      }
                     }
                   }
                 }

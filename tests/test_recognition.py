@@ -158,17 +158,17 @@ def test_an_inflected_sentence_gap_reveals_the_sentence_and_studies_the_target()
     )
 
 
-@pytest.mark.parametrize(
-    ("language", "instruction"),
-    [("en", "Say the missing wording."), ("ru", "Произнесите пропущенное.")],
-)
-def test_the_instruction_is_in_the_captured_native_language(
-    language: str, instruction: str
-) -> None:
+def test_a_sentence_gap_needs_no_instruction_and_has_an_easier_partial_form() -> None:
     sentence = "We strongly believe it works."
     found = answer(source=sentence, source_span="strongly believe", source_usable=True)
-    card = recognized_card(found, work(f"strongly believe — {sentence}", language))
-    assert (front(card), card.instruction) == ("We __________ it works.", instruction)
+    card = recognized_card(found, work(f"strongly believe — {sentence}", "ru"))
+    assert (front(card), card.instruction) == ("We __________ it works.", None)
+    assert masked(card.text, card.easier_spans()) == "We st____ly be___ve it works."
+
+
+def test_a_gap_of_one_letter_has_nothing_easier() -> None:
+    card = basic_card("I", "I", "Here I am.", "en")
+    assert card and (front(card), card.easier) == ("Here __________ am.", [])
 
 
 @pytest.mark.parametrize(

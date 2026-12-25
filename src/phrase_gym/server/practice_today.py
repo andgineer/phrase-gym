@@ -50,8 +50,8 @@ class TodayPractice:
                 kind=None,
                 practice=0,
                 revealed=0,
+                puzzle_index=None,
                 hint_index=None,
-                operations_json="{}",
             )
             if current is not None and current.learning_date == day:
                 passed = (

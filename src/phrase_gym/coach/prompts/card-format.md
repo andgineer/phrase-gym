@@ -4,7 +4,8 @@
   `text`, `situation` and `partner_line` and the wording fragments in `hints` are
   {{learning_language}}.
 - Meaning-layer language: {{meaning_language}}. Write every `meaning`, `explanation`
-  and `usage_contexts` in {{meaning_language}}.
+  and `usage_contexts` in {{meaning_language}}, and any hint that describes something instead of
+  quoting wording, such as a picture or `article + ...`.
 - Native language: {{native_language}}. Write `detailed_explanation` and an insufficient
   input's `reason` in {{native_language}}.
 
@@ -48,7 +49,11 @@ reason next to their text, so do not quote the input in it. Set `card` to null. 
 - `sentences`, `explanation`, `usage_contexts` and `detailed_explanation` follow the content
   rules below. A phrase card has one or two sentences, a word card two or three.
 - Each sentence has its complete `text`, the `hidden` parts copied from it in order, its
-  `meaning` and one to three `hints`. Set `occurrence` to null unless the same wording occurs
+  `meaning`, one to three `hints` and one or two `easier` puzzles. An easier puzzle has its own
+  `hidden` parts, which cover only some of the letters in the sentence's `hidden`, and its own
+  one to three `hints`; a part can be the end of a word, such as `üssel` in `Schlüssel`. Set
+  `easier` to an empty list only when the hidden wording is a single letter.
+- Set `occurrence` to null unless the same wording occurs
   more than once in `text` as whole words; then it counts those from 1, left to right.
 - Use `partner_line` for an optional short line by the other speaker and `situation` for an
   optional few words about where the line is said, or null.

@@ -25,4 +25,10 @@ Russian meaning layer.
 - **Beginner frames:** build the visible part of the sentence from a few very common words, or make the
   chunk the whole sentence. The meaning translates the hidden chunk as the sentence uses it.
 - **Hints** combine a German fragment of the target with a German companion, such as
-  `T... / aufmachen` for **die Tür**, under the measured hint rules above.
+  `T... / aufmachen` for **die Tür**, under the measured hint rules above. A noun's hint can
+  also name the missing article in the meaning-layer language, such as `артикль + Sch…` for
+  **der Schlüssel**. A hint for a verb with a prefix keeps the prefix in view or in the dots:
+  `auf... / um sieben` or `...steh...` for **aufstehen**, never `steh...`. Only when an easier puzzle
+  already shows the prefix, as in `auf______`, do the letters start at the gap: `ste...`.
+- **Easier puzzles** of a noun hide its article and the end of the word together, so both are
+  recalled: **Wo ist der Schlüssel?** hides `der` and `üssel` and shows `Wo ist ___ Schl_____?`.

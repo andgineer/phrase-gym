@@ -13,10 +13,10 @@ from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.worker import process_once
 from phrase_gym.contracts.coach_contracts import (
     BasicCard,
-    BasicPart,
     CoachClaim,
     CoachSpeechBackend,
 )
+from phrase_gym.contracts.import_contracts import PuzzlePart
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.reference_wav import pcm_wav
 from tests.coach_client import ClientCoachApi
@@ -25,13 +25,13 @@ from tests.phrase_packages import request_status, spoken_reference, submit_coach
 ENGLISH_CARD = BasicCard(
     target="sign off",
     text="Can you sign off on the draft?",
-    hidden=[BasicPart(text="sign off")],
+    hidden=[PuzzlePart(text="sign off")],
     instruction="Complete the sentence.",
 )
 GERMAN_CARD = BasicCard(
     target="Tisch",
     text="Das Buch liegt auf dem Tisch.",
-    hidden=[BasicPart(text="Tisch")],
+    hidden=[PuzzlePart(text="Tisch")],
     instruction="Ergänze den Satz.",
 )
 QWEN_AUDIO = pcm_wav(b"\x01\x00" * 48, 24_000)

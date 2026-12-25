@@ -22,6 +22,10 @@ class ItemContent:
 
 
 def _sentence(sentence: ImportSentence) -> SentenceContent:
+    easier = [
+        {"hidden": spans_of(sentence.text, puzzle.hidden), "hints": puzzle.hints}
+        for puzzle in sentence.easier
+    ]
     return SentenceContent(
         sentence.sentence_id,
         {
@@ -32,6 +36,7 @@ def _sentence(sentence: ImportSentence) -> SentenceContent:
             "partner_line": sentence.partner_line,
             "instruction": None,
             "hints_json": json.dumps(sentence.hints),
+            "easier_json": json.dumps(easier),
         },
     )
 
@@ -70,6 +75,8 @@ def phrase_content(
 
 
 def basic_content(card: BasicCard) -> ItemContent:
+    spans = card.easier_spans()
+    easier = [{"hidden": spans, "hints": []}] if spans else []
     return ItemContent(
         {
             "source_label": "",
@@ -92,6 +99,7 @@ def basic_content(card: BasicCard) -> ItemContent:
                     "partner_line": None,
                     "instruction": card.instruction,
                     "hints_json": "[]",
+                    "easier_json": json.dumps(easier),
                 },
             ),
         ),

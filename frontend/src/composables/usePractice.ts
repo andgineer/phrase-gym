@@ -154,20 +154,19 @@ export function usePractice(language: Ref<LearningLanguage>) {
     return pendingExtra.value && !busy.value ? sendExtra(pendingExtra.value) : false
   }
 
-  async function act(path: string, body: object = {}, detailsOpen?: boolean) {
+  async function reveal(details = false) {
     const card = view.value.card
     if (!card || cardBusy.value) return
     const mine = epoch
     actionPending.value = true
     error.value = ''
     try {
-      const updated = await post<Card>(path, {
+      const updated = await post<Card>('reveal', {
         view_token: card.view_token,
         phrase_id: card.phrase_id,
-        ...body,
       })
       if (mine !== epoch) return
-      const next = updatedCard(view.value, updated, detailsOpen)
+      const next = updatedCard(view.value, updated, details || undefined)
       if (next === view.value) return
       view.value = next
       return updated
@@ -281,8 +280,7 @@ export function usePractice(language: Ref<LearningLanguage>) {
     openExtra,
     retryExtra,
     openPhrase,
-    reveal: (details = false) => act('reveal', {}, details || undefined),
-    hint: () => act('hint', { operation_id: crypto.randomUUID() }),
+    reveal,
     toggleDetails: () => (view.value = { ...view.value, detailsOpen: !view.value.detailsOpen }),
     closeCard,
     forgetExtra,

@@ -36,6 +36,9 @@ def test_a_competing_expression_finding_drives_revision_without_a_mechanical_rej
                     "situation": None,
                     "partner_line": None,
                     "hints": ["rem... / remember", "rem... / birthday"],
+                    "easier": [
+                        {"hidden": [{"text": "mind", "occurrence": None}], "hints": ["6 letters"]}
+                    ],
                 },
                 {
                     "text": "Will you remind Alex about the key?",
@@ -44,6 +47,9 @@ def test_a_competing_expression_finding_drives_revision_without_a_mechanical_rej
                     "situation": None,
                     "partner_line": None,
                     "hints": ["rem... / to bring it"],
+                    "easier": [
+                        {"hidden": [{"text": "mind", "occurrence": None}], "hints": ["6 letters"]}
+                    ],
                 },
             ],
             "usage_contexts": ["helping someone not forget"],
