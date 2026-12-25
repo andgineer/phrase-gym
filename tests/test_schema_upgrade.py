@@ -8,6 +8,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from phrase_gym.server import schema_upgrade, storage
+from phrase_gym.server.library import LibraryService
 from phrase_gym.server.schema_upgrade import STEPS, statements
 from phrase_gym.server.settings_store import read_settings
 from phrase_gym.server.storage import Database
@@ -73,6 +74,47 @@ def test_a_later_step_upgrades_the_library_after_saving_a_copy(
     Database(tmp_path)
     assert len(list(tmp_path.glob("phrase-gym-schema-*.sqlite3"))) == 1
     assert capsys.readouterr().out == ""
+
+
+def library_at(directory: Path, last_step: int, rows: str) -> None:
+    """A library exactly as the application wrote it when this step was the newest."""
+    directory.mkdir()
+    with closing(sqlite3.connect(directory / "phrase-gym.sqlite3")) as connection:
+        for step in range(min(STEPS), last_step + 1):
+            connection.executescript(STEPS[step])
+        connection.execute("INSERT INTO meta VALUES ('schema_version', ?)", (str(last_step),))
+        connection.executescript(rows)
+        connection.commit()
+
+
+FIRST_BANK = """
+INSERT INTO lessons VALUES ('lesson-1', 'src', 'unit', 'Au café', 'पानी course', ' au cafe ',
+  '2026-12-25T10:00:00+00:00', 0);
+INSERT INTO lesson_languages VALUES ('lesson-1', 'en');
+INSERT INTO phrases (id, lesson_id, source_id, item_id, source_label, language, target,
+  explanation, contexts_json, search_primary, search_text, created_at, position)
+VALUES ('phrase-1', 'lesson-1', 'src', 'water', 'Course', 'en', 'पानी', 'Plain help.',
+  '["at home", "drinks"]', ' प न ', ' प न ', '2026-12-25T10:00:00+00:00', 0);
+INSERT INTO sentences VALUES ('sentence-1', 'phrase-1', 0, 'मुझे पानी चाहिए।', '[[5, 9]]',
+  'something to drink', NULL, 'Thirsty?', NULL, '["w…", "glass"]', '/tmp/one.wav');
+INSERT INTO sentences VALUES ('sentence-2', 'phrase-1', 1, 'पानी ठंडा है।', '[[0, 4]]',
+  'from the tap', 'Kitchen', NULL, NULL, '["w…"]', '/tmp/two.wav');
+"""
+
+
+def test_the_first_bank_finds_its_phrases_by_the_current_search_key(tmp_path: Path) -> None:
+    library_at(tmp_path / "bank", 16, FIRST_BANK)
+    library = LibraryService(Database(tmp_path / "bank"))
+
+    def found(query: str) -> list[str]:
+        return [item.id for item in library.phrases("en", query, None, 0, 10).items]
+
+    for query in ("पानी", "ठंडा", "drinks", "plain help", "tap", "kitchen", "thirsty"):
+        assert found(query) == ["phrase-1"], query
+    assert found("coffee") == []
+    with library.database.read() as connection:
+        titles = connection.execute("SELECT search_text FROM lessons").fetchone()[0]
+    assert titles == " au café पानी course "
 
 
 def test_failed_upgrade_step_leaves_the_database_at_its_old_version(

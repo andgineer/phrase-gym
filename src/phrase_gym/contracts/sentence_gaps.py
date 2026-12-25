@@ -1,9 +1,9 @@
 import re
 from collections.abc import Sequence
 from typing import NamedTuple
-from unicodedata import category
 
 from phrase_gym.contracts.search_terms import search_key
+from phrase_gym.contracts.word_text import is_mark, marks_as_letters
 
 GAP = "__________"
 WRITTEN_GAP = re.compile(r"_{2,}")
@@ -21,15 +21,6 @@ class Part(NamedTuple):
     occurrence: int | None = None
     # Names letters that also stand as a whole word, such as "in" of "mind" in "keep in mind".
     inside_word: bool = False
-
-
-def is_mark(character: str) -> bool:
-    return category(character).startswith("M")
-
-
-def marks_as_letters(text: str) -> str:
-    """The same text for word patterns, which would otherwise break a word at a combining mark."""
-    return "".join("a" if is_mark(character) else character for character in text)
 
 
 def _splits_letter(text: str, span: Span) -> bool:

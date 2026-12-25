@@ -3,6 +3,7 @@ from dataclasses import dataclass, field
 
 from phrase_gym.coach.check_words import FUNCTION_WORDS
 from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.contracts.word_text import folded, marks_as_letters
 
 ELLIPSIS = re.compile(r"\.\.\.|…")
 WORD = re.compile(r"[\w']+")
@@ -12,7 +13,8 @@ MIN_HIDDEN_SHARE = 0.25
 
 
 def words(text: str) -> list[str]:
-    return [word.casefold() for word in WORD.findall(text.replace("’", "'"))]
+    comparable = folded(text).replace("’", "'")
+    return [comparable[slice(*word.span())] for word in WORD.finditer(marks_as_letters(comparable))]
 
 
 def contains_words(text: str, target: list[str]) -> bool:
@@ -21,7 +23,11 @@ def contains_words(text: str, target: list[str]) -> bool:
 
 
 def letters(text: str) -> str:
-    return re.sub(r"[\W\d_]", "", text.casefold())
+    comparable = folded(text)
+    lettered = marks_as_letters(comparable)
+    return "".join(
+        shown for shown, letter in zip(comparable, lettered, strict=True) if letter.isalpha()
+    )
 
 
 def _fragment(token: str) -> tuple[re.Pattern[str], int] | None:

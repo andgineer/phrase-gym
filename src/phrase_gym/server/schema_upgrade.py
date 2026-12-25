@@ -6,6 +6,8 @@ from datetime import UTC, datetime
 from importlib.resources import files
 from pathlib import Path
 
+from phrase_gym.contracts.search_terms import search_key
+
 
 def _load_steps() -> dict[int, str]:
     folder = files("phrase_gym.server").joinpath("schema")
@@ -34,6 +36,8 @@ def statements(script: str) -> Iterator[str]:
 
 
 def apply_steps(connection: sqlite3.Connection, current: str | None) -> None:
+    # Steps rebuild search text with the key that queries use, which plain SQL cannot compute.
+    connection.create_function("search_key", -1, search_key, deterministic=True)
     first = BASELINE_VERSION if current is None else int(current) + 1
     for version in range(first, max(STEPS) + 1):
         for statement in statements(STEPS[version]):

@@ -5,6 +5,7 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, mod
 from phrase_gym.contracts.languages import LearningLanguage, MeaningLanguage
 from phrase_gym.contracts.search_terms import search_key
 from phrase_gym.contracts.sentence_gaps import Part, Span, hidden_spans, hidden_wording
+from phrase_gym.contracts.word_text import folded
 
 IDENTITY_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
 MAX_PACKAGE_PHRASES = 50
@@ -21,8 +22,7 @@ class StrictModel(BaseModel):
 def _distinct(values: list[str], label: str) -> list[str]:
     if any(not value.strip() for value in values):
         raise ValueError(f"{label} cannot be empty")
-    folded = [value.casefold() for value in values]
-    if len(folded) != len(set(folded)):
+    if len(values) != len({folded(value) for value in values}):
         raise ValueError(f"{label} must be distinct")
     return values
 

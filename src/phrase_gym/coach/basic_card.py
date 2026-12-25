@@ -12,12 +12,11 @@ from phrase_gym.contracts.sentence_gaps import (
     Span,
     cuts_word,
     described,
-    is_mark,
-    marks_as_letters,
     masked,
     realizes,
     shows_target,
 )
+from phrase_gym.contracts.word_text import is_mark, marks_as_letters
 
 LETTERS = re.compile(r"[^\W\d_]+")
 WORD_CHAR = r"[\w'’\-]"
