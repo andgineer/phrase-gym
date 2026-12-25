@@ -62,8 +62,19 @@ export type ExternalPackage = {
   lessons: { phrases: { item_id: string; sentences: { sentence_id: string }[] }[] }[]
 }
 
+// Phrases already known to the library skip their full example and easier puzzle.
+export async function skipLearningSteps(page: Page) {
+  await expect(await page.request.post('/__test/learned')).toBeOK()
+}
+
 // External agents submit complete packages with audio through the API; the browser has no import.
-export async function publishPackage(page: Page, value: ExternalPackage, added: number) {
+// Most tests are about recall, so phrases arrive past their learning steps unless unmet.
+export async function publishPackage(
+  page: Page,
+  value: ExternalPackage,
+  added: number,
+  { unmet = false } = {},
+) {
   const items = value.lessons.flatMap((lesson) => lesson.phrases)
   const references = Object.fromEntries(
     items.map((item) => [
@@ -77,6 +88,7 @@ export async function publishPackage(page: Page, value: ExternalPackage, added: 
     data: { package: value, references },
   })
   expect(await response.json()).toMatchObject({ status: 'added', added_count: added })
+  if (!unmet) await skipLearningSteps(page)
 }
 
 export async function importPackage(
@@ -142,11 +154,19 @@ export async function revealAnswer(page: Page, tap = false) {
   await expect(answer).toBeVisible()
 }
 
-export async function rateNew(page: Page, tap = false, wait = true) {
+// Finishes an ungraded step: the full example, or an easier puzzle once it is revealed.
+export async function continueStep(page: Page) {
+  await revealAnswer(page)
+  const next = page.getByRole('button', { name: 'Continue', exact: true })
+  await next.click()
+  await expect(next).toHaveCount(0)
+}
+
+export async function rateNew(page: Page, tap = false, wait = true, rating = 'Again') {
   await revealAnswer(page, tap)
   const answer = page.getByTestId('practice-phrase')
-  const again = page.getByRole('button', { name: 'Again', exact: true })
-  await (tap ? again.tap() : again.click())
+  const grade = page.getByRole('button', { name: rating, exact: true })
+  await (tap ? grade.tap() : grade.click())
   if (wait) await expect(answer).toHaveCount(0)
 }
 

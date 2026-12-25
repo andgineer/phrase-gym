@@ -82,6 +82,13 @@
             "title": "Explanation",
             "type": "string"
           },
+          "parts": {
+            "items": {
+              "$ref": "#/components/schemas/TextPart"
+            },
+            "title": "Parts",
+            "type": "array"
+          },
           "reference_url": {
             "title": "Reference Url",
             "type": "string"
@@ -105,6 +112,7 @@
         "required": [
           "target",
           "text",
+          "parts",
           "explanation",
           "detailed_explanation",
           "usage_contexts",
@@ -530,6 +538,16 @@
           "skipped": {
             "title": "Skipped",
             "type": "boolean"
+          },
+          "stage": {
+            "default": "recall",
+            "enum": [
+              "discover",
+              "reconstruct",
+              "recall"
+            ],
+            "title": "Stage",
+            "type": "string"
           }
         },
         "required": [
@@ -562,7 +580,8 @@
               "effort",
               "got_it",
               "easy",
-              "skipped"
+              "skipped",
+              "continued"
             ],
             "title": "Outcome",
             "type": "string"
@@ -1899,6 +1918,10 @@
               }
             ]
           },
+          "closes_at": {
+            "title": "Closes At",
+            "type": "string"
+          },
           "hint": {
             "anyOf": [
               {
@@ -1970,6 +1993,15 @@
             "title": "Sentence Id",
             "type": "string"
           },
+          "stage": {
+            "enum": [
+              "discover",
+              "reconstruct",
+              "recall"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
           "view_token": {
             "title": "View Token",
             "type": "string"
@@ -1981,7 +2013,9 @@
           "sentence_id",
           "mode",
           "kind",
+          "stage",
           "revealed",
+          "closes_at",
           "instruction",
           "prompt",
           "hint",
@@ -2580,6 +2614,16 @@
             "title": "Sentence Id",
             "type": "string"
           },
+          "stage": {
+            "default": "recall",
+            "enum": [
+              "discover",
+              "reconstruct",
+              "recall"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
           "view_token": {
             "pattern": "^[a-z0-9][a-z0-9_-]{7,99}$",
             "title": "View Token",
@@ -2704,6 +2748,15 @@
           "prompt": {
             "$ref": "#/components/schemas/Prompt"
           },
+          "stage": {
+            "enum": [
+              "discover",
+              "reconstruct",
+              "recall"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
           "url": {
             "title": "Url",
             "type": "string"
@@ -2720,6 +2773,7 @@
           "url",
           "mode",
           "kind",
+          "stage",
           "prompt",
           "hint",
           "answer"
@@ -2939,6 +2993,25 @@
           "rating"
         ],
         "title": "StudiedPhrase",
+        "type": "object"
+      },
+      "TextPart": {
+        "additionalProperties": false,
+        "properties": {
+          "target": {
+            "title": "Target",
+            "type": "boolean"
+          },
+          "text": {
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text",
+          "target"
+        ],
+        "title": "TextPart",
         "type": "object"
       },
       "ValidationError": {

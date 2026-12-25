@@ -75,7 +75,9 @@ def test_new_phrase_practice_hides_answer_and_initializes_fsrs_with_rating(
     studied = practice.phrase(phrase_id)
     assert studied["due_at"] >= "2026-10-28T23:00:00+00:00"
     assert studied["last_review"] == practice.now.isoformat() and studied["fsrs_json"]
-    repeated = practice.practise(phrase_id)
+    helped = practice.practise(phrase_id)
+    assert (helped["kind"], helped["stage"]) == ("recall", "reconstruct")
+    repeated = practice.study(helped)["state"]["card"]
     result = practice.rate(repeated, "got_it")
     assert result["receipt"]["kind"] == "recall" and not result["receipt"]["fsrs_updated"]
     assert practice.phrase(phrase_id) == studied

@@ -92,7 +92,7 @@ same learning item can support these different challenges.
 
 Every sentence has full recall, which hides the whole target. Its easier puzzles leave
 part of that wording visible and never hide anything else, so each has the same spoken
-answer. A sentence without one always asks for full recall. One clue appears with the
+answer. A sentence without one shows the full gap in the ungraded step too. One clue appears with the
 puzzle from the start. The puzzle and its clue stay the same until that appearance ends.
 Puzzles are chosen from stored content, so practice never waits for Coach.
 

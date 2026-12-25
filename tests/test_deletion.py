@@ -94,7 +94,7 @@ def test_reviewed_phrase_deletes_and_keeps_completed_practice(
     first = practice.card()
     practice.rate(first, "not_yet")
     practice.later(days=1)
-    review = practice.card()
+    review = practice.reach_recall()
     practice.reveal(review)
     practice.finish(review, "got_it")
     assert client.delete(f"/api/phrases/{first['phrase_id']}").status_code == 200

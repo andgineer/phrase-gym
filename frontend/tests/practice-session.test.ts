@@ -82,6 +82,8 @@ const card = (token: string, revealed = true): Card => ({
   sentence_id: `sentence-${token}`,
   mode: 'daily',
   kind: 'recall',
+  stage: 'recall',
+  closes_at: '2099-01-01T00:00:00+00:00',
   revealed,
   instruction: null,
   prompt: {
@@ -101,6 +103,7 @@ const revealed = (token: string): Card => ({
   answer: {
     target: 'so far, so good',
     text: 'So far, so good.',
+    parts: [{ text: 'So far, so good.', target: true }],
     explanation: 'Going well up to now.',
     detailed_explanation: null,
     usage_contexts: [],
@@ -263,5 +266,22 @@ it('Stop retains the finishing take and cancels playback before leaving the card
   await stopping
   expect(media.capture.processing.value).toBe(false)
   expect(media.stopPlayback).toHaveBeenCalled()
+  expect(api).not.toHaveBeenCalled()
+})
+
+it('a card left open past its learning day keeps its last take and closes on return', async () => {
+  const session = usePracticeSession(ref<LearningLanguage>('en'), ref(false))
+  session.practice.view.value = openedState(state(card('a')))
+  await session.leaveOldCard()
+  expect(session.practice.view.value.card?.view_token).toBe('a')
+  const old = { ...card('a'), closes_at: new Date(Date.now() - 1).toISOString() }
+  session.practice.view.value = openedState(state(old))
+  media.capture.capturing.value = true
+  const leaving = session.leaveOldCard()
+  await Promise.resolve()
+  expect(session.practice.view.value.card?.view_token).toBe('a')
+  media.capture.finish()
+  await leaving
+  expect(session.practice.view.value.card).toBeNull()
   expect(api).not.toHaveBeenCalled()
 })

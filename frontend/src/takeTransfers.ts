@@ -77,6 +77,8 @@ async function upload(key: string, id: string) {
         view_token: snapshot.view_token,
         mode: snapshot.mode,
         kind: snapshot.kind,
+        // Absent on a take kept since before the learning steps; the server then assumes a recall.
+        stage: snapshot.stage,
         prompt: snapshot.prompt,
         hint: snapshot.hint,
         captured_at: snapshot.captured_at,

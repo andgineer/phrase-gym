@@ -83,7 +83,7 @@ test('Extra extends a finished Daily, Stop keeps the take and a repeat press doe
 test('Practice from details rates one phrase and returns to its details', async ({ page }) => {
   await page.goto('/')
   await importPackage(page, extraPackage, 3)
-  const state = await completeCard(page, (await startDaily(page)).card!)
+  const state = await completeCard(page, (await startDaily(page)).card!, 'effort')
   expect(state.card).not.toBeNull()
 
   await openDetails(page, texts[0])

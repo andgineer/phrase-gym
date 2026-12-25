@@ -19,6 +19,7 @@ def saved_recording(connection: sqlite3.Connection, row: RecordingRecord) -> Sav
         url=f"/api/recordings/{row.id}/audio",
         mode=row.mode,
         kind=row.kind,
+        stage=row.stage,
         prompt=Prompt.model_validate_json(row.prompt_json),
         hint=row.hint,
         answer=row.answer_snapshot,

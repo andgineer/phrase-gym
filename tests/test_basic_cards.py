@@ -87,7 +87,7 @@ def test_a_basic_card_practises_the_source_gap_and_reveals_the_sentence_with_its
     ]
 
     practice = Practice(client)
-    card = practice.card()
+    card = practice.reach_recall()
     prompt = {"text": GAPPED, "meaning": None, "situation": None, "partner_line": None}
     assert (card["instruction"], card["prompt"]) == (None, prompt)
     assert (card["hint"], card["answer"]) == (None, None)
@@ -194,7 +194,7 @@ def test_a_long_partial_form_or_an_inflected_gap_publishes(
     request_id = claimed(client)
     card = basic(target=target, text=text, hidden=parts(hidden))
     assert post_result(client, request_id, card).json()["status"] == "added"
-    assert Practice(client).card()["prompt"]["text"] == shown
+    assert Practice(client).reach_recall()["prompt"]["text"] == shown
 
 
 @pytest.mark.parametrize(
@@ -260,7 +260,7 @@ def test_a_corrected_wording_is_shown_in_the_coach_inbox_and_never_on_the_card(
     )
     assert post_result(client, request_id, card).json()["status"] == "added"
     practice = Practice(client)
-    shown = practice.card()
+    shown = practice.reach_recall()
     assert (shown["prompt"]["text"], shown["instruction"]) == ("def_____ly", INSTRUCTION)
     answer = practice.reveal(shown)["answer"]
     assert (answer["text"], answer["explanation"]) == ("definitely", "")
@@ -355,7 +355,7 @@ def test_a_phrase_correction_stays_off_the_card_and_is_kept_for_the_coach_inbox(
     assert response.status_code == 200, response.text
     again = client.post(f"/api/imports/{request_id}/result", json=result)
     assert again.status_code == 200, again.text
-    shown = Practice(client).card()
+    shown = Practice(client).reach_recall()
     answer = Practice(client).reveal(shown)["answer"]
     assert answer["explanation"] == result["phrase"]["explanation"]
     assert "stongly" not in str(shown) + str(answer)

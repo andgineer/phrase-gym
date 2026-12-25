@@ -144,7 +144,7 @@ test('Extra completion refreshes facts and pending uploads, and studied history 
   await press(page, 'See today’s phrases')
   const studied = facts(page).getByRole('list', { name: 'Today’s phrases' }).getByRole('listitem')
   await expect(studied).toHaveCount(5)
-  await expectStudied(studied.first(), met[0]!, 'Again · Daily · Small talk')
+  await expectStudied(studied.first(), met[0]!, 'Hard · Daily · Small talk')
   await facts(page).getByRole('button', { name: 'More', exact: true }).click()
   await expect(studied).toHaveCount(6)
   await expectStudied(studied.last(), met[5]!, 'Again · Extra · Small talk')

@@ -22,6 +22,8 @@ const card = (token: string): Card => ({
   sentence_id: `sentence-${token}`,
   mode: 'daily',
   kind: 'recall',
+  stage: 'recall',
+  closes_at: '2099-01-01T00:00:00+00:00',
   revealed: true,
   instruction: null,
   prompt: {
@@ -166,4 +168,24 @@ it('reports a shown card only for the open that produced it', async () => {
   vi.mocked(api).mockRejectedValueOnce(new ApiError('Phrase not found', 404))
   practice.view.value = openedState(state(card('kept')))
   expect(await practice.openPhrase('phrase-gone')).toBe(false)
+})
+
+it('an already saved Continue in Practice reopens the phrase at the step reached', async () => {
+  const practice = usePractice(ref<LearningLanguage>('en'))
+  const example = { ...card('a'), mode: 'practice' as const, stage: 'discover' as const }
+  const puzzle = { ...card('b'), phrase_id: 'phrase-a', mode: 'practice' as const }
+  practice.view.value = openedState(state(example))
+  vi.mocked(api)
+    .mockRejectedValueOnce(new ApiError('Service unavailable', 503))
+    .mockImplementationOnce(async (_path, init) => ({
+      receipt: { completion_id: JSON.parse(String(init!.body)).completion_id },
+      replayed: true,
+      state: null,
+    }))
+    .mockResolvedValueOnce(state(puzzle))
+  await practice.complete('continued')
+  await practice.retry()
+  expect(paths()).toEqual(['/practice/complete', '/practice/complete', '/practice/phrase'])
+  expect(practice.view.value.card?.view_token).toBe('b')
+  expect(practice.error.value).toBe('')
 })

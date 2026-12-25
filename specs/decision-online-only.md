@@ -19,6 +19,8 @@ A stored read is replaced on its next use when:
 - the learner pressed **Sync** in the brand row, which drops every stored read and re-reads the open page;
 - a new client build is loaded, because its reads may have another shape.
 
+Returning to view also closes a practice card [left open since an earlier learning day](decision-core-trainer.md#current-views-and-retries).
+
 Starting Daily or Extra always asks the service, so a stale count can never advance practice past the server's real state. Lists in Library and today's studied phrases stay in memory only and follow the same rules on page return.
 
 Retain the useful Vue pending-save behavior; it protects ordinary reloads and brief outages. Do not create an offline scheduling engine, service worker, synchronization service or availability framework. The browser must not advance through unconfirmed scheduled reviews while the application is unavailable.

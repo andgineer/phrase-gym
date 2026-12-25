@@ -107,6 +107,26 @@ class Practice:
         self.reveal(card)
         return self.finish(card, outcome, completion_id)
 
+    def study(self, card: Card, completion_id: str | None = None) -> dict[str, Any]:
+        """Finishes an ungraded learning step."""
+        self.reveal(card)
+        return self.finish(card, "continued", completion_id)
+
+    def reach_recall(self, lesson_id: str | None = None, language: str = "en") -> Card:
+        """Opens Daily and finishes learning steps until it asks for a graded recall."""
+        card = self.card(lesson_id, language)
+        while card["stage"] != "recall":
+            card = self.study(card)["state"]["card"]
+        return card
+
+    def learn(self, *phrase_ids: str) -> None:
+        """Takes phrases, or all unmet ones, through both learning steps to their first recall."""
+        unmet = "SELECT id FROM phrases WHERE studied_at IS NULL AND next_stage='discover'"
+        for phrase_id in phrase_ids or [row["id"] for row in self.rows(unmet)]:
+            card = self.practise(phrase_id)
+            while card["stage"] != "recall":
+                card = self.study(card)["state"]["card"]
+
     def today(self, lesson_id: str | None = None, language: str = "en") -> dict[str, Any]:
         query = {"language": language} | ({"lesson_id": lesson_id} if lesson_id else {})
         response = self.client.get("/api/practice/today", params=query)
@@ -120,8 +140,9 @@ class Practice:
 
     def rate_all_new(self) -> None:
         state = self.daily()
-        while state["card"] and state["card"]["kind"] == "new":
-            state = self.rate(state["card"], "not_yet")["state"]
+        while (card := state["card"]) and card["kind"] == "new":
+            step = self.rate(card, "not_yet") if card["stage"] == "recall" else self.study(card)
+            state = step["state"]
 
     def rows(self, sql: str, *parameters: object) -> list[dict[str, Any]]:
         with self.database.read() as connection:
@@ -151,7 +172,7 @@ class Practice:
         with self.database.write() as connection:
             for phrase_id in phrase_ids:
                 connection.execute(
-                    "UPDATE phrases SET studied_at=?, due_at=? WHERE id=?",
+                    "UPDATE phrases SET studied_at=?, due_at=?, next_stage='recall' WHERE id=?",
                     (earlier, earlier, phrase_id),
                 )
 

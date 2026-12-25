@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+from phrase_gym.contracts.search_terms import search_key
 from phrase_gym.server import schema_upgrade, storage
 from phrase_gym.server.current_practice import CurrentPractice
 from phrase_gym.server.library import LibraryService
@@ -139,6 +140,62 @@ def test_a_card_left_open_in_the_first_bank_keeps_its_sentence_and_hint(
     card = CurrentPractice(database, lambda: now).read("en").card
     assert card and (card.sentence_id, card.view_token) == ("sentence-1", "token-1")
     assert (card.prompt.text, card.hint) == ("मुझे __________ चाहिए।", shown)
+
+
+LEARNED = """
+UPDATE sentences SET easier_json='[{{"hidden": [[5, 7]], "hints": ["wet"]}}]', last_puzzle=1,
+  last_hint='wet' WHERE id='sentence-1';
+UPDATE sentences SET last_puzzle=0, last_hint='w…' WHERE id='sentence-2';
+INSERT INTO phrases (id, lesson_id, source_id, item_id, source_label, language, target, explanation,
+  contexts_json, search_primary, search_text, created_at, position, fsrs_json, due_at, last_review,
+  studied_at)
+SELECT column1, 'lesson-1', 'src', column1, 'Course', 'en', column1, '', '[]', '', '',
+  '2026-12-25T10:00:00+00:00', 1, '{{}}', '2027-01-01T10:00:00+00:00', '2026-12-25T10:00:00+00:00',
+  '2026-12-25T10:00:00+00:00' FROM (VALUES ('missed'), ('recalled'));
+INSERT INTO practice_log SELECT column1, column2, 't', 't', 'l', 'en', column3, '2026-12-25',
+  'daily', 'recall', column4, column5 FROM (VALUES
+  ('a', 'missed', '2026-12-24T10', 'easy', 1), ('b', 'missed', '2026-12-25T10', 'not_yet', 1),
+  ('c', 'missed', '2026-12-25T11', 'easy', 0), ('d', 'recalled', '2026-12-25T10', 'effort', 1));
+INSERT INTO current_view (language, traversal_id, learning_date, origin, skipped_json, phrase_id,
+  sentence_id, view_token, kind, practice, revealed, puzzle_index, hint_index)
+VALUES ('en', 'traversal-1', '2026-12-25', 'daily', '[]', 'phrase-1', 'sentence-1', 'token-1',
+  'new', 0, 0, {puzzle}, 0);
+"""
+
+
+@pytest.mark.parametrize(
+    ("puzzle", "stage", "text"),
+    [("1", "reconstruct", "मुझे _नी चाहिए।"), ("0", "recall", "मुझे __________ चाहिए।")],
+)
+def test_a_bank_from_before_the_learning_steps_continues_where_it_was(
+    tmp_path: Path, puzzle: str, stage: str, text: str
+) -> None:
+    bank = tmp_path / "bank"
+    library_at(bank, 16, FIRST_BANK)
+    with closing(sqlite3.connect(bank / "phrase-gym.sqlite3")) as connection:
+        connection.create_function("search_key", -1, search_key)
+        for step in (17, 18):
+            connection.executescript(STEPS[step])
+        connection.executescript(LEARNED.format(puzzle=puzzle))
+        connection.execute("UPDATE meta SET value='18' WHERE key='schema_version'")
+        connection.commit()
+        scheduled = connection.execute("SELECT id, fsrs_json, due_at FROM phrases").fetchall()
+    database = Database(bank)
+    now = datetime(2026, 12, 25, 12, tzinfo=UTC)
+    card = CurrentPractice(database, lambda: now).read("en").card
+    assert card and (card.view_token, card.stage, card.prompt.text) == ("token-1", stage, text)
+    with database.read() as connection:
+        after = connection.execute("SELECT id, fsrs_json, due_at FROM phrases").fetchall()
+        assert [tuple(row) for row in after] == scheduled
+        steps = connection.execute("SELECT id, next_stage, misses FROM phrases").fetchall()
+        assert {row[0]: tuple(row)[1:] for row in steps} == {
+            "phrase-1": ("discover", 0),
+            "missed": ("reconstruct", 1),
+            "recalled": ("recall", 0),
+        }
+        shown = connection.execute("SELECT last_easier_puzzle, last_easier_hint FROM sentences")
+        assert [tuple(row) for row in shown.fetchall()] == [(1, "wet"), (None, None)]
+        assert connection.execute("SELECT COUNT(*) FROM practice_log").fetchone()[0] == 4
 
 
 def test_failed_upgrade_step_leaves_the_database_at_its_old_version(

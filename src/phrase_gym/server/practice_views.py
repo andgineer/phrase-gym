@@ -1,25 +1,17 @@
 import json
-import random
 import sqlite3
-from dataclasses import dataclass
 from datetime import datetime
 from uuid import uuid4
 
 from phrase_gym.contracts.languages import LearningLanguage
-from phrase_gym.server.contracts import CardKind, PracticeMode
+from phrase_gym.server.contracts import PracticeMode
 from phrase_gym.server.practice_contracts import (
     CardAnswer,
     PracticeCard,
     RatingReturnDays,
     ViewAction,
 )
-from phrase_gym.server.puzzles import (
-    Support,
-    choose,
-    choose_puzzle,
-    puzzle_prompt,
-    sentence_puzzles,
-)
+from phrase_gym.server.puzzles import puzzle_prompt, stage_puzzles, text_parts
 from phrase_gym.server.recording_views import view_recordings
 from phrase_gym.server.records import (
     PhraseRecord,
@@ -28,12 +20,8 @@ from phrase_gym.server.records import (
     ViewRecord,
     fetch_one,
 )
-from phrase_gym.server.scheduling import return_days
-from phrase_gym.server.sentences import (
-    find_sentence,
-    phrase_sentences,
-    reference_url,
-)
+from phrase_gym.server.scheduling import next_day_start, return_days
+from phrase_gym.server.sentences import find_sentence, reference_url
 
 
 class PracticeConflictError(ValueError):
@@ -42,15 +30,6 @@ class PracticeConflictError(ValueError):
 
 class StaleViewError(PracticeConflictError):
     pass
-
-
-@dataclass(frozen=True, slots=True)
-class Appearance:
-    """How a phrase is about to be shown; the caller decides how much support it gets."""
-
-    kind: CardKind
-    support: Support
-    practice: bool = False
 
 
 def load_view(connection: sqlite3.Connection, language: LearningLanguage) -> ViewRecord | None:
@@ -73,64 +52,25 @@ def start_traversal(
     origin: str,
     lesson_id: str | None,
 ) -> None:
-    # Pass receipts only support retries and grading within their traversal; another
+    # Pass and step receipts only support retries and grading within their traversal; another
     # language's traversal keeps its own.
     connection.execute(
-        "DELETE FROM operations WHERE kind IN ('pass', 'revealed_pass') AND "
+        "DELETE FROM operations WHERE kind IN ('pass', 'revealed_pass', 'step') AND "
         "json_extract(result_json, '$.phrase_id') NOT IN "
         "(SELECT id FROM phrases WHERE language<>?)",
         (language,),
     )
     connection.execute(
         "INSERT OR REPLACE INTO current_view (language, traversal_id, learning_date, origin, "
-        "lesson_id, skipped_json, phrase_id, sentence_id, view_token, kind, practice, revealed, "
-        "puzzle_index, hint_index) VALUES (?,?,?,?,?,'[]',NULL,NULL,NULL,NULL,0,0,NULL,NULL)",
+        "lesson_id, skipped_json, practice, revealed) VALUES (?,?,?,?,?,'[]',0,0)",
         (language, str(uuid4()), day, origin, lesson_id),
-    )
-
-
-def show_phrase(
-    connection: sqlite3.Connection,
-    phrase: PhraseRecord,
-    appearance: Appearance,
-    rng: random.Random,
-) -> None:
-    sentences = phrase_sentences(connection, phrase.id)
-    last = next((item for item in sentences if item.id == phrase.last_sentence_id), None)
-    # Authors put the clearest sentence first; later visits vary it.
-    sentence = choose(rng, sentences, last) if last else sentences[0]
-    previous_hint = last.last_hint if last else None
-    chosen = choose_puzzle(sentence, appearance.support, rng, previous_hint)
-    hints = sentence_puzzles(sentence)[chosen.puzzle].hints
-    connection.execute(
-        "UPDATE phrases SET last_sentence_id=? WHERE id=?",
-        (sentence.id, phrase.id),
-    )
-    connection.execute(
-        "UPDATE sentences SET last_puzzle=?, last_hint=? WHERE id=?",
-        (chosen.puzzle, None if chosen.hint is None else hints[chosen.hint], sentence.id),
-    )
-    # Every appearance gets a fresh token, even when the same phrase is shown again.
-    connection.execute(
-        "UPDATE current_view SET phrase_id=?, sentence_id=?, view_token=?, kind=?, practice=?, "
-        "revealed=0, puzzle_index=?, hint_index=? WHERE language=?",
-        (
-            phrase.id,
-            sentence.id,
-            str(uuid4()),
-            appearance.kind,
-            int(appearance.practice),
-            chosen.puzzle,
-            chosen.hint,
-            phrase.language,
-        ),
     )
 
 
 def clear_phrase(connection: sqlite3.Connection, language: LearningLanguage) -> None:
     connection.execute(
         "UPDATE current_view SET phrase_id=NULL, sentence_id=NULL, view_token=NULL, kind=NULL, "
-        "practice=0, revealed=0, puzzle_index=NULL, hint_index=NULL WHERE language=?",
+        "stage=NULL, practice=0, revealed=0, puzzle_index=NULL, hint_index=NULL WHERE language=?",
         (language,),
     )
 
@@ -179,18 +119,19 @@ def practice_card(
     phrase: PhraseRecord,
     now: datetime,
 ) -> PracticeCard:
-    if view.view_token is None or view.kind is None:
+    if view.view_token is None or view.kind is None or view.stage is None:
         raise StaleViewError("This card is no longer current. Open Daily to continue.")
     sentence = view_sentence(connection, view)
-    puzzle = sentence_puzzles(sentence)[view.puzzle_index or 0]
+    puzzle = stage_puzzles(sentence, view.stage)[view.puzzle_index or 0]
     revealed = bool(view.revealed)
     answer = returns = None
     if revealed:
-        days = return_days(connection, phrase, now)
+        days = return_days(connection, phrase, now) if view.stage == "recall" else None
         returns = RatingReturnDays(**days) if days else None
         answer = CardAnswer(
             target=phrase.target,
             text=sentence.text,
+            parts=text_parts(sentence),
             explanation=phrase.explanation,
             detailed_explanation=phrase.detailed_explanation,
             usage_contexts=json.loads(phrase.contexts_json),
@@ -202,7 +143,9 @@ def practice_card(
         sentence_id=sentence.id,
         mode=view_mode(view),
         kind=view.kind,
+        stage=view.stage,
         revealed=revealed,
+        closes_at=next_day_start(connection, now).isoformat(),
         instruction=sentence.instruction,
         prompt=puzzle_prompt(sentence, puzzle),
         hint=puzzle.hints[view.hint_index] if view.hint_index is not None else None,

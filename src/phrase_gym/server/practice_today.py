@@ -48,6 +48,7 @@ class TodayPractice:
                 sentence_id=None,
                 view_token=None,
                 kind=None,
+                stage=None,
                 practice=0,
                 revealed=0,
                 puzzle_index=None,

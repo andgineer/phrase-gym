@@ -2,7 +2,7 @@ import type { Page } from '@playwright/test'
 import { card } from './extra-package'
 import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
-import { moveServerClock, publishPackage } from './helpers'
+import { continueStep, moveServerClock, publishPackage } from './helpers'
 
 // Every puzzle comes from the stored card, so all of this works without Coach.
 test.use({ coachEnabled: false })
@@ -109,16 +109,27 @@ const examples: { line: Line; easier: string; full: string; clue: string; langua
 ]
 
 for (const { line, easier, full, clue, language = 'en' } of examples)
-  test(`${line.target} is met as an easier puzzle and returns as full recall`, async ({ page }) => {
+  test(`${line.target} is rebuilt from an easier puzzle before its full recall`, async ({
+    page,
+  }) => {
     const meaningLanguage = language === 'de' ? 'ru' : 'en'
-    await publishPackage(page, puzzlePackage(line, language, meaningLanguage), 1)
+    await publishPackage(page, puzzlePackage(line, language, meaningLanguage), 1, { unmet: true })
     await page.goto(`/#${language}`)
-    for (const front of [easier, full]) {
-      await start(page).click()
-      await expectPuzzle(page, line, front, clue)
+    await start(page).click()
+    await expect(answer(page)).toHaveText(line.text)
+    await expect(answer(page).locator('mark')).toHaveText(line.hidden)
+    await continueStep(page)
+    await expectPuzzle(page, line, easier, clue)
+    await page.reload()
+    await start(page).click()
+    await expectPuzzle(page, line, easier, clue)
+    await continueStep(page)
+    // The first recall and the next visit after success hide the same whole target.
+    for (let visit = 0; visit < 2; visit++) {
+      await expectPuzzle(page, line, full, clue)
       await page.reload()
       await start(page).click()
-      await expectPuzzle(page, line, front, clue)
+      await expectPuzzle(page, line, full, clue)
       await card(page).getByRole('button', { name: 'Reveal', exact: true }).click()
       await expect(answer(page)).toHaveText(line.text)
       await expect(card(page)).toContainText(`${line.target} is the expression to recall.`)
@@ -126,6 +137,7 @@ for (const { line, easier, full, clue, language = 'en' } of examples)
       await expect(page.getByTestId('lesson-counts')).toContainText('Nothing waiting today')
       await moveServerClock(page, new Date(Date.now() + 40 * 24 * 3600 * 1000).toISOString())
       await page.reload()
+      if (!visit) await start(page).click()
     }
   })
 
@@ -145,9 +157,12 @@ const granted: Line = {
 test('a varied puzzle and its hint stay through reloads and change on the next visit', async ({
   page,
 }) => {
-  await publishPackage(page, puzzlePackage(granted), 1)
+  await publishPackage(page, puzzlePackage(granted), 1, { unmet: true })
   await page.goto('/')
   await expect(page.getByTestId('lesson-counts')).toHaveText('0 due · 1 new')
+  await start(page).click()
+  await continueStep(page)
+  await page.reload()
   const seen: { front: string; clue: string }[] = []
   for (let visit = 0; visit < 4; visit++) {
     await start(page).click()
@@ -160,7 +175,7 @@ test('a varied puzzle and its hint stay through reloads and change on the next v
     }
     if (seen.length) expect(shown.clue).not.toBe(seen.at(-1)!.clue)
     seen.push(shown)
-    // Passing without a grade keeps the item new, so its next visit is another easier puzzle.
+    // Passing leaves the item at this step, so its next visit is another easier puzzle.
     await card(page).getByRole('button', { name: 'Reveal', exact: true }).click()
     await expect(answer(page)).toHaveText(granted.text)
     await card(page).getByRole('button', { name: 'Skip', exact: true }).click()

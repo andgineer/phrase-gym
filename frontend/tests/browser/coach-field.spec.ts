@@ -7,8 +7,10 @@ import {
   importStatus,
   libraryPhrase,
   playedMedia,
+  continueStep,
   rateNew,
   revealAnswer,
+  skipLearningSteps,
   savedTakes,
   moveServerClock,
 } from './helpers'
@@ -48,6 +50,7 @@ test('a typed phrase and word reach Coach practice while practice continues', as
   await field(page).fill('   ')
   await expect(coachButton(page)).toBeDisabled()
   await awaitPublished(page, await submitToCoach(page, typedPhrase))
+  await skipLearningSteps(page)
   await page.getByRole('navigation').getByRole('button', { name: 'Practice' }).click()
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   const card = page.locator('article.practice-card')
@@ -67,14 +70,17 @@ test('a typed phrase and word reach Coach practice while practice continues', as
   expect(resumed.view_token).toBe(beforeLeave.view_token)
   await revealAnswer(page)
   await expect(card.getByRole('heading', { name: phraseText })).toBeVisible()
-  await card.getByRole('button', { name: 'Again', exact: true }).click()
+  await card.getByRole('button', { name: 'Hard', exact: true }).click()
 
   await awaitPublished(page, wordRequest)
   await page.getByRole('navigation').getByRole('button', { name: 'Practice' }).click()
   await page.getByRole('button', { name: 'Start', exact: true }).click()
+  await expect(card.getByRole('heading', { name: wordText })).toBeVisible()
+  await continueStep(page)
+  await continueStep(page)
   await revealAnswer(page)
   await expect(card.getByRole('heading', { name: wordText })).toBeVisible()
-  await rateNew(page)
+  await rateNew(page, false, true, 'Hard')
   const lessons = await (await page.request.get('/api/lessons?language=en')).json()
   expect(lessons.items).toEqual([
     expect.objectContaining({ title: 'Coach practice', phrase_count: 2 }),

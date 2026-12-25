@@ -13,6 +13,8 @@ MAX_DAILY_LIMIT = 500
 MAX_WEEKLY_TARGET = 6
 PracticeMode = Literal["daily", "extra", "practice"]
 CardKind = Literal["new", "recall"]
+# Only a recall is graded; the steps before it teach the item.
+Stage = Literal["discover", "reconstruct", "recall"]
 ReturnPace = Literal["often", "balanced", "rarely"]
 # Take identities become file names: no separators or dots, and lowercase so that IDs differing
 # only by case cannot share a file on case-insensitive filesystems.
@@ -36,6 +38,8 @@ class RecordingUpload(StrictModel):
     view_token: str = Field(pattern=STORED_ID_PATTERN)
     mode: PracticeMode
     kind: CardKind
+    # A take that waited in the browser since before the learning steps names none.
+    stage: Stage = "recall"
     prompt: Prompt
     hint: str | None = Field(default=None, max_length=100)
     captured_at: str = Field(min_length=10, max_length=64)
@@ -134,6 +138,7 @@ class SavedRecording(StrictModel):
     url: str
     mode: PracticeMode
     kind: CardKind
+    stage: Stage
     prompt: Prompt
     hint: str | None
     answer: str

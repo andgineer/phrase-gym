@@ -696,6 +696,8 @@ export interface components {
             detailed_explanation: string | null;
             /** Explanation */
             explanation: string;
+            /** Parts */
+            parts: components["schemas"]["TextPart"][];
             /** Reference Url */
             reference_url: string;
             /** Target */
@@ -848,6 +850,12 @@ export interface components {
             sentence_id: string;
             /** Skipped */
             skipped: boolean;
+            /**
+             * Stage
+             * @default recall
+             * @enum {string}
+             */
+            stage: "discover" | "reconstruct" | "recall";
         };
         /** CompletionRequest */
         CompletionRequest: {
@@ -857,7 +865,7 @@ export interface components {
              * Outcome
              * @enum {string}
              */
-            outcome: "not_yet" | "effort" | "got_it" | "easy" | "skipped";
+            outcome: "not_yet" | "effort" | "got_it" | "easy" | "skipped" | "continued";
             /** Phrase Id */
             phrase_id: string;
             /** View Token */
@@ -1290,6 +1298,8 @@ export interface components {
         /** PracticeCard */
         PracticeCard: {
             answer: components["schemas"]["CardAnswer"] | null;
+            /** Closes At */
+            closes_at: string;
             /** Hint */
             hint: string | null;
             /** Instruction */
@@ -1314,6 +1324,11 @@ export interface components {
             revealed: boolean;
             /** Sentence Id */
             sentence_id: string;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "discover" | "reconstruct" | "recall";
             /** View Token */
             view_token: string;
         };
@@ -1512,6 +1527,12 @@ export interface components {
             prompt: components["schemas"]["Prompt"];
             /** Sentence Id */
             sentence_id: string;
+            /**
+             * Stage
+             * @default recall
+             * @enum {string}
+             */
+            stage: "discover" | "reconstruct" | "recall";
             /** View Token */
             view_token: string;
         };
@@ -1558,6 +1579,11 @@ export interface components {
              */
             mode: "daily" | "extra" | "practice";
             prompt: components["schemas"]["Prompt"];
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "discover" | "reconstruct" | "recall";
             /** Url */
             url: string;
         };
@@ -1643,6 +1669,13 @@ export interface components {
              * @enum {string}
              */
             rating: "not_yet" | "effort" | "got_it" | "easy";
+            /** Text */
+            text: string;
+        };
+        /** TextPart */
+        TextPart: {
+            /** Target */
+            target: boolean;
             /** Text */
             text: string;
         };

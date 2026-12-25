@@ -121,13 +121,19 @@ def publish(
     client: TestClient,
     package: Package,
     audio: dict[str, dict[str, str]] | None = None,
+    *,
+    unmet: bool = False,
 ) -> dict[str, Any]:
+    """Most tests are about recall, so phrases arrive past their learning steps unless unmet."""
     response = client.post(
         "/api/imports",
         json={"package": package, "references": audio or references(package)},
     )
     assert response.status_code == 202, response.text
     assert response.json()["status"] == "added"
+    if not unmet:
+        with client.app.state.database.write() as connection:
+            connection.execute("UPDATE phrases SET next_stage='recall' WHERE studied_at IS NULL")
     return response.json()
 
 
@@ -241,6 +247,7 @@ def upload_take(
             "view_token": card["view_token"],
             "mode": card["mode"],
             "kind": card["kind"],
+            "stage": card["stage"],
             "prompt": card["prompt"],
             "hint": card["hint"],
             "captured_at": captured_at,

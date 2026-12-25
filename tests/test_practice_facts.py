@@ -89,6 +89,9 @@ def test_today_counts_cover_daily_extra_and_practice_outcomes(practice: Practice
     recalls = ["got_it", "effort", "not_yet", "skipped", "got_it"]
     kinds = []
     while state["card"]:
+        if state["card"]["stage"] != "recall":
+            state = practice.study(state["card"])["state"]
+            continue
         kinds.append(state["card"]["kind"])
         outcome = "not_yet" if kinds[-1] == "new" else recalls.pop(0)
         state = rate(practice, state["card"], outcome)["state"]
@@ -97,7 +100,10 @@ def test_today_counts_cover_daily_extra_and_practice_outcomes(practice: Practice
     assert extra["card"]["kind"] == "recall"
     rate(practice, extra["card"], "got_it")
     phrase_id = practice.log()[0]["phrase_id"]
-    rate(practice, practice.practise(phrase_id), "effort")
+    practised = practice.practise(phrase_id)
+    if practised["stage"] != "recall":
+        practised = practice.study(practised)["state"]["card"]
+    rate(practice, practised, "effort")
     assert facts(practice)["today"] == {
         "completions": 7,
         "new_attempts": 1,
@@ -319,7 +325,7 @@ def test_library_splits_phrases_into_due_now_later_and_new(practice: Practice) -
     practice.later(days=1)
     assert library(practice) == {"due_count": 2, "later_count": 0, "new_count": 2}
     practice.set_limits(1, 0)
-    rate(practice, practice.card(), "got_it")
+    rate(practice, practice.reach_recall(), "got_it")
     # The phrase left beyond today's due allowance still counts as due now.
     assert library(practice) == {"due_count": 1, "later_count": 1, "new_count": 2}
 
@@ -330,7 +336,7 @@ def test_long_term_memory_counts_phrases_whose_fsrs_stability_reaches_21_days(
     publish(practice.client, many(3))
     practice.rate_all_new()
     practice.later(days=1)
-    card = practice.card()
+    card = practice.reach_recall()
     rate(practice, card, "got_it")
     rated = {"id": card["phrase_id"]}
     stability = practice.rows(

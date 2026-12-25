@@ -2,11 +2,10 @@ import random
 from collections.abc import Callable
 from datetime import UTC, datetime
 
-from phrase_gym.server.contracts import CardKind
+from phrase_gym.server.appearance import next_appearance, show_phrase
 from phrase_gym.server.practice_contracts import PracticeState
 from phrase_gym.server.practice_state import practice_state
-from phrase_gym.server.practice_views import Appearance, load_view, show_phrase, start_traversal
-from phrase_gym.server.puzzles import USUAL_SUPPORT
+from phrase_gym.server.practice_views import load_view, start_traversal
 from phrase_gym.server.records import PhraseRecord, fetch_one
 from phrase_gym.server.scheduling import learning_day
 from phrase_gym.server.storage import Database
@@ -41,10 +40,11 @@ class PhrasePractice:
             day = learning_day(connection, now)
             language = phrase.language
             view = load_view(connection, language)
-            origin = view.origin if view is not None and view.learning_date == day else "daily"
-            start_traversal(connection, day, language, origin, None)
-            # Replacing the active phrase closes its language's unfinished regular view ungraded.
-            kind: CardKind = "recall" if phrase.studied_at else "new"
-            shown = Appearance(kind, USUAL_SUPPORT[kind], practice=True)
-            show_phrase(connection, phrase, shown, self.rng)
+            today = view is not None and view.learning_date == day
+            # Coming back to a card left unfinished today resumes it with its puzzle.
+            if not (view and today and view.practice and view.phrase_id == phrase.id):
+                # Replacing the active phrase closes its language's regular view ungraded.
+                origin = view.origin if view and today else "daily"
+                start_traversal(connection, day, language, origin, None)
+                show_phrase(connection, phrase, next_appearance(phrase, practice=True), self.rng)
             return practice_state(connection, now, day, language)

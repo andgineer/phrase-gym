@@ -44,6 +44,7 @@ def test_new_phrase_hides_answer_and_first_grade_initializes_schedule(
         "learning_date": "2026-10-28",
         "mode": "daily",
         "kind": "new",
+        "stage": "recall",
         "rating": "not_yet",
         "skipped": False,
         "fsrs_updated": True,
@@ -195,7 +196,7 @@ def test_nothing_waiting_and_empty_lesson_messages(practice: Practice) -> None:
     lesson_id = practice.client.get("/api/lessons?language=en").json()["items"][0]["id"]
     practice.rate_all_new()
     practice.later(days=1)
-    waiting = practice.card()
+    waiting = practice.reach_recall()
     practice.reveal(waiting)
     practice.finish(waiting, "got_it")
     practice.later(days=1)

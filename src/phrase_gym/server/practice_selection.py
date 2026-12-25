@@ -5,9 +5,8 @@ from datetime import datetime
 
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.allowance import daily_progress
-from phrase_gym.server.contracts import CardKind
-from phrase_gym.server.practice_views import Appearance, clear_phrase, load_view, show_phrase
-from phrase_gym.server.puzzles import USUAL_SUPPORT
+from phrase_gym.server.appearance import next_appearance, show_phrase
+from phrase_gym.server.practice_views import clear_phrase, load_view
 from phrase_gym.server.records import PhraseRecord, ViewRecord, fetch_all
 from phrase_gym.server.scheduling import effective_due
 
@@ -55,20 +54,27 @@ def draw_phrase(
     now: datetime,
     day: str,
     rng: random.Random,
-) -> tuple[PhraseRecord, CardKind] | None:
+) -> PhraseRecord | None:
     progress = daily_progress(connection, day, view.language)
     due_left = max(progress.due_allowance - progress.due_completed, 0)
     new_left = max(progress.new_allowance - progress.new_completed, 0)
     # FSRS needs the longest-due phrases reviewed first; only their order within the session varies.
     due = due_phrases(connection, view, now)[:due_left]
     fresh = new_phrases(connection, view)
-    new_slots = min(new_left, len(fresh))
-    if not due and not new_slots:
+    # A phrase keeps its slot from its first step to its first grade, so begun ones come first.
+    begun = [phrase for phrase in fresh if phrase.next_stage != "discover"] if new_left else []
+    unmet = [phrase for phrase in fresh if phrase.next_stage == "discover"]
+    unmet_slots = min(max(new_left - len(begun), 0), len(unmet))
+    if len(due) + len(begun) + unmet_slots > 1:
+        # The view still names the phrase just practised; another one comes in between.
+        due = [phrase for phrase in due if phrase.id != view.phrase_id]
+        begun = [phrase for phrase in begun if phrase.id != view.phrase_id]
+    # One chance per remaining slot shuffles due and new phrases uniformly through the session.
+    slots = [*due, *[begun] * min(new_left, len(begun)), *[unmet] * unmet_slots]
+    if not slots:
         return None
-    # Weighting by remaining slots shuffles due and new phrases uniformly through the session.
-    if rng.randrange(len(due) + new_slots) < len(due):
-        return rng.choice(due), "recall"
-    return rng.choice(fresh), "new"
+    drawn = rng.choice(slots)
+    return rng.choice(drawn) if isinstance(drawn, list) else drawn
 
 
 def advance(
@@ -81,9 +87,8 @@ def advance(
     view = load_view(connection, language)
     if view is None:
         return
-    drawn = draw_phrase(connection, view, now, day, rng)
-    if drawn is None:
+    phrase = draw_phrase(connection, view, now, day, rng)
+    if phrase is None:
         clear_phrase(connection, language)
-        return
-    phrase, kind = drawn
-    show_phrase(connection, phrase, Appearance(kind, USUAL_SUPPORT[kind]), rng)
+    else:
+        show_phrase(connection, phrase, next_appearance(phrase), rng)

@@ -19,6 +19,7 @@ def practice(client: TestClient, package: Package) -> Practice:
     practice = Practice(client)
     practice.rate_all_new()
     practice.later(days=1)
+    practice.reach_recall()
     return practice
 
 
@@ -42,10 +43,11 @@ def test_takes_keep_their_support_snapshots_and_upload_after_the_view_moves_on(
     assert practice.daily()["progress"] == progress and practice.log() == log
     history = client.get(f"/api/sentences/{card['sentence_id']}/recordings").json()["items"]
     late = next(item for item in history if item["id"] == late_take)
-    snapshot = {key: late[key] for key in ("mode", "kind", "prompt", "hint", "answer")}
+    snapshot = {key: late[key] for key in ("mode", "kind", "stage", "prompt", "hint", "answer")}
     assert snapshot == {
         "mode": "daily",
         "kind": "recall",
+        "stage": "recall",
         "prompt": card["prompt"],
         "hint": card["hint"],
         "answer": "So far, so good.",

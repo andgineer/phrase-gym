@@ -33,14 +33,18 @@ card in place. The right chevron steps forward to the current card. Hints, histo
 
 Use **Continue** for the ungraded steps. Completing them records the next presentation
 only. They do not count as new completions, successful retrievals or graded reviews.
-Keep the same new item within its one allowance slot through its first rating. Interleave
-another eligible item before the first recall where possible. With only one item, allow
-progress without a timer or an invented failure. The first rating after study is an
+Keep the same new item within its one allowance slot through its first rating. An item that
+has begun continues at the step it reached, on a later day too, and takes a new slot before
+an unmet one. The easier puzzle follows its full example directly, while the wording is
+fresh. Interleave another eligible item before the first recall where possible. With only
+one item, or in phrase-specific Practice, the recall follows at once, without a timer or an
+invented failure. The first rating after study is an
 initial scheduling judgment. Delayed retention is still unknown.
 
 ## Independent recall
 
-1. Start with the clearest sentence. Select the [puzzle and hint](decision-targeted-drilling.md#puzzles-and-hints)
+1. Start with the clearest sentence, and keep it from the full example through the first
+   rating. Select the [puzzle and hint](decision-targeted-drilling.md#puzzles-and-hints)
    automatically. A graded front requires the complete learning objective. Keep the
    answer, reference, saved takes, revealing titles and answer-side help hidden.
 2. Invite the full spoken sentence. Recording is optional. Silent practice remains
@@ -56,10 +60,15 @@ initial scheduling judgment. Delayed retention is still unknown.
    alternative to an ambiguous cue never creates an automatic grade.
 
 After successful recall, introduce a different prepared sentence on a later visit if
-available. Rotate contexts and fade optional support when recall becomes easier. Keep
-identifying clues where ambiguity would return. After **Again**, restore support at
-the next due visit through a brief ungraded reconstruction before full recall.
-On repeated misses, vary the puzzle or use a clearer example. Treat persistent
+available, and keep rotating contexts. Help fades in this order: the full example, an easier
+puzzle, the whole target in the studied sentence, then the whole target in another sentence.
+The clue stays on every front, because without it the gap can fit several expressions.
+After **Again**, restore support at the next due visit through a brief ungraded
+reconstruction before full recall of the same sentence. The first miss returns to the missed
+sentence, or to the clearest one with an easier puzzle when it has none. On repeated misses,
+change the support each time: the clearest sentence, another easier puzzle or clue of it, or
+another sentence. Practising an item again on the day of its rating leaves the help
+prepared for its next due visit. Treat persistent
 ambiguity as a content defect. Never force repeated guessing, launch a provider
 automatically or promote a partial solution to successful recall. Keep a single graded opportunity per scheduled visit.
 
@@ -99,7 +108,7 @@ Saved takes retain their own sentence, puzzle and hint snapshots and stable take
 
 Each learning language has one mutable current-session row, so its Daily resumes independently of the others. It keeps a traversal ID, learning date, entry origin (Daily or Extra), lesson filter, active item, sentence, stage, mask and clue and a bounded set of skipped phrase IDs. Every phrase appearance has a fresh view token distinct from the traversal ID, including ordinary advance, a repeated appearance of the same phrase and entry into Practice. Reveal, Continue and completion mutations bind to both that token and phrase identity. A stale token conflicts even when submitted with a new operation or completion ID.
 
-**Daily** resumes the current regular view, including one opened by Extra; after a traversal ends, Start can draw the eligible ungraded phrases in a fresh pass. A new date closes an unfinished old view ungraded. **Extra** extends the date allowance and starts a fresh traversal, clearing skipped IDs; phrase selection follows separately and creates no completion. Opening phrase-specific **Practice** atomically closes any unfinished regular view of the phrase's language ungraded and invalidates its token, even for the same phrase. It clears the prior traversal's navigation and preserves the date allowance. Practice is the sole valid view until it returns to details; subsequent Daily selects a fresh view instead of restoring the old one. Changing lesson affects the next new view, not the current phrase.
+**Daily** resumes the current regular view, including one opened by Extra; after a traversal ends, Start can draw the eligible ungraded phrases in a fresh pass. A new date closes an unfinished old view ungraded. A page that returns to view with a card from an earlier learning day keeps any finishing take, closes the card and shows the entry with the current day's counts, so nothing can be pressed on a card the service no longer accepts. **Extra** extends the date allowance and starts a fresh traversal, clearing skipped IDs; phrase selection follows separately and creates no completion. Opening phrase-specific **Practice** atomically closes any unfinished regular view of the phrase's language ungraded and invalidates its token, even for the same phrase. It clears the prior traversal's navigation and preserves the date allowance. Opening the same phrase again on that day resumes its unfinished Practice card. Practice is the sole valid view until it returns to details; subsequent Daily selects a fresh view instead of restoring the old one. Changing lesson affects the next new view, not the current phrase.
 
 Each deliberate Extra press has a new stable operation ID; transport retries reuse it. One SQLite transaction persists its request payload, allowance changes, traversal replacement and result. An exact retry returns the persisted result without recalculating targets or replacing the current traversal, even after later completions, another tab's actions, a date change or restart. Changed payload under that ID conflicts. The client treats a replayed result as acknowledgement of that operation and reconciles the current view rather than restoring a superseded view.
 

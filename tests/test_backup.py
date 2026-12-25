@@ -23,7 +23,7 @@ def test_stopped_directory_copy_restores_practice_references_and_takes(
     assert upload_take(client, card, recording_id, take).status_code == 200
     practice.rate(card, "not_yet")
     practice.later(days=1)
-    recall = practice.card()
+    recall = practice.reach_recall()
     practice.reveal(recall)
     practice.finish(recall, "got_it")
     backup = tmp_path.parent / f"backup-{uuid4()}"

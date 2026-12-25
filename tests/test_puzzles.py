@@ -9,8 +9,10 @@ import pytest
 from fastapi.testclient import TestClient
 
 from phrase_gym.server.app import create_app
-from phrase_gym.server.practice_views import Appearance, load_view, show_phrase
-from phrase_gym.server.puzzles import Support, choose
+from phrase_gym.server.appearance import Appearance, show_phrase
+from phrase_gym.server.contracts import Stage
+from phrase_gym.server.practice_views import load_view
+from phrase_gym.server.puzzles import choose
 from phrase_gym.server.records import PhraseRecord, fetch_one
 from tests.phrase_packages import lesson, make_package, phrase, publish, sentence, upload_take
 from tests.practice_client import Card, Practice
@@ -85,15 +87,15 @@ def practised(client: TestClient, item: dict[str, Any], language: str = "en") ->
     return Practice(client)
 
 
-def shown(practice: Practice, support: Support, language: str = "en") -> Card:
-    """The card after another appearance that asks for this much support."""
+def shown(practice: Practice, stage: Stage, language: str = "en") -> Card:
+    """The card after another appearance at this stage."""
     phrase_id = practice.card(language=language)["phrase_id"]
     with practice.database.write() as connection:
         found = fetch_one(
             connection, PhraseRecord, "SELECT * FROM phrases WHERE id=?", (phrase_id,)
         )
         assert found
-        show_phrase(connection, found, Appearance("recall", support), practice.rng)
+        show_phrase(connection, found, Appearance("recall", stage), practice.rng)
     return practice.card(language=language)
 
 
@@ -136,9 +138,13 @@ def test_easier_and_full_puzzles_share_one_clue_and_one_answer(
     answer: tuple[str, str],
 ) -> None:
     practice = practised(client, item, language)
-    supports: list[tuple[Support, str]] = [("easier", easy), ("full", full), ("easier", easy)]
-    for support, text in supports:
-        card = shown(practice, support, language)
+    stages: list[tuple[Stage, str]] = [
+        ("reconstruct", easy),
+        ("recall", full),
+        ("reconstruct", easy),
+    ]
+    for stage, text in stages:
+        card = shown(practice, stage, language)
         assert (card["prompt"]["text"], card["revealed"], card["answer"]) == (text, False, None)
         assert (card["prompt"]["meaning"], card["hint"]) == clue
         revealed = practice.reveal(card)
@@ -146,39 +152,22 @@ def test_easier_and_full_puzzles_share_one_clue_and_one_answer(
         assert (revealed["prompt"], revealed["hint"]) == (card["prompt"], card["hint"])
 
 
-def test_a_first_meeting_is_easier_and_a_return_asks_for_full_recall(client: TestClient) -> None:
-    practice = practised(client, FENCE)
-    first = practice.card()
-    assert (first["kind"], first["prompt"]["text"]) == (
-        "new",
-        "I'm still on the __________ about moving.",
-    )
-    practice.rate(first, "got_it")
-    practice.later(days=30)
-    returned = practice.card()
-    assert (returned["kind"], returned["prompt"]["text"]) == (
-        "recall",
-        "I'm still __________ about moving.",
-    )
-    assert practice.practise(first["phrase_id"])["prompt"] == returned["prompt"]
-
-
 def test_without_an_easier_puzzle_the_learner_gets_full_recall(client: TestClient) -> None:
     line = sentence("So far, so good.", "So far, so good", hints=["far", "thumbs up"])
     practice = practised(client, {"target": "So far, so good.", "sentences": [line]})
-    for support in ("easier", "full"):
-        assert shown(practice, support)["prompt"]["text"] == "__________."
+    for stage in ("reconstruct", "recall"):
+        assert shown(practice, stage)["prompt"]["text"] == "__________."
 
 
 def test_puzzles_and_hints_vary_without_an_immediate_repeat(client: TestClient) -> None:
     practice = practised(client, GRANTED)
-    for support in ("easier", "full"):
-        cards = [shown(practice, support) for _ in range(40)]
+    for stage in ("reconstruct", "recall"):
+        cards = [shown(practice, stage) for _ in range(40)]
         pairs = list(zip(cards, cards[1:], strict=False))
         assert all(before["hint"] != after["hint"] for before, after in pairs)
         fronts = {card["prompt"]["text"] for card in cards}
         hints = {card["hint"] for card in cards}
-        if support == "full":
+        if stage == "recall":
             assert fronts == {"Don't __________."}
             assert hints == {"t… · gr…", "four words", "a gift nobody thanks for"}
         else:
@@ -199,7 +188,7 @@ def test_puzzles_that_share_their_only_hint_do_not_follow_each_other(client: Tes
         easier("granted", hints=["a gift nobody thanks for"]),
     ]
     practice = practised(client, {**GRANTED, "sentences": [line]})
-    cards = [shown(practice, "easier") for _ in range(100)]
+    cards = [shown(practice, "reconstruct") for _ in range(100)]
     pairs = zip(cards, cards[1:], strict=False)
     assert all(before["hint"] != after["hint"] for before, after in pairs)
     assert len({card["prompt"]["text"] for card in cards}) == 3
@@ -217,7 +206,9 @@ def test_a_hint_is_not_repeated_on_the_next_sentence_when_another_helps(client: 
         for name, who, own in (("s1", "Maya", "three words"), ("s2", "Tom", "o… / fe…"))
     ]
     practice = practised(client, {"target": "on the fence", "sentences": lines})
-    cards = [shown(practice, "full") for _ in range(30)]
+    # Only a phrase that was recalled moves on to another sentence.
+    practice.make_due(practice.card()["phrase_id"])
+    cards = [shown(practice, "recall") for _ in range(30)]
     pairs = list(zip(cards, cards[1:], strict=False))
     assert all(before["sentence_id"] != after["sentence_id"] for before, after in pairs)
     assert all(before["hint"] != after["hint"] for before, after in pairs)
@@ -226,7 +217,7 @@ def test_a_hint_is_not_repeated_on_the_next_sentence_when_another_helps(client: 
 
 def test_the_only_hint_is_shown_again(client: TestClient) -> None:
     practice = practised(client, NEITHER)
-    assert [shown(practice, "full")["hint"] for _ in range(3)] == ["n… / n…"] * 3
+    assert [shown(practice, "recall")["hint"] for _ in range(3)] == ["n… / n…"] * 3
 
 
 def test_the_first_avoided_option_matters_most() -> None:
@@ -239,7 +230,7 @@ def test_the_first_avoided_option_matters_most() -> None:
 def test_reload_restart_and_reveal_keep_the_puzzle_and_its_hint(client: TestClient) -> None:
     practice = practised(client, GRANTED)
     for _ in range(6):
-        card = shown(practice, "easier")
+        card = shown(practice, "reconstruct")
         assert practice.card() == card
         with TestClient(create_app()) as restarted:
             again = Practice(restarted, practice.now, seed=99)
@@ -251,7 +242,7 @@ def test_reload_restart_and_reveal_keep_the_puzzle_and_its_hint(client: TestClie
 
 def test_a_take_belongs_to_a_puzzle_and_hint_that_the_sentence_has(client: TestClient) -> None:
     practice = practised(client, NEITHER)
-    easy, full = shown(practice, "easier"), shown(practice, "full")
+    easy, full = shown(practice, "reconstruct"), shown(practice, "recall")
     for card in (easy, full):
         assert upload_take(client, card, str(uuid4())).status_code == 200
         # A take saved before hints were always shown has none.
@@ -262,7 +253,7 @@ def test_a_take_belongs_to_a_puzzle_and_hint_that_the_sentence_has(client: TestC
 
 def test_a_take_cannot_claim_the_hint_of_another_puzzle(client: TestClient) -> None:
     practice = practised(client, GRANTED)
-    full = shown(practice, "full")
+    full = shown(practice, "recall")
     assert upload_take(client, full, str(uuid4()), hint="Two short words").status_code == 409
 
 

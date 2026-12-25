@@ -45,8 +45,12 @@ export async function finishDaily(page: Page, language: 'en' | 'de' = 'en') {
       phrase_id: state.card.phrase_id,
       view_token: state.card.view_token,
     })
+    if (revealed.stage !== 'recall') {
+      state = await completeCard(page, revealed, 'continued')
+      continue
+    }
     completed.push(revealed)
-    state = await completeCard(page, revealed, revealed.kind === 'new' ? 'not_yet' : 'got_it')
+    state = await completeCard(page, revealed, revealed.kind === 'new' ? 'effort' : 'got_it')
   }
   return completed
 }
@@ -65,6 +69,7 @@ export async function seedTake(
       view_token: card.view_token,
       mode: card.mode,
       kind: card.kind,
+      stage: card.stage,
       prompt: card.prompt,
       hint: card.hint,
       captured_at: capturedAt,

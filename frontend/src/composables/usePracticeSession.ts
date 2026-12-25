@@ -53,9 +53,10 @@ export function usePracticeSession(
     context: async () => {
       const current = displayedCard.value
       if (!current) throw new Error('No practice card is open')
-      const { phrase_id, sentence_id, view_token, mode, kind, prompt, hint } = current
+      const { phrase_id, sentence_id, view_token, mode, kind, stage, prompt, hint } = current
       // IndexedDB cannot clone the card's reactive prompt proxy.
-      return { phrase_id, sentence_id, view_token, mode, kind, prompt: { ...prompt }, hint }
+      const front = { prompt: { ...prompt }, hint }
+      return { phrase_id, sentence_id, view_token, mode, kind, stage, ...front }
     },
     retain: takeTransfers.retain,
     finished: async (take: StoredTake) => {
@@ -176,6 +177,14 @@ export function usePracticeSession(
     await capture.release()
   }
 
+  // The server closes an unfinished card with its learning day, so a page that returns later does too.
+  async function leaveOldCard() {
+    const old = card.value
+    if (!old || Date.now() < Date.parse(old.closes_at)) return
+    await leave()
+    if (card.value?.view_token === old.view_token) practice.closeCard()
+  }
+
   async function controlAudio() {
     if (capture.requesting.value) return capture.release()
     if (capture.capturing.value) {
@@ -207,6 +216,7 @@ export function usePracticeSession(
     compareMine,
     complete,
     leave,
+    leaveOldCard,
     settleMedia,
     controlAudio,
   }

@@ -57,7 +57,7 @@ def send(
 
 def revealed(client: TestClient, language: str = "de") -> tuple[dict, dict]:
     practice = Practice(client)
-    card = practice.card(language=language)
+    card = practice.study(practice.card(language=language))["state"]["card"]
     return card, practice.reveal(card)["answer"]
 
 

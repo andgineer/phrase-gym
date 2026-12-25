@@ -31,17 +31,15 @@ def send(client: TestClient, recognizer: Recognizer, text: str) -> dict[str, obj
 
 
 def practised(client: TestClient) -> tuple[dict[str, object], dict[str, object]]:
+    """The easier puzzle that follows the full example."""
     practice = Practice(client)
-    card = practice.card()
+    card = practice.study(practice.card())["state"]["card"]
+    assert card["stage"] == "reconstruct"
     return card, practice.reveal(card)["answer"]
 
 
 def full_recall(client: TestClient) -> dict[str, object]:
-    """The front that the same card shows once it comes back after its first grade."""
-    practice = Practice(client)
-    practice.rate(practice.card(), "got_it")
-    practice.later(days=60)
-    return practice.card()
+    return Practice(client).reach_recall()
 
 
 def inbox(client: TestClient) -> list[dict[str, object]]:

@@ -23,7 +23,7 @@ def practice(client: TestClient, package: Package) -> Practice:
 def recall(practice: Practice) -> Card:
     practice.rate_all_new()
     practice.later(days=1)
-    card = practice.card()
+    card = practice.reach_recall()
     assert card["kind"] == "recall"
     return card
 

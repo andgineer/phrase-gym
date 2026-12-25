@@ -5,7 +5,7 @@ import sqlite3
 from pathlib import Path
 
 from phrase_gym.server.contracts import RecordingReceipt, RecordingUpload
-from phrase_gym.server.puzzles import puzzle_prompt, sentence_puzzles
+from phrase_gym.server.puzzles import puzzle_prompt, stage_puzzles
 from phrase_gym.server.records import RecordingRecord, SentenceRecord, fetch_one
 from phrase_gym.server.sentences import find_sentence
 from phrase_gym.server.storage import Database, write_private
@@ -28,7 +28,7 @@ def _recorded_sentence(
         raise RecordingConflictError("Recording does not belong to a known sentence")
     puzzles = [
         puzzle
-        for puzzle in sentence_puzzles(sentence)
+        for puzzle in stage_puzzles(sentence, upload.stage)
         if upload.prompt == puzzle_prompt(sentence, puzzle)
     ]
     if not puzzles:
@@ -84,7 +84,8 @@ class RecordingStore:
             connection.execute(
                 "INSERT INTO recordings (id,phrase_id,sentence_id,view_token,captured_at,mime_type,"
                 "duration_ms,complete,capture_settings_json,path,byte_length,sha256,mode,"
-                "kind,prompt_json,hint,answer_snapshot) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                "kind,stage,prompt_json,hint,answer_snapshot) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
                 (
                     upload.id,
                     upload.phrase_id,
@@ -100,6 +101,7 @@ class RecordingStore:
                     digest,
                     upload.mode,
                     upload.kind,
+                    upload.stage,
                     upload.prompt.model_dump_json(),
                     upload.hint,
                     sentence.text,

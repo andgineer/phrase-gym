@@ -3,7 +3,13 @@ import { ref } from 'vue'
 import { beforeEach, expect, it, vi } from 'vitest'
 import { ApiError, api } from '../src/api'
 import { usePractice } from '../src/composables/usePractice'
-import { completedPractice, openedState, progressLine, updatedCard } from '../src/practiceReducer'
+import {
+  completedPractice,
+  openedState,
+  progressLine,
+  reviewedCard,
+  updatedCard,
+} from '../src/practiceReducer'
 import type { Card, CompletionResult, PracticeState } from '../src/studyTypes'
 
 vi.mock('../src/api', async (importOriginal) => ({
@@ -23,6 +29,8 @@ function card(token: string, changes: Partial<Card> = {}): Card {
     sentence_id: `sentence-${token}`,
     mode: 'daily',
     kind: 'recall',
+    stage: 'recall',
+    closes_at: '2099-01-01T00:00:00+00:00',
     revealed: false,
     instruction: null,
     prompt: {
@@ -73,6 +81,34 @@ it('ignores a late card for a superseded appearance and reconciles replayed comp
     view: openedState(next),
     reconcile: false,
   })
+})
+
+it('looks back only at a finished card whose answer was shown', () => {
+  const answer = { text: 'So far, so good.' } as Card['answer']
+  const example = card('current', { stage: 'discover', revealed: true, answer })
+  const view = openedState(state(example))
+  const pending = {
+    completion_id: 'done-1',
+    view_token: 'current',
+    phrase_id: 'phrase-current',
+    outcome: 'continued' as const,
+  }
+  const result = (changes: Partial<CompletionResult['receipt']>): CompletionResult => ({
+    receipt: { completion_id: 'done-1', skipped: false, rating: null, ...changes } as never,
+    replayed: false,
+    state: state(card('next')),
+  })
+  expect(reviewedCard(view, pending, result({}))).toEqual({
+    card: example,
+    progress,
+    outcome: 'continued',
+    completionId: 'done-1',
+  })
+  expect(reviewedCard(view, pending, result({ rating: 'easy' }))?.outcome).toBe('easy')
+  expect(reviewedCard(view, pending, result({ skipped: true }))?.outcome).toBe('skipped')
+  expect(reviewedCard(view, pending, result({ completion_id: 'other' }))).toBeNull()
+  expect(reviewedCard(openedState(state(card('current'))), pending, result({}))).toBeNull()
+  expect(reviewedCard(openedState(state(card('next'))), pending, result({}))).toBeNull()
 })
 
 it('labels progress by mode and card kind', () => {

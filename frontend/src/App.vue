@@ -113,6 +113,7 @@ async function initialize() {
 }
 
 onMounted(initialize)
+usePageReturn(session.leaveOldCard)
 usePageReturn(() => Promise.all([loadPreferences(), loadLanguageLine().catch(() => null)]))
 </script>
 

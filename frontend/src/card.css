@@ -88,6 +88,14 @@
   margin: 0 0 14px;
   overflow-wrap: anywhere;
 }
+.practice-card mark {
+  padding: 0 0.12em;
+  border-radius: 6px;
+  color: inherit;
+  background: #dcebdf;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
 .rating-dock {
   position: fixed;
   bottom: 0;
@@ -115,6 +123,12 @@
   outline: 2px solid currentColor;
   outline-offset: -3px;
   opacity: 1;
+}
+.rating-dock .continue {
+  grid-column: 2 / -2;
+}
+.next-navigation {
+  grid-column: -2;
 }
 .rating-navigation {
   display: grid;
@@ -221,6 +235,9 @@
   }
   .card-content {
     border-color: #64776b;
+  }
+  .practice-card mark {
+    background: #35604a;
   }
   .rating-dock .not-yet {
     color: #ffd1cb;

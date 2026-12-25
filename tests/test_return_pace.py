@@ -64,7 +64,7 @@ def test_new_card_forecast_follows_the_chosen_pace(
 def test_recall_forecast_matches_the_return_the_grade_sets(practice: Practice, rating: str) -> None:
     practice.rate_all_new()
     practice.later(days=3)
-    card = practice.card()
+    card = practice.reach_recall()
     assert card["kind"] == "recall" and card["return_days"] is None
     forecast = practice.reveal(card)["return_days"]
     practice.finish(card, rating)

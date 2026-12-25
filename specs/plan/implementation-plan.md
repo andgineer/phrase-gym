@@ -16,28 +16,6 @@ their interval previews. Grade memory only. The learner can mirror pitch, stress
 rhythm and intonation as often as they like. Keep the [playback sequence](../decision-recording-and-comparison.md#observable-behavior)
 for both settings.
 
-## 3. Teach first, then schedule recall
-
-Use the same four steps in Daily, Extra and Practice from the Library.
-
-1. **Discover.** Show the full example, highlighted target and meaning. Listen and mirror.
-2. **Reconstruct.** Solve an easier puzzle, reveal and mirror. Use **Continue** for
-   both learning steps. Neither affects FSRS or the daily counts.
-3. **Recall.** After another item when possible, hide the whole target. Keep enough
-   clues to identify it. Reveal and rate the original attempt. This starts FSRS.
-4. **Retain.** When FSRS brings the item back after success, vary the sentence and
-   gradually reduce help. After **Again**, restore an easier puzzle before the next
-   due recall. Change the support if misses repeat.
-
-Count each item once, regardless of sentence count. Only its first eligible rating
-each learning day updates FSRS. Keep interval previews in sync with that calculation.
-
-**Check** that a single new item works without waiting. Resume the same puzzle after
-interruption. Skip, retries and extra recordings never add a grade. With six new items,
-set daily limits of one due and two new. Grade two **Again**. Leave Practice in the
-background and advance browser and server clocks 14 days. Return without reload or
-Sync. **Start** must offer and deliver **1 due and 2 new** from two due and four new.
-
 ## 4. Have Coach and course imports produce these cards
 
 Apply the same [authoring rules](../decision-targeted-drilling.md) to Coach prompts,

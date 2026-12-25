@@ -1,26 +1,20 @@
 import { computed, ref, type Ref } from 'vue'
 import { ApiError, api } from '../api'
 import type { LearningLanguage } from '../languages'
+import { postPractice } from '../practiceApi'
 import {
   completedPractice,
   extendedPractice,
   initialView,
   openedState,
   pendingFor,
+  reviewedCard,
   updatedCard,
   type PendingCompletion,
   type PendingExtra,
 } from '../practiceReducer'
-import type {
-  Card,
-  CompletionResult,
-  ExtraResult,
-  GradeSkippedResult,
-  Outcome,
-  PracticeState,
-  Rating,
-  ReviewedCard,
-} from '../studyTypes'
+import type { Card, CompletionResult, ExtraResult, Outcome, PracticeState } from '../studyTypes'
+import { useReviewedCards } from './useReviewedCards'
 
 const changed = 'This card changed in another tab or a new day began.'
 const practiceClosed = 'This Practice card changed in another tab or a new day began.'
@@ -28,25 +22,25 @@ const practiceClosed = 'This Practice card changed in another tab or a new day b
 // Daily, Extra and reconciliation use the page's language; a card's own token names its view.
 export function usePractice(language: Ref<LearningLanguage>) {
   const view = ref(initialView())
-  const reviewedCards = ref<ReviewedCard[]>([])
   const busy = ref(false)
   const actionPending = ref(false)
   const cardBusy = computed(() => busy.value || actionPending.value)
-  const gradingSkipped = ref(false)
   const error = ref('')
   const pending = ref<PendingCompletion | null>(null)
   const pendingExtra = ref<PendingExtra | null>(null)
   let lessonId: string | null = null
   // Each open or close starts a new epoch; results from an earlier one never load a card.
   let epoch = 0
+  const { reviewedCards, gradingSkipped, gradeSkipped } = useReviewedCards({
+    view,
+    busy,
+    error,
+    epoch: () => epoch,
+  })
 
   function nextEpoch() {
     actionPending.value = false
     return ++epoch
-  }
-
-  function post<T>(path: string, body: object) {
-    return api<T>(`/practice/${path}`, { method: 'POST', body: JSON.stringify(body) })
   }
 
   async function load(path: string, body: object): Promise<boolean> {
@@ -56,7 +50,7 @@ export function usePractice(language: Ref<LearningLanguage>) {
     // Another open abandons a failed Extra press, so its Retry cannot apply much later.
     pendingExtra.value = null
     try {
-      const state = await post<PracticeState>(path, body)
+      const state = await postPractice<PracticeState>(path, body)
       if (mine !== epoch) return false
       view.value = openedState(state)
       reviewedCards.value = []
@@ -117,7 +111,7 @@ export function usePractice(language: Ref<LearningLanguage>) {
     busy.value = true
     error.value = ''
     try {
-      const result = await post<ExtraResult>('extra', request)
+      const result = await postPractice<ExtraResult>('extra', request)
       if (mine !== epoch) return false
       const step = extendedPractice(view.value, result)
       reviewedCards.value = []
@@ -161,7 +155,7 @@ export function usePractice(language: Ref<LearningLanguage>) {
     actionPending.value = true
     error.value = ''
     try {
-      const updated = await post<Card>('reveal', {
+      const updated = await postPractice<Card>('reveal', {
         view_token: card.view_token,
         phrase_id: card.phrase_id,
       })
@@ -184,31 +178,23 @@ export function usePractice(language: Ref<LearningLanguage>) {
     busy.value = true
     error.value = ''
     try {
-      const result = await post<CompletionResult>('complete', request)
+      const result = await postPractice<CompletionResult>('complete', request)
       // The server kept this completion; a card the learner already left stays closed.
       if (mine !== epoch) return
       const completed = view.value
       const step = completedPractice(completed, request, result)
       pending.value = null
       busy.value = false
-      if (step.reconcile) await resync(false, 'Your answer was saved. Press Start to continue.')
-      else view.value = step.view
+      if (step.reconcile) {
+        // Practice is no regular view to reconcile with; its phrase opens at the step reached.
+        if (request.outcome === 'continued' && completed.card?.mode === 'practice')
+          return void (await openPhrase(request.phrase_id))
+        await resync(false, 'Your answer was saved. Press Start to continue.')
+      } else view.value = step.view
       const next = view.value.card
       if (mine !== epoch || !next || next.view_token === completed.card?.view_token) return
-      const outcome = result.receipt.skipped ? 'skipped' : result.receipt.rating
-      if (
-        completed.card?.view_token === request.view_token &&
-        completed.card.answer &&
-        result.receipt.completion_id === request.completion_id &&
-        outcome
-      ) {
-        reviewedCards.value.push({
-          card: completed.card,
-          progress: completed.progress,
-          outcome,
-          completionId: request.completion_id,
-        })
-      }
+      const reviewed = reviewedCard(completed, request, result)
+      if (reviewed) reviewedCards.value.push(reviewed)
     } catch (cause) {
       if (mine !== epoch) return
       if (cause instanceof ApiError && cause.status === 409) {
@@ -218,28 +204,6 @@ export function usePractice(language: Ref<LearningLanguage>) {
       } else error.value = `${String(cause)} The card is unchanged; retry to save it.`
     } finally {
       busy.value = false
-    }
-  }
-
-  async function gradeSkipped(completionId: string, rating: Rating) {
-    const skipped = reviewedCards.value.find((card) => card.completionId === completionId)
-    if (busy.value || gradingSkipped.value || skipped?.outcome !== 'skipped') return
-    const mine = epoch
-    gradingSkipped.value = true
-    error.value = ''
-    try {
-      const result = await post<GradeSkippedResult>('grade-skipped', {
-        completion_id: completionId,
-        rating,
-      })
-      if (mine === epoch && result.receipt.rating) {
-        skipped.outcome = result.receipt.rating
-        view.value = { ...view.value, progress: result.progress }
-      }
-    } catch (cause) {
-      if (mine === epoch) error.value = String(cause)
-    } finally {
-      if (mine === epoch) gradingSkipped.value = false
     }
   }
 

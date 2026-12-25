@@ -17,7 +17,7 @@ def test_reset_replaces_database_clock_rng_and_files(tmp_path, monkeypatch):
         old_app = server.app
         old_directory = old_app.state.database.data_dir
         old_rng = old_app.state.daily.rng
-        publish(client, make_package())
+        publish(client, make_package(), unmet=True)
         client.post("/__test/clock/2035-01-01T12:00:00+00:00").raise_for_status()
         assert old_app.state.daily.clock().year == 2035
         client.post("/api/coach/requests", json=coach_payload("pending")).raise_for_status()

@@ -124,7 +124,7 @@ def test_an_identical_card_sent_twice_while_waiting_is_kept_once(client: TestCli
 def test_an_exact_match_leaves_the_learned_card_untouched(client: TestClient) -> None:
     finish(client, send(client))
     practice = Practice(client)
-    card = practice.card()
+    card = practice.reach_recall()
     practice.rate(card, "not_yet")
     upload_take(client, card, str(uuid4())).raise_for_status()
     before = practice.phrase(card["phrase_id"])
@@ -176,6 +176,7 @@ def test_a_card_that_differs_in_one_detail_is_kept_beside_the_first(
     assert inbox(client) == []
 
     practice = Practice(client)
+    practice.learn()
     first = practice.card()
     practice.rate(first, "got_it")
     upload_take(client, first, str(uuid4())).raise_for_status()

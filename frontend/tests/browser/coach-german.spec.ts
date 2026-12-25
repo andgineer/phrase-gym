@@ -8,6 +8,7 @@ import {
   libraryPhrase,
   phraseSearch,
   playedMedia,
+  continueStep,
   revealAnswer,
 } from './helpers'
 
@@ -65,6 +66,7 @@ test('a German word sent from Coach becomes a German card with Russian meaning',
   await expect(libraryPhrase(page, 'Das ist Tisch.')).toHaveCount(0)
 
   const card = await startGerman(page)
+  await continueStep(page)
   await expect(card.locator('.practice-prompt')).toHaveText('Das ist Ti___.')
   await expect(card).toContainText('значение 1')
   await expect(card).not.toContainText('Tisch')
@@ -95,6 +97,7 @@ test.describe('on the free route', () => {
     await expect(libraryPhrase(page, 'Tisch')).toBeVisible()
 
     const card = await startGerman(page)
+    await continueStep(page)
     await expect(card.locator('.practice-instruction')).toHaveText(
       'Произнесите слово или фразу целиком.',
     )
@@ -111,6 +114,7 @@ test.describe('on the free route', () => {
     await expect(correction).toContainText('die tür → die Tür')
     await expect(correction).toContainText('German · Corrected and added to Library')
     const card = await startGerman(page)
+    await continueStep(page)
     await expect(card.locator('.practice-prompt')).toHaveText('d__ T__')
     await revealAnswer(page)
     await expect(page.getByTestId('practice-phrase')).toHaveText('die Tür')

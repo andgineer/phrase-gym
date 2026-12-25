@@ -4,7 +4,8 @@ import FrontControls from './FrontControls.vue'
 import BackControls from './BackControls.vue'
 import CardMenu from './CardMenu.vue'
 import RecordingHistoryScreen from './RecordingHistoryScreen.vue'
-import RatingButtons from './RatingButtons.vue'
+import CardDock from './CardDock.vue'
+import HighlightedText from './HighlightedText.vue'
 import { computed, nextTick, ref, watch } from 'vue'
 import type { DeletionTarget } from '../libraryTypes'
 import { progressLine } from '../practiceReducer'
@@ -63,14 +64,12 @@ async function closeHistory() {
 }
 const previousDetailsOpen = ref(false)
 const reviewed = computed(() =>
-  props.reviewIndex === null ? null : props.reviewedCards[props.reviewIndex],
-)
-const savedGrade = computed(() =>
-  reviewed.value?.outcome === 'skipped' ? undefined : reviewed.value?.outcome,
+  props.reviewIndex === null ? null : (props.reviewedCards[props.reviewIndex] ?? null),
 )
 const activeCard = computed(() => reviewed.value?.card ?? props.card)
 const activeProgress = computed(() => (reviewed.value ? reviewed.value.progress : props.progress))
 const front = computed(() => !activeCard.value.revealed)
+const example = computed(() => activeCard.value.stage === 'discover')
 const showDock = computed(() => !front.value || props.reviewedCards.length > 0)
 const previousIndex = computed(() => (props.reviewIndex ?? props.reviewedCards.length) - 1)
 const phraseHeading = ref<HTMLElement | null>(null)
@@ -186,9 +185,21 @@ const progressValue = computed(() => {
           <p v-if="card.hint" class="hint">Hint: {{ card.hint }}</p>
         </template>
         <template v-else-if="activeCard.answer">
+          <p v-if="example && activeCard.prompt.situation" class="muted" :lang="language">
+            {{ activeCard.prompt.situation }}
+          </p>
           <h2 ref="phraseHeading" tabindex="-1" :lang="language" data-testid="practice-phrase">
-            {{ activeCard.answer.text }}
+            <HighlightedText v-if="example" :parts="activeCard.answer.parts" />
+            <template v-else>{{ activeCard.answer.text }}</template>
           </h2>
+          <template v-if="example">
+            <p v-if="activeCard.prompt.meaning" class="prompt-meaning">
+              {{ activeCard.prompt.meaning }}
+            </p>
+            <p v-if="activeCard.prompt.partner_line" class="partner-line" :lang="language">
+              “{{ activeCard.prompt.partner_line }}”
+            </p>
+          </template>
           <p v-if="reviewed?.outcome === 'skipped'" class="muted">Skipped without a grade</p>
           <PhraseExplanation
             :explanation="activeCard.answer.explanation"
@@ -199,36 +210,20 @@ const progressValue = computed(() => {
           />
         </template>
       </div>
-      <div v-if="showDock" class="rating-dock">
-        <div class="ratings">
-          <button
-            class="rating-navigation"
-            aria-label="Previous card"
-            title="Previous card"
-            :disabled="previousIndex < 0 || busy || audioBusy"
-            @click="browse(previousIndex)"
-          >
-            <span class="rating-chevron previous-chevron" aria-hidden="true" />
-          </button>
-          <RatingButtons
-            v-if="!front"
-            :disabled="!!savedGrade || busy || requesting || processing"
-            :return-days="savedGrade ? null : activeCard.return_days"
-            :selected="savedGrade"
-            @complete="grade"
-          />
-          <button
-            v-if="!front"
-            class="rating-navigation"
-            :aria-label="reviewed ? 'Next card' : 'Skip'"
-            :title="reviewed ? 'Next card' : 'Skip'"
-            :disabled="busy || requesting || processing || (!!reviewed && capturing)"
-            @click="forward"
-          >
-            <span class="rating-chevron" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
+      <CardDock
+        v-if="showDock"
+        :card="activeCard"
+        :reviewed="reviewed"
+        :has-previous="previousIndex >= 0"
+        :busy="busy"
+        :capturing="capturing"
+        :requesting="requesting"
+        :processing="processing"
+        @previous="browse(previousIndex)"
+        @next="forward"
+        @grade="grade"
+        @continue="emit('complete', 'continued')"
+      />
     </article>
   </section>
 </template>

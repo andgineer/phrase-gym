@@ -24,6 +24,8 @@ function card(token: string, changes: Partial<Card> = {}): Card {
     sentence_id: `sentence-${token}`,
     mode: 'extra',
     kind: 'recall',
+    stage: 'recall',
+    closes_at: '2099-01-01T00:00:00+00:00',
     revealed: true,
     instruction: null,
     prompt: {

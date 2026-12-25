@@ -53,6 +53,7 @@ class BrowserServer:
             routes=[
                 Route("/__test/reset", self.reset, methods=["POST"]),
                 Route("/__test/clock/{iso_time}", self.set_clock, methods=["POST"]),
+                Route("/__test/learned", self.finish_learning_steps, methods=["POST"]),
                 Mount("/", app=self.dispatch),
             ]
         )
@@ -94,6 +95,12 @@ class BrowserServer:
     async def set_clock(self, request: Request) -> JSONResponse:
         self.simulated_time = datetime.fromisoformat(request.path_params["iso_time"])
         return JSONResponse({"time": self.simulated_time.isoformat()})
+
+    async def finish_learning_steps(self, request: Request) -> JSONResponse:
+        """Most browser tests are about recall, so their phrases start there."""
+        with self.app.state.database.write() as connection:
+            connection.execute("UPDATE phrases SET next_stage='recall' WHERE studied_at IS NULL")
+        return JSONResponse({})
 
     async def drain_coach(self) -> None:
         while self.wake.is_set():

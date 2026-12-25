@@ -9,6 +9,7 @@ import {
   phraseSearch,
   playedMedia,
   reloadFresh,
+  continueStep,
   revealAnswer,
 } from './helpers'
 
@@ -53,6 +54,8 @@ test('a sent sentence becomes one basic card with its gap and matching reference
   await tab(page, 'Practice').click()
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   const card = page.locator('article.practice-card')
+  await expect(page.getByTestId('practice-phrase').locator('mark')).toHaveText('strongly believe')
+  await continueStep(page)
   await expect(card.locator('.practice-prompt')).toHaveText('We st____ly be___ve this will work')
   await expect(card.locator('.practice-instruction, .hint')).toHaveCount(0)
   await expect(card).not.toContainText('strongly')
@@ -90,6 +93,8 @@ test('a phrase sent alone is recalled from a partial form of every word', async 
   await tab(page, 'Practice').click()
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   const card = page.locator('article.practice-card')
+  await expect(page.getByTestId('practice-phrase')).toHaveText('by and large')
+  await continueStep(page)
   await expect(card.locator('.practice-instruction')).toHaveText(
     'Произнесите слово или фразу целиком.',
   )

@@ -60,8 +60,11 @@ def complete(practice: Practice, card: dict[str, Any], outcome: str) -> dict[str
 def daily_completions(practice: Practice) -> int:
     state = practice.daily()
     count = 0
-    while state["card"]:
-        state = complete(practice, state["card"], OUTCOMES[count % len(OUTCOMES)])
+    while card := state["card"]:
+        if card["stage"] != "recall":
+            state = practice.study(card)["state"]
+            continue
+        state = complete(practice, card, OUTCOMES[count % len(OUTCOMES)])
         count += 1
     progress = state["progress"]
     return progress["new_completed"] + progress["due_completed"]
@@ -253,7 +256,9 @@ def practice_trace(client: TestClient, adjust: list[tuple[int, bool]]) -> list[A
             revealed = practice.reveal(card)
             trace.append((card["mode"], card["kind"], card["prompt"], revealed["answer"]["text"]))
             trace.append((state["progress"], revealed["return_days"]))
-            state = practice.finish(card, OUTCOMES[step % len(OUTCOMES)])["state"]
+            learned = card["stage"] == "recall"
+            outcome = OUTCOMES[step % len(OUTCOMES)] if learned else "continued"
+            state = practice.finish(card, outcome)["state"]
             step += 1
         trace.append((state["progress"], state["message"]))
 

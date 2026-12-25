@@ -5,6 +5,7 @@ import type {
   Outcome,
   PracticeState,
   Progress,
+  ReviewedCard,
 } from './studyTypes'
 import type { LearningLanguage } from './languages'
 
@@ -74,6 +75,27 @@ export function completedPractice(
   )
     return { view, reconcile: true }
   return { view: openedState(result.state), reconcile: false }
+}
+
+// A finished card with its answer stays available to look back at; a stale result adds none.
+export function reviewedCard(
+  view: PracticeView,
+  pending: PendingCompletion,
+  { receipt }: CompletionResult,
+): ReviewedCard | null {
+  const outcome = receipt.skipped ? 'skipped' : (receipt.rating ?? pending.outcome)
+  if (
+    !view.card?.answer ||
+    view.card.view_token !== pending.view_token ||
+    receipt.completion_id !== pending.completion_id
+  )
+    return null
+  return {
+    card: view.card,
+    progress: view.progress,
+    outcome,
+    completionId: pending.completion_id,
+  }
 }
 
 // A replayed Extra only acknowledges that press; the current view may have moved on since.

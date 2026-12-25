@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from phrase_gym.contracts.languages import LearningLanguage
-from phrase_gym.server.contracts import CardKind, PracticeMode
+from phrase_gym.server.contracts import CardKind, PracticeMode, Stage
 from phrase_gym.server.practice_contracts import Rating
 
 CoachNoticeOutcome = Literal["corrected", "in_library", "rejected"]
@@ -41,6 +41,9 @@ class PhraseRecord(ScheduleRecord):
     position: int
     fsrs_json: str | None
     last_sentence_id: str | None
+    next_stage: Stage
+    # Scheduled recalls missed in a row.
+    misses: int
     # How the Coach request that created the card finished, so its replays are checked exactly.
     coach_receipt: str | None
 
@@ -65,9 +68,10 @@ class SentenceRecord:
     hints_json: str
     easier_json: str
     reference_path: str
-    # What its latest appearance showed, so that the next one can differ.
-    last_puzzle: int | None
+    # What earlier appearances showed, so that the next one can differ.
     last_hint: str | None
+    last_easier_puzzle: int | None
+    last_easier_hint: str | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -94,6 +98,7 @@ class ViewRecord:
     sentence_id: str | None
     view_token: str | None
     kind: CardKind | None
+    stage: Stage | None
     practice: int
     revealed: int
     puzzle_index: int | None
@@ -116,6 +121,7 @@ class RecordingRecord:
     sha256: str
     mode: PracticeMode
     kind: CardKind
+    stage: Stage
     prompt_json: str
     hint: str | None
     answer_snapshot: str
