@@ -19,18 +19,20 @@ remain in place. The [limits of the learning evidence](research/README.md#what-t
 
 ## Easier puzzles
 
-**Accept the puzzle and hint rules on the Claude subscription route; the Codex route is
-unmeasured.** On 2026-12-25 twelve requests with synthetic inputs ran on
-`claude-opus-5-5`, medium: nine English and German inputs, then three of them again after
-the rules they exercised were corrected. Eleven produced a card. The implementer inspected
-every output. Each puzzle restored its sentence, hid only part of the target and carried a
-hint that left something to recall. The one failure was **aufstehen** with **auf** left
-visible: the checks refused **ste…**, which correctly continues the visible letters. The
-repeated request produced a card.
+**Provisional: use the puzzle and hint rules on the Claude subscription route until a fresh
+reader has judged the measured cards. The Codex route is unmeasured.**
 
-The Codex subscription (`gpt-6.1-sol`) was out of quota, and no other model stood in for
-it. No independent blind review has judged these cards, and the held-out inputs were not
-rerun, so card quality as a whole is not compared with the earlier samples.
+On 2026-12-25 thirteen requests with synthetic English B2+ and German A1 inputs ran on
+`claude-opus-5-5`, medium, with the current instructions. They covered a split pair, idioms,
+single words, separable verbs and three verb patterns with an -ing form. Twelve produced a
+card. The implementer inspected every output: each puzzle restored its sentence, hid only
+part of the target, showed its answer nowhere else and carried a hint that left something to
+recall. The verb patterns named the base verb whole, as in **enjoy + cook**. The one failure
+was **anrufen**: its last permitted revision wrote **...ruf...** for **rufe**, where nothing
+is missing in front, and the checks correctly refused it.
+
+This inspection is not an independent blind review, and card quality as a whole is not
+compared with the earlier samples.
 
 ## Serbian content assessment
 
