@@ -1,5 +1,7 @@
 import re
 from collections.abc import Sequence
+from typing import NamedTuple
+from unicodedata import category
 
 from phrase_gym.contracts.search_terms import search_key
 
@@ -12,60 +14,100 @@ PREFIX_LETTERS = 3
 Span = tuple[int, int]
 
 
-def _occurrences(text: str, part: str) -> tuple[list[int], list[int]]:
-    """Starts of the part as whole words, and starts inside longer words."""
-    starts = [found.start() for found in re.finditer(f"(?={re.escape(part)})", text)]
-    inside = [start for start in starts if cuts_word(text, (start, start + len(part)))]
-    return [start for start in starts if start not in inside], inside
+class Part(NamedTuple):
+    """Wording to hide and which of its places in the text is meant, counted from 1."""
+
+    text: str
+    occurrence: int | None = None
+    # Names letters that also stand as a whole word, such as "in" of "mind" in "keep in mind".
+    inside_word: bool = False
+
+
+def is_mark(character: str) -> bool:
+    return category(character).startswith("M")
+
+
+def marks_as_letters(text: str) -> str:
+    """The same text for word patterns, which would otherwise break a word at a combining mark."""
+    return "".join("a" if is_mark(character) else character for character in text)
+
+
+def _splits_letter(text: str, span: Span) -> bool:
+    return any(0 < edge < len(text) and is_mark(text[edge]) for edge in span)
 
 
 def cuts_word(text: str, span: Span) -> bool:
     """Whether the span leaves part of a word visible right beside it."""
-    return any(word.start() < edge < word.end() for word in WORD.finditer(text) for edge in span)
+    words = WORD.finditer(marks_as_letters(text))
+    return any(word.start() < edge < word.end() for word in words for edge in span)
 
 
-def _start(text: str, part: str, occurrence: int | None) -> int:
-    if not WORD.search(part):
-        raise ValueError(f"hidden part “{part}” has no word to recall")
-    whole, inside = _occurrences(text, part)
-    if not whole + inside:
+def _places(text: str, part: str) -> tuple[list[int], list[int]]:
+    """Starts of the part as whole words, and starts inside longer words, left to right."""
+    starts = [found.start() for found in re.finditer(f"(?={re.escape(part)})", text)]
+    if not starts:
         raise ValueError(f"hidden part “{part}” does not occur in “{text}”")
+    clean = [start for start in starts if not _splits_letter(text, (start, start + len(part)))]
+    if not clean:
+        raise ValueError(f"hidden part “{part}” separates a letter from its accent in “{text}”")
+    inside = [start for start in clean if cuts_word(text, (start, start + len(part)))]
+    return [start for start in clean if start not in inside], inside
+
+
+def _start(text: str, part: Part) -> int:
+    wording, occurrence, inside_word = part
+    if not WORD.search(wording):
+        raise ValueError(f"hidden part “{wording}” has no word to recall")
+    whole, inside = _places(text, wording)
     # "the" means the word itself; letters inside a word are meant only when no whole word matches.
-    meant = whole or inside
+    meant = inside if inside_word else whole or inside
+    kind = "as a whole word " if meant is whole else "inside a longer word "
+    if not meant or (occurrence or 1) > len(meant):
+        raise ValueError(
+            f"hidden part “{wording}” occurs {kind}{len(meant)} time(s) in “{text}”, "
+            f"so it has no occurrence {occurrence or 1}",
+        )
     if occurrence is None and len(meant) > 1:
         raise ValueError(
-            f"hidden part “{part}” occurs {len(meant)} times in “{text}”; give its occurrence",
+            f"hidden part “{wording}” occurs {kind}{len(meant)} time(s) in “{text}”; "
+            "give its occurrence",
         )
-    starts = whole + inside
-    if occurrence is not None and occurrence > len(starts):
-        raise ValueError(f"hidden part “{part}” has no occurrence {occurrence} in “{text}”")
-    return starts[(occurrence or 1) - 1]
+    return meant[(occurrence or 1) - 1]
 
 
-def described(text: str, span: Span) -> tuple[str, int | None]:
-    """The part and occurrence that name this span."""
-    part = text[span[0] : span[1]]
-    whole, inside = _occurrences(text, part)
-    starts = whole + inside
-    return part, starts.index(span[0]) + 1 if len(starts) > 1 else None
+def described(text: str, span: Span) -> Part:
+    """The part that names this span."""
+    wording = text[span[0] : span[1]]
+    whole, inside = _places(text, wording)
+    places = whole if span[0] in whole else inside
+    return Part(
+        wording,
+        places.index(span[0]) + 1 if len(places) > 1 else None,
+        inside_word=bool(whole) and places is inside,
+    )
 
 
-def hidden_spans(text: str, parts: Sequence[tuple[str, int | None]]) -> list[Span]:
+def hidden_spans(text: str, parts: Sequence[Part]) -> list[Span]:
     """Where each hidden part stands in the text; parts that do not describe real gaps raise."""
     if WRITTEN_GAP.search(text):
         raise ValueError("text must be the complete spoken sentence, without a gap")
     if not parts:
         raise ValueError("a sentence needs at least one hidden part")
     spans: list[Span] = []
-    for part, occurrence in parts:
-        start = _start(text, part, occurrence)
+    for part in parts:
+        start = _start(text, part)
         if spans and start <= spans[-1][1]:
             raise ValueError(
-                f"hidden part “{part}” must come after the previous one in “{text}”, "
+                f"hidden part “{part.text}” must come after the previous one in “{text}”, "
                 "with visible text or a space between them",
             )
-        spans.append((start, start + len(part)))
+        spans.append((start, start + len(part.text)))
     return spans
+
+
+def _slots(wording: str) -> str:
+    # An accent belongs to its letter, so it takes no slot of its own.
+    return re.sub(r"\S", "_", "".join(letter for letter in wording if not is_mark(letter)))
 
 
 def masked(text: str, spans: Sequence[Span]) -> str:
@@ -74,7 +116,7 @@ def masked(text: str, spans: Sequence[Span]) -> str:
     shown, position = "", 0
     for start, end in spans:
         # A constant gap does not give away the length of the wording.
-        blank = re.sub(r"\S", "_", text[start:end]) if partial else GAP
+        blank = _slots(text[start:end]) if partial else GAP
         shown += text[position:start] + blank
         position = end
     return shown + text[position:]

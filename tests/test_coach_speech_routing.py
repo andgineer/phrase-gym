@@ -11,8 +11,12 @@ from phrase_gym.coach.qwen_speech import QwenSpeech
 from phrase_gym.coach.speech_backend import Speak
 from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.worker import process_once
-from phrase_gym.contracts.coach_contracts import BasicCard, CoachClaim, CoachSpeechBackend
-from phrase_gym.contracts.import_contracts import HiddenPart
+from phrase_gym.contracts.coach_contracts import (
+    BasicCard,
+    BasicPart,
+    CoachClaim,
+    CoachSpeechBackend,
+)
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.reference_wav import pcm_wav
 from tests.coach_client import ClientCoachApi
@@ -21,13 +25,13 @@ from tests.phrase_packages import request_status, spoken_reference, submit_coach
 ENGLISH_CARD = BasicCard(
     target="sign off",
     text="Can you sign off on the draft?",
-    hidden=[HiddenPart(text="sign off")],
+    hidden=[BasicPart(text="sign off")],
     instruction="Complete the sentence.",
 )
 GERMAN_CARD = BasicCard(
     target="Tisch",
     text="Das Buch liegt auf dem Tisch.",
-    hidden=[HiddenPart(text="Tisch")],
+    hidden=[BasicPart(text="Tisch")],
     instruction="Ergänze den Satz.",
 )
 QWEN_AUDIO = pcm_wav(b"\x01\x00" * 48, 24_000)

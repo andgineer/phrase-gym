@@ -5,7 +5,6 @@ from phrase_gym.coach.messages import message
 from phrase_gym.coach.preparation import PreparationError
 from phrase_gym.coach.recognition import recognition_problem, recognized_card
 from phrase_gym.contracts.coach_contracts import BasicCard, CoachWork
-from phrase_gym.contracts.import_contracts import spans_of
 from phrase_gym.contracts.sentence_gaps import Span, masked
 
 
@@ -14,7 +13,7 @@ def shown(text: str, spans: list[Span] | None) -> str | None:
 
 
 def front(card: BasicCard) -> str:
-    return masked(card.text, spans_of(card.text, card.hidden))
+    return masked(card.text, card.spans())
 
 
 def work(text: str, native_language: str = "en") -> CoachWork:
@@ -114,6 +113,27 @@ def test_a_gap_is_refused_while_another_form_of_the_target_stays_visible() -> No
 def test_a_long_word_gets_a_partial_form_card(target: str) -> None:
     card = basic_card(target, target, None, "en")
     assert card and card.text == target and target[:3] in front(card)
+
+
+def test_letters_inside_a_word_are_hidden_beside_the_same_whole_word() -> None:
+    card = basic_card("keep in mind", "keep in mind", None, "en")
+    assert card and front(card) == "k__p i_ m__d"
+    assert front(BasicCard.model_validate_json(card.model_dump_json())) == "k__p i_ m__d"
+
+
+@pytest.mark.parametrize(
+    ("target", "partial"),
+    [("Tu\u0308r", "T_r"), ("cafe\u0301 noir", "c__e\u0301 n__r"), ("पानी", "पा_")],
+)
+def test_a_partial_form_keeps_an_accent_with_its_letter(target: str, partial: str) -> None:
+    card = basic_card(target, target, None, "en")
+    assert card and front(card) == partial
+
+
+def test_a_target_inside_a_longer_accented_word_gets_no_sentence_gap() -> None:
+    assert gapped("मुझे पानी चाहिए।", "पान") is None
+    assert gapped("Un cafe\u0301 noir.", "cafe") is None
+    assert shown("मुझे पानी चाहिए।", gapped("मुझे पानी चाहिए।", "पानी")) == "मुझे __________ चाहिए।"
 
 
 def test_a_card_reveals_the_source_only_when_its_gap_works() -> None:

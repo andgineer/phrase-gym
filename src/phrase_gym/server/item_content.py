@@ -86,7 +86,7 @@ def basic_content(card: BasicCard) -> ItemContent:
                 BASIC_SENTENCE,
                 {
                     "text": card.text,
-                    "hidden_json": json.dumps(spans_of(card.text, card.hidden)),
+                    "hidden_json": json.dumps(card.spans()),
                     "meaning": None,
                     "situation": None,
                     "partner_line": None,

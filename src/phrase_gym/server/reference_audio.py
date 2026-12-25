@@ -11,10 +11,12 @@ class ImportConflictError(ValueError):
     pass
 
 
-def _reference_names(references: Mapping[str, Iterable[str]]) -> set[str]:
-    return {
-        f"{item}.{sentence}" for item, sentences in references.items() for sentence in sentences
-    }
+def _pairs(references: Mapping[str, Iterable[str]]) -> set[tuple[str, str]]:
+    return {(item, sentence) for item, sentences in references.items() for sentence in sentences}
+
+
+def _named(pairs: set[tuple[str, str]]) -> set[str]:
+    return {f"{item}.{sentence}" for item, sentence in pairs}
 
 
 def decode_references(
@@ -22,12 +24,12 @@ def decode_references(
     audio: Mapping[str, Mapping[str, str]],
 ) -> dict[str, dict[str, bytes]]:
     """Decoded audio for every sentence of every item; each sentence needs its own reference."""
-    expected, supplied = _reference_names(sentences), _reference_names(audio)
+    expected, supplied = _pairs(sentences), _pairs(audio)
     if supplied != expected or set(audio) != set(sentences):
         raise ImportConflictError(
             "References do not match the sentences: "
-            f"missing={sorted(expected - supplied)}, "
-            f"extra={sorted((supplied - expected) | (set(audio) - set(sentences)))}",
+            f"missing={sorted(_named(expected - supplied))}, "
+            f"extra={sorted(_named(supplied - expected) | (set(audio) - set(sentences)))}",
         )
     decoded: dict[str, dict[str, bytes]] = {}
     total = 0

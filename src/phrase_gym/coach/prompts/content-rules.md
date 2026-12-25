@@ -48,7 +48,8 @@ Hide the whole target and nothing else: leave the final full stop, the date or t
 when it is outside the target. Use one part for wording that stands together, such as
 `at the latest`. Use separate parts, in sentence order, only when other words stand between them,
 such as `neither` and `nor` in **She speaks neither French nor Italian.** When the same wording
-occurs more than once in the sentence, give the `occurrence` to hide, counted from 1.
+occurs more than once in the sentence, give the `occurrence` to hide, counted from 1, left to
+right. Count whole words only, not the same letters inside a longer word.
 
 Use the target exactly as written in every sentence you author: never write a sentence that
 needs a plural or another inflected form of it, such as `three other colours` for **colour**. A

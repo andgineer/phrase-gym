@@ -13,6 +13,7 @@ from tests.phrase_packages import (
     lesson,
     longer_reference,
     make_package,
+    numbered_sentence,
     phrase,
     publish,
     references,
@@ -186,6 +187,37 @@ def test_every_sentence_needs_its_own_reference(client: TestClient, change, mess
     assert response.status_code == 409
     assert message in response.json()["detail"]
     assert client.get("/api/phrases?language=en").json()["items"] == []
+
+
+def test_ids_with_dots_never_hide_a_missing_reference(client: TestClient) -> None:
+    items = [
+        phrase(1, item_id="a", sentences=[numbered_sentence(1, sentence_id="b.c")]),
+        phrase(2, item_id="a.b", sentences=[numbered_sentence(2, sentence_id="c")]),
+    ]
+    package = make_package(lessons=[lesson("dots", "Dots", items)])
+    audio = references(package)
+    audio["a"] = {}
+    response = client.post("/api/imports", json={"package": package, "references": audio})
+    assert response.status_code == 409
+    assert "missing=['a.b.c'], extra=[]" in response.json()["detail"]
+    assert client.get("/api/phrases?language=en").json()["items"] == []
+    publish(client, package)
+    assert len(client.get("/api/phrases?language=en").json()["items"]) == 2
+
+
+@pytest.mark.parametrize(
+    ("text", "wording"),
+    [("Someone relies on it.", "on"), ("The article is about art.", "art")],
+)
+def test_a_number_beyond_the_whole_words_is_refused(
+    client: TestClient, text: str, wording: str
+) -> None:
+    line = sentence(text, hidden=[{"text": wording, "occurrence": 2}])
+    package = make_package(lessons=[lesson("l", "L", [phrase(1, sentences=[line])])])
+    body = {"package": package, "references": references(package)}
+    response = client.post("/api/imports", json=body)
+    assert response.status_code == 422
+    assert "has no occurrence 2" in response.text
 
 
 def test_separate_gaps_come_from_the_spoken_text(client: TestClient) -> None:

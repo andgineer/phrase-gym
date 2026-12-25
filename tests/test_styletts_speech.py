@@ -10,8 +10,7 @@ from phrase_gym.coach.bounded_process import OutputLimitError, ProcessResult
 from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.styletts_speech import StyleTTSSpeech
 from phrase_gym.coach.worker import process_once
-from phrase_gym.contracts.coach_contracts import BasicCard
-from phrase_gym.contracts.import_contracts import HiddenPart
+from phrase_gym.contracts.coach_contracts import BasicCard, BasicPart
 from phrase_gym.contracts.reference_wav import pcm_wav
 from tests.coach_client import ClientCoachApi
 from tests.phrase_packages import request_status, spoken_reference, submit_coach
@@ -86,7 +85,7 @@ def test_worker_serbian_publication_or_explicit_retry_preserves_reference(client
     card = BasicCard(
         target="vidimo se",
         text="vidimo se sutra",
-        hidden=[HiddenPart(text="vidimo se")],
+        hidden=[BasicPart(text="vidimo se")],
         instruction="Dopuni.",
     )
 

@@ -6,12 +6,14 @@ from phrase_gym.coach.hint_checks import contains_words, words
 from phrase_gym.coach.messages import Message, message
 from phrase_gym.coach.misspelling import typed_form
 from phrase_gym.coach.preparation import PreparationError
-from phrase_gym.contracts.coach_contracts import BasicCard, CoachCorrection
-from phrase_gym.contracts.import_contracts import HiddenPart
+from phrase_gym.contracts.coach_contracts import BasicCard, BasicPart, CoachCorrection
 from phrase_gym.contracts.sentence_gaps import (
     WRITTEN_GAP,
     Span,
+    cuts_word,
     described,
+    is_mark,
+    marks_as_letters,
     masked,
     realizes,
     shows_target,
@@ -33,7 +35,7 @@ def _gap(source: str, span: str, target: str) -> list[Span] | None:
     if not realizes(span, target):
         return None
     pattern = re.compile(rf"(?<!{WORD_CHAR}){re.escape(span)}(?!{WORD_CHAR})")
-    matches = list(pattern.finditer(source))
+    matches = [found for found in pattern.finditer(source) if not cuts_word(source, found.span())]
     if len(matches) != 1:
         return None
     before, after = matches[0].span()
@@ -51,30 +53,32 @@ def gapped(source: str | None, target: str, span: str = "") -> list[Span] | None
     return (_gap(source, span, target) if span.strip() else None) or _gap(source, target, target)
 
 
-def _concealed(word: str, alone: bool) -> Span:
-    """The inner letters of a word that its partial form hides."""
+def _concealed(length: int, alone: bool) -> Span:
+    """The inner letters that the partial form of a word this long hides."""
     # A one-letter word shows only its slot; showing it would show the whole word.
-    if len(word) < 2:  # noqa: PLR2004
+    if length < 2:  # noqa: PLR2004
         return 0, 1
     # A lone short word fits too many words by its first letter alone, as S__ for See.
     tail_from = SHORT_ALONE if alone else TAIL_LETTER_WORD
-    if len(word) >= LONG_WORD:
-        head, tail = min(3, len(word) // 3), 2
+    if length >= LONG_WORD:
+        head, tail = min(3, length // 3), 2
     else:
-        head, tail = 1, 1 if len(word) >= tail_from else 0
-    return head, len(word) - tail
+        head, tail = 1, 1 if length >= tail_from else 0
+    return head, length - tail
 
 
 def partial_form(target: str) -> list[Span]:
     """The letters each word hides in place, such as o_ t__ f___e; empty when nothing is left."""
-    words_found = list(TARGET_WORD.finditer(target))
+    lettered = marks_as_letters(target)
+    words_found = list(TARGET_WORD.finditer(lettered))
     spans = []
     for word in words_found:
-        start, end = _concealed(word.group(), alone=len(words_found) == 1)
-        spans += [
-            (word.start() + start + run.start(), word.start() + start + run.end())
-            for run in LETTERS.finditer(word.group()[start:end])
-        ]
+        # An accent stays with its letter, so only the letters themselves are counted.
+        edges = [at for at in range(*word.span()) if not is_mark(target[at])] + [word.end()]
+        if len(edges) == 1:
+            continue
+        start, end = _concealed(len(edges) - 1, alone=len(words_found) == 1)
+        spans += [run.span() for run in LETTERS.finditer(lettered, edges[start], edges[end])]
     return spans if LETTERS.search(masked(target, spans)) else []
 
 
@@ -106,8 +110,8 @@ def basic_card(
         target=target,
         text=text,
         hidden=[
-            HiddenPart(text=part, occurrence=occurrence)
-            for part, occurrence in (described(text, found) for found in spans)
+            BasicPart(text=part.text, occurrence=part.occurrence, inside_word=part.inside_word)
+            for part in (described(text, found) for found in spans)
         ],
         instruction=instruction,
         correction=correction,

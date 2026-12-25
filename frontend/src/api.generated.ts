@@ -697,11 +697,26 @@ export interface components {
         BasicCard: {
             correction?: components["schemas"]["CoachCorrection"] | null;
             /** Hidden */
-            hidden: components["schemas"]["HiddenPart"][];
+            hidden: components["schemas"]["BasicPart"][];
             /** Instruction */
             instruction: string;
             /** Target */
             target: string;
+            /** Text */
+            text: string;
+        };
+        /**
+         * BasicPart
+         * @description Hidden wording that can also name letters inside a word, for a partial form.
+         */
+        BasicPart: {
+            /**
+             * Inside Word
+             * @default false
+             */
+            inside_word: boolean;
+            /** Occurrence */
+            occurrence?: number | null;
             /** Text */
             text: string;
         };

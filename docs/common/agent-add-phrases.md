@@ -100,7 +100,7 @@ All sentences of a phrase share one review schedule. Each sentence requires:
 |---|---|
 | `sentence_id` | Stable ID, unique within the phrase |
 | `text` | The complete sentence the learner says and its audio speaks; no gap. Keep a source example unchanged |
-| `hidden` | The wording to recall, in sentence order. Each entry's `text` is copied exactly from the sentence; words standing apart are separate entries. Add `occurrence`, counted from 1, when the same wording appears more than once |
+| `hidden` | The wording to recall, in sentence order. Each entry's `text` is copied exactly from the sentence; words standing apart are separate entries. When the same wording appears more than once, add `occurrence`, counted from 1, left to right. Only whole words count, not the same letters inside a longer word |
 | `meaning` | A short sense cue for the hidden wording in this sentence |
 | `hints` | One to six independent alternative hints, at most 40 characters each; never the entire hidden wording |
 | `situation` | Optional few words, in the learning language, about where the line is said |

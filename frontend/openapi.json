@@ -17,7 +17,7 @@
           },
           "hidden": {
             "items": {
-              "$ref": "#/components/schemas/HiddenPart"
+              "$ref": "#/components/schemas/BasicPart"
             },
             "minItems": 1,
             "title": "Hidden",
@@ -49,6 +49,40 @@
           "instruction"
         ],
         "title": "BasicCard",
+        "type": "object"
+      },
+      "BasicPart": {
+        "additionalProperties": false,
+        "description": "Hidden wording that can also name letters inside a word, for a partial form.",
+        "properties": {
+          "inside_word": {
+            "default": false,
+            "title": "Inside Word",
+            "type": "boolean"
+          },
+          "occurrence": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Occurrence"
+          },
+          "text": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "BasicPart",
         "type": "object"
       },
       "CardAnswer": {

@@ -93,10 +93,12 @@ checks on a copy so test grades never enter the learner's bank.
 
 Use the [deployment command](../architecture.md#deployment) with explicit deployment
 authorization. Back up the existing installation and drain pending uploads first.
-Extend the command to install the verified bank alongside the current one. Check
-the new bank, switch to it and keep the previous installation available for rollback.
-Install the matching laptop Coach. Verify the private address, service health, library
-counts, audio and backups.
+Extend the command to install the verified bank alongside the current one. Today it
+reuses the server's data folder, so the new version would refuse the old library and
+the service would stay down. Give the new bank its own backup destination: thinning a
+shared one would delete the old bank's snapshots. Check the new bank, switch to it and
+keep the previous installation available for rollback. Install the matching laptop Coach.
+Verify the private address, service health, library counts, audio and backups.
 
 **Finish** with the learner on the usual headset and iPhone Home Screen. Add a word
 through Coach, study it, record the full sentence and compare it in both autoplay

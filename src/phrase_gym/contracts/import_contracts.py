@@ -4,7 +4,7 @@ from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, mod
 
 from phrase_gym.contracts.languages import LearningLanguage, MeaningLanguage
 from phrase_gym.contracts.search_terms import search_key
-from phrase_gym.contracts.sentence_gaps import Span, hidden_spans, hidden_wording
+from phrase_gym.contracts.sentence_gaps import Part, Span, hidden_spans, hidden_wording
 
 IDENTITY_PATTERN = r"^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$"
 MAX_PACKAGE_PHRASES = 50
@@ -31,13 +31,12 @@ class HiddenPart(StrictModel):
     """Wording of the sentence that the learner recalls, copied from it exactly."""
 
     text: str = Field(min_length=1, max_length=500)
-    # Which occurrence is meant when the sentence repeats the wording, counted from 1:
-    # whole words first, then the same letters inside longer words.
+    # Counted from 1, left to right, when the sentence repeats the wording as a whole word.
     occurrence: int | None = Field(default=None, ge=1)
 
 
 def spans_of(text: str, hidden: list[HiddenPart]) -> list[Span]:
-    return hidden_spans(text, [(part.text, part.occurrence) for part in hidden])
+    return hidden_spans(text, [Part(part.text, part.occurrence) for part in hidden])
 
 
 class ImportSentence(StrictModel):

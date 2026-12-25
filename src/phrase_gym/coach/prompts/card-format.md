@@ -49,7 +49,7 @@ reason next to their text, so do not quote the input in it. Set `card` to null. 
   rules below. A phrase card has one or two sentences, a word card two or three.
 - Each sentence has its complete `text`, the `hidden` parts copied from it in order, its
   `meaning` and one to three `hints`. Set `occurrence` to null unless the same wording occurs
-  more than once in `text`; then it counts the occurrence to hide, from 1.
+  more than once in `text` as whole words; then it counts those from 1, left to right.
 - Use `partner_line` for an optional short line by the other speaker and `situation` for an
   optional few words about where the line is said, or null.
 - `detailed_explanation` is null unless longer help is useful, such as a contrast with a
