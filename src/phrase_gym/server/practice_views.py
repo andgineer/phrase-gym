@@ -70,7 +70,8 @@ def start_traversal(
 def clear_phrase(connection: sqlite3.Connection, language: LearningLanguage) -> None:
     connection.execute(
         "UPDATE current_view SET phrase_id=NULL, sentence_id=NULL, view_token=NULL, kind=NULL, "
-        "stage=NULL, practice=0, revealed=0, puzzle_index=NULL, hint_index=NULL WHERE language=?",
+        "stage=NULL, practice=0, revealed=0, puzzle_index=NULL, hint_index=NULL, "
+        "easier_index=NULL, easier_hint_index=NULL WHERE language=?",
         (language,),
     )
 

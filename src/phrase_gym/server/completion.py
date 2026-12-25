@@ -5,9 +5,9 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 
 from phrase_gym.server.allowance import daily_progress
-from phrase_gym.server.appearance import Appearance, show_phrase
+from phrase_gym.server.appearance import Appearance, remember_recall, show_phrase
 from phrase_gym.server.grading import apply_rating, log_grade
-from phrase_gym.server.learning_steps import FOLLOWING, finish_step
+from phrase_gym.server.learning_steps import FOLLOWING, finish_step, is_rehearsal
 from phrase_gym.server.practice_contracts import (
     CompletionReceipt,
     CompletionRequest,
@@ -40,6 +40,55 @@ def _pass_card(connection: sqlite3.Connection, view: ViewRecord, phrase_id: str)
             "UPDATE current_view SET skipped_json=? WHERE language=?",
             (json.dumps([*passed, phrase_id]), view.language),
         )
+
+
+def _await_recall(connection: sqlite3.Connection, view: ViewRecord, phrase_id: str) -> None:
+    awaiting = json.loads(view.awaiting_json)
+    connection.execute(
+        "UPDATE current_view SET awaiting_json=? WHERE language=?",
+        (json.dumps([*awaiting, phrase_id]), view.language),
+    )
+
+
+def _continue(
+    connection: sqlite3.Connection,
+    view: ViewRecord,
+    phrase: ShownPhraseRecord,
+    now: datetime,
+    rng: random.Random,
+) -> bool:
+    """Finishes an ungraded step and tells whether the next one is already on screen."""
+    if view.kind is None or view.stage is None:
+        raise StaleViewError("This card is no longer current. Open Daily to continue.")
+    rehearsal = bool(view.practice) and is_rehearsal(connection, phrase, now)
+    if not rehearsal:
+        finish_step(connection, phrase, view.stage)
+    if view.stage == "reconstruct" and not view.practice:
+        _await_recall(connection, view, phrase.id)
+        return False
+    # The easier puzzle belongs to the example just shown; Practice has one phrase.
+    following = Appearance(
+        view.kind,
+        FOLLOWING[view.stage],
+        bool(view.practice),
+        rehearsal,
+        after=view,
+    )
+    show_phrase(connection, phrase, following, rng)
+    return True
+
+
+def _rate(
+    connection: sqlite3.Connection,
+    view: ViewRecord,
+    phrase: ShownPhraseRecord,
+    rating: Rating,
+    now: datetime,
+) -> bool:
+    updated = apply_rating(connection, phrase, rating, now)
+    if updated:
+        remember_recall(connection, view)
+    return updated
 
 
 def _outcome_kind(view: ViewRecord, outcome: Outcome) -> str:
@@ -91,14 +140,14 @@ class PracticeCompletion:
                 raise StaleViewError("This card is no longer current. Open Daily to continue.")
             kind = _outcome_kind(view, request.outcome)
             rating: Rating | None = None
-            fsrs_updated = False
+            fsrs_updated = shown = False
             if request.outcome == "skipped":
                 _pass_card(connection, view, phrase.id)
             elif request.outcome == "continued":
-                finish_step(connection, phrase, view.stage, day)
+                shown = _continue(connection, view, phrase, now, self.rng)
             else:
                 rating = request.outcome
-                fsrs_updated = apply_rating(connection, phrase, rating, now)
+                fsrs_updated = _rate(connection, view, phrase, rating, now)
             receipt = CompletionReceipt(
                 completion_id=request.completion_id,
                 phrase_id=phrase.id,
@@ -117,12 +166,7 @@ class PracticeCompletion:
                 "INSERT INTO operations (id, kind, request_json, result_json) VALUES (?, ?, ?, ?)",
                 (request.completion_id, kind, payload, receipt.model_dump_json()),
             )
-            if kind == "step" and (view.practice or view.stage == "discover"):
-                # The easier puzzle belongs to the example just shown; Practice has one phrase.
-                following = Appearance(view.kind, FOLLOWING[view.stage], bool(view.practice))
-                show_phrase(connection, phrase, following, self.rng)
-                state = practice_state(connection, now, day, view.language)
-            elif view.practice:
+            if view.practice and not shown:
                 # Practice returns to details; the next Daily selects a fresh regular view.
                 clear_phrase(connection, view.language)
                 state = PracticeState(
@@ -131,7 +175,8 @@ class PracticeCompletion:
                     message=None,
                 )
             else:
-                advance(connection, now, day, view.language, self.rng)
+                if not shown:
+                    advance(connection, now, view.language, self.rng)
                 state = practice_state(connection, now, day, view.language)
             return CompletionResult(receipt=receipt, replayed=False, state=state)
 

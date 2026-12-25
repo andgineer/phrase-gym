@@ -3,6 +3,7 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 
 from phrase_gym.server.appearance import next_appearance, show_phrase
+from phrase_gym.server.learning_steps import is_rehearsal
 from phrase_gym.server.practice_contracts import PracticeState
 from phrase_gym.server.practice_state import practice_state
 from phrase_gym.server.practice_views import load_view, start_traversal
@@ -46,5 +47,7 @@ class PhrasePractice:
                 # Replacing the active phrase closes its language's regular view ungraded.
                 origin = view.origin if view and today else "daily"
                 start_traversal(connection, day, language, origin, None)
-                show_phrase(connection, phrase, next_appearance(phrase, practice=True), self.rng)
+                rehearsal = is_rehearsal(connection, phrase, now)
+                shown = next_appearance(phrase, practice=True, rehearsal=rehearsal)
+                show_phrase(connection, phrase, shown, self.rng)
             return practice_state(connection, now, day, language)

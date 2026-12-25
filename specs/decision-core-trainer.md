@@ -35,7 +35,9 @@ Use **Continue** for the ungraded steps. Completing them records the next presen
 only. They do not count as new completions, successful retrievals or graded reviews.
 Keep the same new item within its one allowance slot through its first rating. An item that
 has begun continues at the step it reached, on a later day too, and takes a new slot before
-an unmet one. The easier puzzle follows its full example directly, while the wording is
+an unmet one. Once shown in a session, an item stays in it through its rating or Skip even
+if the learner chooses another lesson, moves the item or lowers a limit, so Start delivers
+the counts it offers. The easier puzzle follows its full example directly, while the wording is
 fresh. Interleave another eligible item before the first recall where possible. With only
 one item, or in phrase-specific Practice, the recall follows at once, without a timer or an
 invented failure. The first rating after study is an
@@ -67,8 +69,9 @@ After **Again**, restore support at the next due visit through a brief ungraded
 reconstruction before full recall of the same sentence. The first miss returns to the missed
 sentence, or to the clearest one with an easier puzzle when it has none. On repeated misses,
 change the support each time: the clearest sentence, another easier puzzle or clue of it, or
-another sentence. Practising an item again on the day of its rating leaves the help
-prepared for its next due visit. Treat persistent
+another sentence. Library Practice of a studied item before it is due uses up neither that
+help nor the change of sentence prepared for the due visit, unless its rating changes the
+schedule. Treat persistent
 ambiguity as a content defect. Never force repeated guessing, launch a provider
 automatically or promote a partial solution to successful recall. Keep a single graded opportunity per scheduled visit.
 
@@ -106,9 +109,9 @@ Saved takes retain their own sentence, puzzle and hint snapshots and stable take
 
 ## Current views and retries
 
-Each learning language has one mutable current-session row, so its Daily resumes independently of the others. It keeps a traversal ID, learning date, entry origin (Daily or Extra), lesson filter, active item, sentence, stage, mask and clue and a bounded set of skipped phrase IDs. Every phrase appearance has a fresh view token distinct from the traversal ID, including ordinary advance, a repeated appearance of the same phrase and entry into Practice. Reveal, Continue and completion mutations bind to both that token and phrase identity. A stale token conflicts even when submitted with a new operation or completion ID.
+Each learning language has one mutable current-session row, so its Daily resumes independently of the others. It keeps a traversal ID, learning date, entry origin (Daily or Extra), lesson filter, active item, sentence, stage, mask and clue, the phrases still waiting for their recall and a bounded set of skipped phrase IDs. Every phrase appearance has a fresh view token distinct from the traversal ID, including ordinary advance, a repeated appearance of the same phrase and entry into Practice. Reveal, Continue and completion mutations bind to both that token and phrase identity. A stale token conflicts even when submitted with a new operation or completion ID.
 
-**Daily** resumes the current regular view, including one opened by Extra; after a traversal ends, Start can draw the eligible ungraded phrases in a fresh pass. A new date closes an unfinished old view ungraded. A page that returns to view with a card from an earlier learning day keeps any finishing take, closes the card and shows the entry with the current day's counts, so nothing can be pressed on a card the service no longer accepts. **Extra** extends the date allowance and starts a fresh traversal, clearing skipped IDs; phrase selection follows separately and creates no completion. Opening phrase-specific **Practice** atomically closes any unfinished regular view of the phrase's language ungraded and invalidates its token, even for the same phrase. It clears the prior traversal's navigation and preserves the date allowance. Opening the same phrase again on that day resumes its unfinished Practice card. Practice is the sole valid view until it returns to details; subsequent Daily selects a fresh view instead of restoring the old one. Changing lesson affects the next new view, not the current phrase.
+**Daily** resumes the current regular view, including one opened by Extra; after a traversal ends, Start can draw the eligible ungraded phrases in a fresh pass. A new date closes an unfinished old view ungraded. A page that returns to view with a card from an earlier learning day keeps any finishing take and closes the card, so nothing can be pressed on a card the service no longer accepts. Daily and Extra then show the entry with the current day's counts; Library Practice returns to the phrase's details. **Extra** extends the date allowance and starts a fresh traversal, clearing skipped IDs; phrase selection follows separately and creates no completion. Opening phrase-specific **Practice** atomically closes any unfinished regular view of the phrase's language ungraded and invalidates its token, even for the same phrase. It clears the prior traversal's navigation and preserves the date allowance. Opening the same phrase again on that day resumes its unfinished Practice card. Practice is the sole valid view until it returns to details; subsequent Daily selects a fresh view instead of restoring the old one. Changing lesson affects the next new view, not the current phrase.
 
 Each deliberate Extra press has a new stable operation ID; transport retries reuse it. One SQLite transaction persists its request payload, allowance changes, traversal replacement and result. An exact retry returns the persisted result without recalculating targets or replacing the current traversal, even after later completions, another tab's actions, a date change or restart. Changed payload under that ID conflicts. The client treats a replayed result as acknowledgement of that operation and reconciles the current view rather than restoring a superseded view.
 

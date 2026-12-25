@@ -94,6 +94,8 @@ class ViewRecord:
     origin: PracticeMode
     lesson_id: str | None
     skipped_json: str
+    # Phrases rebuilt from an easier puzzle in this traversal, up to their recall.
+    awaiting_json: str
     phrase_id: str | None
     sentence_id: str | None
     view_token: str | None
@@ -103,6 +105,9 @@ class ViewRecord:
     revealed: int
     puzzle_index: int | None
     hint_index: int | None
+    # The easier puzzle that came just before this recall.
+    easier_index: int | None
+    easier_hint_index: int | None
 
 
 @dataclass(frozen=True, slots=True)

@@ -1,5 +1,6 @@
 """Discover, Reconstruct and Recall: what each step shows, and what never reaches the schedule."""
 
+from datetime import datetime, timedelta
 from uuid import uuid4
 
 import pytest
@@ -407,3 +408,91 @@ def test_a_closing_time_tells_when_the_card_stops_being_current(client: TestClie
     assert card["closes_at"] == "2026-10-28T23:00:00+00:00"
     practice.now = practice.now.replace(hour=23)
     assert practice.action("reveal", card).status_code == 409
+
+
+def due_visit(practice: Practice, phrase_id: str) -> Card:
+    due = datetime.fromisoformat(practice.phrase(phrase_id)["due_at"])
+    practice.now = due + timedelta(hours=1)
+    card = practice.card()
+    assert card["phrase_id"] == phrase_id
+    return card
+
+
+ALTERNATING = two_lines([easier("latest", "l…")], [easier("latest", "la…")])
+
+
+def test_practice_after_a_miss_leaves_different_help_for_every_due_visit(
+    client: TestClient,
+) -> None:
+    practice = unmet(client, ALTERNATING)
+    first = practice.reach_recall()
+    practice.rate(first, "not_yet")
+    helped = []
+    for _ in range(6):
+        repeated = practice.practise(first["phrase_id"])
+        assert repeated["stage"] == "reconstruct"
+        recall = practice.study(repeated)["state"]["card"]
+        assert recall["sentence_id"] == repeated["sentence_id"]
+        practice.finish(recall, "skipped")
+        card = due_visit(practice, first["phrase_id"])
+        assert card["stage"] == "reconstruct"
+        helped.append((card["prompt"]["text"], card["hint"]))
+        practice.rate(practice.reach_recall(), "not_yet")
+    # The first miss returns to the missed sentence; the misses after it change the help.
+    changes = zip(helped[1:], helped[2:], strict=False)
+    assert all(before != after for before, after in changes)
+
+
+@pytest.mark.parametrize("outcome", ["skipped", "easy"])
+def test_practice_after_success_leaves_the_other_sentence_for_the_due_visit(
+    client: TestClient, outcome: str
+) -> None:
+    practice = unmet(client, ALTERNATING)
+    recall = practice.reach_recall()
+    phrase_id, last = recall["phrase_id"], recall["sentence_id"]
+    practice.rate(recall, "got_it")
+    for _ in range(4):
+        repeated = practice.practise(phrase_id)
+        assert repeated["stage"] == "recall"
+        practice.reveal(repeated)
+        practice.finish(repeated, outcome)
+        card = due_visit(practice, phrase_id)
+        assert card["stage"] == "recall" and card["sentence_id"] != last
+        last = card["sentence_id"]
+        practice.rate(card, "got_it")
+
+
+def test_unfinished_practice_before_the_due_day_keeps_the_easier_puzzle_waiting(
+    client: TestClient,
+) -> None:
+    practice = unmet(client, ALTERNATING)
+    phrase_id = practice.reach_recall()["phrase_id"]
+    practice.rate(practice.card(), "easy")
+    for rating in ("easy", "easy", "easy", "not_yet"):
+        practice.rate(due_visit(practice, phrase_id), rating)
+    due = datetime.fromisoformat(practice.phrase(phrase_id)["due_at"])
+    practice.later(days=1)
+    assert practice.now < due
+    kept = (practice.phrase(phrase_id), practice.sentences(phrase_id))
+    recall = practice.study(practice.practise(phrase_id))["state"]["card"]
+    assert recall["stage"] == "recall"
+    practice.finish(recall, "skipped")
+    assert (practice.phrase(phrase_id), practice.sentences(phrase_id)) == kept
+    assert due_visit(practice, phrase_id)["stage"] == "reconstruct"
+
+
+def test_an_early_grade_that_reschedules_counts_what_it_was_shown_with(client: TestClient) -> None:
+    practice = unmet(client, ALTERNATING)
+    phrase_id = practice.reach_recall()["phrase_id"]
+    practice.rate(practice.card(), "easy")
+    for rating in ("easy", "easy", "easy", "not_yet"):
+        practice.rate(due_visit(practice, phrase_id), rating)
+    practice.later(days=1)
+    helped = practice.practise(phrase_id)
+    recall = practice.study(helped)["state"]["card"]
+    assert practice.rate(recall, "not_yet")["receipt"]["fsrs_updated"]
+    assert practice.phrase(phrase_id)["last_sentence_id"] == helped["sentence_id"]
+    [shown] = [row for row in practice.sentences(phrase_id) if row["id"] == helped["sentence_id"]]
+    assert (shown["last_easier_puzzle"], shown["last_easier_hint"]) == (1, helped["hint"])
+    again = due_visit(practice, phrase_id)
+    assert (again["prompt"], again["hint"]) != (helped["prompt"], helped["hint"])

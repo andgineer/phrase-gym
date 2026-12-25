@@ -44,5 +44,5 @@ class DailyPractice:
                 )
             view = load_view(connection, language)
             if view is not None and not view.phrase_id:
-                advance(connection, now, day, language, self.rng)
+                advance(connection, now, language, self.rng)
             return practice_state(connection, now, day, language)

@@ -56,7 +56,7 @@ class ExtraPractice:
                 "VALUES (?, 'extra', ?, ?)",
                 (request.operation_id, payload, receipt.model_dump_json()),
             )
-            advance(connection, now, day, language, self.rng)
+            advance(connection, now, language, self.rng)
             return ExtraResult(
                 receipt=receipt,
                 replayed=False,

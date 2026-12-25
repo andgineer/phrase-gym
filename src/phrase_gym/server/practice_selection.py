@@ -1,14 +1,15 @@
 import json
 import random
 import sqlite3
+from dataclasses import dataclass
 from datetime import datetime
 
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.allowance import daily_progress
 from phrase_gym.server.appearance import next_appearance, show_phrase
 from phrase_gym.server.practice_views import clear_phrase, load_view
-from phrase_gym.server.records import PhraseRecord, ViewRecord, fetch_all
-from phrase_gym.server.scheduling import effective_due
+from phrase_gym.server.records import PhraseRecord, ViewRecord, fetch_all, fetch_one
+from phrase_gym.server.scheduling import effective_due, graded_today, learning_day
 
 
 def _lesson_filter(view: ViewRecord) -> tuple[str, tuple[str, ...]]:
@@ -48,46 +49,108 @@ def new_phrases(connection: sqlite3.Connection, view: ViewRecord) -> list[Phrase
     return [row for row in rows if row.id not in skipped]
 
 
+@dataclass(frozen=True, slots=True)
+class Waiting:
+    """The phrases of one category that a session still delivers."""
+
+    # Begun in this session, so neither the lesson filter nor a lowered limit drops them.
+    held: list[PhraseRecord]
+    others: list[PhraseRecord]
+    # What today's allowance leaves for the others.
+    room: int
+
+    @property
+    def count(self) -> int:
+        return len(self.held) + min(len(self.others), self.room)
+
+
+def _held_phrases(
+    connection: sqlite3.Connection,
+    view: ViewRecord,
+    day: str,
+    current: str | None,
+) -> list[PhraseRecord]:
+    begun = dict.fromkeys([*json.loads(view.awaiting_json), *([current] if current else [])])
+    skipped = set(json.loads(view.skipped_json))
+    rows = [
+        fetch_one(connection, PhraseRecord, "SELECT * FROM phrases WHERE id=?", (phrase_id,))
+        for phrase_id in begun
+        if phrase_id not in skipped
+    ]
+    return [row for row in rows if row and not graded_today(connection, row, day)]
+
+
+def waiting_phrases(
+    connection: sqlite3.Connection,
+    view: ViewRecord,
+    now: datetime,
+    current: str | None = None,
+) -> tuple[Waiting, Waiting]:
+    """Due and new phrases of the session, with an unfinished current card among them."""
+    day = learning_day(connection, now)
+    progress = daily_progress(connection, day, view.language)
+    held = _held_phrases(connection, view, day, current)
+
+    def category(
+        kept: list[PhraseRecord],
+        eligible: list[PhraseRecord],
+        allowance: int,
+        completed: int,
+    ) -> Waiting:
+        ids = {phrase.id for phrase in kept}
+        others = [phrase for phrase in eligible if phrase.id not in ids]
+        return Waiting(kept, others, max(allowance - completed - len(kept), 0))
+
+    return (
+        category(
+            [phrase for phrase in held if phrase.studied_at],
+            due_phrases(connection, view, now),
+            progress.due_allowance,
+            progress.due_completed,
+        ),
+        category(
+            [phrase for phrase in held if not phrase.studied_at],
+            new_phrases(connection, view),
+            progress.new_allowance,
+            progress.new_completed,
+        ),
+    )
+
+
 def draw_phrase(
     connection: sqlite3.Connection,
     view: ViewRecord,
     now: datetime,
-    day: str,
     rng: random.Random,
 ) -> PhraseRecord | None:
-    progress = daily_progress(connection, day, view.language)
-    due_left = max(progress.due_allowance - progress.due_completed, 0)
-    new_left = max(progress.new_allowance - progress.new_completed, 0)
-    # FSRS needs the longest-due phrases reviewed first; only their order within the session varies.
-    due = due_phrases(connection, view, now)[:due_left]
-    fresh = new_phrases(connection, view)
-    # A phrase keeps its slot from its first step to its first grade, so begun ones come first.
-    begun = [phrase for phrase in fresh if phrase.next_stage != "discover"] if new_left else []
-    unmet = [phrase for phrase in fresh if phrase.next_stage == "discover"]
-    unmet_slots = min(max(new_left - len(begun), 0), len(unmet))
-    if len(due) + len(begun) + unmet_slots > 1:
-        # The view still names the phrase just practised; another one comes in between.
-        due = [phrase for phrase in due if phrase.id != view.phrase_id]
-        begun = [phrase for phrase in begun if phrase.id != view.phrase_id]
+    due, new = waiting_phrases(connection, view, now)
+    # A phrase begun on an earlier day takes a new slot before an unmet one.
+    begun = [phrase for phrase in new.others if phrase.next_stage != "discover"]
+    unmet = [phrase for phrase in new.others if phrase.next_stage == "discover"]
+    begun_slots = min(new.room, len(begun))
+    unmet_slots = min(new.room - begun_slots, len(unmet))
     # One chance per remaining slot shuffles due and new phrases uniformly through the session.
-    slots = [*due, *[begun] * min(new_left, len(begun)), *[unmet] * unmet_slots]
-    if not slots:
-        return None
-    drawn = rng.choice(slots)
-    return rng.choice(drawn) if isinstance(drawn, list) else drawn
+    # FSRS needs the longest-due phrases reviewed first; only their order within it varies.
+    slots = [
+        *([phrase] for phrase in [*due.held, *due.others[: due.room], *new.held]),
+        *[begun] * begun_slots,
+        *[unmet] * unmet_slots,
+    ]
+    # The view still names the phrase just practised; another one comes in between.
+    slots = [slot for slot in slots if [item.id for item in slot] != [view.phrase_id]] or slots
+    return rng.choice(rng.choice(slots)) if slots else None
 
 
 def advance(
     connection: sqlite3.Connection,
     now: datetime,
-    day: str,
     language: LearningLanguage,
     rng: random.Random,
 ) -> None:
     view = load_view(connection, language)
     if view is None:
         return
-    phrase = draw_phrase(connection, view, now, day, rng)
+    phrase = draw_phrase(connection, view, now, rng)
     if phrase is None:
         clear_phrase(connection, language)
     else:

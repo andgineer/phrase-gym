@@ -1,28 +1,27 @@
 import random
 import sqlite3
 from collections.abc import Sequence
+from datetime import datetime
 
 from phrase_gym.server.contracts import Stage
 from phrase_gym.server.practice_contracts import Rating
 from phrase_gym.server.puzzles import choose, easier_puzzles, has_other_support
 from phrase_gym.server.records import PhraseRecord, SentenceRecord
-from phrase_gym.server.scheduling import graded_today
+from phrase_gym.server.scheduling import effective_due
 
 FOLLOWING: dict[Stage, Stage] = {"discover": "reconstruct", "reconstruct": "recall"}
 
 
-def finish_step(
-    connection: sqlite3.Connection,
-    phrase: PhraseRecord,
-    stage: Stage,
-    day: str,
-) -> None:
-    # Repeating a phrase already graded today must not use up the help its next review starts with.
-    if not graded_today(connection, phrase, day):
-        connection.execute(
-            "UPDATE phrases SET next_stage=? WHERE id=?",
-            (FOLLOWING[stage], phrase.id),
-        )
+def is_rehearsal(connection: sqlite3.Connection, phrase: PhraseRecord, now: datetime) -> bool:
+    """Library Practice ahead of the next due visit, whose help and variety it must not use up."""
+    return phrase.studied_at is not None and effective_due(connection, phrase) > now
+
+
+def finish_step(connection: sqlite3.Connection, phrase: PhraseRecord, stage: Stage) -> None:
+    connection.execute(
+        "UPDATE phrases SET next_stage=? WHERE id=?",
+        (FOLLOWING[stage], phrase.id),
+    )
 
 
 def missed_in_a_row(phrase: PhraseRecord, rating: Rating) -> int:
