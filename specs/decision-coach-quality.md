@@ -20,8 +20,9 @@ remain in place. The [limits of the learning evidence](research/README.md#what-t
 ## Puzzle cards
 
 **Use the current puzzle and hint rules, with a reader who tries every front blind before the
-review, on both subscription routes. Whether the cards are better than those of the preceding
-instructions stays open until a fresh reader has judged the paired cards below.**
+review, on both subscription routes.** On the same inputs a fresh blind reader found none of their
+28 cards unusable or wrong, against six of 28 from the preceding instructions, and rated their cues
+clearly higher. That is worth the extra tokens and waiting measured below.
 
 **Independent blind reading of the preceding instructions** (`31ac61e1b`). A fresh reader judged 38
 cards, thirty for typed inputs and eight from a course lesson made with an earlier version of the
@@ -51,19 +52,39 @@ it cut off ran after the reset and count once.
 
 **What the blind reader contributes.** Its first answer was the expected one on every one of the 204
 fronts it read, Serbian included, so it does not detect a front that misleads a beginner but not a
-fluent speaker. Its use is the second answer: it offered one on 37 fronts. That changed the hint of
-eight of sixteen Codex cards, for example **zuziehen** beside **zumachen** and **green** beside
-**gullible**, and the situation of one of sixteen Claude cards. Some of these changes only add a
-word count to rule out a near variant such as **keep on interrupting**, which makes the hint longer
-without helping the learner much.
+fluent speaker. The easier fronts of a card are also read in one call, where 38 of the 109 stood
+beside another front that shows their hidden words, so for those the expected answer proves less.
+Its use is the second answer: it offered one on 37 fronts. That changed the hint of eight of sixteen
+Codex cards, for example **zuziehen** beside **zumachen** and **green** beside **gullible**, and the
+situation of one of sixteen Claude cards. Some of these changes only add a word count to rule out a
+near variant such as **keep on interrupting**, which makes the hint longer without helping the
+learner much.
+
+**Independent blind reading of the paired cards.** A fresh reader judged all 70 cards of the
+measurement together, without knowing which version or route made each.
+
+| Cards | Clean | Weak | Unusable | Wrong | Mean cue quality |
+|---|---:|---:|---:|---:|---:|
+| Preceding instructions, 28 | 18 | 4 | 5 | 1 | 3.46 |
+| Current instructions, 28 | 24 | 4 | 0 | 0 | 4.18 |
+| Course lesson, 10 | 8 | 2 | 0 | 0 | 3.10 |
+| Serbian, 4 | 3 | 1 | 0 | 0 | 4.00 |
+
+The weak cards of the current instructions had two levels one letter apart, a picture that led to
+**fit** instead of **suit**, a hint in German for Russian support, and a hint that invented an
+unrelated scene. The weak lesson cards repeated the answer's own small words in the meaning. The
+lesson's cues score lowest because several are contrived or repeated.
+
+**The final wording of the rules against these defects was checked on development inputs only:** four
+per route, not held out, and read by the implementer alone. The paired figures above describe the
+wording before it.
 
 **The implementer inspected every output.** On both routes the current cards name the case for **auf
 dem Teppich** and **den Koffer**, hide the noun alone after **meiner**, and give each verb of **mind
 waiting** and **keep interrupting** a puzzle; the preceding cards of both routes ask for **dem**
 with a plain masculine label and hide only the -ing ending. Weak spots seen in the current cards:
 the Claude **abholen** card uses the same hint in both puzzles of its first sentence, and particles
-are sometimes cued by nothing better than their opposite. This inspection is not an independent
-review.
+are sometimes cued by nothing better than their opposite.
 
 **Course lessons.** `gpt-6.3-astra`, high, prepared one lesson of fourteen phrases from the import
 guide alone; one example hint in the guide was corrected afterwards, from its feedback. It published
@@ -76,8 +97,8 @@ earlier version of the guide.
 
 **Still provisional:**
 
-- The paired cards and the lesson have no independent reading yet. Quality is not compared with
-  earlier samples, whose inputs and readers differ.
+- The final wording of the rules has no held-out measurement and no independent reading.
+- Quality is not compared with earlier samples, whose inputs and readers differ.
 - Generated speech has not been listened to.
 - The Gemini free route was not measured again, because its instructions and card rules did not
   change.
@@ -89,10 +110,10 @@ The [used-up inputs](coach-measurement.md#held-out-inputs) cannot serve as held-
 
 ## Serbian content assessment
 
-**The sampled Serbian cards were accepted for the instructions of that time. The current puzzle
-instructions are unmeasured for Serbian:** two inputs per route, `claude-opus-5-5` and
-`gpt-6.1-sol`, both medium, produced four cards without a failure, but only the implementer has
-read them.
+**The current puzzle instructions are accepted for Serbian on a small sample:** two inputs per route,
+`claude-opus-5-5` and `gpt-6.1-sol`, both medium, produced four cards without a failure. The same
+blind reader found three clean and one weak, with a mean cue quality of 4.0; their confidence in
+Serbian was high for the clean cards and medium for the weak one.
 
 The 2026-12-16 assessment used unchanged code at `81ec3490f8349658b72f7c1d5d4f524b5fee7cb7` and ten
 held-out inputs spanning words, expressions, reflexive inflection, unique spelling

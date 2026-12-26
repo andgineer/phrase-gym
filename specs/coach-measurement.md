@@ -22,7 +22,8 @@ These are used up:
 - from the second puzzle-card run: **mind waiting**, **keep interrupting**, **bite the bullet**,
   **Suit yourself.**, **gullible**, **put off**, **for the time being**, **frand lopsig**,
   **Teppich**, **Koffer**, **Brücke**, **Nachbarin**, **abholen**, **zumachen**, **Gute Besserung!**,
-  **Krlumpf tasni**, and Serbian **gužva** and **zaboraviti**.
+  **Krlumpf tasni**, and Serbian **gužva** and **zaboraviti**;
+- from the course lesson: **would you rather … or**.
 
 The next change to the instructions needs a fresh set, chosen before development starts, searched
 for in the repository and the earlier runs, and named here afterwards.
