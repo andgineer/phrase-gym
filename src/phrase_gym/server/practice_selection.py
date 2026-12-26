@@ -155,3 +155,15 @@ def advance(
         clear_phrase(connection, language)
     else:
         show_phrase(connection, phrase, next_appearance(phrase), rng)
+
+
+def keep_begun_phrases(
+    connection: sqlite3.Connection,
+    now: datetime,
+    language: LearningLanguage,
+    rng: random.Random,
+) -> None:
+    """Goes on after the open card is gone, or a new Start would drop phrases awaiting recall."""
+    view = load_view(connection, language)
+    if view and _held_phrases(connection, view, learning_day(connection, now), None):
+        advance(connection, now, language, rng)

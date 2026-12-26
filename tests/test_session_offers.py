@@ -124,6 +124,22 @@ def test_deleting_the_open_card_keeps_a_begun_phrase_to_its_recall(
     assert own == ["recall"]
 
 
+def test_deleting_an_open_card_with_nothing_begun_offers_only_the_chosen_lesson(
+    client: TestClient,
+) -> None:
+    publish(
+        client,
+        make_package(lessons=[lesson(key, key, [phrase(at)]) for at, key in enumerate("ab")]),
+        unmet=True,
+    )
+    practice = Practice(client)
+    card = practice.card()
+    emptied = practice.phrase(card["phrase_id"])["lesson_id"]
+    client.delete(f"/api/phrases/{card['phrase_id']}").raise_for_status()
+    assert client.get("/api/practice/current?language=en").json()["card"] is None
+    assert offered(practice, emptied) == {"due": 0, "new": 0}
+
+
 def test_a_skipped_recall_is_not_held_after_a_lesson_change(client: TestClient) -> None:
     practice, first, second = two_lessons(client)
     rebuilt = practice.study(practice.study(practice.daily(first)["card"])["state"]["card"])

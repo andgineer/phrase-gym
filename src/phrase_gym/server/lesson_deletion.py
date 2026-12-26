@@ -13,7 +13,7 @@ from phrase_gym.server.lesson_contracts import (
     LessonDeletionResult,
     LessonPhraseCount,
 )
-from phrase_gym.server.practice_selection import advance
+from phrase_gym.server.practice_selection import keep_begun_phrases
 from phrase_gym.server.storage import Database
 
 
@@ -78,7 +78,7 @@ class LessonDeletion:
                 (lesson_id,),
             )
             for language in unfinished:
-                advance(connection, now, language, self.rng)
+                keep_begun_phrases(connection, now, language, self.rng)
             connection.execute("DELETE FROM lessons WHERE id=?", (lesson_id,))
         return LessonDeletionResult(
             title=title,
