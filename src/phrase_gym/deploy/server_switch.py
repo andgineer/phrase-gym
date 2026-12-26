@@ -29,8 +29,11 @@ from phrase_gym.deploy.server_unit import SERVICE_NAME, UNIT_PATH, ServerInstall
 from phrase_gym.deploy.service import ServiceError
 from phrase_gym.deploy.tailscale_route import publish_route
 
-# The service file goes last: until it is back, the live installation still names its predecessor.
 SYSTEM_FILES = (*BACKUP_FILES, (UNIT_PATH, "644"))
+
+
+# Tells a rollback that stopped halfway from a finished one, which must not be repeated.
+UNFINISHED = "unfinished-rollback"
 
 
 def previous_file(install: ServerInstall, path: str) -> str:
@@ -46,20 +49,38 @@ def save_script(install: ServerInstall) -> str:
 
 
 def restore_script(install: ServerInstall) -> str:
-    lines = [f"sudo systemctl disable --quiet --now {TIMER_UNIT} 2>/dev/null || true"]
-    for path, mode in SYSTEM_FILES:
+    lines = [
+        f"touch {shlex.quote(previous_file(install, UNFINISHED))}",
+        f"sudo systemctl disable --quiet --now {TIMER_UNIT} 2>/dev/null || true",
+    ]
+    for path, mode in BACKUP_FILES:
         saved = shlex.quote(previous_file(install, path))
         lines.append(
             f"if [ -f {saved} ]; then sudo install -m {mode} {saved} {path}; "
             f"else sudo rm -f {path}; fi",
         )
-    timer = shlex.quote(f"{install.root}/previous/{TIMER_UNIT}")
+    timer = shlex.quote(previous_file(install, TIMER_UNIT))
+    # The service file goes last: once it is back, the live installation has no predecessor.
     lines += [
         "sudo systemctl daemon-reload",
         f"if [ -f {timer} ]; then sudo systemctl enable --quiet --now {TIMER_UNIT}; fi",
+        f"sudo install -m 644 {shlex.quote(previous_file(install, UNIT_PATH))} {UNIT_PATH}",
+        "sudo systemctl daemon-reload",
         f"sudo systemctl restart {SERVICE_NAME}",
     ]
     return "\n".join(lines) + "\n"
+
+
+def unfinished_rollback(host: RemoteHost, live: ServerInstall) -> ServerInstall | None:
+    """The installation that an interrupted rollback was leaving when it reached the live one."""
+    markers = host.capture(
+        f"ls -d {shlex.quote(live.home)}/phrase-gym*/previous/{UNFINISHED} 2>/dev/null || true",
+    )
+    for marker in markers.splitlines():
+        left = replace(live, folder=Path(marker).parent.parent.name)
+        if parse_unit(server_file(host, previous_file(left, UNIT_PATH))) == live:
+            return left
+    return None
 
 
 def restore_previous(host: RemoteHost, install: ServerInstall, folder: Path) -> ServerInstall:
@@ -69,6 +90,7 @@ def restore_previous(host: RemoteHost, install: ServerInstall, folder: Path) -> 
     host.run(restore_script(install))
     remember_destination(folder, nightly_destination(host, previous))
     host.run(health_script(previous))
+    host.run(f"rm {shlex.quote(previous_file(install, UNFINISHED))}")
     return previous
 
 
@@ -97,7 +119,7 @@ def restored_on_failure(host: RemoteHost, install: ServerInstall, folder: Path) 
         except ServiceError as failure:
             raise ServiceError(
                 f"The switch failed ({reason}) and the previous installation did not come back "
-                f"({failure}). Once the server answers, repeat with --rollback.",
+                f"({failure}). Run phrase-gym deploy with --rollback to try again.",
             ) from error
         raise ServiceError(
             f"The switch failed: {reason} Phrase Gym {previous.version} runs again with its own "
@@ -157,15 +179,16 @@ def roll_back(host: RemoteHost, folder: Path) -> str:
     live = live_install(host)
     if live is None:
         raise ServiceError("The server has no Phrase Gym to roll back.")
-    print(f"Returning from {live.root} to the previous installation", flush=True)
-    previous = restore_previous(host, live, folder)
+    left = unfinished_rollback(host, live) or live
+    print(f"Returning from {left.root} to the previous installation", flush=True)
+    previous = restore_previous(host, left, folder)
     destination = nightly_destination(host, previous)
     return "\n".join(
         [
             f"Phrase Gym {previous.version} runs at {previous.origin} with its library in "
             f"{previous.data}",
             f"The nightly backup goes to {destination}" if destination else "No nightly backup",
-            f"The newer library stays in {live.data}",
+            f"The newer library stays in {left.data}",
             f"Coach on this computer needs phrase-gym {previous.version} again",
         ],
     )

@@ -12,12 +12,14 @@ from contextlib import closing
 from pathlib import Path
 
 from phrase_gym.deploy.remote_host import RemoteHost
-from phrase_gym.deploy.server_backup import SCRIPT_PATH, SERVICE_PATH, TIMER_PATH, service_unit
-from phrase_gym.deploy.server_unit import DATABASE_NAME, UNIT_PATH, ServerInstall, server_unit
+from phrase_gym.deploy.server_backup import SCRIPT_PATH, SERVICE_PATH, TIMER_PATH
+from phrase_gym.deploy.server_unit import DATABASE_NAME, UNIT_PATH, ServerInstall
 from tests.executables import process_running, python_program
 
 TAKE = b"complete saved take"
 OLD_REMOTE = "yandex:Backup/phrase-gym"
+# Written by release 0.9.1, so a changed template and its parser cannot pass by agreeing.
+RELEASED_UNITS = Path(__file__).parent / "released_units"
 
 SYSTEMCTL = """
 import os, signal, subprocess, sys, time
@@ -30,7 +32,11 @@ def command(unit):
     return line.removeprefix("ExecStart=").replace("/usr/local/bin", str(state / "usr/local/bin"))
 with (state / "systemctl.log").open("a", encoding="utf-8") as log:
     log.write(" ".join(words) + "\\n")
+failing = state / "failing"
 if words == ["restart", "phrase-gym"]:
+    if failing.exists() and failing.read_text(encoding="utf-8") in command("phrase-gym.service"):
+        failing.unlink()
+        sys.exit("restart refused")
     running = state / "pid"
     if running.exists():
         pid = int(running.read_text(encoding="utf-8"))
@@ -45,6 +51,7 @@ if words == ["restart", "phrase-gym"]:
         process = subprocess.Popen(
             command("phrase-gym.service").split(), stdin=subprocess.DEVNULL, stdout=log, stderr=log)
     running.write_text(str(process.pid), encoding="utf-8")
+    (state / "running").write_text(command("phrase-gym.service"), encoding="utf-8")
 if words == ["start", "phrase-gym-backup.service"]:
     subprocess.run(command("phrase-gym-backup.service").split(), check=True)
 """
@@ -154,9 +161,7 @@ class LocalServer(LocalHost):
         self.program("python-of-old-release", f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
         shutil.copy(self.programs / "python-of-old-release", release / "bin/python")
         for path, content in (
-            (UNIT_PATH, server_unit(self.old)),
-            (SERVICE_PATH, service_unit(self.old, OLD_REMOTE)),
-            (TIMER_PATH, "[Timer]\nOnCalendar=old\n"),
+            *((path, self.released_unit(path)) for path in (UNIT_PATH, SERVICE_PATH, TIMER_PATH)),
             (SCRIPT_PATH, "old backup job"),
         ):
             self.system(path).parent.mkdir(parents=True, exist_ok=True)
@@ -166,6 +171,22 @@ class LocalServer(LocalHost):
         for day in range(10, 30):
             (snapshots / f"phrase-gym-2026-11-{day}T0220Z.sqlite3.zst").write_bytes(b"old")
         self.run("systemctl restart phrase-gym")
+
+    def released_unit(self, path):
+        unit = (RELEASED_UNITS / Path(path).name).read_text(encoding="utf-8")
+        return (
+            unit.replace("/home/ubuntu", self.old.home)
+            .replace("releases/0.9.1/", f"releases/{self.old.version}/")
+            .replace("--port 8020", f"--port {self.old.port}")
+        )
+
+    def fail_next_restart_of(self, folder):
+        (self.state / "failing").write_text(f"/{folder}/releases/", encoding="utf-8")
+
+    def running(self):
+        """The folder of the installation that really runs, whatever the service file says."""
+        command = (self.state / "running").read_text(encoding="utf-8")
+        return command.split("/releases/")[0].rpartition("/")[2]
 
     def system(self, path):
         return self.state / path.removeprefix("/")

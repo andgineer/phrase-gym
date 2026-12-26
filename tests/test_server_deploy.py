@@ -31,7 +31,7 @@ class FakeHost:
 
     def __init__(self, serve=NEIGHBOUR, state="Running", database=b"", fail_on=None):
         self.serve, self.state, self.database, self.fail_on = serve, state, database, fail_on
-        self.scripts = []
+        self.scripts, self.destination = [], "ubuntu@vm"
 
     def capture(self, script):
         if script == "tailscale status --json":

@@ -1,0 +1,19 @@
+[Unit]
+Description=Back up the Phrase Gym library
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+ExecStart=/usr/local/bin/phrase-gym-backup /home/ubuntu/phrase-gym/data yandex:Backup/phrase-gym
+Nice=19
+IOSchedulingClass=idle
+MemoryHigh=150M
+MemoryMax=200M
+TimeoutStartSec=3h
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=read-only
+ReadWritePaths=/home/ubuntu/phrase-gym/data
+PrivateTmp=true

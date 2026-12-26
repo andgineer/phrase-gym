@@ -8,8 +8,9 @@ from pathlib import Path
 import pytest
 
 from phrase_gym.deploy import backup_job, server_backup
-from phrase_gym.deploy.server_unit import ServerInstall, server_unit
+from phrase_gym.deploy.server_unit import ServerInstall, parse_unit
 from phrase_gym.deploy.service import ServiceError
+from tests.local_server import RELEASED_UNITS
 
 
 def archive_name(day: date) -> str:
@@ -182,7 +183,7 @@ def test_pruning_never_touches_other_files(monkeypatch):
     )
 
 
-LIVE = ServerInstall("ubuntu", "/home/ubuntu", "1.2.3", 8020, "https://vm.example.ts.net:8443")
+LIVE = ServerInstall("ubuntu", "/home/ubuntu", "0.9.1", 8020, "https://vm.example.ts.net:8443")
 
 
 class FakeHost:
@@ -190,12 +191,22 @@ class FakeHost:
         self.fail_on, self.scripts = fail_on, []
 
     def capture(self, script):
-        return server_unit(LIVE) if "/phrase-gym.service" in script else ""
+        for unit in RELEASED_UNITS.iterdir():
+            if f"/{unit.name}" in script and "previous" not in script:
+                return unit.read_text(encoding="utf-8")
+        return ""
 
     def run(self, script):
         self.scripts.append(script)
         if self.fail_on and self.fail_on in script:
             raise ServiceError("failed")
+
+
+def test_the_units_of_the_deployed_release_are_understood():
+    unit = (RELEASED_UNITS / "phrase-gym.service").read_text(encoding="utf-8")
+    assert parse_unit(unit) == LIVE
+    assert (LIVE.folder, LIVE.data) == ("phrase-gym", "/home/ubuntu/phrase-gym/data")
+    assert server_backup.nightly_destination(FakeHost(), LIVE) == "yandex:Backup/phrase-gym"
 
 
 def install(monkeypatch, tmp_path, host):

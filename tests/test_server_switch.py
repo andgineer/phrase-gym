@@ -121,7 +121,7 @@ def test_a_rebuilt_library_goes_live_beside_the_old_one_and_can_be_rolled_back(
     assert live(server) == new
     assert installations(server) == sorted([server.old.folder, new.folder])
     assert files_below(server.old.root) == old_files
-    with pytest.raises(ServiceError, match="backup of the previous library"):
+    with pytest.raises(ServiceError, match="belongs to the library in"):
         back_up(tmp_path, f"{OLD_REMOTE}/")
 
     practised = files_below(new.data)
@@ -239,6 +239,81 @@ def test_rolling_back_removes_a_nightly_backup_the_old_installation_never_had(
     deploy(server, tmp_path, rollback=True)
     assert set(system_files(server)) == {UNIT_PATH}
     assert not (tmp_path / "laptop-deploy/backup-destination").exists()
+
+
+def test_a_rollback_whose_restart_fails_can_be_repeated_but_a_finished_one_cannot(
+    server, tmp_path, laptop_library
+):
+    old_system = system_files(server)
+    deploy(server, tmp_path, switch_library=laptop_library[0])
+    new = live(server)
+    server.fail_next_restart_of(server.old.folder)
+    with pytest.raises(ServiceError):
+        deploy(server, tmp_path, rollback=True)
+    assert (live(server), server.running()) == (server.old, new.folder)
+
+    assert new.data in deploy(server, tmp_path, rollback=True)
+    assert server.health()["bank"] == "old"
+    assert system_files(server) == old_system
+    assert remembered(tmp_path) == OLD_REMOTE
+    restarts = server.restarts()
+    with pytest.raises(ServiceError, match="no previous installation"):
+        deploy(server, tmp_path, rollback=True)
+    assert server.restarts() == restarts
+
+
+def test_a_failed_automatic_return_can_be_finished_by_hand(
+    monkeypatch, server, tmp_path, laptop_library
+):
+    monkeypatch.setattr(server_release, "HEALTH_SECONDS", 5)
+    server.break_new_releases()
+    server.fail_next_restart_of(server.old.folder)
+    with pytest.raises(ServiceError, match="did not come back.*--rollback"):
+        deploy(server, tmp_path, switch_library=laptop_library[0])
+    deploy(server, tmp_path, rollback=True)
+    assert server.health()["bank"] == "old"
+    assert server.running() == server.old.folder
+    assert remembered(tmp_path) == OLD_REMOTE
+
+
+def test_repeating_a_rollback_never_skips_to_an_even_older_installation(
+    server, tmp_path, laptop_library
+):
+    deploy(server, tmp_path, switch_library=laptop_library[0])
+    second = live(server)
+    deploy(server, tmp_path, switch_library=laptop_library[0])
+    assert live(server).folder != second.folder
+    server.fail_next_restart_of(second.folder)
+    with pytest.raises(ServiceError):
+        deploy(server, tmp_path, rollback=True)
+    deploy(server, tmp_path, rollback=True)
+    assert (live(server), server.running()) == (second, second.folder)
+    assert remembered(tmp_path) == f"yandex:Backup/{second.folder}"
+    deploy(server, tmp_path, rollback=True)
+    assert (live(server), server.running()) == (server.old, server.old.folder)
+
+
+def test_a_library_left_without_its_nightly_backup_is_reported(server, tmp_path, laptop_library):
+    left_behind = server.system(SERVICE_PATH).read_bytes()
+    deploy(server, tmp_path, switch_library=laptop_library[0])
+    assert "nightly backup covers" not in deploy(server, tmp_path)
+    server.system(SERVICE_PATH).write_bytes(left_behind)
+    report = deploy(server, tmp_path)
+    assert f"nightly backup covers {server.old.data}" in report
+    assert "run phrase-gym backup ubuntu@vm" in report
+    assert back_up(tmp_path).endswith(f"yandex:Backup/{live(server).folder}")
+
+
+def test_after_a_rollback_the_backup_folder_of_the_newer_library_is_refused(
+    server, tmp_path, laptop_library
+):
+    deploy(server, tmp_path, switch_library=laptop_library[0])
+    newer = live(server).folder
+    deploy(server, tmp_path, rollback=True)
+    before = system_files(server)
+    with pytest.raises(ServiceError, match=f"belongs to the library in .*{newer}"):
+        back_up(tmp_path, f"yandex:Backup/{newer}/")
+    assert system_files(server) == before
 
 
 def test_unfinished_uploads_and_another_address_are_refused_before_any_change(

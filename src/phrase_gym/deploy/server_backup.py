@@ -116,12 +116,30 @@ def nightly_destination(host: RemoteHost, install: ServerInstall) -> str | None:
     return line["remote"] if line and line["data"] == install.data else None
 
 
+def uncovered_note(host: RemoteHost, install: ServerInstall) -> list[str]:
+    """A switch that died on the way leaves the nightly job on the previous library."""
+    line = START_LINE.search(server_file(host, SERVICE_PATH))
+    if not line or line["data"] == install.data:
+        return []
+    return [
+        f"The nightly backup covers {line['data']}, not this library; "
+        f"run phrase-gym backup {host.destination}",
+    ]
+
+
 def sibling_destination(remote: str, name: str) -> str:
     return re.sub(r"[^/:]*/*$", "", remote) + name
 
 
 def require_own_destination(host: RemoteHost, install: ServerInstall, remote: str) -> None:
     """Thinning a shared folder would delete the snapshots of the other library."""
+    folders = host.capture(f"ls -d {shlex.quote(install.home)}/phrase-gym* 2>/dev/null || true")
+    name = re.split(r"[/:]", remote.rstrip("/"))[-1]
+    if name != install.folder and name in {Path(folder).name for folder in folders.splitlines()}:
+        raise ServiceError(
+            f"{remote} belongs to the library in {install.home}/{name}; "
+            "choose another folder with --remote.",
+        )
     replaced = host.capture(
         f"cat {shlex.quote(install.home)}/phrase-gym*/previous/{UNIT}.service 2>/dev/null || true",
     )

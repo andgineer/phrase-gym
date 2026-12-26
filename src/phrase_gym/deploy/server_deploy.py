@@ -5,7 +5,7 @@ from phrase_gym.__about__ import __version__
 from phrase_gym.deploy.library_move import move_library, require_no_library
 from phrase_gym.deploy.live_server import live_install, require_openable
 from phrase_gym.deploy.remote_host import RemoteHost
-from phrase_gym.deploy.server_backup import deploy_folder
+from phrase_gym.deploy.server_backup import deploy_folder, uncovered_note
 from phrase_gym.deploy.server_release import (
     back_up_database,
     health_script,
@@ -81,9 +81,12 @@ def upgrade(
     host.run(health_script(install))
     publish_route(host, args.https_port, args.port)
     host.run(prune_script(install))
-    if not args.library:
-        return []
-    return [f"From now on practise only at that address; {args.library} stays as a fallback copy."]
+    notes = uncovered_note(host, install)
+    if args.library:
+        notes.append(
+            f"From now on practise only at that address; {args.library} stays as a fallback copy.",
+        )
+    return notes
 
 
 def deploy_server(args: argparse.Namespace, folder: Path | None = None) -> str:

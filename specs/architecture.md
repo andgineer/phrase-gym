@@ -107,7 +107,7 @@ The first deployment can take the learner's library along. It sends a snapshot o
 
 A [fresh bank](#releases-and-data-compatibility) replaces a live library that the new release cannot open. It is installed beside the current installation in a dated folder with its own release and data, because the previous installation must stay complete and unchanged for rollback, even when both carry the same version number. The switch keeps the private address. The running service is not touched until the new bank has passed its check and the current database is on the learner's computer. The server cannot see takes still waiting in a browser, so the operator must confirm that uploads have finished.
 
-If the new installation does not become healthy or the private address stops answering, the previous release, data folder, service definition and nightly backup come back automatically. After a successful switch the operator can return to them with one command. Neither direction moves practice between the banks, and the bank left behind stays on the server. Never merge the two histories.
+If the new installation does not become healthy or the private address stops answering, the previous release, data folder, service definition and nightly backup come back automatically. After a successful switch the operator can return to them with one command. A return that stops halfway can be repeated until it finishes, and a finished one is never repeated, so it cannot reach an even older bank by accident. Neither direction moves practice between the banks, and the bank left behind stays on the server. Never merge the two histories.
 
 ## Coach provider selection
 
@@ -155,8 +155,10 @@ recordings the learner deleted.
 Each bank has its own backup folder. Thinning a shared folder would delete the snapshots of the
 previous bank, which its rollback may still need. A [switch](#deployment) therefore starts a new
 folder named after the new installation, and a rollback returns to the old one. The backup command
-refuses the folder of a replaced bank. The deploy and backup commands record the folder in use on
-the learner's computer, so that the morning copy can follow it.
+refuses the folder of any other bank on the server. The deploy and backup commands record the
+folder in use on the learner's computer in `backup-destination`, a one-line text file in the
+per-user `phrase-gym-deploy` data folder (`~/Library/Application Support/phrase-gym-deploy` on
+macOS), which the morning copy reads.
 
 The last snapshot on the disk tells which audio is already there. The disk is not asked,
 because Yandex limits requests: checking 2,762 files took five minutes on 2026-12-23. Yandex

@@ -1,0 +1,36 @@
+[Unit]
+Description=Phrase Gym
+After=network-online.target tailscaled.service
+Wants=network-online.target tailscaled.service
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/home/ubuntu/phrase-gym/data
+ExecStartPre=/bin/sh -c 'for i in $(seq 1 30); do tailscale ip -4 >/dev/null 2>&1 && exit 0; sleep 1; done; exit 1'
+ExecStart=/home/ubuntu/phrase-gym/releases/0.9.1/bin/phrase-gym run --port 8020 --data-dir /home/ubuntu/phrase-gym/data --tailscale-origin https://vm.example.ts.net:8443
+Restart=always
+RestartSec=5
+MemoryHigh=250M
+MemoryMax=300M
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=tmpfs
+BindReadOnlyPaths=/home/ubuntu/phrase-gym
+BindPaths=/home/ubuntu/phrase-gym/data
+PrivateTmp=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectKernelLogs=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+RestrictRealtime=true
+RestrictNamespaces=true
+LockPersonality=true
+MemoryDenyWriteExecute=true
+SystemCallArchitectures=native
+CapabilityBoundingSet=
+AmbientCapabilities=
+
+[Install]
+WantedBy=multi-user.target
