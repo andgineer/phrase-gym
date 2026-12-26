@@ -8,6 +8,7 @@ from pathlib import Path
 import pytest
 
 from phrase_gym.deploy import backup_job, server_backup
+from phrase_gym.deploy.server_unit import ServerInstall, server_unit
 from phrase_gym.deploy.service import ServiceError
 
 
@@ -181,12 +182,15 @@ def test_pruning_never_touches_other_files(monkeypatch):
     )
 
 
+LIVE = ServerInstall("ubuntu", "/home/ubuntu", "1.2.3", 8020, "https://vm.example.ts.net:8443")
+
+
 class FakeHost:
     def __init__(self, fail_on=None):
         self.fail_on, self.scripts = fail_on, []
 
     def capture(self, script):
-        return "ubuntu\n/home/ubuntu\n"
+        return server_unit(LIVE) if "/phrase-gym.service" in script else ""
 
     def run(self, script):
         self.scripts.append(script)
@@ -194,30 +198,32 @@ class FakeHost:
             raise ServiceError("failed")
 
 
-def install(monkeypatch, host):
+def install(monkeypatch, tmp_path, host):
     monkeypatch.setattr(server_backup, "RemoteHost", lambda destination: host)
-    args = argparse.Namespace(host="ubuntu@vm", remote="yandex:Backup/phrase-gym")
-    return server_backup.install_backup(args)
+    args = argparse.Namespace(host="ubuntu@vm", remote=None)
+    return server_backup.install_backup(args, tmp_path)
 
 
-def test_installing_makes_a_first_backup_at_once(monkeypatch):
+def test_installing_makes_a_first_backup_at_once(monkeypatch, tmp_path):
     host = FakeHost()
-    assert "every night to yandex:Backup/phrase-gym" in install(monkeypatch, host)
+    assert "every night to yandex:Backup/phrase-gym" in install(monkeypatch, tmp_path, host)
     check, setup, first = host.scripts
     assert "rclone lsd yandex:" in check
     assert "systemctl enable --quiet --now phrase-gym-backup.timer" in setup
     assert "systemctl start phrase-gym-backup.service" in first
+    remembered = (tmp_path / "backup-destination").read_text(encoding="utf-8")
+    assert remembered == "yandex:Backup/phrase-gym\n"
 
 
-def test_nothing_is_installed_without_access_to_the_disk(monkeypatch):
+def test_nothing_is_installed_without_access_to_the_disk(monkeypatch, tmp_path):
     host = FakeHost(fail_on="rclone lsd")
     with pytest.raises(ServiceError):
-        install(monkeypatch, host)
+        install(monkeypatch, tmp_path, host)
     assert len(host.scripts) == 1
 
 
 def test_the_service_backs_up_the_deployed_library():
-    unit = server_backup.service_unit("ubuntu", "/home/ubuntu", "yandex:Backup/phrase-gym")
+    unit = server_backup.service_unit(LIVE, "yandex:Backup/phrase-gym")
     assert (
         "ExecStart=/usr/local/bin/phrase-gym-backup /home/ubuntu/phrase-gym/data "
         "yandex:Backup/phrase-gym\n"

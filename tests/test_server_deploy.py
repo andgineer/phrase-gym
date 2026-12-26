@@ -12,7 +12,7 @@ from contextlib import closing
 import pytest
 
 from phrase_gym.__about__ import __version__
-from phrase_gym.deploy import remote_host, server_deploy, tailscale_route
+from phrase_gym.deploy import remote_host, server_deploy, server_release, tailscale_route
 from phrase_gym.deploy.remote_host import RemoteHost
 from phrase_gym.deploy.server_unit import ServerInstall, server_unit
 from phrase_gym.deploy.service import ServiceError
@@ -40,6 +40,8 @@ class FakeHost:
             )
         if script == "tailscale serve status --json":
             return json.dumps(self.serve)
+        if script.startswith("if [ -f"):
+            return ""
         return "ubuntu\n/home/ubuntu\n"
 
     def run(self, script):
@@ -63,9 +65,15 @@ def deploy(monkeypatch, tmp_path, host, reachable=True, https_port=8443, wheel=N
     monkeypatch.setattr(server_deploy, "RemoteHost", lambda destination: host)
     monkeypatch.setattr(server_deploy, "reachable_from_here", lambda install: reachable)
     args = argparse.Namespace(
-        host="ubuntu@vm", https_port=https_port, port=8020, library=None, wheel=wheel
+        host="ubuntu@vm",
+        https_port=https_port,
+        port=8020,
+        library=None,
+        wheel=wheel,
+        switch_library=None,
+        rollback=False,
     )
-    return server_deploy.deploy_server(args, tmp_path / "backups")
+    return server_deploy.deploy_server(args, tmp_path)
 
 
 def step(host, text):
@@ -188,7 +196,7 @@ def test_the_unit_waits_for_tailscale_and_sees_only_its_own_folder():
 
 @pytest.mark.skipif(sys.platform == "win32", reason="the script runs in the server's bash")
 def test_the_health_check_ends_when_another_app_holds_the_port_silently(monkeypatch, tmp_path):
-    monkeypatch.setattr(server_deploy, "HEALTH_SECONDS", 1)
+    monkeypatch.setattr(server_release, "HEALTH_SECONDS", 1)
     sudo = tmp_path / "sudo"
     sudo.write_text("#!/bin/sh\necho journal\n", encoding="utf-8")
     sudo.chmod(0o755)
@@ -197,7 +205,7 @@ def test_the_health_check_ends_when_another_app_holds_the_port_silently(monkeypa
         silent.listen()
         install = ServerInstall("ubuntu", "/home/ubuntu", "1.2.3", silent.getsockname()[1], ORIGIN)
         result = subprocess.run(
-            ["bash", "-c", server_deploy.health_script(install)],
+            ["bash", "-c", server_release.health_script(install)],
             env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"},
             capture_output=True,
             text=True,
@@ -209,7 +217,7 @@ def test_the_health_check_ends_when_another_app_holds_the_port_silently(monkeypa
 
 
 def test_deploy_backs_up_the_database_the_server_uses():
-    assert server_deploy.DATABASE_NAME == storage.DATABASE_NAME
+    assert server_release.DATABASE_NAME == storage.DATABASE_NAME
 
 
 @pytest.mark.skipif(sys.platform == "win32", reason="the script runs in the server's bash")
@@ -219,14 +227,16 @@ def test_the_snapshot_includes_changes_still_in_the_journal(tmp_path):
     (tmp_path / "phrase-gym/releases/1.2.3/bin").mkdir(parents=True)
     (tmp_path / "phrase-gym/releases/1.2.3/bin/python").symlink_to(sys.executable)
     snapshot = tmp_path / "snapshot.sqlite3"
-    live = tmp_path / "phrase-gym/data" / server_deploy.DATABASE_NAME
+    live = tmp_path / "phrase-gym/data" / server_release.DATABASE_NAME
     with closing(sqlite3.connect(live)) as connection:
         connection.execute("PRAGMA journal_mode=WAL")
         connection.execute("CREATE TABLE notes (text TEXT)")
         connection.execute("INSERT INTO notes VALUES ('kept')")
         connection.commit()
         result = subprocess.run(
-            ["bash", "-c", server_deploy.snapshot_script(install)], capture_output=True, check=True
+            ["bash", "-c", server_release.snapshot_script(install, install.data)],
+            capture_output=True,
+            check=True,
         )
     snapshot.write_bytes(result.stdout)
     with closing(sqlite3.connect(snapshot)) as connection:

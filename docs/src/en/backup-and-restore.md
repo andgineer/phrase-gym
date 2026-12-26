@@ -27,6 +27,10 @@ on your computer with your own server address and folder:
 phrase-gym backup ubuntu@203.0.113.10 --remote yandex:Backup/phrase-gym
 ```
 
+Without `--remote` the command keeps the folder already in use. After you
+[replace the library](private-access.md#replace-the-library-on-the-server), each library has
+its own folder.
+
 The first backup starts at once. The folder receives all your audio and a compressed copy of
 the database for each night. Older database copies are thinned out; audio is never removed,
 even after you delete a recording in the app.

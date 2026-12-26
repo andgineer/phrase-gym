@@ -1,11 +1,9 @@
 import argparse
-import os
 import shutil
 import sqlite3
 import sys
 from contextlib import closing
 from pathlib import Path
-from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
@@ -16,45 +14,9 @@ from phrase_gym.deploy.remote_host import RemoteHost
 from phrase_gym.deploy.server_unit import DATABASE_NAME, ServerInstall
 from phrase_gym.deploy.service import ServiceError
 from phrase_gym.server.app import create_app
-from tests.phrase_packages import lesson, phrase, publish, upload_take
-from tests.practice_client import Practice
+from tests.local_server import TAKE, LocalHost
 
 posix = pytest.mark.skipif(sys.platform == "win32", reason="the script runs in the server's bash")
-TAKE = b"complete saved take"
-
-
-class LocalHost(RemoteHost):
-    """Runs the server's scripts in this computer's bash, through the real transport."""
-
-    def __init__(self, monkeypatch, tmp_path):
-        super().__init__("ubuntu@vm")
-        programs = tmp_path / "programs"
-        programs.mkdir()
-        ssh = programs / "ssh"
-        ssh.write_text('#!/bin/sh\nshift\nexec bash -c "$1"\n', encoding="utf-8")
-        ssh.chmod(0o755)
-        monkeypatch.setenv("PATH", f"{programs}:{os.environ['PATH']}")
-
-
-@pytest.fixture
-def library(client, package, tmp_path):
-    package["lessons"] = [lesson("unit-1", "Meetings", [phrase(1), phrase(2)])]
-    publish(client, package)
-    practice = Practice(client)
-    card = practice.card()
-    recording = str(uuid4())
-    assert upload_take(client, card, recording, TAKE).status_code == 200
-    practice.rate(card, "not_yet")
-    folder = tmp_path / "laptop"
-    folder.mkdir()
-    for name in ("references", "recordings"):
-        shutil.copytree(tmp_path / name, folder / name)
-    with (
-        closing(sqlite3.connect(tmp_path / DATABASE_NAME)) as live,
-        closing(sqlite3.connect(folder / DATABASE_NAME)) as copy,
-    ):
-        live.backup(copy)
-    return folder, card["phrase_id"], recording
 
 
 @pytest.fixture
@@ -86,9 +48,9 @@ def rows(path, query):
 
 @posix
 def test_a_moved_library_plays_its_audio_and_keeps_its_schedule(
-    monkeypatch, tmp_path, library, install
+    monkeypatch, tmp_path, laptop_library, install
 ):
-    folder, phrase_id, recording = library
+    folder, phrase_id, recording = laptop_library
     before = contents(folder)
     summary = move_library(LocalHost(monkeypatch, tmp_path), install, folder)
     assert summary == "2 phrases and 1 recordings"
@@ -112,19 +74,19 @@ def test_a_moved_library_plays_its_audio_and_keeps_its_schedule(
 
 
 @posix
-def test_a_library_already_on_the_server_survives(monkeypatch, tmp_path, library, install):
+def test_a_library_already_on_the_server_survives(monkeypatch, tmp_path, laptop_library, install):
     kept = Path(install.data) / DATABASE_NAME
     kept.write_bytes(b"server library")
     with pytest.raises(ServiceError):
-        move_library(LocalHost(monkeypatch, tmp_path), install, library[0])
+        move_library(LocalHost(monkeypatch, tmp_path), install, laptop_library[0])
     assert contents(Path(install.data)) == {DATABASE_NAME: b"server library"}
 
 
 @posix
 def test_audio_damaged_on_the_way_never_becomes_the_library(
-    monkeypatch, tmp_path, library, install
+    monkeypatch, tmp_path, laptop_library, install
 ):
-    folder, _, recording = library
+    folder, _, recording = laptop_library
     (take,) = (folder / "recordings").rglob(recording)
     take.write_bytes(b"cut")
     with pytest.raises(ServiceError):
@@ -132,8 +94,8 @@ def test_audio_damaged_on_the_way_never_becomes_the_library(
     assert contents(Path(install.data)) == {}
 
 
-def test_missing_audio_is_found_before_anything_is_sent(tmp_path, library):
-    folder, _, recording = library
+def test_missing_audio_is_found_before_anything_is_sent(tmp_path, laptop_library):
+    folder, _, recording = laptop_library
     (take,) = (folder / "recordings").rglob(recording)
     take.unlink()
     with pytest.raises(ServiceError, match="audio file of the library is missing"):
@@ -146,8 +108,8 @@ def test_a_folder_without_a_library_is_refused(tmp_path):
         prepare_library(tmp_path / "empty", "/srv/data", tmp_path)
 
 
-def test_unfinished_file_removal_is_refused(tmp_path, library):
-    folder, phrase_id, _ = library
+def test_unfinished_file_removal_is_refused(tmp_path, laptop_library):
+    folder, phrase_id, _ = laptop_library
     with closing(sqlite3.connect(folder / DATABASE_NAME)) as connection:
         connection.execute(
             "INSERT INTO cleanup_paths (path, phrase_id, recorded_at) VALUES ('x', ?, 'now')",
@@ -178,13 +140,21 @@ def test_paths_outside_the_audio_folders_are_refused(stored):
 def test_deploy_refuses_a_second_library_before_any_change(monkeypatch, tmp_path):
     class Occupied:
         def capture(self, script):
+            if script.startswith("if [ -f"):
+                return ""
             return "phrase-gym.sqlite3\n" if "ls -A" in script else "ubuntu\n/home/ubuntu\n"
 
     monkeypatch.setattr(server_deploy, "RemoteHost", lambda destination: Occupied())
     monkeypatch.setattr(server_deploy, "machine_origin", lambda host, port: "https://vm.ts.net")
     monkeypatch.setattr(server_deploy, "check_route", lambda *args: None)
     args = argparse.Namespace(
-        host="ubuntu@vm", https_port=8443, port=8020, library=tmp_path, wheel=None
+        host="ubuntu@vm",
+        https_port=8443,
+        port=8020,
+        library=tmp_path,
+        wheel=None,
+        switch_library=None,
+        rollback=False,
     )
     with pytest.raises(ServiceError, match="already has a library"):
         server_deploy.deploy_server(args)

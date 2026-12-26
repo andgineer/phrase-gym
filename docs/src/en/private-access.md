@@ -44,3 +44,27 @@ This works only while the server has no library. Your folder stays unchanged as 
 **From then on, practise only at the new address.**
 
 To upgrade, [upgrade Phrase Gym](installation.md) on your computer and run the command again.
+
+### Replace the library on the server
+
+A new version may refuse to open the library on the server. You can then install a new library
+beside it. [Check the new library](backup-and-restore.md) and let recordings finish uploading on
+every device. The server cannot see recordings that still wait in a browser, so confirm this
+with the last option.
+
+```bash
+phrase-gym deploy ubuntu@203.0.113.10 --switch-library "/path/to/phrase-gym-bank" --uploads-finished
+```
+
+The address stays the same. The command checks the copied library on the server before switching.
+If the new version does not start, the previous one comes back by itself. The old library stays
+on the server unchanged, and the nightly backup moves to a new folder.
+
+To return to the previous version and library:
+
+```bash
+phrase-gym deploy ubuntu@203.0.113.10 --rollback
+```
+
+Practice since the switch stays in the new library and is not carried over. Then install the
+version that the command names on your computer, so that Coach matches the server.

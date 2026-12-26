@@ -1,0 +1,198 @@
+"""A server played by this computer: real scripts, release and service, but fake system programs."""
+
+import json
+import os
+import shutil
+import signal
+import sqlite3
+import sys
+import time
+import urllib.request
+from contextlib import closing
+from pathlib import Path
+
+from phrase_gym.deploy.remote_host import RemoteHost
+from phrase_gym.deploy.server_backup import SCRIPT_PATH, SERVICE_PATH, TIMER_PATH, service_unit
+from phrase_gym.deploy.server_unit import DATABASE_NAME, UNIT_PATH, ServerInstall, server_unit
+from tests.executables import process_running, python_program
+
+TAKE = b"complete saved take"
+OLD_REMOTE = "yandex:Backup/phrase-gym"
+
+SYSTEMCTL = """
+import os, signal, subprocess, sys, time
+from pathlib import Path
+state = Path({state!r})
+words = [word for word in sys.argv[1:] if not word.startswith("--")]
+def command(unit):
+    text = (state / "etc/systemd/system" / unit).read_text(encoding="utf-8")
+    line = next(line for line in text.splitlines() if line.startswith("ExecStart="))
+    return line.removeprefix("ExecStart=").replace("/usr/local/bin", str(state / "usr/local/bin"))
+with (state / "systemctl.log").open("a", encoding="utf-8") as log:
+    log.write(" ".join(words) + "\\n")
+if words == ["restart", "phrase-gym"]:
+    running = state / "pid"
+    if running.exists():
+        pid = int(running.read_text(encoding="utf-8"))
+        try:
+            os.kill(pid, signal.SIGTERM)
+            while True:
+                time.sleep(0.05)
+                os.kill(pid, 0)
+        except ProcessLookupError:
+            pass
+    with (state / "service.log").open("ab") as log:
+        process = subprocess.Popen(
+            command("phrase-gym.service").split(), stdin=subprocess.DEVNULL, stdout=log, stderr=log)
+    running.write_text(str(process.pid), encoding="utf-8")
+if words == ["start", "phrase-gym-backup.service"]:
+    subprocess.run(command("phrase-gym-backup.service").split(), check=True)
+"""
+
+UV = """#!/bin/bash
+[ "$1" = venv ] || exit 0
+for release; do :; done
+mkdir -p "$release/bin"
+printf '#!/bin/sh\\nexec "{python}" "$@"\\n' > "$release/bin/python"
+printf '#!/bin/sh\\n{start}\\n' > "$release/bin/phrase-gym"
+chmod 755 "$release/bin/python" "$release/bin/phrase-gym"
+"""
+
+RCLONE = """#!/bin/bash
+set -e
+disk() {{ echo "{disk}/${{1#yandex:}}"; }}
+case "$1" in
+  lsd) ;;
+  mkdir) mkdir -p "$(disk "$2")" ;;
+  lsf) ls -p "$(disk "$3")" | grep -v / || true ;;
+  copy) while read -r name; do
+      mkdir -p "$(dirname "$(disk "$6")/$name")"; cp "$5/$name" "$(disk "$6")/$name"
+    done < "$4" ;;
+  copyto) case "$2" in yandex:*) cp "$(disk "$2")" "$3" ;; *) cp "$2" "$(disk "$3")" ;; esac ;;
+  moveto) mv "$(disk "$2")" "$(disk "$3")" ;;
+  deletefile) rm "$(disk "$2")" ;;
+esac
+"""
+
+OLD_SERVER = """
+import http.server, sys
+class Health(http.server.BaseHTTPRequestHandler):
+    def do_GET(self):
+        self.send_response(200)
+        self.end_headers()
+        self.wfile.write(b'{{"status":"ok","version":"{version}","bank":"old"}}')
+    def log_message(self, *args):
+        pass
+http.server.HTTPServer(("127.0.0.1", int(sys.argv[3])), Health).serve_forever()
+"""
+
+
+class LocalHost(RemoteHost):
+    """Runs the server's scripts in this computer's bash, through the real transport."""
+
+    def __init__(self, monkeypatch, tmp_path):
+        super().__init__("ubuntu@vm")
+        self.programs = tmp_path / "programs"
+        self.programs.mkdir()
+        self.program("ssh", '#!/bin/sh\nshift\nexec bash -c "$1"\n')
+        monkeypatch.setenv("PATH", f"{self.programs}:{os.environ['PATH']}")
+
+    def program(self, name, source):
+        path = self.programs / name
+        path.write_text(source, encoding="utf-8")
+        path.chmod(0o755)
+
+
+class LocalServer(LocalHost):
+    """Has an older installation with a library that this release cannot open."""
+
+    def __init__(self, monkeypatch, tmp_path, port, version):
+        super().__init__(monkeypatch, tmp_path)
+        self.state = tmp_path / "server"
+        self.disk = tmp_path / "disk"
+        self.old = ServerInstall(
+            "ubuntu", str(tmp_path / "vm"), version, port, "https://vm.example.ts.net:8443"
+        )
+        monkeypatch.setenv("HOME", self.old.home)
+        self.program("sudo", '#!/bin/sh\nexec "$@"\n')
+        self.program("id", "#!/bin/sh\necho ubuntu\n")
+        self.program("journalctl", f"#!/bin/sh\ntail -n 30 {self.state}/service.log\n")
+        self.program("rclone", RCLONE.format(disk=self.disk))
+        self.program("zstd", '#!/bin/sh\ncp "$3" "$5"\n')
+        self.program("uv", UV.format(python=sys.executable, start=self.start_command()))
+        python_program(self.programs / "systemctl", SYSTEMCTL.format(state=str(self.state)))
+        address = "vm.example.ts.net:8443"
+        proxy = {"Handlers": {"/": {"Proxy": f"http://127.0.0.1:{port}"}}}
+        answers = {
+            "status": {"BackendState": "Running", "Self": {"DNSName": "vm.example.ts.net."}},
+            "serve": {"TCP": {"8443": {"HTTPS": True}}, "Web": {address: proxy}},
+        }
+        self.program(
+            "tailscale",
+            '#!/bin/sh\ncase "$1 $2" in\n'
+            f"'status --json') echo '{json.dumps(answers['status'])}' ;;\n"
+            f"'serve status') echo '{json.dumps(answers['serve'])}' ;;\nesac\n",
+        )
+        self.install_old_bank()
+
+    def start_command(self):
+        return f'exec "{sys.executable}" -m phrase_gym.server.main "$@"'
+
+    def break_new_releases(self):
+        self.program("uv", UV.format(python=sys.executable, start="echo broken release; exit 1"))
+
+    def install_old_bank(self):
+        data, release = Path(self.old.data), Path(self.old.release)
+        (data / "references").mkdir(parents=True)
+        (data / "references/old.wav").write_bytes(b"old reference")
+        with closing(sqlite3.connect(data / DATABASE_NAME)) as connection:
+            connection.execute("CREATE TABLE meta (key TEXT PRIMARY KEY, value TEXT NOT NULL)")
+            connection.execute("INSERT INTO meta VALUES ('schema_version', '15')")
+            connection.execute("CREATE TABLE phrases (id TEXT, reference_path TEXT)")
+            connection.commit()
+        python_program(release / "bin/phrase-gym", OLD_SERVER.format(version=self.old.version))
+        self.program("python-of-old-release", f'#!/bin/sh\nexec "{sys.executable}" "$@"\n')
+        shutil.copy(self.programs / "python-of-old-release", release / "bin/python")
+        for path, content in (
+            (UNIT_PATH, server_unit(self.old)),
+            (SERVICE_PATH, service_unit(self.old, OLD_REMOTE)),
+            (TIMER_PATH, "[Timer]\nOnCalendar=old\n"),
+            (SCRIPT_PATH, "old backup job"),
+        ):
+            self.system(path).parent.mkdir(parents=True, exist_ok=True)
+            self.system(path).write_text(content, encoding="utf-8")
+        snapshots = self.disk / "Backup/phrase-gym"
+        snapshots.mkdir(parents=True)
+        for day in range(10, 30):
+            (snapshots / f"phrase-gym-2026-11-{day}T0220Z.sqlite3.zst").write_bytes(b"old")
+        self.run("systemctl restart phrase-gym")
+
+    def system(self, path):
+        return self.state / path.removeprefix("/")
+
+    def on_this_computer(self, script):
+        for folder in ("/etc/systemd/system", "/usr/local/bin"):
+            script = script.replace(folder, f"{self.state}{folder}")
+        return script
+
+    def _run(self, script, stdout):
+        return super()._run(self.on_this_computer(script), stdout)
+
+    def health(self, install=None):
+        for _ in range(100):
+            try:
+                url = f"http://127.0.0.1:{self.old.port}/api/health"
+                with urllib.request.urlopen(url, timeout=5) as response:
+                    return json.load(response)
+            except OSError:
+                time.sleep(0.05)
+        raise AssertionError((self.state / "service.log").read_text(encoding="utf-8"))
+
+    def restarts(self):
+        log = (self.state / "systemctl.log").read_text(encoding="utf-8")
+        return log.count("restart phrase-gym\n")
+
+    def stop(self):
+        running = self.state / "pid"
+        if running.exists() and process_running(pid := int(running.read_text(encoding="utf-8"))):
+            os.kill(pid, signal.SIGKILL)

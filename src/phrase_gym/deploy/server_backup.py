@@ -1,25 +1,36 @@
 import argparse
 import base64
+import re
 import shlex
 from importlib.resources import files
+from pathlib import Path
 
+from platformdirs import user_data_path
+
+from phrase_gym.deploy.live_server import live_install, require_openable, server_file
 from phrase_gym.deploy.remote_host import RemoteHost
-from phrase_gym.deploy.server_unit import DATABASE_NAME
+from phrase_gym.deploy.server_unit import DATABASE_NAME, ServerInstall
+from phrase_gym.deploy.service import ServiceError
 
 SCRIPT_PATH = "/usr/local/bin/phrase-gym-backup"
 UNIT = "phrase-gym-backup"
+SERVICE_PATH = f"/etc/systemd/system/{UNIT}.service"
+TIMER_UNIT = f"{UNIT}.timer"
+TIMER_PATH = f"/etc/systemd/system/{TIMER_UNIT}"
+BACKUP_FILES = ((SCRIPT_PATH, "755"), (SERVICE_PATH, "644"), (TIMER_PATH, "644"))
+START_LINE = re.compile(rf"^ExecStart={SCRIPT_PATH} (?P<data>\S+) (?P<remote>.+)$", re.MULTILINE)
 
 
 def add_backup_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("host", help="SSH destination, for example ubuntu@203.0.113.10")
     parser.add_argument(
         "--remote",
-        default="yandex:Backup/phrase-gym",
-        help="rclone folder for the database snapshots and audio (default: %(default)s)",
+        help="rclone folder for the database snapshots and audio (default: the one in use, "
+        "at first yandex:Backup/phrase-gym)",
     )
 
 
-def service_unit(user: str, home: str, remote: str) -> str:
+def service_unit(install: ServerInstall, remote: str) -> str:
     return f"""\
 [Unit]
 Description=Back up the Phrase Gym library
@@ -28,8 +39,8 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
-User={user}
-ExecStart={SCRIPT_PATH} {home}/phrase-gym/data {remote}
+User={install.user}
+ExecStart={SCRIPT_PATH} {install.data} {remote}
 Nice=19
 IOSchedulingClass=idle
 MemoryHigh=150M
@@ -38,7 +49,7 @@ TimeoutStartSec=3h
 NoNewPrivileges=true
 ProtectSystem=strict
 ProtectHome=read-only
-ReadWritePaths={home}/phrase-gym/data
+ReadWritePaths={install.data}
 PrivateTmp=true
 """
 
@@ -57,16 +68,24 @@ WantedBy=timers.target
 """
 
 
-def check_script(remote: str) -> str:
+def destination_script(remote: str) -> str:
+    # rclone cannot list a folder that does not exist yet, which the first backup would do.
     return f"""\
-test -s "$HOME/phrase-gym/data/{DATABASE_NAME}" || {{
-  echo "There is no Phrase Gym library on the server yet; deploy it first." >&2; exit 1; }}
 for tool in rclone zstd python3; do
   command -v $tool >/dev/null || {{ echo "Install $tool on the server first." >&2; exit 1; }}
 done
 rclone lsd {shlex.quote(remote.partition(":")[0] + ":")} >/dev/null || {{
   echo "rclone on the server cannot open {shlex.quote(remote)}; configure it first." >&2; exit 1; }}
+rclone mkdir {shlex.quote(remote)}
 """
+
+
+def check_script(install: ServerInstall, remote: str) -> str:
+    database = shlex.quote(f"{install.data}/{DATABASE_NAME}")
+    return f"""\
+test -s {database} || {{
+  echo "There is no Phrase Gym library on the server yet; deploy it first." >&2; exit 1; }}
+{destination_script(remote)}"""
 
 
 def write_root_file(path: str, content: str, mode: str) -> str:
@@ -74,25 +93,79 @@ def write_root_file(path: str, content: str, mode: str) -> str:
     return f"echo {encoded} | base64 -d | sudo tee {path} >/dev/null\nsudo chmod {mode} {path}\n"
 
 
-def install_backup(args: argparse.Namespace) -> str:
-    host = RemoteHost(args.host)
-    host.run(check_script(args.remote))
-    user, home = host.capture('id -un; echo "$HOME"').splitlines()
+def setup_script(install: ServerInstall, remote: str) -> str:
     job = files("phrase_gym.deploy").joinpath("backup_job.py").read_text(encoding="utf-8")
-    host.run(
-        write_root_file(SCRIPT_PATH, job, "755")
-        + write_root_file(
-            f"/etc/systemd/system/{UNIT}.service",
-            service_unit(user, home, args.remote),
-            "644",
-        )
-        + write_root_file(f"/etc/systemd/system/{UNIT}.timer", TIMER, "644")
-        + f"sudo systemctl daemon-reload\nsudo systemctl enable --quiet --now {UNIT}.timer\n",
+    contents = (job, service_unit(install, remote), TIMER)
+    written = [
+        write_root_file(path, content, mode)
+        for (path, mode), content in zip(BACKUP_FILES, contents, strict=True)
+    ]
+    return (
+        "".join(written)
+        + f"sudo systemctl daemon-reload\nsudo systemctl enable --quiet --now {TIMER_UNIT}\n"
     )
+
+
+def nightly_script(install: ServerInstall, remote: str) -> str:
+    """Leaves the first upload running, because it can take longer than the switch may wait."""
+    return setup_script(install, remote) + f"sudo systemctl start --no-block {UNIT}.service\n"
+
+
+def nightly_destination(host: RemoteHost, install: ServerInstall) -> str | None:
+    line = START_LINE.search(server_file(host, SERVICE_PATH))
+    return line["remote"] if line and line["data"] == install.data else None
+
+
+def sibling_destination(remote: str, name: str) -> str:
+    return re.sub(r"[^/:]*/*$", "", remote) + name
+
+
+def require_own_destination(host: RemoteHost, install: ServerInstall, remote: str) -> None:
+    """Thinning a shared folder would delete the snapshots of the other library."""
+    replaced = host.capture(
+        f"cat {shlex.quote(install.home)}/phrase-gym*/previous/{UNIT}.service 2>/dev/null || true",
+    )
+    for line in START_LINE.finditer(replaced):
+        if line["data"] != install.data and line["remote"].rstrip("/") == remote.rstrip("/"):
+            raise ServiceError(
+                f"{remote} holds the backup of the previous library in {line['data']}; "
+                "choose another folder with --remote.",
+            )
+
+
+def deploy_folder() -> Path:
+    return user_data_path("phrase-gym-deploy")
+
+
+def remember_destination(folder: Path, remote: str | None) -> None:
+    """The learner's own job that copies the backup to this computer reads this file."""
+    path = folder / "backup-destination"
+    if remote is None:
+        path.unlink(missing_ok=True)
+        return
+    folder.mkdir(parents=True, exist_ok=True, mode=0o700)
+    path.write_text(f"{remote}\n", encoding="utf-8")
+
+
+def install_backup(args: argparse.Namespace, folder: Path | None = None) -> str:
+    host = RemoteHost(args.host)
+    live = live_install(host)
+    if live is None:
+        raise ServiceError("There is no Phrase Gym on the server yet; deploy it first.")
+    remote = (
+        args.remote
+        or nightly_destination(host, live)
+        or sibling_destination("yandex:Backup/phrase-gym", live.folder)
+    )
+    require_own_destination(host, live, remote)
+    require_openable(host, live, None)
+    host.run(check_script(live, remote))
+    host.run(setup_script(live, remote))
+    remember_destination(folder or deploy_folder(), remote)
     print("Making the first backup", flush=True)
     host.run(
         f"sudo systemctl start {UNIT}.service || {{\n"
         f"  sudo journalctl -u {UNIT} -n 20 --no-pager >&2; exit 1; }}\n"
         f"sudo journalctl -u {UNIT} -n 3 --no-pager -o cat",
     )
-    return f"The library is backed up every night to {args.remote}"
+    return f"The library is backed up every night to {remote}"

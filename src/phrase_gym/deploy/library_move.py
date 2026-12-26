@@ -1,3 +1,5 @@
+import hashlib
+import io
 import shlex
 import sqlite3
 import tarfile
@@ -20,9 +22,17 @@ PATH_COLUMNS = (
 )
 AUDIO_FOLDERS = {"references", "recordings"}
 
+CHECKSUMS = "SHA256SUMS"
+
 VERIFY = """
-import os, sqlite3, sys
-staging, data, name = sys.argv[1:]
+import hashlib, os, sqlite3, sys
+staging, data, name, checksums = sys.argv[1:]
+with open(os.path.join(staging, checksums), encoding="utf-8") as lines:
+    for digest, sent in (line.rstrip("\\n").split("  ", 1) for line in lines):
+        with open(os.path.join(staging, sent), "rb") as content:
+            if hashlib.file_digest(content, "sha256").hexdigest() != digest:
+                sys.exit(f"{sent} did not arrive intact")
+os.unlink(os.path.join(staging, checksums))
 db = sqlite3.connect(os.path.join(staging, name))
 if db.execute("PRAGMA integrity_check").fetchone()[0] != "ok":
     sys.exit("The moved database is damaged")
@@ -35,12 +45,31 @@ for path, size in rows:
 db.close()
 """
 
+OPEN = """
+import sys
+from pathlib import Path
+from phrase_gym.server.storage import Database, UnsupportedSchemaError
+staging, *sent = sys.argv[1:]
+try:
+    database = Database(Path(staging))
+except UnsupportedSchemaError as error:
+    sys.exit(f"The new release cannot open the copied library: {error}")
+with database.read() as db:
+    found = [
+        str(db.execute(f"SELECT COUNT(*) FROM {table}").fetchone()[0])
+        for table in ("phrases", "sentences", "recordings")
+    ]
+if found != sent:
+    sys.exit(f"The copied library has {found} phrases, sentences and recordings instead of {sent}")
+"""
+
 
 @dataclass(frozen=True)
 class MovedLibrary:
     database: Path
     audio: tuple[str, ...]
     phrases: int
+    sentences: int
     recordings: int
 
 
@@ -91,11 +120,12 @@ def prepare_library(library: Path, target: str, workspace: Path) -> MovedLibrary
                 )
             audio = tuple(relocated(copy, library, target))
             phrases = copy.execute("SELECT COUNT(*) FROM phrases").fetchone()[0]
+            sentences = copy.execute("SELECT COUNT(*) FROM sentences").fetchone()[0]
             recordings = copy.execute("SELECT COUNT(*) FROM recordings").fetchone()[0]
             copy.commit()
     except sqlite3.Error as error:
         raise ServiceError(f"The library in {library} cannot be read: {error}") from error
-    return MovedLibrary(database, audio, phrases, recordings)
+    return MovedLibrary(database, audio, phrases, sentences, recordings)
 
 
 def write_archive(moved: MovedLibrary, library: Path, output: IO[bytes]) -> None:
@@ -106,9 +136,17 @@ def write_archive(moved: MovedLibrary, library: Path, output: IO[bytes]) -> None
         return entry
 
     with tarfile.open(fileobj=output, mode="w|") as archive:
-        archive.add(moved.database, DATABASE_NAME, filter=private)
-        for tail in moved.audio:
-            archive.add((library / tail).resolve(), tail, filter=private)
+        checksums = ""
+        for name, path in {
+            DATABASE_NAME: moved.database,
+            **{tail: (library / tail).resolve() for tail in moved.audio},
+        }.items():
+            archive.add(path, name, filter=private)
+            checksums += f"{hashlib.sha256(path.read_bytes()).hexdigest()}  {name}\n"
+        entry = private(tarfile.TarInfo(CHECKSUMS))
+        content = checksums.encode()
+        entry.size = len(content)
+        archive.addfile(entry, io.BytesIO(content))
 
 
 def staging_folder(install: ServerInstall) -> str:
@@ -125,12 +163,13 @@ tar -xf - -C {staging}
 """
 
 
-def switch_script(install: ServerInstall) -> str:
+def accept_script(install: ServerInstall, moved: MovedLibrary) -> str:
     staging, data = shlex.quote(staging_folder(install)), shlex.quote(install.data)
     python = shlex.quote(f"{install.release}/bin/python")
     # rmdir removes only an empty folder, so a library already on the server always survives.
     return f"""\
-{python} -c {shlex.quote(VERIFY)} {staging} {data} {DATABASE_NAME}
+{python} -c {shlex.quote(VERIFY)} {staging} {data} {DATABASE_NAME} {CHECKSUMS}
+{python} -c {shlex.quote(OPEN)} {staging} {moved.phrases} {moved.sentences} {moved.recordings}
 rmdir {data}
 mv {staging} {data}
 """
@@ -141,7 +180,8 @@ def require_no_library(host: RemoteHost, install: ServerInstall) -> None:
     if host.capture(f"if [ -d {data} ]; then ls -A {data}; fi").strip():
         raise ServiceError(
             f"{install.data} on the server already has a library, so nothing was moved. "
-            "Deploy without --library to upgrade it.",
+            "Deploy without --library to upgrade it, or with --switch-library to install "
+            "another library beside it.",
         )
 
 
@@ -152,5 +192,5 @@ def move_library(host: RemoteHost, install: ServerInstall, library: Path) -> str
             receive_script(install),
             lambda output: write_archive(moved, library, output),
         )
-    host.run(switch_script(install))
+    host.run(accept_script(install, moved))
     return f"{moved.phrases} phrases and {moved.recordings} recordings"

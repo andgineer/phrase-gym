@@ -1,12 +1,19 @@
+import shutil
+import sqlite3
 from collections.abc import Iterator
+from contextlib import closing
 from pathlib import Path
+from uuid import uuid4
 
 import pytest
 from fastapi.testclient import TestClient
 
 from phrase_gym.coach import main
+from phrase_gym.deploy.server_unit import DATABASE_NAME
 from phrase_gym.server.app import create_app
-from tests.phrase_packages import Package, make_package
+from tests.local_server import TAKE
+from tests.phrase_packages import Package, lesson, make_package, phrase, publish, upload_take
+from tests.practice_client import Practice
 
 
 @pytest.fixture(autouse=True)
@@ -28,3 +35,24 @@ def client(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[TestClie
 @pytest.fixture
 def package() -> Package:
     return make_package()
+
+
+@pytest.fixture
+def laptop_library(client: TestClient, package: Package, tmp_path: Path) -> tuple[Path, str, str]:
+    package["lessons"] = [lesson("unit-1", "Meetings", [phrase(1), phrase(2)])]
+    publish(client, package)
+    practice = Practice(client)
+    card = practice.card()
+    recording = str(uuid4())
+    assert upload_take(client, card, recording, TAKE).status_code == 200
+    practice.rate(card, "not_yet")
+    folder = tmp_path / "laptop"
+    folder.mkdir()
+    for name in ("references", "recordings"):
+        shutil.copytree(tmp_path / name, folder / name)
+    with (
+        closing(sqlite3.connect(tmp_path / DATABASE_NAME)) as live,
+        closing(sqlite3.connect(folder / DATABASE_NAME)) as copy,
+    ):
+        live.backup(copy)
+    return folder, card["phrase_id"], recording

@@ -101,9 +101,13 @@ Coach prepares cards and synthesizes speech on the learner's laptop. The laptop 
 
 The deploy command runs from the installed package and needs only SSH access, passwordless sudo and a connected Tailscale on the server. It adapts dinary's deployment code. It installs the published release with the same version as the command, so upgrading means upgrading the package and deploying again. It can instead send a package file built from committed code, for a deployment ahead of a release; Coach then needs the same package. It does not provision or harden the host.
 
-A deployment refuses an HTTPS port used by another app or open to the public before it changes anything. The new release is installed beside the running one, and the database is copied to the learner's computer before the service restarts. Publish the private address only after the new version answers. Ordinary upgrades can then remove the previous release. A failed start is reported with the service log and is not rolled back automatically, because the database may already be upgraded.
+A deployment refuses an HTTPS port used by another app or open to the public before it changes anything. The new release is installed beside the running one, and the database is copied to the learner's computer before the service restarts. Publish the private address only after the new version answers. Ordinary upgrades can then remove the previous release. A failed start is reported with the service log and is not rolled back automatically, because the database may already be upgraded. The service definition on the server says which installation is live, so upgrades and backups always follow it. A release that cannot open the live library is refused before anything changes.
 
-The first deployment can take the learner's library along. It sends a snapshot of the database and the audio files that the library refers to. Stored audio paths are absolute, so the snapshot is rewritten for the server's data folder. The learner's own folder is never changed and remains the fallback. The server checks the database and every audio file before the library goes live. A normal deployment refuses to overwrite an existing library. For the [fresh bank](#releases-and-data-compatibility), install into a separate directory, verify the database and audio there, then switch the service to the new directory. Keep the previous version and library together for rollback. Never merge the two histories.
+The first deployment can take the learner's library along. It sends a snapshot of the database and the audio files that the library refers to. Stored audio paths are absolute, so the snapshot is rewritten for the server's data folder. The learner's own folder is never changed and remains the fallback. Before the library goes live, the server compares every received file with what was sent and opens the library with the new release. A normal deployment refuses to overwrite an existing library.
+
+A [fresh bank](#releases-and-data-compatibility) replaces a live library that the new release cannot open. It is installed beside the current installation in a dated folder with its own release and data, because the previous installation must stay complete and unchanged for rollback, even when both carry the same version number. The switch keeps the private address. The running service is not touched until the new bank has passed its check and the current database is on the learner's computer. The server cannot see takes still waiting in a browser, so the operator must confirm that uploads have finished.
+
+If the new installation does not become healthy or the private address stops answering, the previous release, data folder, service definition and nightly backup come back automatically. After a successful switch the operator can return to them with one command. Neither direction moves practice between the banks, and the bank left behind stays on the server. Never merge the two histories.
 
 ## Coach provider selection
 
@@ -147,6 +151,12 @@ a checked database snapshot, so every snapshot on the disk has all its audio bes
 Seven daily, four weekly, twelve monthly and all yearly snapshots are kept, as for dinary.
 Audio is never removed from the backup, which keeps older snapshots complete and also keeps
 recordings the learner deleted.
+
+Each bank has its own backup folder. Thinning a shared folder would delete the snapshots of the
+previous bank, which its rollback may still need. A [switch](#deployment) therefore starts a new
+folder named after the new installation, and a rollback returns to the old one. The backup command
+refuses the folder of a replaced bank. The deploy and backup commands record the folder in use on
+the learner's computer, so that the morning copy can follow it.
 
 The last snapshot on the disk tells which audio is already there. The disk is not asked,
 because Yandex limits requests: checking 2,762 files took five minutes on 2026-12-23. Yandex
