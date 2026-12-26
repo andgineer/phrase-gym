@@ -16,9 +16,9 @@ from phrase_gym.contracts.coach_contracts import (
     CoachClaim,
     CoachSpeechBackend,
 )
-from phrase_gym.contracts.import_contracts import PuzzlePart
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.reference_wav import pcm_wav
+from phrase_gym.contracts.sentence_contracts import PuzzlePart
 from tests.coach_client import ClientCoachApi
 from tests.phrase_packages import request_status, spoken_reference, submit_coach
 

@@ -31,7 +31,7 @@ def typed(text: str) -> CoachWork:
 
 
 def calls(attempt: Path) -> list[str]:
-    order = ["prepare", "review", "revise", "review-2", "revise-2"]
+    order = ["prepare", "review", "revise", "review-2", "revise-2", "repair"]
     made = {path.name.removesuffix("-prompt.md") for path in attempt.glob("*-prompt.md")}
     return [step for step in order if step in made]
 
@@ -43,12 +43,14 @@ def calls(attempt: Path) -> list[str]:
         ("leaky", ["prepare", "review", "revise", "review-2"]),
         ("picky", ["prepare", "review", "revise", "review-2", "revise-2"]),
         ("sticky", ["prepare", "review", "revise", "review-2", "revise-2"]),
+        ("brittle", ["prepare", "review", "revise", "review-2", "revise-2", "repair"]),
     ],
     ids=[
         "clean first review",
         "clean second review",
         "two revisions",
         "first revision fails its checks",
+        "last revision is repaired",
     ],
 )
 def test_a_corrected_card_is_reviewed_again_before_publication(
@@ -61,12 +63,17 @@ def test_a_corrected_card_is_reviewed_again_before_publication(
     assert calls(attempt) == steps
 
 
-def test_a_second_revision_that_fails_its_checks_is_not_published(cli: Cli, tmp_path: Path) -> None:
+def test_a_card_that_still_fails_after_its_repair_is_not_published(
+    cli: Cli, tmp_path: Path
+) -> None:
     attempt = tmp_path / "attempt"
     with pytest.raises(PreparationError, match="failed its checks: sentences.0: "):
         asyncio.run(prepare_card(typed("stubborn"), cli, attempt))
-    assert calls(attempt) == ["prepare", "review", "revise", "review-2", "revise-2"]
-    assert len(list(attempt.glob("*-prompt.md"))) == 5
+    assert calls(attempt) == ["prepare", "review", "revise", "review-2", "revise-2", "repair"]
+    assert len(list(attempt.glob("*-prompt.md"))) == 6
+    repair = (attempt / "repair-prompt.md").read_text(encoding="utf-8")
+    assert "<review_findings>\n[]\n</review_findings>" in repair
+    assert "hints cannot repeat the complete hidden wording" in repair
 
 
 def test_the_second_review_judges_the_corrected_card_without_earlier_findings(

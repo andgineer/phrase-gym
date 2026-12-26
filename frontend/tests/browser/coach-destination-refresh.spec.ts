@@ -83,7 +83,7 @@ const card = (requestId: string) => ({
         text: 'People liked the change, by and large.',
         hidden: [{ text: 'by and large' }],
         meaning: 'mostly',
-        hints: ['la... / whole'],
+        hints: ['b... / whole'],
       },
     ],
     usage_contexts: ['summing up'],

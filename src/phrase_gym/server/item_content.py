@@ -2,8 +2,9 @@ import json
 from dataclasses import dataclass
 
 from phrase_gym.contracts.coach_contracts import BASIC_SENTENCE, BasicCard
-from phrase_gym.contracts.import_contracts import ImportPhrase, ImportSentence, spans_of
+from phrase_gym.contracts.import_contracts import ImportPhrase
 from phrase_gym.contracts.search_terms import search_key
+from phrase_gym.contracts.sentence_contracts import ImportSentence, spans_of
 
 
 @dataclass(frozen=True, slots=True)

@@ -15,10 +15,13 @@ unless the learner asks to audition or approve the voice.
    wording, attribution, and stable source, lesson and phrase identities.
    Check audio availability before authoring cards. For phrases without source audio or suitable
    external TTS, follow the [Coach inbox fallback](#coach-inbox-fallback).
-3. Identify the reusable chunk in each source example, then write its sentence cards using the
+3. Choose the reusable target of each source example, then write its sentence cards using the
    rules below. Keep authored sentences distinct from source quotations.
-4. **Review the prepared material in a fresh AI session against these instructions.**
-   Assess the findings, address those you find useful, and check your changes before submission.
+4. **Try the cards in a fresh AI session before submission.** First give it only the fronts: for
+   every puzzle, the sentence with its gap, the meaning, any situation or partner line and one
+   hint. Ask for the two or three things a fluent speaker would say in each gap. Then give it the
+   complete cards and these rules, and ask for concrete problems. Fix every front that another
+   common answer fits, address the findings you find useful, and check your changes.
 5. Prepare one audio reference for every sentence as described below. Reuse supplied source
    recordings. When no audio is supplied, choose an available, authorized TTS tool and a natural
    voice for the learning language.
@@ -36,12 +39,17 @@ unless the learner asks to audition or approve the voice.
 ## Content preparation rules
 
 Prepare material for every phrase in the supplied source. Do not sample, choose only the easiest
-items or exclude phrases. Identify the reusable chunk in each phrase. Use version 4 packages,
-normally 5–10 cards per batch; batch size controls delivery, not source coverage. Split larger
-sources across packages and continue until all source phrases are covered. Group them into the
-course's lessons and preserve attribution and stable identities. A preparation or access failure
-leaves the affected batch incomplete; do not silently omit the item. Reuse the recording
-supplied with each source example as the reference audio of the sentence with exactly that text.
+items or leave phrases out. Use version 4 packages, normally 5–10 phrases per batch; batch size
+controls delivery, not source coverage. Split larger sources across packages and continue until all
+source phrases are covered. Group them into the course's lessons and preserve attribution and
+stable identities. A preparation or access failure leaves the affected batch incomplete; do not
+silently omit the item.
+
+A source example is normally the first sentence of its phrase, with its own recording as the
+reference audio. Add your own sentences, each with its own audio, when they show the same target in
+a different situation. Source phrases that teach the same target can share one phrase as its
+sentences, each keeping its own recording. A word or expression taught in two senses becomes two
+phrases with their own IDs.
 
 --8<-- "content-rules.md"
 
@@ -51,15 +59,15 @@ For German material, also apply these notes:
 
 For a course batch, also check:
 
-1. **Competing chunks:** try likely competing chunks from the entire source, not just this
-   batch, against every sentence with its gap.
+1. **Competing answers:** try the other targets of the entire source, not just this batch, in
+   every gap. Two of them must not fit the same front.
 2. **Recordings:** preserve the source's phrase-to-recording association.
 3. **Coverage:** map every source phrase to its prepared card and package. All supplied phrases
    must be represented; a smaller batch is not permission to leave the rest out.
 
 Phrase Gym validates structure, not teaching quality. Structural acceptance cannot certify chunk
 selection, effective hints or speech quality. The [research notes](https://github.com/andgineer/phrase-gym/blob/main/specs/research/phrase-prompts.md)
-support effortful retrieval and study before practice; these particular gap and hint rules are
+support effortful retrieval and study before practice; these particular puzzle and hint rules are
 product choices, not a proven optimum or evidence of automatic conversational use.
 
 ## Schema
@@ -90,7 +98,7 @@ Each phrase requires:
 | `item_id` | Stable ID, unique within the package |
 | `target` | The word sense, construction or chunk being learned, as the learner should remember it |
 | `explanation` | Name the target and explain its meaning/use; distinguish example context |
-| `sentences` | One to six sentence cards for that target, the clearest first. Phrase cards normally have one or two, word-sense cards two or three |
+| `sentences` | One to three sentence cards for that target, the clearest first, as the rules above ask. The server accepts up to six |
 | `usage_contexts` | One to six distinct short searchable uses, such as `small talk` or `greetings` |
 | `detailed_explanation` | Optional longer native-language help shown on request |
 
@@ -102,10 +110,10 @@ All sentences of a phrase share one review schedule. Each sentence requires:
 | `text` | The complete sentence the learner says and its audio speaks; no gap. Keep a source example unchanged |
 | `hidden` | The wording to recall, in sentence order. Each entry's `text` is copied exactly from the sentence; words standing apart are separate entries. When the same wording appears more than once, add `occurrence`, counted from 1, left to right. Only whole words count, not the same letters inside a longer word |
 | `meaning` | A short sense cue for the hidden wording in this sentence; never the wording itself |
-| `hints` | One to six independent alternative hints, at most 40 characters each; never the entire hidden wording, nearly all its letters, or a shortened word with less than a quarter of its letters missing |
+| `hints` | Normally one hint for full recall, at most 40 characters. Up to six are accepted; each must work alone, because the app shows one at random |
 | `easier` | One or two easier puzzles of the same sentence, at most four. Each has its own `hidden` and `hints`. It hides only part of what the sentence's `hidden` covers and restores the same `text`. Without one, the learner always gets full recall |
-| `situation` | Optional few words, in the learning language, about where the line is said |
-| `partner_line` | Optional short line by the other speaker |
+| `situation` | Optional few words, in the meaning language, about where the line is said |
+| `partner_line` | Optional short line by the other speaker, in the learning language |
 
 An entry in an easier puzzle's `hidden` can name the start or end of a word, such as `üssel` in
 `Schlüssel`. When those letters also occur as a whole word, or more than once, add
@@ -120,15 +128,22 @@ For example, a construction with two separate gaps and an easier puzzle that hid
   "hidden": [{ "text": "neither" }, { "text": "nor" }],
   "meaning": "She doesn't speak either language",
   "hints": ["n… / n…"],
-  "easier": [{ "hidden": [{ "text": "nor" }], "hints": ["n… / n…"] }]
+  "easier": [{ "hidden": [{ "text": "nor" }], "hints": ["n…"] }]
 }
 ```
 
 Phrase Gym makes the gaps from `text` and rejects hidden wording that is not in it. It shows one
-puzzle with one of its hints from the start, so no hint or visible part may give the answer away.
-For every puzzle it rejects a `meaning`, `situation`, `partner_line` or visible part of `text` that
-contains the hidden wording, and a hint that contains or completes a word shown only partly, such
-as `Schlüssel` or `üs…sel` beside `Schl_____`.
+puzzle with one of its hints from the start, so nothing on screen may give the answer away. For every
+puzzle it rejects:
+
+- a `meaning`, `situation`, `partner_line` or visible part of `text` that contains the hidden wording;
+  only a small grammatical word such as `for` or `der` may recur there
+- a hint that names all the hidden words, shows nearly all their letters, spells a word in pieces
+  such as `cook + ing`, or completes a word shown only partly, such as `üs…sel` beside `Schl_____`
+- a hint that opens with the first letters of a later word, such as `Sch…` for `der Schlüssel`
+- an easier puzzle that asks for a word the full-recall hint already gives, or that hides more
+  letters than full recall does once both hints are read
+
 Unknown fields are rejected, and validation names the lesson, phrase, sentence and field to
 correct.
 
@@ -154,9 +169,9 @@ No variable-slot engine, dialogue graph, audio URL or extra field is needed.
    use `sr` and preserve the source wording and script.
 2. Read `GET /api/settings` and look up `translation[learning_language]`. If it is `true`, set
    `meaning_language` to `native_language`. If it is `false`, use `learning_language` itself.
-   Write each `meaning`, `explanation` and `usage_contexts` in that meaning language, and any hint
-   that describes a picture or names a missing article. Use the
-   learning language for `text`, `situation`, `partner_line`, wording hints and audio. If you provide
+   Write each `meaning`, `situation`, `explanation` and `usage_contexts` in that meaning language,
+   and any hint that describes something, such as a picture or a missing article. Use the learning
+   language for `text`, `partner_line`, wording quoted in hints and audio. If you provide
    `detailed_explanation`, use `native_language` with either translation setting.
 3. Re-read settings before submitting a new package. If `native_language` has changed since
    preparation, rewrite any `detailed_explanation` in the new native language even when

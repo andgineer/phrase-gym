@@ -4,7 +4,6 @@
   "required": [
     "outcome",
     "reason",
-    "kind",
     "target",
     "correction",
     "card"
@@ -19,13 +18,6 @@
     },
     "reason": {
       "type": "string"
-    },
-    "kind": {
-      "type": "string",
-      "enum": [
-        "phrase",
-        "word"
-      ]
     },
     "target": {
       "type": "string"

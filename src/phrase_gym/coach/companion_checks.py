@@ -1,7 +1,7 @@
-from phrase_gym.coach.check_words import MINOR_WORDS
 from phrase_gym.coach.hint_checks import HintAnswer, contains_words, parse_hint, words
-from phrase_gym.contracts.import_contracts import ImportPhrase, ImportSentence, spans_of
+from phrase_gym.contracts.connecting_words import CONNECTING_WORDS
 from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.contracts.sentence_contracts import ImportSentence, spans_of
 
 # Words that are also verb particles ("carry on", "get on", "take over") are left out, because a
 # phrasal-verb meaning may legitimately end on one before a prepositional continuation.
@@ -10,7 +10,7 @@ PREPOSITIONS = FINAL_PREPOSITIONS | {"on", "in", "over"}
 
 
 def _content(companions: list[str], language: LearningLanguage) -> set[str]:
-    minor = MINOR_WORDS[language]
+    minor = CONNECTING_WORDS.get(language, frozenset())
     return {word for word in words(" ".join(companions)) if word.strip("'") not in minor}
 
 
@@ -59,19 +59,4 @@ def meaning_problems(place: str, sentence: ImportSentence, target_text: str) -> 
             f"{place}.meaning: it ends with “{last[0]}” before “{after[0]}” in the sentence; "
             "make it fit the sentence frame",
         )
-    return problems
-
-
-def repeated_meaning_problems(phrase: ImportPhrase) -> list[str]:
-    problems = []
-    seen: dict[tuple[str, ...], int] = {}
-    for index, sentence in enumerate(phrase.sentences):
-        key = tuple(words(sentence.meaning))
-        if key in seen:
-            problems.append(
-                f"sentences.{index}.meaning: it repeats the meaning of sentences.{seen[key]}; "
-                "word each one for its own sentence",
-            )
-        elif key:
-            seen[key] = index
     return problems

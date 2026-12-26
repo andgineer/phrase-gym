@@ -15,7 +15,5 @@ nobody will answer questions. Do not read or change other files.
 
 {{rules}}
 
-## Before answering
-
-Inspect the card with the checklist above and correct it. Answer only with the JSON object
-required by the output schema.
+Try every front of your card as described above and correct it before you answer. Answer only with
+the JSON object required by the output schema.

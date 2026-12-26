@@ -2,8 +2,8 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints
 
-from phrase_gym.contracts.import_contracts import StrictModel
 from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.contracts.strict_model import StrictModel
 from phrase_gym.server.contracts import CardKind, PracticeMode, Prompt, SavedRecording, Stage
 
 Rating = Literal["not_yet", "effort", "got_it", "easy"]

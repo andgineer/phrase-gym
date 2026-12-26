@@ -16,24 +16,6 @@ their interval previews. Grade memory only. The learner can mirror pitch, stress
 rhythm and intonation as often as they like. Keep the [playback sequence](../decision-recording-and-comparison.md#observable-behavior)
 for both settings.
 
-## 4. Have Coach and course imports produce these cards
-
-Apply the same [authoring rules](../decision-targeted-drilling.md) to Coach prompts,
-validators and the [import guide](../../docs/common/agent-add-phrases.md). Pick the
-reusable target first. Write two or three short, different spoken examples when useful.
-Keep one if it is the only strong example. Separate different meanings of the same word.
-Use Russian support for German A1 and English support for English B2+.
-
-Try each front before seeing the answer. If “I think”, “I believe” and “I would say”
-all fit, improve the clue or rewrite the sentence. Synthesize each final sentence
-separately. Reuse source audio only for its exact original. Publish the whole batch
-together. Fix a failed batch and retry without duplicating items.
-
-**Check** real Coach output with [blind review](../coach-measurement.md). Submit a
-contextual word from echo-words and import a real course lesson with original audio.
-Inspect every result for natural speech, answerability, appropriate support and exact
-reference text. Fix the causes of bad cards before rebuilding the bank.
-
 ## 5. Rebuild the whole phrase bank
 
 Inventory all existing lessons and targets by language. Reprepare them from the

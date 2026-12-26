@@ -79,33 +79,38 @@ meaning cue. Give word counts, initial letters, an image in words, a grammatical
 or a memorable association where helpful. Omit repetitive writing instructions.
 For **I'm still _____ about accepting the offer**, try **Undecided · picture sitting
 between two gardens** to recall **on the fence**. Another useful clue could be
-**Undecided · 3 words · f…**. Check both independently.
+**Undecided · o… t… f…**. Check both independently. First letters start at the first hidden
+word: **f…** alone would say that the answer begins with it. For a German noun name the article
+first, as in **опред. артикль + Sch…**, or the learner never recalls it.
 
 For **We often take it for granted that clean water will always be available**, the
 same learning item can support these different challenges.
 
 | Purpose | Visible part of the sentence | Support |
 |---|---|---|
-| Rebuild the lexical core | _____ it for _____ | t… · g… |
+| Rebuild the lexical core | _____ it for _____ | t… g… |
 | Practise connecting words | take _____ _____ granted | Two short words |
-| Retrieve the whole chunk | _____ | Assume something without appreciating it · 4 words · t… g… |
+| Retrieve the whole chunk | _____ | Assume something without appreciating it · t… i… f… g… |
 
 Every sentence has full recall, which hides the whole target. Its easier puzzles leave
 part of that wording visible and never hide anything else, so each has the same spoken
-answer. A sentence without one shows the full gap in the ungraded step too. One clue appears with the
-puzzle from the start. The puzzle and its clue stay the same until that appearance ends.
-Puzzles are chosen from stored content, so practice never waits for Coach.
+answer. Compare the two after reading their clues: the easier puzzle asks for clearly less.
+A full-recall clue therefore never gives a word that the easier puzzle asks for, or more letters
+than the easier puzzle shows. A sentence without one shows the full gap in the ungraded step too.
+One clue appears with the puzzle from the start. The puzzle and its clue stay the same until that
+appearance ends. Puzzles are chosen from stored content, so practice never waits for Coach.
 
 Nothing visible beside a gap may contain its wording: not the rest of the sentence, the
-meaning, the situation or the partner line. A lone connecting word such as **for** or
-**nor** may recur there.
+meaning, the situation or the partner line. Only a grammatical word such as **for**, **with** or
+**nor** may recur there; a short word with a meaning of its own, such as **ice**, may not. Each
+language needs its own list of grammatical words, and one without a list goes by word length.
 
 No clue may list all the hidden words, in any order, show nearly all of them in shortened
 form, or finish a word that a partial form leaves open. In Coach's cards two or more
 complete words also give away less than half of the answer: **take / granted** would leave
 only fillers. The exception is building an -ing form, where the clue states the base verb
-whole: **enjoy + cook**. Dots stand wherever letters are missing, so **steh…** misleads for
-**aufstehen**.
+whole and never the ending: **enjoy + cook**. Dots stand wherever letters are missing, so
+**steh…** misleads for **aufstehen**.
 
 Give each authored puzzle one strong clue. Add alternatives only when each works independently
 at the same level of support. The app chooses among those at random, avoiding immediate

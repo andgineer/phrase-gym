@@ -172,7 +172,7 @@ const progressValue = computed(() => {
         </p>
         <template v-if="front">
           <p v-if="card.instruction" class="muted practice-instruction">{{ card.instruction }}</p>
-          <p v-if="card.prompt.situation" class="muted" :lang="language">
+          <p v-if="card.prompt.situation" class="muted">
             {{ card.prompt.situation }}
           </p>
           <p ref="phraseHeading" tabindex="-1" class="practice-prompt" :lang="language">
@@ -185,7 +185,7 @@ const progressValue = computed(() => {
           <p v-if="card.hint" class="hint">Hint: {{ card.hint }}</p>
         </template>
         <template v-else-if="activeCard.answer">
-          <p v-if="example && activeCard.prompt.situation" class="muted" :lang="language">
+          <p v-if="example && activeCard.prompt.situation" class="muted">
             {{ activeCard.prompt.situation }}
           </p>
           <h2 ref="phraseHeading" tabindex="-1" :lang="language" data-testid="practice-phrase">

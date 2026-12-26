@@ -2,8 +2,8 @@ from collections.abc import Callable
 from dataclasses import replace
 from datetime import UTC, datetime
 
-from phrase_gym.contracts.import_contracts import StrictModel
 from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.contracts.strict_model import StrictModel
 from phrase_gym.server.allowance import daily_progress
 from phrase_gym.server.freshness import coach_pending, fresh_until
 from phrase_gym.server.lesson_membership import require_lesson

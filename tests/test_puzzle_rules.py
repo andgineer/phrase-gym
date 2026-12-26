@@ -5,37 +5,11 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from phrase_gym.contracts.import_contracts import ImportSentence, spans_of
+from phrase_gym.contracts.sentence_contracts import ImportSentence, spans_of
 from phrase_gym.contracts.sentence_gaps import masked
+from tests.puzzle_sentences import FENCE, GRANTED, KEY, built, easy, parts, shown
 
-KEY = "Wo ist der Schlüssel?"
 NEITHER = "She speaks neither French nor Italian."
-FENCE = "I'm still on the fence about moving."
-GRANTED = "Don't take it for granted."
-
-
-def parts(*wording: str | dict[str, Any]) -> list[dict[str, Any]]:
-    return [{"text": part} if isinstance(part, str) else part for part in wording]
-
-
-def built(
-    text: str, full: list[Any], hints: list[str], *easier: dict[str, Any], **beside: str
-) -> ImportSentence:
-    return ImportSentence.model_validate(
-        {
-            "sentence_id": "s1",
-            "text": text,
-            "hidden": parts(*full),
-            "meaning": "the sense",
-            "hints": hints,
-            "easier": list(easier),
-            **beside,
-        }
-    )
-
-
-def easy(*wording: str | dict[str, Any], hint: str = "a fair clue") -> dict[str, Any]:
-    return {"hidden": parts(*wording), "hints": [hint]}
 
 
 def fronts(sentence: ImportSentence) -> list[str]:
@@ -190,21 +164,37 @@ def test_a_hint_never_lists_the_whole_answer_in_any_order(hint: str) -> None:
             "partner line",
         ),
         ("I go home.", ["go"], [], {"partner_line": "Do you go now?"}, "partner line"),
+        (
+            "Let's break the ice first.",
+            ["break the ice"],
+            ["ice"],
+            {"partner_line": "Is there ice on the road?"},
+            "partner line",
+        ),
+        (
+            "It cost an arm and a leg.",
+            ["an arm and a leg"],
+            ["arm"],
+            {"situation": "talking about a broken arm"},
+            "situation",
+        ),
+        ("I took a nap.", ["took a nap"], ["nap"], {"meaning": "had a nap"}, "meaning"),
     ],
 )
 def test_nothing_beside_the_gap_shows_the_answer(
     text: str, full: list[str], easier: list[str], beside: dict[str, str], place: str
 ) -> None:
     puzzles = [easy(*easier)] if easier else []
-    with pytest.raises(ValidationError, match=f"the visible {place} shows the hidden wording"):
-        built(text, full, ["a clue"], *puzzles, **beside)
+    sentence = built(text, full, ["a clue"], *puzzles, **beside)
+    language = "de" if text == KEY else "en"
+    assert f"the visible {place} shows the hidden wording" in shown(sentence, language)
 
 
 def test_the_answer_elsewhere_in_the_sentence_is_refused() -> None:
     twice = "On the fence? Yes, still on the fence."
     second = [{"text": "on the fence"}]
-    with pytest.raises(ValidationError, match="the visible sentence shows the hidden wording"):
-        built(twice, second, ["a clue"])
+    sentence = built(twice, second, ["a clue"])
+    assert "the visible sentence shows the hidden wording" in shown(sentence, "en")
 
 
 @pytest.mark.parametrize(
@@ -222,12 +212,27 @@ def test_the_answer_elsewhere_in_the_sentence_is_refused() -> None:
         (NEITHER, ["neither", "nor"], [], {"partner_line": "Does neither of them help?"}),
         (KEY, ["der Schlüssel"], ["der", "üssel"], {"situation": "in der Küche"}),
         ("The article is about art.", ["art"], [], {"partner_line": "Which article?"}),
+        (
+            GRANTED,
+            ["take it for granted"],
+            ["take", "it"],
+            {"partner_line": "I take tea, it helps."},
+        ),
+        ("Play with me.", ["Play with"], ["with"], {"partner_line": "Come with us."}),
+        ("I've been to Rome.", ["been to"], ["been"], {"partner_line": "Have you been well?"}),
+        (
+            "It was so cold that we left.",
+            ["so", "that"],
+            [],
+            {"partner_line": "So you say that you left?"},
+        ),
     ],
 )
 def test_common_words_and_other_words_beside_the_gap_are_fine(
     text: str, full: list[str], easier: list[str], beside: dict[str, str]
 ) -> None:
-    built(text, full, ["a clue"], *([easy(*easier)] if easier else []), **beside)
+    sentence = built(text, full, ["a clue"], *([easy(*easier)] if easier else []), **beside)
+    assert shown(sentence, "de" if text == KEY else "en") == ""
 
 
 @pytest.mark.parametrize(
@@ -247,6 +252,16 @@ def test_common_words_and_other_words_beside_the_gap_are_fine(
         ("Ich will aufstehen.", ["aufstehen"], "stehe…", ["stehen"]),
         ("I enjoy cooking.", ["enjoy cooking"], "enjoy + cook", ["enjoy", "ook"]),
         ("Please reach out to me.", ["reach out"], "reach / ou…", []),
+        ("I enjoy cooking.", ["enjoy cooking"], "enjoy + cook + ing", []),
+        ("I enjoy cooking.", ["enjoy cooking"], "enjoy + cook + -ing", []),
+        ("I enjoy cooking.", ["enjoy cooking"], "enjoy + cook + …ing", []),
+        ("I suggest taking it.", ["suggest taking"], "suggest + take + ing", []),
+        ("I enjoy cooking.", ["enjoy cooking"], "enjoy + cook-ing", []),
+        ("I enjoy cooking.", ["enjoy cooking"], "cook + ing", ["cooking"]),
+        (FENCE, ["on the fence"], "fen-ce", ["fence"]),
+        (FENCE, ["on the fence"], "fen / ce", ["fence"]),
+        (KEY, ["der Schlüssel"], "Schlüs-sel", ["der", "üssel"]),
+        (KEY, ["der Schlüssel"], "der Schlüs-sel", []),
     ],
 )
 def test_a_hint_never_finishes_a_word_or_nearly_the_whole_answer(
@@ -274,6 +289,8 @@ def test_a_hint_never_finishes_a_word_or_nearly_the_whole_answer(
         (NEITHER, ["neither", "nor"], "nei… / n…", []),
         ("She owes me.", ["owes"], "o… / money", []),
         ("We strongly believe it.", ["strongly believe"], "strong / bel…", []),
+        ("I enjoy cooking.", ["enjoy cooking"], "e… + cook", []),
+        ("Come as soon as you can.", ["as soon as"], "a… s… a…", []),
     ],
 )
 def test_a_hint_that_leaves_real_work_is_kept(
@@ -281,6 +298,28 @@ def test_a_hint_that_leaves_real_work_is_kept(
 ) -> None:
     puzzles = [easy(*easier, hint=hint)] if easier else []
     built(text, full, ["a clue"] if easier else [hint], *puzzles)
+
+
+@pytest.mark.parametrize(
+    ("text", "full", "hint", "starts"),
+    [
+        (KEY, "der Schlüssel", "Sch… / Tür", "der"),
+        (FENCE, "on the fence", "fe… / garden", "on"),
+        ("You'll get the hang of it.", "get the hang of", "ha… / practice", "get"),
+        (KEY, "der Schlüssel", "артикль + Sch…", None),
+        (KEY, "der Schlüssel", "d… Sch…", None),
+        (FENCE, "on the fence", "o… t… f…", None),
+        ("Ich will aufstehen.", "aufstehen", "…steh… / Wecker", None),
+    ],
+)
+def test_opening_letters_begin_with_the_first_hidden_word(
+    text: str, full: str, hint: str, starts: str | None
+) -> None:
+    if starts is None:
+        built(text, [full], [hint])
+        return
+    with pytest.raises(ValidationError, match=f"start at “{starts}”, the first hidden word"):
+        built(text, [full], [hint])
 
 
 def test_a_verb_stated_by_the_full_hint_may_stand_beside_the_easier_gap() -> None:

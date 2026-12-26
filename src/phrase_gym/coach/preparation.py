@@ -5,7 +5,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
-from phrase_gym.coach.card_checks import card_problems, phrase_of
+from phrase_gym.coach.card_checks import card_problems, phrase_of, valid_sentences
+from phrase_gym.coach.card_fronts import card_fronts
 from phrase_gym.coach.prompt_text import language_values, render, schema
 from phrase_gym.contracts.coach_contracts import CoachCorrection, CoachWork
 from phrase_gym.contracts.import_contracts import ImportPhrase
@@ -52,7 +53,8 @@ def _findings(review: dict[str, Any]) -> list[dict[str, Any]]:
     return [finding for finding in findings if isinstance(finding, dict)]
 
 
-# A corrected card is reviewed once more; at most two reviews and two revisions per card.
+# A corrected card is reviewed once more; at most two reviews and two revisions per card, then one
+# repair of what the automatic checks still refuse.
 REVISION_ROUNDS = (("review", "revise"), ("review-2", "revise-2"))
 
 
@@ -75,6 +77,22 @@ async def prepare_card(work: CoachWork, cli: Cli, attempt: Path) -> PreparedPhra
     language = work.learning_language
     values = {**language_values(work), "input": _shown(work.text)}
     card_schema = schema("card.schema.json")
+
+    async def revised(
+        step: str,
+        draft: dict[str, Any],
+        findings: list[dict[str, Any]],
+        problems: list[str],
+    ) -> dict[str, Any]:
+        prompt = render(
+            "revise.md",
+            **values,
+            draft=_shown(draft),
+            findings=_shown(findings),
+            problems=_shown(problems),
+        )
+        return _ready(await cli.ask(attempt, step, prompt, card_schema))
+
     final = _ready(
         await cli.ask(attempt, "prepare", render("prepare.md", **values), card_schema),
     )
@@ -83,21 +101,23 @@ async def prepare_card(work: CoachWork, cli: Cli, attempt: Path) -> PreparedPhra
         review = await cli.ask(
             attempt,
             review_step,
-            render("review.md", **values, draft=_shown(final)),
+            render(
+                "review.md",
+                **values,
+                draft=_shown(final),
+                fronts=card_fronts(valid_sentences(final)),
+            ),
             schema("review.schema.json"),
         )
         findings = _findings(review)
         if not findings and not problems:
             break
-        prompt = render(
-            "revise.md",
-            **values,
-            draft=_shown(final),
-            findings=_shown(findings),
-            problems=_shown(problems),
-        )
-        final = _ready(await cli.ask(attempt, revise_step, prompt, card_schema))
+        final = await revised(revise_step, final, findings, problems)
     problems = card_problems(final, item_id, work.text, language)
+    if problems:
+        # The last revision can break a rule while following the reviewer; nothing else is lost.
+        final = await revised("repair", final, [], problems)
+        problems = card_problems(final, item_id, work.text, language)
     if problems:
         raise PreparationError("The prepared card failed its checks: " + "; ".join(problems))
     return prepared(final, item_id)

@@ -1,7 +1,7 @@
 {
   "format": "phrase-gym.package",
   "version": 4,
-  "package_id": "course-meetings-unit-1-v3",
+  "package_id": "course-meetings-unit-1-v4",
   "source_id": "course-meetings-unit-1",
   "source_label": "Meetings course · Unit 1",
   "source_link": "https://example.com/course/meetings/unit-1",
@@ -28,7 +28,7 @@
               "meaning": "We should begin",
               "partner_line": "Everyone is here now.",
               "hints": [
-                "get / st..."
+                "L… g… s…"
               ],
               "easier": [
                 {
@@ -38,7 +38,7 @@
                     }
                   ],
                   "hints": [
-                    "time to open the meeting"
+                    "st…"
                   ]
                 }
               ]
@@ -53,7 +53,7 @@
               ],
               "meaning": "we can begin now",
               "hints": [
-                "let's / st..."
+                "l… g… s…"
               ],
               "easier": [
                 {
@@ -63,7 +63,7 @@
                     }
                   ],
                   "hints": [
-                    "g... / st..."
+                    "two words, g… s…"
                   ]
                 }
               ]
@@ -90,7 +90,7 @@
               "meaning": "Please explain step by step",
               "partner_line": "The refund goes out automatically.",
               "hints": [
-                "walk / thr..."
+                "C… y… w… m… t…"
               ],
               "easier": [
                 {
@@ -100,7 +100,7 @@
                     }
                   ],
                   "hints": [
-                    "w... / on the screen"
+                    "like a guided tour"
                   ]
                 }
               ]
@@ -113,19 +113,22 @@
                   "text": "Could you walk me through"
                 }
               ],
-              "meaning": "Can you take me step by step over",
+              "meaning": "Please take me step by step over",
               "hints": [
-                "walk / th..."
+                "C… y… w… m… t…"
               ],
               "easier": [
                 {
                   "hidden": [
                     {
-                      "text": "walk me through"
+                      "text": "walk"
+                    },
+                    {
+                      "text": "through"
                     }
                   ],
                   "hints": [
-                    "w... / thr..."
+                    "w… / thr…"
                   ]
                 }
               ]
@@ -152,17 +155,17 @@
               "meaning": "answer you later",
               "partner_line": "Can you confirm the figures?",
               "hints": [
-                "back / reply"
+                "g… b… t… y…"
               ],
               "easier": [
                 {
                   "hidden": [
                     {
-                      "text": "back to you"
+                      "text": "back"
                     }
                   ],
                   "hints": [
-                    "b... / reply"
+                    "b…"
                   ]
                 }
               ]
@@ -177,17 +180,17 @@
               ],
               "meaning": "contact you again",
               "hints": [
-                "back / y..."
+                "g… b… t… y…"
               ],
               "easier": [
                 {
                   "hidden": [
                     {
-                      "text": "get back"
+                      "text": "back to"
                     }
                   ],
                   "hints": [
-                    "g... / b..."
+                    "two short words"
                   ]
                 }
               ]
@@ -220,17 +223,17 @@
               "meaning": "That time suits me",
               "partner_line": "How about Thursday at ten?",
               "hints": [
-                "works / m..."
+                "T… w… f… m…"
               ],
               "easier": [
                 {
                   "hidden": [
                     {
-                      "text": "works for me"
+                      "text": "works"
                     }
                   ],
                   "hints": [
-                    "w... / me"
+                    "w…"
                   ]
                 }
               ]
@@ -257,7 +260,7 @@
               "meaning": "I want to decide later",
               "partner_line": "Would you like to lead the project?",
               "hints": [
-                "let / th..."
+                "L… m… t… a… i…"
               ],
               "easier": [
                 {
@@ -267,7 +270,7 @@
                     }
                   ],
                   "hints": [
-                    "th... / decision"
+                    "th… a… i…"
                   ]
                 }
               ]
@@ -282,17 +285,17 @@
               ],
               "meaning": "Give me time to consider this",
               "hints": [
-                "think / it"
+                "5 words · L… m… th…"
               ],
               "easier": [
                 {
                   "hidden": [
                     {
-                      "text": "think about it"
+                      "text": "think about"
                     }
                   ],
                   "hints": [
-                    "th... / ab..."
+                    "th… ab…"
                   ]
                 }
               ]
@@ -325,17 +328,17 @@
               "meaning": "Everything has gone well until now",
               "partner_line": "How's the new job?",
               "hints": [
-                "far / g..."
+                "S… f… s… g…"
               ],
               "easier": [
                 {
                   "hidden": [
                     {
-                      "text": "good"
+                      "text": "so good"
                     }
                   ],
                   "hints": [
-                    "g... / smiling face"
+                    "s… g…"
                   ]
                 }
               ]
@@ -350,17 +353,17 @@
               ],
               "meaning": "No problems up to now",
               "hints": [
-                "so ... / g..."
+                "S… f… s… g…"
               ],
               "easier": [
                 {
                   "hidden": [
                     {
-                      "text": "so good"
+                      "text": "far"
                     }
                   ],
                   "hints": [
-                    "thumbs up"
+                    "f…"
                   ]
                 }
               ]

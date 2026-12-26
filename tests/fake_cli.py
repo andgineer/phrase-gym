@@ -96,6 +96,7 @@ def card(
         "stubborn" in typed
         or ("leaky" in typed and step == "prepare")
         or ("sticky" in typed and step in ("prepare", "revise"))
+        or ("brittle" in typed and step == "revise-2")
     )
     # The first draft copies a source that still holds the typo; a revision writes its own example.
     copied = bool(source) and not (correction and step.startswith("revise") and original in source)
@@ -122,7 +123,6 @@ def card(
     return {
         "outcome": "ready",
         "reason": "",
-        "kind": "word" if word else "phrase",
         "target": target,
         "correction": correction,
         "card": {
@@ -209,11 +209,12 @@ def recognition(typed: dict[str, str]) -> dict[str, object]:
 def answer(typed: str, step: str, layers: tuple[str, str]) -> dict[str, object]:
     if step.startswith("review"):
         findings = []
-        # "leaky" is fixed by the first revision; "picky" and "stubborn" keep drawing findings;
+        # "leaky" is fixed by the first revision; "picky", "brittle" and "stubborn" keep drawing
+        # findings, and the last revision of "brittle" breaks a rule;
         # "sticky" keeps its leak through the first revision while the second review stays silent.
         first_only = ("leaky", "sticky", "giveup")
         first = step == "review" and any(word in typed for word in first_only)
-        if first or "stubborn" in typed or "picky" in typed:
+        if first or any(word in typed for word in ("stubborn", "picky", "brittle")):
             findings = [
                 {
                     "field": "sentences.0.hints.0",
@@ -226,7 +227,6 @@ def answer(typed: str, step: str, layers: tuple[str, str]) -> dict[str, object]:
         return {
             "outcome": "insufficient",
             "reason": "No English word or expression was found in the input.",
-            "kind": "phrase",
             "target": "",
             "correction": None,
             "card": None,

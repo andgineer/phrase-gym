@@ -3,8 +3,8 @@ from typing import Literal
 from pydantic import Field
 
 from phrase_gym.contracts.coach_contracts import CoachCorrection
-from phrase_gym.contracts.import_contracts import StrictModel
 from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.contracts.strict_model import StrictModel
 from phrase_gym.server.lesson_contracts import LessonDestination
 
 MAX_TYPED_LENGTH = 1000

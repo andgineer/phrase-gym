@@ -1,3 +1,4 @@
+from contextlib import suppress
 from typing import Any
 
 from pydantic import ValidationError
@@ -5,7 +6,6 @@ from pydantic import ValidationError
 from phrase_gym.coach.companion_checks import (
     companion_problems,
     meaning_problems,
-    repeated_meaning_problems,
 )
 from phrase_gym.coach.hint_checks import (
     HintAnswer,
@@ -17,24 +17,42 @@ from phrase_gym.coach.hint_checks import (
 )
 from phrase_gym.coach.misspelling import mentions_typo
 from phrase_gym.contracts.hint_words import letters
-from phrase_gym.contracts.import_contracts import ImportPhrase, ImportSentence, spans_of
+from phrase_gym.contracts.import_contracts import ImportPhrase
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.puzzle_rules import complete_words
+from phrase_gym.contracts.sentence_contracts import ImportSentence, spans_of
 from phrase_gym.contracts.sentence_gaps import Span, hidden_wording, masked
 
-SENTENCE_COUNTS = {"phrase": (1, 2), "word": (2, 3)}
+MAX_SENTENCES = 3
+
+
+def _named_sentences(card: dict[str, Any]) -> list[Any]:
+    return [
+        {**sentence, "sentence_id": f"s{index}"} if isinstance(sentence, dict) else sentence
+        for index, sentence in enumerate(card.get("sentences") or [], 1)
+    ]
 
 
 def phrase_of(answer: dict[str, Any], item_id: str) -> ImportPhrase:
     """The model's card with the identities that the program owns."""
     card = answer["card"]
-    sentences = [
-        {**sentence, "sentence_id": f"s{index}"} if isinstance(sentence, dict) else sentence
-        for index, sentence in enumerate(card.get("sentences") or [], 1)
-    ]
     return ImportPhrase.model_validate(
-        {**card, "sentences": sentences, "target": answer.get("target"), "item_id": item_id},
+        {
+            **card,
+            "sentences": _named_sentences(card),
+            "target": answer.get("target"),
+            "item_id": item_id,
+        },
     )
+
+
+def valid_sentences(answer: dict[str, Any]) -> dict[int, ImportSentence]:
+    """The draft's sentences that make real cards, by their place in it."""
+    found = {}
+    for index, sentence in enumerate(_named_sentences(answer.get("card") or {})):
+        with suppress(ValidationError):
+            found[index] = ImportSentence.model_validate(sentence)
+    return found
 
 
 def _validation_problems(error: ValidationError) -> list[str]:
@@ -95,7 +113,8 @@ def _sentence_problems(
     language: LearningLanguage,
 ) -> list[str]:
     full = spans_of(sentence.text, sentence.hidden)
-    problems = _gap_problems(place, sentence, full, words(target_text))
+    problems = [f"{place}: {problem}" for problem in sentence.front_problems(language)]
+    problems += _gap_problems(place, sentence, full, words(target_text))
     given = sentence.given_verbs()
     target = HintAnswer(target_text, language, given)
     problems += _puzzle_problems(place, sentence, (full, sentence.hints), target)
@@ -138,9 +157,6 @@ def correction_problems(answer: dict[str, Any], typed: str) -> list[str]:
     return [problem for failed, problem in checks if failed]
 
 
-PROGRAM_IDENTITIES = {"item_id": True, "sentences": {"__all__": {"sentence_id"}}}
-
-
 def _shown(value: object, path: str) -> list[tuple[str, str]]:
     if isinstance(value, str):
         return [(path, value)]
@@ -155,7 +171,6 @@ def _shown(value: object, path: str) -> list[tuple[str, str]]:
 
 def misspelling_problems(
     answer: dict[str, Any],
-    phrase: ImportPhrase,
     language: LearningLanguage,
     typed: str,
 ) -> list[str]:
@@ -168,7 +183,7 @@ def misspelling_problems(
     return [
         f"{path.lstrip('.')}: do not mention the typed misspelling «{original}»; show only the "
         "corrected wording"
-        for path, text in _shown(phrase.model_dump(exclude=PROGRAM_IDENTITIES), "")
+        for path, text in _shown({**answer["card"], "target": answer.get("target")}, "")
         if mentions_typo(text, original, corrected, language, typed)
     ]
 
@@ -183,20 +198,22 @@ def card_problems(
     card = answer.get("card")
     if not isinstance(card, dict):
         return ["card: missing"]
-    kind = answer.get("kind")
-    if kind not in SENTENCE_COUNTS:
-        return ["kind: must be phrase or word"]
     if not words(str(answer.get("target") or "")):
         return ["target: missing"]
+    problems = correction_problems(answer, typed)
+    problems += misspelling_problems(answer, language, typed)
+    # A sentence the import refuses must not hide what the others still need.
+    for index, sentence in valid_sentences(answer).items():
+        problems += _sentence_problems(
+            f"sentences.{index}",
+            sentence,
+            str(answer["target"]),
+            language,
+        )
     try:
         phrase = phrase_of(answer, item_id)
     except ValidationError as error:
-        return _validation_problems(error)
-    problems = correction_problems(answer, typed)
-    problems += misspelling_problems(answer, phrase, language, typed)
-    low, high = SENTENCE_COUNTS[kind]
-    if not low <= len(phrase.sentences) <= high:
-        problems.append(f"sentences: a {kind} card needs {low} to {high} sentences")
-    for index, sentence in enumerate(phrase.sentences):
-        problems += _sentence_problems(f"sentences.{index}", sentence, phrase.target, language)
-    return problems + repeated_meaning_problems(phrase)
+        return _validation_problems(error) + problems
+    if len(phrase.sentences) > MAX_SENTENCES:
+        problems.append(f"sentences: a card has at most {MAX_SENTENCES} sentences")
+    return problems

@@ -2,16 +2,11 @@ from typing import Literal
 
 from pydantic import Field, model_validator
 
-from phrase_gym.contracts.import_contracts import (
-    IDENTITY_PATTERN,
-    ImportPhrase,
-    PuzzlePart,
-    StrictModel,
-    spans_of,
-)
+from phrase_gym.contracts.import_contracts import ImportPhrase
 from phrase_gym.contracts.languages import LearningLanguage, NativeLanguage
 from phrase_gym.contracts.puzzle_rules import require_easier
 from phrase_gym.contracts.search_terms import search_key
+from phrase_gym.contracts.sentence_contracts import PuzzlePart, spans_of
 from phrase_gym.contracts.sentence_gaps import (
     Span,
     cuts_word,
@@ -20,6 +15,7 @@ from phrase_gym.contracts.sentence_gaps import (
     realizes,
     shows_target,
 )
+from phrase_gym.contracts.strict_model import IDENTITY_PATTERN, StrictModel
 
 CoachProvider = Literal["autodetect", "codex", "claude", "gemini-free"]
 CoachSpeechBackend = Literal["auto", "qwen", "piper"]

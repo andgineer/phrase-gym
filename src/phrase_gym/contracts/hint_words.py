@@ -31,10 +31,20 @@ def _takes_ing(base: str, form: str) -> bool:
     return form in {f"{stem}ing" for stem in stems}
 
 
+def _names_another_word(hint: str, answer: Sequence[str]) -> bool:
+    """Whether the hint also gives a word of the answer, whole or as in “e… + cook”."""
+    for token in hint_tokens(hint):
+        start = letters(ELLIPSIS.split(token)[0])
+        whole = not ELLIPSIS.search(token)
+        if start and any(word == start if whole else word.startswith(start) for word in answer):
+            return True
+    return False
+
+
 def task_bases(hint: str, answer: Sequence[str]) -> frozenset[str]:
     """Verbs that “enjoy + cook” gives as the task itself when the answer is “enjoy cooking”."""
     given = {letters(token) for token in hint_tokens(hint) if not ELLIPSIS.search(token)}
-    if "+" not in hint or not given & set(answer):
+    if "+" not in hint or not _names_another_word(hint, answer):
         return frozenset()
     forms = [
         form

@@ -4,8 +4,8 @@ from typing import Annotated, Literal
 from pydantic import Field, field_validator, model_validator
 
 from phrase_gym.contracts.coach_contracts import CoachProvider, CoachSpeechBackend
-from phrase_gym.contracts.import_contracts import StrictModel
 from phrase_gym.contracts.languages import LearningLanguage, MeaningLanguage, NativeLanguage
+from phrase_gym.contracts.strict_model import StrictModel
 
 PAGE_LIMIT = 100
 MAX_DAILY_LIMIT = 500

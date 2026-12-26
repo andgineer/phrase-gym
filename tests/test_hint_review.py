@@ -23,7 +23,6 @@ def test_a_competing_expression_finding_drives_revision_without_a_mechanical_rej
     draft: dict[str, Any] = {
         "outcome": "ready",
         "reason": "",
-        "kind": "word",
         "target": "remind",
         "correction": None,
         "card": {
@@ -37,7 +36,7 @@ def test_a_competing_expression_finding_drives_revision_without_a_mechanical_rej
                     "partner_line": None,
                     "hints": ["rem... / remember", "rem... / birthday"],
                     "easier": [
-                        {"hidden": [{"text": "mind", "occurrence": None}], "hints": ["6 letters"]}
+                        {"hidden": [{"text": "ind", "occurrence": None}], "hints": ["6 letters"]}
                     ],
                 },
                 {
@@ -48,7 +47,7 @@ def test_a_competing_expression_finding_drives_revision_without_a_mechanical_rej
                     "partner_line": None,
                     "hints": ["rem... / to bring it"],
                     "easier": [
-                        {"hidden": [{"text": "mind", "occurrence": None}], "hints": ["6 letters"]}
+                        {"hidden": [{"text": "ind", "occurrence": None}], "hints": ["6 letters"]}
                     ],
                 },
             ],
@@ -74,7 +73,9 @@ def test_a_competing_expression_finding_drives_revision_without_a_mechanical_rej
     calls = cli.ask.call_args_list
     assert [call.args[1] for call in calls] == ["prepare", "review", "revise", "review-2"]
     review_prompt = calls[1].args[2]
-    assert "against **remember**" in review_prompt
+    fronts = review_prompt.split("<fronts>")[1].split("</fronts>")[0]
+    assert "Please __________ me to call Ana tonight." in fronts
+    assert "remind" not in fronts
     revision_prompt = calls[2].args[2]
     review_payload = revision_prompt.split("<review_findings>")[1].split("</review_findings>")[0]
     automatic_payload = revision_prompt.split("<automatic_check_findings>")[1].split(

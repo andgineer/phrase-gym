@@ -20,8 +20,16 @@ def coach_card(work: CoachWork, result: CoachResult) -> PreparedCard:
         raise ImportConflictError(
             "The corrected original must be whole words of the submitted text.",
         )
-    if result.phrase is not None and result.phrase.item_id != package_id:
-        raise ImportConflictError(f"phrases.item_id must be {package_id}.")
+    if result.phrase is not None:
+        if result.phrase.item_id != package_id:
+            raise ImportConflictError(f"phrases.item_id must be {package_id}.")
+        problems = [
+            problem
+            for sentence in result.phrase.sentences
+            for problem in sentence.front_problems(work.learning_language)
+        ]
+        if problems:
+            raise ImportConflictError("; ".join(problems))
     content = card_content(result)
     sentences = {package_id: [sentence.key for sentence in content.sentences]}
     decoded = decode_references(sentences, {package_id: result.references})

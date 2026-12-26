@@ -2,9 +2,32 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
+    "fronts",
     "findings"
   ],
   "properties": {
+    "fronts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "place",
+          "answers"
+        ],
+        "properties": {
+          "place": {
+            "type": "string"
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
     "findings": {
       "type": "array",
       "items": {

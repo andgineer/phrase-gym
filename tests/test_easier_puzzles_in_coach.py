@@ -4,7 +4,8 @@ from typing import Any
 
 import pytest
 
-from phrase_gym.coach.card_checks import card_problems
+from phrase_gym.coach.card_checks import card_problems, valid_sentences
+from phrase_gym.coach.card_fronts import card_fronts
 from phrase_gym.contracts.languages import LearningLanguage
 
 GARDENS = "picture sitting between two gardens"
@@ -38,7 +39,7 @@ def problems(
         "usage_contexts": ["talk"],
         "detailed_explanation": None,
     }
-    answer = {"kind": "phrase", "target": target, "correction": None, "card": card}
+    answer = {"target": target, "correction": None, "card": card}
     return card_problems(answer, "coach-1", target, language)
 
 
@@ -67,7 +68,7 @@ def problems(
             "on the fence",
             "I'm still on the fence about moving.",
             ["on the fence"],
-            [GARDENS, "3 words · f…"],
+            [GARDENS, "o… t… f…"],
             [easy("fence", hints=[GARDENS])],
             "Undecided",
             "en",
@@ -122,7 +123,7 @@ def problems(
             "I suggest going by train.",
             ["suggest going"],
             ["suggest + go"],
-            [easy("going", hints=["go / station"]), easy("suggest", hints=["sug..."])],
+            [easy("going", hints=["go / station"]), easy("ing", hints=["not “to go”"])],
             "think we should travel",
             "en",
         ),
@@ -130,7 +131,7 @@ def problems(
             "look forward to meeting",
             "I look forward to meeting your team.",
             ["look forward to meeting"],
-            ["look forward to + meet"],
+            ["l… f… t… + meet"],
             [easy("meeting", hints=["meet"]), easy("forward", hints=["for... / ahead"])],
             "will be happy to see",
             "en",
@@ -271,11 +272,64 @@ def test_every_problem_of_a_sentence_is_named_at_once() -> None:
         ["on the fence"],
         ["on the fenc…"],
         easy("fence", hints=["the fence"]),
-        meaning="on the fence",
     )
-    assert "the visible meaning shows the hidden wording “on the fence”" in found
     assert "hints cannot complete “fence”: “on the fenc…”" in found
     assert "easier.0: hints cannot repeat the complete hidden wording: “the fence”" in found
+
+
+def draft(*sentences: tuple[str, list[str]]) -> dict[str, Any]:
+    lines = [
+        {
+            "text": text,
+            "hidden": [{"text": "on the fence", "occurrence": None}],
+            "meaning": f"undecided {index}",
+            "situation": None,
+            "partner_line": None,
+            "hints": hints,
+            "easier": [easy("fence", hints=[GARDENS])],
+        }
+        for index, (text, hints) in enumerate(sentences)
+    ]
+    card = {
+        "explanation": "**on the fence** means undecided.",
+        "sentences": lines,
+        "usage_contexts": ["talk"],
+        "detailed_explanation": None,
+    }
+    return {"target": "on the fence", "correction": None, "card": card}
+
+
+def test_a_refused_sentence_does_not_hide_what_the_others_need() -> None:
+    answer = draft(
+        ("I'm still on the fence about moving.", ["on the fence"]),
+        ("She's on the fence about the job.", ["sitting / the job"]),
+    )
+    answer["correction"] = {"original": "fense", "corrected": "wall"}
+    found = card_problems(answer, "coach-1", "on the fense", "en")
+    assert any(
+        item.startswith("sentences.0: Value error, hints cannot repeat") for item in found
+    ), found
+    assert any(
+        item.startswith("sentences.1.hints.0: “job” is already visible") for item in found
+    ), found
+    assert any(item.startswith("correction: the corrected wording must be") for item in found)
+
+
+def test_the_reviewer_tries_every_front_without_its_answer() -> None:
+    answer = draft(
+        ("I'm still on the fence about moving.", ["o… t… f…", GARDENS]),
+        ("She's on the fence about the job.", ["on the fence"]),
+    )
+    fronts = card_fronts(valid_sentences(answer))
+    assert fronts.split("\n\n") == [
+        "[sentences.0.hints.0]\nI'm still __________ about moving.\n"
+        "Meaning: undecided 0\nHint: o… t… f…",
+        "[sentences.0.hints.1]\nI'm still __________ about moving.\n"
+        f"Meaning: undecided 0\nHint: {GARDENS}",
+        "[sentences.0.easier.0.hints.0]\nI'm still on the __________ about moving.\n"
+        f"Meaning: undecided 0\nHint: {GARDENS}",
+    ]
+    assert "refuse every sentence" in card_fronts({})
 
 
 def test_a_one_letter_answer_needs_no_easier_puzzle() -> None:

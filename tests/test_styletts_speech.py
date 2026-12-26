@@ -11,8 +11,8 @@ from phrase_gym.coach.speech_routing import SpeechRouter
 from phrase_gym.coach.styletts_speech import StyleTTSSpeech
 from phrase_gym.coach.worker import process_once
 from phrase_gym.contracts.coach_contracts import BasicCard
-from phrase_gym.contracts.import_contracts import PuzzlePart
 from phrase_gym.contracts.reference_wav import pcm_wav
+from phrase_gym.contracts.sentence_contracts import PuzzlePart
 from tests.coach_client import ClientCoachApi
 from tests.phrase_packages import request_status, spoken_reference, submit_coach
 from tests.test_coach_speech_routing import FakeVoice

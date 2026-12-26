@@ -17,22 +17,46 @@ does not make every sampled output correct or establish learning effectiveness.
 Exact-form cues, correction handling, language separation and Russian help for German
 remain in place. The [limits of the learning evidence](research/README.md#what-this-does-not-establish) apply independently of card quality.
 
-## Easier puzzles
+## Puzzle cards
 
-**Provisional: use the puzzle and hint rules on the Claude subscription route until a fresh
-reader has judged the measured cards. The Codex route is unmeasured.**
+**Use the current puzzle and hint rules on both subscription routes. Their quality stays
+provisional until a fresh reader has judged the held-out cards below.**
 
-On 2026-12-25 thirteen requests with synthetic English B2+ and German A1 inputs ran on
-`claude-opus-5-5`, medium, with the current instructions. They covered a split pair, idioms,
-single words, separable verbs and three verb patterns with an -ing form. Twelve produced a
-card. The implementer inspected every output: each puzzle restored its sentence, hid only
-part of the target, showed its answer nowhere else and carried a hint that left something to
-recall. The verb patterns named the base verb whole, as in **enjoy + cook**. The one failure
-was **anrufen**: its last permitted revision wrote **...ruf...** for **rufe**, where nothing
-is missing in front, and the checks correctly refused it.
+On 2026-12-26 eighteen held-out inputs, ten English B2+ and eight German A1, ran once on each
+route with the final instructions: `claude-opus-5-5` and `gpt-6.1-sol`, both medium. They covered
+typos, words and expressions with two senses, single words, split pairs, verb patterns with an
+-ing form, fixed routines and unusable input. None of them appears in an instruction or an earlier
+fixture.
 
-This inspection is not an independent blind review, and card quality as a whole is not
-compared with the earlier samples.
+| Route | Cards | Correct rejections | Failures | Calls | Tokens | Mean time per input |
+|---|---:|---:|---:|---:|---:|---:|
+| Claude subscription | 15 | 3 | 0 | 40 | 521,081 | 32 s |
+| Codex subscription | 15 | 3 | 0 | 44 | 683,839 | 37 s |
+
+The implementer inspected every output. Both typos were corrected, the sense of each source
+sentence was kept, and one word shown in two senses was refused with a request to choose one.
+Every first-letter hint starts at the first hidden word, German nouns ask for their article, and
+every easier puzzle leaves less to recall. The weak spots seen are small: two Claude verb-pattern
+cards have easier puzzles that hide **help** or **trouble** instead of the -ing ending, one Codex
+card gives the gender but not the case for **auf der Bank**, and Codex often repeats one hint
+across sentences where it fits. This inspection is not an independent review.
+
+An independent blind reading has been completed for twelve cards of the preceding instructions,
+from `claude-opus-5-5`, medium. It found three clean cards, nine weak ones and none unusable or
+wrong. A weak card had at least one hint or sentence that misled, gave too much away or allowed
+another answer. The rules on first letters, light full-recall hints, one clue per puzzle and
+trying each front before judging the card answer those findings.
+
+**Course lessons.** `gpt-6.3-astra`, high, prepared one eight-phrase English lesson from the
+import guide alone, with a fresh reviewer of its own. It published on the first submission in
+three and a half minutes: thirteen sentences, the eight course recordings unchanged under exactly
+their own sentences, and five authored sentences with generated speech. The main session used about
+600,000 input tokens, 95% of them cached, and 6,300 output tokens; its reviewer's use is not known
+to be included. This is one small lesson, so it sizes a rebuild only roughly.
+
+**Still provisional:** the held-out cards and the lesson have no independent reading, the final
+speech has not been listened to, and the Gemini free route was not measured again because its
+instructions and card rules did not change.
 
 ## Serbian content assessment
 
@@ -258,6 +282,8 @@ results, provenance, defects, scores and usage without requiring private local f
 Raw outputs, blind keys/reviews, harnesses and intermediate attempts remain intact in the
 ignored developer workspace under the privacy boundary; do not treat them as disposable:
 
+- `.phrase-gym-coach/coach-cards-20261226/`: puzzle-card runs, lesson trial and blind set.
+- `.phrase-gym-coach/cloze-puzzles-20261225/`: twelve independently read puzzle cards.
 - `.phrase-gym-coach/quality-regression-20261206/`: original comparison and 132 judgments.
 - `.phrase-gym-coach/hint-contrast-trial-20261207/`: isolated patch, probes and replay.
 - `.phrase-gym-coach/quality-verification-20261210/`: final decision, complete comparisons,

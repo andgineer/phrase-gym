@@ -12,7 +12,7 @@ PLACEHOLDER = re.compile(r"\{\{(\w+)\}\}")
 # Prompts name languages in English; the answers are written in the named language.
 LANGUAGE_NAMES = LEARNING_NAMES | {"ru": "Russian"}
 # The learner's stated levels; Settings records no proficiency, so a new language starts at A1.
-STATED_LEVELS: dict[LearningLanguage, str] = {"en": "B2"}
+STATED_LEVELS: dict[LearningLanguage, str] = {"en": "B2+"}
 DEFAULT_LEVEL = "A1"
 # Rules for one learning language only; the external-agent guide includes the same files.
 LANGUAGE_RULES: dict[LearningLanguage, str] = {"de": "content-rules-de.md"}
