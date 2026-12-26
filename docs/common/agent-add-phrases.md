@@ -146,6 +146,8 @@ puzzle it rejects:
 - a hint that opens with the first letters of a later word, such as `Sch…` for `der Schlüssel`
 - an easier puzzle that asks for a word the full-recall hint already gives, or that hides more
   letters than full recall does once both hints are read
+- for a one-word answer, a full-recall hint of two or more letters when the easier puzzle leaves at
+  most one letter less to recall, such as `zum…` beside `zuma____`
 
 Unknown fields are rejected, and validation names the lesson, phrase, sentence and field to
 correct.
@@ -173,9 +175,9 @@ No variable-slot engine, dialogue graph, audio URL or extra field is needed.
 2. Read `GET /api/settings` and look up `translation[learning_language]`. If it is `true`, set
    `meaning_language` to `native_language`. If it is `false`, use `learning_language` itself.
    Write each `meaning`, `situation`, `explanation` and `usage_contexts` in that meaning language,
-   and any hint that describes something, such as a picture or a missing article. Use the learning
-   language for `text`, `partner_line`, wording quoted in hints and audio. If you provide
-   `detailed_explanation`, use `native_language` with either translation setting.
+   and every hint that describes something, such as a picture, an association or a missing article.
+   Use the learning language for `text`, `partner_line`, wording quoted in hints and audio. If you
+   provide `detailed_explanation`, use `native_language` with either translation setting.
 3. Re-read settings before submitting a new package. If `native_language` has changed since
    preparation, rewrite any `detailed_explanation` in the new native language even when
    `meaning_language` stays the same. The server validates the declared codes

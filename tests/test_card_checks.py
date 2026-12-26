@@ -14,13 +14,13 @@ TYPED = "strongly believe"
 
 
 def easier_puzzle(text: str, hidden: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """Hides only the last word of the wording, or the end of a single word."""
+    """Hides only the last word of the wording, or the last letter of a single word."""
     wording = hidden[-1]["text"]
     start, end = text.find(wording), text.find(wording) + len(wording)
     if start < 0 or (len(hidden) == 1 and len(wording) < 2):
         return []
     if len(hidden) == 1:
-        start = text.rfind(" ", start, end) + 1 if " " in wording else (start + end + 1) // 2
+        start = text.rfind(" ", start, end) + 1 if " " in wording else end - 1
     part = described(text, (start, end))._asdict()
     return [{"hidden": [part], "hints": ["final piece"]}]
 
@@ -267,7 +267,7 @@ def short_answer(target: str, hints: list[str], **card: Any) -> dict[str, Any]:
     [
         ("go", ["g... / home", "g... / for a walk"]),
         ("owe", ["o... / the bank", "o... / a favour"]),
-        ("lend", ["le... / me your pen", "le... / a hand"]),
+        ("lend", ["l... / me your pen", "l... / a hand"]),
         ("touch base", ["to... / next week", "t... b... / quick call"]),
         ("reach out", ["re... / to someone", "re... / with questions"]),
         ("It's up to you", ["up to / choose", "up / either way"]),
@@ -333,7 +333,7 @@ def test_bold_parts_of_the_target_are_not_treated_as_contrasts() -> None:
         ),
         (
             "lend",
-            ["le... / a hand", "le... / me your pen"],
+            ["l... / a hand", "l... / me your pen"],
             "en",
             "**lend** means give temporarily; **a hand** makes it an offer to help.",
         ),
@@ -417,8 +417,8 @@ def test_companion_and_meaning_rules_name_the_problem(card: dict[str, Any], prob
 def test_sentences_can_share_a_meaning_that_is_right_for_both() -> None:
     card = word_card(
         "keen",
-        line("I'm keen to learn.", "keen", "eager", "ke... / on football"),
-        line("Are you keen to come?", "keen", "eager", "ke... / on football"),
+        line("I'm keen to learn.", "keen", "eager", "k... / on football"),
+        line("Are you keen to come?", "keen", "eager", "k... / on football"),
     )
     assert card_problems(card, "coach-1", TYPED, "en") == []
 
@@ -426,7 +426,7 @@ def test_sentences_can_share_a_meaning_that_is_right_for_both() -> None:
 @pytest.mark.parametrize(
     ("target", "hints"),
     [
-        ("rise", ["ri... / prices", "ri... / by itself"]),
+        ("rise", ["r... / prices", "r... / by itself"]),
         ("go", ["g... / home", "g... / for a walk"]),
         ("fit", ["f... / like a glove", "f... / the lock"]),
     ],

@@ -116,7 +116,7 @@ def test_the_table_of_two_levels_passes_the_checks(target: str) -> None:
             (["grain"], "a tiny piece"),
         ),
         (
-            "H… h… y… · 7 words",
+            "H… h… y…",
             "Have you ever been to Japan before?",
             "Have you ever been to Japan before?",
             "is this your first time there",
@@ -146,7 +146,7 @@ def test_the_hints_named_in_the_text_pass_the_checks(
             "der Schlüssel",
             "Wo ist der Schlüssel?",
             (["der Schlüssel"], "опред. артикль + Sch…"),
-            (["der", "üssel"], "опред. артикль м. р."),
+            (["der", "ssel"], "опред. артикль м. р."),
             "ключ",
         ),
         (
@@ -181,7 +181,7 @@ def test_the_german_examples_pass_the_checks(
 
 
 def test_a_source_noun_after_ein_hides_the_noun_alone() -> None:
-    easier = (["üssel"], "для двери")
+    easier = (["ssel"], "для двери")
     found = problems(
         "der Schlüssel",
         "Ich habe einen Schlüssel.",

@@ -89,7 +89,7 @@ def test_the_second_review_judges_the_corrected_card_without_earlier_findings(
     asyncio.run(prepare_card(typed("leaky"), cli, attempt))
     second = (attempt / "review-2-prompt.md").read_text(encoding="utf-8")
     assert "The hint gives the whole target." not in second
-    assert '"le... / one"' in second
+    assert '"l... / one"' in second
 
 
 def test_a_revision_that_finds_the_input_insufficient_ends_without_a_retry(

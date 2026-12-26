@@ -3,8 +3,8 @@
 - Learning language: {{learning_language}}, stated level {{level}}. Write the `target`, every
   sentence `text` and `partner_line` and the wording quoted in `hints` in {{learning_language}}.
 - Meaning-layer language: {{meaning_language}}. Write every `meaning`, `situation`, `explanation`
-  and `usage_contexts` in {{meaning_language}}, and any hint that describes something instead of
-  quoting wording, such as a picture or `article + ...`.
+  and `usage_contexts` in {{meaning_language}}, and every hint that describes something, such as a
+  picture, an association or `article + ...`.
 - Native language: {{native_language}}. Write `detailed_explanation` and an insufficient
   input's `reason` in {{native_language}}.
 

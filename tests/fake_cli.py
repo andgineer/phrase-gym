@@ -103,7 +103,9 @@ def card(
     texts = [example.format(target) for example in EXAMPLES[learning][: 3 if word else 2]]
     if copied:
         texts[0] = source
-    hints = [f"{first[:half]}... / one", f"{first[: max(1, half - 1)]}... / two"]
+    # Two letters fewer than the easier puzzle of a single word shows.
+    few = max(1, half - 2)
+    hints = [f"{first[:few]}... / one", f"{first[: max(1, few - 1)]}... / two"]
     # An easier puzzle hides the last word of an expression or the end of a single word.
     tail = first[half:] if word else target.split()[-1]
     sentences = [

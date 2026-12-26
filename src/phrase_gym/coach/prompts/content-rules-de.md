@@ -13,8 +13,8 @@ layer at A1.
   Leiter** (лестница), give the article of the sense you teach.
 - **Noun puzzles.** The answer starts with the article, so a hint with letters names it first:
   `опред. артикль + Sch…`. It says which article, so that **ein** and **dieser** do not fit. The
-  easier puzzle hides the article and the end of the noun, `der` and `üssel` in
-  **Wo ist ___ Schl_____?**, with a hint such as `опред. артикль м. р.`
+  easier puzzle hides the article and the end of the noun, `der` and `ssel` in
+  **Wo ist ___ Schlü____?**, with a hint such as `опред. артикль м. р.`
 - **A supplied sentence with another article** stays as it is. When it has the definite article in
   another case, as in **Ich warte an der Tür.**, name the case in the hints of both puzzles:
   `дат. п.: опред. артикль + T…` and `опред. артикль ж. р. в дат. п.` When it has **ein**,

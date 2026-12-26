@@ -43,6 +43,15 @@ from tests.puzzle_sentences import FENCE, GRANTED, KEY, built, easy, shown
             easy("inken", hint="Durst"),
             "hides more letters than full recall",
         ),
+        (
+            "Kannst du die Tür zumachen?",
+            "zumachen",
+            "zum…",
+            easy("chen", hint="Es zieht"),
+            "hides nearly as many letters as full recall",
+        ),
+        ("Kannst du die Tür zumachen?", "zumachen", "zu…", easy("chen", hint="Es zieht"), None),
+        ("That is only fair.", "fair", "f…", easy("ir", hint="like a good referee"), None),
         ("I enjoy cooking.", "enjoy cooking", "enjoy + cook", easy("ing", hint="not “to”"), None),
         (
             GRANTED,

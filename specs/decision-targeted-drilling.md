@@ -75,8 +75,9 @@ as **keep someone posted** cannot voice **I'll keep you posted.**
 ## Puzzles and hints
 
 Make the puzzle enjoyable to solve. Keep the sentence intact and show a separate short
-meaning cue. Give word counts, initial letters, an image in words, a grammatical clue
-or a memorable association where helpful. Omit repetitive writing instructions.
+meaning cue. Give initial letters, an image in words, a grammatical clue or a memorable
+association where helpful. A count of words or letters is only worth its space when it separates two
+real candidates. Omit repetitive writing instructions.
 For **I'm still _____ about accepting the offer**, try **Undecided · picture sitting
 between two gardens** to recall **on the fence**. Another useful clue could be
 **Undecided · o… t… f…**. Check both independently. First letters start at the first hidden
@@ -98,8 +99,12 @@ its verb, makes no useful step. A verb with an -ing form gets a puzzle for each 
 single word hides its end; a German noun hides its article too.
 
 Whatever fixes the sense stands beside every puzzle of the sentence, never only in one puzzle's
-clue: **выйти** alone also admits **ausgehen**. A clue adds something the front does not show, in
-words the learner knows.
+clue: **выйти** alone also admits **ausgehen**. The meaning does not repeat the answer's own words;
+for a frame of small words, such as **would you rather … or**, it paraphrases the intent, and the
+easier puzzle hides the least guessable word. A clue adds something the front does not show, in words
+the learner knows. An image points at the word's sense in this scene: **what a tailor makes clothes
+do** leads to **fit**, not **suit**. Everything but letters and quoted wording is in the language of
+the meaning.
 
 A German noun is practised where its article keeps the dictionary form. When a supplied sentence
 puts that article in another case, both of its puzzles name the case; when the noun follows
@@ -109,7 +114,9 @@ Every sentence has full recall, which hides the whole target. Its easier puzzles
 part of that wording visible and never hide anything else, so each has the same spoken
 answer. Compare the two after reading their clues: the easier puzzle asks for clearly less.
 A full-recall clue therefore never gives a word that the easier puzzle asks for, or more letters
-than the easier puzzle shows. A sentence without one shows the full gap in the ungraded step too.
+than the easier puzzle shows. For a single word, one more letter is no easier step: **zuma____**
+follows **zu…**, not **zum…**. A clue of one letter always stands, because a short word leaves no
+room for less. A sentence without one shows the full gap in the ungraded step too.
 One clue appears with the puzzle from the start. The puzzle and its clue stay the same until that
 appearance ends. Puzzles are chosen from stored content, so practice never waits for Coach.
 

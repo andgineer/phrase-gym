@@ -35,9 +35,9 @@ def test_a_competing_expression_finding_drives_revision_without_a_mechanical_rej
                     "meaning": "help me not forget",
                     "situation": None,
                     "partner_line": None,
-                    "hints": ["rem... / remember", "rem... / birthday"],
+                    "hints": ["re... / remember", "re... / birthday"],
                     "easier": [
-                        {"hidden": [{"text": "ind", "occurrence": None}], "hints": ["6 letters"]}
+                        {"hidden": [{"text": "nd", "occurrence": None}], "hints": ["6 letters"]}
                     ],
                 },
                 {
@@ -46,9 +46,9 @@ def test_a_competing_expression_finding_drives_revision_without_a_mechanical_rej
                     "meaning": "make sure he keeps it in mind",
                     "situation": None,
                     "partner_line": None,
-                    "hints": ["rem... / to bring it"],
+                    "hints": ["re... / to bring it"],
                     "easier": [
-                        {"hidden": [{"text": "ind", "occurrence": None}], "hints": ["6 letters"]}
+                        {"hidden": [{"text": "nd", "occurrence": None}], "hints": ["6 letters"]}
                     ],
                 },
             ],
@@ -63,7 +63,7 @@ def test_a_competing_expression_finding_drives_revision_without_a_mechanical_rej
         "correction": "Use rem... / to lock the door, a frame pointing to remind.",
     }
     revised = deepcopy(draft)
-    revised["card"]["sentences"][0]["hints"][0] = "rem... / to lock the door"
+    revised["card"]["sentences"][0]["hints"][0] = "re... / to lock the door"
     cli = Mock(spec=Cli)
     cli.ask = AsyncMock(
         side_effect=lambda _, step, *__: {
@@ -86,4 +86,4 @@ def test_a_competing_expression_finding_drives_revision_without_a_mechanical_rej
     assert json.loads(automatic_payload) == []
     final_review = prompts["review-2"].split("<draft_card>")[1].split("</draft_card>")[0]
     assert json.loads(final_review) == revised
-    assert result.phrase.sentences[0].hints == ["rem... / to lock the door", "rem... / birthday"]
+    assert result.phrase.sentences[0].hints == ["re... / to lock the door", "re... / birthday"]

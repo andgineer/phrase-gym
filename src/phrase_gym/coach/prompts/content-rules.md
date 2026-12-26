@@ -3,12 +3,13 @@ want in conversation. It has one to three complete spoken sentences. The learner
 with the target partly or wholly hidden, a short meaning and one hint, says the whole sentence
 aloud, then hears a recording of exactly that sentence. Every sentence therefore stands on its own.
 
-Learning language: the target, every sentence `text`, any `partner_line` and any quoted wording in
-hints. Meaning-layer language: every `meaning`, `situation`, `explanation` and `usage_contexts`,
-and any hint that describes something instead of quoting wording. The meaning layer is the native
-language when the learner has turned on translation for this learning language, and otherwise the
-learning language. `detailed_explanation` is always in the native language. The examples here are
-English cards with an English meaning layer; the same rules hold in every language.
+Learning language: the target, every sentence `text`, any `partner_line`, and in a hint only letters,
+a base verb or a word quoted from a set expression with the target. Meaning-layer language: every
+`meaning`, `situation`, `explanation` and `usage_contexts`, and every other hint: with Russian
+support `на машине`, not `mit dem Auto`. The meaning layer is the native language when the learner
+has turned on translation for this learning language, and otherwise the learning language.
+`detailed_explanation` is always in the native language. The examples here are English cards with an
+English meaning layer; the same rules hold in every language.
 
 ### Choose the target first
 
@@ -47,8 +48,11 @@ only when visible words stand between them, as in **She speaks neither French no
   speaker's intention, time, certainty and strength, adds nothing, and is the same kind of phrase
   as the hidden wording, without contorting it to fit the gap word for word. When the hidden words
   stand apart, give the sense of the whole sentence instead: `She doesn't speak either language`.
-  It is never an instruction, a grammar label or part of the answer. Word it for its own sentence,
-  but let a plain translation such as `яблоко` stand in all of them rather than bend it.
+  It is never an instruction or a grammar label. Word it for its own sentence, but let a plain
+  translation such as `яблоко` stand in all of them rather than bend it.
+- `meaning` never repeats the answer's own words, nor its small words when they make up most of the
+  target. Paraphrase the intent of a long question frame: `Which of the two do you prefer?` for
+  **Would you rather … or …**, not `Would you prefer to … or …`.
 - `partner_line` is an optional short line by the other speaker; `situation` is an optional few
   words about where this is said. Add one only when the sentence needs it.
 - Whatever fixes the sense stands in the meaning or situation, so that every puzzle shows it, never
@@ -71,13 +75,15 @@ learner must have clearly less to supply in the easier puzzle, and still somethi
 | So far, so good. | `S… f… s… g…` | So far, so ___. | `not bad` |
 
 - Hide at most half of the target's words: always a content word, or the one learners get wrong, as
-  **on** in **It's on me**. A visible first word such as **It's** or **That** is no easier puzzle.
+  **on** in **It's on me**; in a long frame the least guessable one, as **rather**. A visible first
+  word such as **It's** or **That** is no easier puzzle.
 - For a single word hide the end, after about half its letters, such as `tant` in **reluctant**.
 - For wording that ends in an -ing form write two easier puzzles. One hides the word that the -ing
   form depends on: **avoid** in **avoid talking**, **trouble** in **have trouble sleeping**. The
   other hides the -ing form whole, with its base verb as the hint; an ending alone leaves nothing to
   recall.
-- The full-recall hint stays light: it never prints a word that the easier puzzle asks for.
+- The full-recall hint stays light: it never prints a word that the easier puzzle asks for, and
+  shows at least two letters fewer than a word cut short there: `zu…` beside **zuma____**.
 
 `hidden` of an easier puzzle names parts of the sentence's `hidden` wording and is looked for only
 there. Write one easier puzzle, or two when they practise different parts.
@@ -91,22 +97,24 @@ else could be said there:
 - **First letters**, one group for each hidden word, in sentence order from the very first hidden
   word: `o… t… f…`. `fe…` for **on the fence** is wrong, because it says the answer starts with
   “fe”. A one-letter word stands as it is: `w… a gr… o… s…`. When more than five words
-  are hidden, a row of letters is a riddle: give those of the first two or three and the count,
-  `H… h… y… · 7 words`. A word of two or three letters, or one whose beginning is visible, as in
+  are hidden, a row of letters is a riddle: give only those of the first two or three,
+  `H… h… y…`. A word of two or three letters, or one whose beginning is visible, as in
   **reluc____**, needs another kind of clue in the easier puzzle.
 - **An idiom's literal picture**, in words, when it leads to a word of the idiom. A picture that
   also fits a plainer word is too weak: a musician without sheet music suggests *improvise* as
-  much as **play it by ear**.
+  much as **play it by ear**. It must point at the word's sense in this scene: `what a tailor makes
+  clothes do` leads to *fit*, not to **Suit yourself**.
 - **A partner word or association** that belongs to the target in this sense and fits this very
   sentence, written so that it cannot be read as the answer: `as a mule` for **stubborn**, not
   `mule…`. A relative of the word, or a partner that goes with many words, leads nowhere.
 - **The base verb**, always, when the target is a verb followed by an -ing form, because building
   that form is the task: `s… + take` at full recall. Never write the ending.
 
-One clue is enough. Combine two only when each alone still allows another answer. Avoid grammar
-labels, except for the article that a noun needs. Add a second hint only when it is a different
-clue, equally strong, for this very sentence; the app shows one of them at random. Vary the kind of
-clue between sentences when another kind is as strong.
+One clue is enough. Combine two only when each alone still allows another answer, and count words or
+letters only to separate two real candidates. Avoid grammar labels, except for the article that a
+noun needs. Add a second hint only when it is a different clue, equally strong, for this very
+sentence; the app shows one of them at random. Vary the kind of clue between sentences when another
+kind is as strong.
 
 Every hint leaves real work. Dots belong only to a shortened hidden word, wherever its letters are
 missing, and it shows less than half of them. A hint never contains a gap or underscores. It never
