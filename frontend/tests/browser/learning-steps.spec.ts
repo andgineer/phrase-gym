@@ -274,6 +274,7 @@ for (const hides of [false, true])
     await publish(page, numbered(2))
     await page.goto('/')
     await start(page)
+    await expect(card(page)).toBeVisible()
     const spoken = (await shownCard(page)).answer.text as string
     const other = spoken === 'Item 0 is here.' ? 'Item 1 is here.' : 'Item 0 is here.'
     await button(page, 'Record a take').click()
