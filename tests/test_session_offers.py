@@ -88,6 +88,42 @@ def test_a_limit_lowered_to_zero_keeps_the_open_phrase_to_its_recall(
     assert rated == {"due": 0, "new": 0} | {kind: 1}
 
 
+@pytest.mark.parametrize("whole_lesson", [False, True])
+@pytest.mark.parametrize("change", ["lesson", "limit", None])
+def test_deleting_the_open_card_keeps_a_begun_phrase_to_its_recall(
+    client: TestClient, change: str | None, whole_lesson: bool
+) -> None:
+    package = make_package(
+        lessons=[lesson(key, key.upper(), [phrase(at)]) for at, key in enumerate("abc")]
+    )
+    publish(client, package, unmet=True)
+    practice = Practice(client)
+    listed = client.get("/api/lessons?language=en").json()["items"]
+    lessons = {item["id"] for item in listed}
+    begun = practice.card()
+    opened = practice.study(practice.study(begun)["state"]["card"])["state"]["card"]
+    begun_lesson = practice.phrase(begun["phrase_id"])["lesson_id"]
+    opened_lesson = practice.phrase(opened["phrase_id"])["lesson_id"]
+    [other_lesson] = lessons - {begun_lesson, opened_lesson}
+    chosen = other_lesson if change == "lesson" else None
+    if change == "limit":
+        practice.set_limits(1, 0)
+    practice.daily(chosen)
+    if whole_lesson:
+        path = f"/api/lessons/{opened_lesson}"
+        confirmation = client.request("DELETE", path).json()["confirmation"]
+        deleted = client.request("DELETE", path, json={"confirmation": confirmation})
+    else:
+        deleted = client.delete(f"/api/phrases/{opened['phrase_id']}")
+    assert deleted.status_code == 200, deleted.text
+    expected = {"due": 0, "new": 1 if change == "limit" else 2}
+    assert offered(practice, chosen) == expected
+    rated, cards = play(practice, practice.daily(chosen), random.Random(1))
+    assert rated == expected
+    own = [shown["stage"] for shown in cards if shown["phrase_id"] == begun["phrase_id"]]
+    assert own == ["recall"]
+
+
 def test_a_skipped_recall_is_not_held_after_a_lesson_change(client: TestClient) -> None:
     practice, first, second = two_lessons(client)
     rebuilt = practice.study(practice.study(practice.daily(first)["card"])["state"]["card"])
@@ -114,8 +150,12 @@ def test_start_delivers_what_it_offers_through_many_days(client: TestClient, see
             for _ in range(rng.randint(0, 3)):
                 if not card:
                     break
-                if rng.random() < 0.15:
+                chance = rng.random()
+                if chance < 0.15:
                     card = practice.finish(card, "skipped")["state"]["card"]
+                elif chance < 0.2:
+                    client.delete(f"/api/phrases/{card['phrase_id']}").raise_for_status()
+                    card = client.get("/api/practice/current?language=en").json()["card"]
                 elif card["stage"] != "recall":
                     card = practice.study(card)["state"]["card"]
         practice.set_limits(rng.randint(0, 3), rng.randint(1, 4))

@@ -1,6 +1,8 @@
 import hashlib
 import json
+import random
 from collections import Counter
+from collections.abc import Callable
 from datetime import UTC, datetime
 
 from phrase_gym.contracts.languages import LearningLanguage
@@ -11,13 +13,22 @@ from phrase_gym.server.lesson_contracts import (
     LessonDeletionResult,
     LessonPhraseCount,
 )
+from phrase_gym.server.practice_selection import advance
 from phrase_gym.server.storage import Database
 
 
 class LessonDeletion:
-    def __init__(self, database: Database, cleanup: FileCleanup):
+    def __init__(
+        self,
+        database: Database,
+        cleanup: FileCleanup,
+        clock: Callable[[], datetime] | None = None,
+        rng: random.Random | None = None,
+    ):
         self.database = database
         self.cleanup = cleanup
+        self.clock = clock or (lambda: datetime.now(UTC))
+        self.rng = rng or random.Random()  # noqa: S311
 
     def delete(
         self,
@@ -55,19 +66,19 @@ class LessonDeletion:
                     ],
                     confirmation=expected,
                 )
-            instant = datetime.now(UTC).isoformat()
-            for phrase in phrases:
-                remove_phrase(
-                    connection,
-                    self.database.data_dir,
-                    phrase["id"],
-                    phrase["language"],
-                    instant,
-                )
+            now = self.clock()
+            data_dir = self.database.data_dir
+            unfinished = [
+                phrase["language"]
+                for phrase in phrases
+                if remove_phrase(connection, data_dir, phrase["id"], phrase["language"], now)
+            ]
             connection.execute(
                 "UPDATE current_view SET lesson_id=NULL WHERE lesson_id=?",
                 (lesson_id,),
             )
+            for language in unfinished:
+                advance(connection, now, language, self.rng)
             connection.execute("DELETE FROM lessons WHERE id=?", (lesson_id,))
         return LessonDeletionResult(
             title=title,

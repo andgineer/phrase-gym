@@ -1,3 +1,4 @@
+import random
 import sqlite3
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -6,7 +7,9 @@ from pathlib import Path
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.contracts import DeletionResult
 from phrase_gym.server.file_cleanup import FileCleanup
+from phrase_gym.server.practice_selection import advance
 from phrase_gym.server.practice_views import clear_phrase, load_view
+from phrase_gym.server.scheduling import learning_day
 from phrase_gym.server.sentences import phrase_sentences
 from phrase_gym.server.storage import Database
 
@@ -16,10 +19,12 @@ def remove_phrase(
     data_dir: Path,
     phrase_id: str,
     language: LearningLanguage,
-    instant: str,
-) -> None:
+    now: datetime,
+) -> bool:
+    """Removes the phrase and tells whether today's session now needs its next card."""
     # Takes live only in the phrase's own folder, which cleanup removes as a whole.
     directory = data_dir / "recordings" / phrase_id
+    instant = now.isoformat()
     references = [item.reference_path for item in phrase_sentences(connection, phrase_id)]
     paths = [*references, str(directory)]
     connection.executemany(
@@ -28,7 +33,9 @@ def remove_phrase(
     )
     connection.execute("DELETE FROM recordings WHERE phrase_id=?", (phrase_id,))
     view = load_view(connection, language)
+    unfinished = False
     if view and view.phrase_id == phrase_id:
+        unfinished = not view.practice and view.learning_date == learning_day(connection, now)
         clear_phrase(connection, view.language)
     # Completed practice keeps its wording snapshot; the log's phrase reference is nulled.
     connection.execute("DELETE FROM phrases WHERE id=?", (phrase_id,))
@@ -36,6 +43,7 @@ def remove_phrase(
         "INSERT INTO deleted_phrases (id, deleted_at) VALUES (?, ?)",
         (phrase_id, instant),
     )
+    return unfinished
 
 
 class PhraseDeletion:
@@ -44,10 +52,12 @@ class PhraseDeletion:
         database: Database,
         cleanup: FileCleanup,
         clock: Callable[[], datetime] | None = None,
+        rng: random.Random | None = None,
     ):
         self.database = database
         self.cleanup = cleanup
         self.clock = clock or (lambda: datetime.now(UTC))
+        self.rng = rng or random.Random()  # noqa: S311
 
     def delete(self, phrase_id: str) -> DeletionResult | None:
         text = self.commit(phrase_id)
@@ -63,11 +73,8 @@ class PhraseDeletion:
             ).fetchone()
             if phrase is None:
                 return None
-            remove_phrase(
-                connection,
-                self.database.data_dir,
-                phrase_id,
-                phrase["language"],
-                self.clock().isoformat(),
-            )
+            now = self.clock()
+            language = phrase["language"]
+            if remove_phrase(connection, self.database.data_dir, phrase_id, language, now):
+                advance(connection, now, language, self.rng)
             return phrase["target"]

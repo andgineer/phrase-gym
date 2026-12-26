@@ -90,9 +90,9 @@ def create_app() -> FastAPI:
     app.state.lessons = lessons
     app.include_router(library_routes(library, lessons))
     app.include_router(move_routes(PhraseMembership(database)))
-    app.include_router(
-        deletion_routes(PhraseDeletion(database, cleanup), LessonDeletion(database, cleanup)),
-    )
+    app.state.deletion = PhraseDeletion(database, cleanup)
+    app.state.lesson_deletion = LessonDeletion(database, cleanup)
+    app.include_router(deletion_routes(app.state.deletion, app.state.lesson_deletion))
     app.include_router(settings_routes(SettingsService(database)))
     app.include_router(language_routes(LanguageLineService(database)))
     app.add_middleware(LocalBoundary, tailscale_origin=remote_origin)

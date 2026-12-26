@@ -17,6 +17,8 @@ CLOCKED = (
     "phrase_practice",
     "view_actions",
     "completion",
+    "deletion",
+    "lesson_deletion",
     "lessons",
     "facts",
 )
