@@ -219,19 +219,23 @@ const shownCard = async (page: Page) =>
   (await (await page.request.get('/api/practice/current?language=en')).json()).card
 
 // Works through the open session, missing every recall, and tells which kinds were rated.
+// Only the page tells what is shown: the service moves on before the page draws the next card.
 async function missEverything(page: Page) {
   const rated: string[] = []
+  const example = answer(page).locator('mark')
+  const entry = page.getByTestId('lesson-counts')
   await expect(card(page)).toBeVisible()
-  while (await card(page).count()) {
-    const { view_token: token, kind, stage } = await shownCard(page)
+  while (!(await entry.count())) {
+    const studying = (await example.count()) > 0
     await revealAnswer(page)
-    if (stage === 'recall') rated.push(kind)
-    await button(page, stage === 'recall' ? 'Again' : 'Continue').click()
-    await expect.poll(async () => (await shownCard(page))?.view_token).not.toBe(token)
-    // The next front, the next full example or the entry replaces the rated card.
-    await expect(
-      front(page).or(answer(page).locator('mark')).or(page.getByTestId('lesson-counts')),
-    ).toBeVisible()
+    if (await button(page, 'Continue').count()) await button(page, 'Continue').click()
+    else {
+      const line = await page.getByTestId('mode-line').innerText()
+      rated.push(line.endsWith('new') ? 'new' : 'recall')
+      await button(page, 'Again').click()
+    }
+    // An example gives way to its own puzzle; a revealed card to a front, an example or the entry.
+    await expect(studying ? front(page) : front(page).or(example).or(entry)).toBeVisible()
   }
   return rated.sort()
 }
