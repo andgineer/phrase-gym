@@ -7,6 +7,7 @@ import pytest
 from phrase_gym.coach.card_checks import card_problems, valid_sentences
 from phrase_gym.coach.card_fronts import card_fronts
 from phrase_gym.contracts.languages import LearningLanguage
+from phrase_gym.contracts.sentence_contracts import ImportSentence
 
 GARDENS = "picture sitting between two gardens"
 
@@ -245,13 +246,6 @@ def test_puzzle_problems_name_their_place(found: list[str], problem: str) -> Non
         ("enjoy cooking", "I enjoy cooking at home.", ["enjoy + cook..."], [], "en"),
         ("enjoy cooking", "I enjoy cooking at home.", ["enjoy + cooki"], [], "en"),
         ("in the morning", "See you in the morning.", ["in the + morn"], [], "en"),
-        (
-            "enjoy cooking",
-            "I enjoy cooking at home.",
-            ["en... / spices"],
-            [easy("cooking", hints=["cook"])],
-            "en",
-        ),
     ],
 )
 def test_only_a_stated_base_verb_escapes_the_letter_limits(
@@ -315,21 +309,34 @@ def test_a_refused_sentence_does_not_hide_what_the_others_need() -> None:
     assert any(item.startswith("correction: the corrected wording must be") for item in found)
 
 
-def test_the_reviewer_tries_every_front_without_its_answer() -> None:
+def test_a_front_shows_what_the_learner_sees_and_keeps_its_answer_apart() -> None:
     answer = draft(
         ("I'm still on the fence about moving.", ["o… t… f…", GARDENS]),
         ("She's on the fence about the job.", ["on the fence"]),
     )
     fronts = card_fronts(valid_sentences(answer))
-    assert fronts.split("\n\n") == [
-        "[sentences.0.hints.0]\nI'm still __________ about moving.\n"
-        "Meaning: undecided 0\nHint: o… t… f…",
-        "[sentences.0.hints.1]\nI'm still __________ about moving.\n"
-        f"Meaning: undecided 0\nHint: {GARDENS}",
-        "[sentences.0.easier.0.hints.0]\nI'm still on the __________ about moving.\n"
-        f"Meaning: undecided 0\nHint: {GARDENS}",
+    whole = "Line: I'm still __________ about moving.\nMeaning: undecided 0\nHint: "
+    part = "Line: I'm still on the __________ about moving.\nMeaning: undecided 0\nHint: "
+    assert [(front.place, front.easier, front.shown, front.answer) for front in fronts] == [
+        ("sentences.0.hints.0", False, f"{whole}o… t… f…", "on the fence"),
+        ("sentences.0.hints.1", False, f"{whole}{GARDENS}", "on the fence"),
+        ("sentences.0.easier.0.hints.0", True, f"{part}{GARDENS}", "fence"),
     ]
-    assert "refuse every sentence" in card_fronts({})
+
+
+def test_a_partly_shown_word_is_answered_whole_or_by_its_missing_letters() -> None:
+    text = "I'm reluctant."
+    sentence = {
+        "sentence_id": "s1",
+        "text": text,
+        "hidden": [{"text": "reluctant"}],
+        "meaning": "not willing",
+        "hints": ["re…"],
+        "easier": [{"hidden": [{"text": "tant"}], "hints": ["dragging your feet"]}],
+    }
+    [_, front] = card_fronts({0: ImportSentence.model_validate(sentence)})
+    assert front.accepts("Reluctant.") and front.accepts("tant")
+    assert not front.accepts("reluctantly")
 
 
 def test_a_one_letter_answer_needs_no_easier_puzzle() -> None:

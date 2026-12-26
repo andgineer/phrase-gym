@@ -5,7 +5,7 @@ from pydantic import ValidationError
 from phrase_gym.coach.hint_checks import contains_words, words
 from phrase_gym.coach.messages import Message, message
 from phrase_gym.coach.misspelling import typed_form
-from phrase_gym.coach.preparation import PreparationError
+from phrase_gym.coach.preparation_cli import PreparationError
 from phrase_gym.contracts.coach_contracts import BasicCard, CoachCorrection
 from phrase_gym.contracts.sentence_contracts import PuzzlePart
 from phrase_gym.contracts.sentence_gaps import (

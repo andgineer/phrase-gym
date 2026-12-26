@@ -83,7 +83,7 @@ def card_kind(client: TestClient) -> list[str]:
     return sorted("enriched" if row["meaning"] else "basic" for row in rows)
 
 
-PREPARED = ["prepare", "review"]
+PREPARED = ["prepare", "attempt", "attempt", "review"]
 
 
 def test_autodetect_prepares_with_codex_when_its_subscription_is_available(
@@ -170,7 +170,7 @@ def test_a_failed_review_discards_the_draft_and_the_next_route_prepares_afresh(
     assert run(client, coach.preparer, "reluctant")["status"] == "added"
     assert card_kind(client) == ["enriched"]
     launches = coach.launches()
-    assert launches["codex"] == ["status", "prepare", "review"]
+    assert launches["codex"] == ["status", *PREPARED]
     assert launches["claude"] == ["status", *PREPARED]
     [trail] = coach.trails()
     failed = trail["routes"][0]

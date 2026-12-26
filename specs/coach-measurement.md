@@ -8,6 +8,25 @@ Scope live checks to the providers, platforms and voices relevant to a requested
 
 Keep evaluation inputs separate from prompt editing. For English, use the 12 inputs in `.phrase-gym-coach/compare-20261125/harness.py`. For German, use the set fixed on 2026-11-26 in `.phrase-gym-coach/german-step-20261126/held-out-set.json`. Verify each additional language separately with its own held-out set.
 
+An input is used up once it appears in an instruction, the guide, a test fixture or a development
+run, or once its result has guided a change to the instructions. It then serves development only.
+These are used up:
+
+- from the fixed 12 English and 10 German inputs: **reluctant**, **on the fence**, **take it for
+  granted**, **by and large**, **get the hang of**, **See** and **anrufen**;
+- from the first puzzle-card run: **tedious** (typed **tedius**), **run into**, **make up**, **can't
+  help laughing**, **not only … but also**, **It's on me.**, **pull some strings**, **have trouble
+  sleeping**, **fair**, **good evening everybody**, **qwrt plomb**, **Geschwister**, **aussteigen**,
+  **Bank**, **Regenschirm** (typed **Regenschrim**), **einladen**, **Wie viel kostet das?** and
+  **von … bis**;
+- from the second puzzle-card run: **mind waiting**, **keep interrupting**, **bite the bullet**,
+  **Suit yourself.**, **gullible**, **put off**, **for the time being**, **frand lopsig**,
+  **Teppich**, **Koffer**, **Brücke**, **Nachbarin**, **abholen**, **zumachen**, **Gute Besserung!**,
+  **Krlumpf tasni**, and Serbian **gužva** and **zaboraviti**.
+
+The next change to the instructions needs a fresh set, chosen before development starts, searched
+for in the repository and the earlier runs, and named here afterwards.
+
 Run one request per input per route so each result pairs with its baseline. Reuse `harness.py` and `analyze.py` from `.phrase-gym-coach/restricted-20261129`, which build each paid route as Coach does, and `gemini_harness.py` from `.phrase-gym-coach/german-step-20261126`. Write each run to its own dated folder under `.phrase-gym-coach/`.
 
 ## Blind review

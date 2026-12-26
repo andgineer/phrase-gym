@@ -45,11 +45,20 @@ def _places(text: str, part: str) -> tuple[list[int], list[int]]:
     return [start for start in clean if start not in inside], inside
 
 
-def _start(text: str, part: Part) -> int:
+def _within(starts: list[int], length: int, spans: Sequence[Span]) -> list[int]:
+    return [at for at in starts if any(start <= at and at + length <= end for start, end in spans)]
+
+
+def _start(text: str, part: Part, within: Sequence[Span]) -> int:
     wording, occurrence, inside_word = part
     if not WORD.search(wording):
         raise ValueError(f"hidden part “{wording}” has no word to recall")
     whole, inside = _places(text, wording)
+    if occurrence is None and within:
+        # The "ing" of "during" is no candidate when only "talking" is hidden.
+        near = [_within(starts, len(wording), within) for starts in (whole, inside)]
+        if any(near):
+            whole, inside = near
     # "the" means the word itself; letters inside a word are meant only when no whole word matches.
     meant = inside if inside_word else whole or inside
     kind = "as a whole word " if meant is whole else "inside a longer word "
@@ -78,15 +87,18 @@ def described(text: str, span: Span) -> Part:
     )
 
 
-def hidden_spans(text: str, parts: Sequence[Part]) -> list[Span]:
-    """Where each hidden part stands in the text; parts that do not describe real gaps raise."""
+def hidden_spans(text: str, parts: Sequence[Part], within: Sequence[Span] = ()) -> list[Span]:
+    """Where each hidden part stands in the text; parts that do not describe real gaps raise.
+
+    Parts of an easier puzzle are looked for *within* the wording that full recall hides.
+    """
     if WRITTEN_GAP.search(text):
         raise ValueError("text must be the complete spoken sentence, without a gap")
     if not parts:
         raise ValueError("a sentence needs at least one hidden part")
     spans: list[Span] = []
     for part in parts:
-        start = _start(text, part)
+        start = _start(text, part, within)
         if spans and start <= spans[-1][1]:
             raise ValueError(
                 f"hidden part “{part.text}” must come after the previous one in “{text}”, "

@@ -11,7 +11,8 @@ from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.codex_cli import CodexCli
 from phrase_gym.coach.gemini_cli import GeminiCli
 from phrase_gym.coach.messages import message
-from phrase_gym.coach.preparation import CardPreparer, PreparationError, PreparedPhrase
+from phrase_gym.coach.preparation import CardPreparer, PreparedPhrase
+from phrase_gym.coach.preparation_cli import PreparationError
 from phrase_gym.coach.recognition import Recognizer
 from phrase_gym.coach.routing import CLI_PINS, Preparer, Route, RoutedPreparer
 from phrase_gym.coach.server_api import CoachApi

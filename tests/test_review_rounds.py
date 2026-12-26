@@ -5,7 +5,8 @@ import pytest
 
 from phrase_gym.coach.claude_cli import ClaudeCli
 from phrase_gym.coach.codex_cli import CodexCli
-from phrase_gym.coach.preparation import PreparationError, prepare_card
+from phrase_gym.coach.preparation import prepare_card
+from phrase_gym.coach.preparation_cli import PreparationError
 from phrase_gym.contracts.coach_contracts import CoachWork
 from tests import fake_cli
 
@@ -30,8 +31,14 @@ def typed(text: str) -> CoachWork:
     )
 
 
+FIRST_ROUND = ["prepare", "attempt", "attempt-easier", "review"]
+# A front that the revision did not change is not read again.
+SECOND_ROUND = [*FIRST_ROUND, "revise", "review-2"]
+
+
 def calls(attempt: Path) -> list[str]:
-    order = ["prepare", "review", "revise", "review-2", "revise-2", "repair"]
+    order = ["prepare", "attempt", "attempt-easier", "review", "revise"]
+    order += ["attempt-2", "attempt-easier-2", "review-2", "revise-2", "repair"]
     made = {path.name.removesuffix("-prompt.md") for path in attempt.glob("*-prompt.md")}
     return [step for step in order if step in made]
 
@@ -39,11 +46,11 @@ def calls(attempt: Path) -> list[str]:
 @pytest.mark.parametrize(
     ("text", "steps"),
     [
-        ("clean", ["prepare", "review"]),
-        ("leaky", ["prepare", "review", "revise", "review-2"]),
-        ("picky", ["prepare", "review", "revise", "review-2", "revise-2"]),
-        ("sticky", ["prepare", "review", "revise", "review-2", "revise-2"]),
-        ("brittle", ["prepare", "review", "revise", "review-2", "revise-2", "repair"]),
+        ("clean", FIRST_ROUND),
+        ("leaky", [*FIRST_ROUND, "revise", "attempt-2", "attempt-easier-2", "review-2"]),
+        ("picky", [*SECOND_ROUND, "revise-2"]),
+        ("sticky", [*SECOND_ROUND, "revise-2"]),
+        ("brittle", [*SECOND_ROUND, "revise-2", "repair"]),
     ],
     ids=[
         "clean first review",
@@ -69,8 +76,7 @@ def test_a_card_that_still_fails_after_its_repair_is_not_published(
     attempt = tmp_path / "attempt"
     with pytest.raises(PreparationError, match="failed its checks: sentences.0: "):
         asyncio.run(prepare_card(typed("stubborn"), cli, attempt))
-    assert calls(attempt) == ["prepare", "review", "revise", "review-2", "revise-2", "repair"]
-    assert len(list(attempt.glob("*-prompt.md"))) == 6
+    assert calls(attempt)[-2:] == ["revise-2", "repair"]
     repair = (attempt / "repair-prompt.md").read_text(encoding="utf-8")
     assert "<review_findings>\n[]\n</review_findings>" in repair
     assert "hints cannot repeat the complete hidden wording" in repair
@@ -94,4 +100,4 @@ def test_a_revision_that_finds_the_input_insufficient_ends_without_a_retry(
         asyncio.run(prepare_card(typed("giveup"), cli, attempt))
     assert raised.value.retry_helps is False
     assert str(raised.value) == "No English word or expression was found in the input."
-    assert calls(attempt) == ["prepare", "review", "revise"]
+    assert calls(attempt) == [*FIRST_ROUND, "revise"]

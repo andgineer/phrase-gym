@@ -17,11 +17,13 @@ unless the learner asks to audition or approve the voice.
    external TTS, follow the [Coach inbox fallback](#coach-inbox-fallback).
 3. Choose the reusable target of each source example, then write its sentence cards using the
    rules below. Keep authored sentences distinct from source quotations.
-4. **Try the cards in a fresh AI session before submission.** First give it only the fronts: for
-   every puzzle, the sentence with its gap, the meaning, any situation or partner line and one
-   hint. Ask for the two or three things a fluent speaker would say in each gap. Then give it the
-   complete cards and these rules, and ask for concrete problems. Fix every front that another
-   common answer fits, address the findings you find useful, and check your changes.
+4. **Try the cards in fresh AI sessions before submission.** Give one session only the full-recall
+   fronts: for each, the sentence with its gap, the meaning, any situation or partner line and one
+   hint, without targets or answers. Give a second session the easier fronts, which would show the
+   first half of the answers. Ask both what belongs in each gap and what else fits it. Then give a
+   reviewer the complete cards, those answers and these rules, and ask for concrete problems. Fix
+   every front that another common answer fits, address the findings you find useful, and check
+   your changes.
 5. Prepare one audio reference for every sentence as described below. Reuse supplied source
    recordings. When no audio is supplied, choose an available, authorized TTS tool and a natural
    voice for the learning language.
@@ -116,8 +118,9 @@ All sentences of a phrase share one review schedule. Each sentence requires:
 | `partner_line` | Optional short line by the other speaker, in the learning language |
 
 An entry in an easier puzzle's `hidden` can name the start or end of a word, such as `üssel` in
-`Schlüssel`. When those letters also occur as a whole word, or more than once, add
-`"inside_word": true`; `occurrence` then counts every place where the letters occur inside a word.
+`Schlüssel`. It is looked for only inside the sentence's `hidden` wording. When the letters stand
+there as a whole word too, add `"inside_word": true` to mean the other place. When they stand there
+twice, add `occurrence`, which counts all such places in the sentence from 1.
 
 For example, a construction with two separate gaps and an easier puzzle that hides only the second:
 
@@ -128,7 +131,7 @@ For example, a construction with two separate gaps and an easier puzzle that hid
   "hidden": [{ "text": "neither" }, { "text": "nor" }],
   "meaning": "She doesn't speak either language",
   "hints": ["n… / n…"],
-  "easier": [{ "hidden": [{ "text": "nor" }], "hints": ["n…"] }]
+  "easier": [{ "hidden": [{ "text": "nor" }], "hints": ["pairs with “neither”"] }]
 }
 ```
 

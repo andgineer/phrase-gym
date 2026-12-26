@@ -27,18 +27,28 @@ class AnswerWord(NamedTuple):
         return len(self.hidden) < len(self.letters)
 
 
-def answer_words(text: str, spans: Sequence[Span]) -> list[AnswerWord]:
+def _words(text: str, spans: Sequence[Span]) -> list[Span]:
+    # A gap that ends after an apostrophe hides an elided word whole: "besoin d'" before "aide".
+    elided = {end for _, end in spans if text[end - 1] in "'’"}
     found = []
     for word in WORD.finditer(marks_as_letters(text)):
+        cuts = sorted(at for at in elided if word.start() < at < word.end())
+        found += zip([word.start(), *cuts], [*cuts, word.end()], strict=True)
+    return found
+
+
+def answer_words(text: str, spans: Sequence[Span]) -> list[AnswerWord]:
+    found = []
+    for opening, closing in _words(text, spans):
         hidden: set[int] = set()
         for start, end in spans:
-            first, last = max(start, word.start()), min(end, word.end())
+            first, last = max(start, opening), min(end, closing)
             if first < last:
-                before = len(letters(text[word.start() : first]))
+                before = len(letters(text[opening:first]))
                 hidden |= set(range(before, before + len(letters(text[first:last]))))
         if hidden:
-            wording = text[word.start() : word.end()]
-            found.append(AnswerWord(wording, letters(wording), frozenset(hidden), word.start()))
+            wording = text[opening:closing]
+            found.append(AnswerWord(wording, letters(wording), frozenset(hidden), opening))
     return found
 
 
@@ -58,11 +68,10 @@ def require_easier(text: str, full: Sequence[Span], easier: Sequence[Span]) -> N
 
 def complete_words(text: str, spans: Sequence[Span]) -> str:
     """Every word that a span hides, even when only some of its letters are hidden."""
-    words = WORD.finditer(marks_as_letters(text))
     return " ".join(
-        text[word.start() : word.end()]
-        for word in words
-        if any(start < word.end() and word.start() < end for start, end in spans)
+        text[opening:closing]
+        for opening, closing in _words(text, spans)
+        if any(start < closing and opening < end for start, end in spans)
     )
 
 

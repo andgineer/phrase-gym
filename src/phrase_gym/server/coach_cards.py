@@ -23,11 +23,7 @@ def coach_card(work: CoachWork, result: CoachResult) -> PreparedCard:
     if result.phrase is not None:
         if result.phrase.item_id != package_id:
             raise ImportConflictError(f"phrases.item_id must be {package_id}.")
-        problems = [
-            problem
-            for sentence in result.phrase.sentences
-            for problem in sentence.front_problems(work.learning_language)
-        ]
+        problems = result.phrase.front_problems(work.learning_language)
         if problems:
             raise ImportConflictError("; ".join(problems))
     content = card_content(result)

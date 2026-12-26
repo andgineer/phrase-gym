@@ -2,7 +2,7 @@ import pytest
 
 from phrase_gym.coach.basic_card import basic_card, confirmed_card, gapped, partial_form
 from phrase_gym.coach.messages import message
-from phrase_gym.coach.preparation import PreparationError
+from phrase_gym.coach.preparation_cli import PreparationError
 from phrase_gym.coach.recognition import recognition_problem, recognized_card
 from phrase_gym.contracts.coach_contracts import BasicCard, CoachWork
 from phrase_gym.contracts.sentence_gaps import Span, masked

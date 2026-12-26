@@ -41,10 +41,13 @@ def _names_another_word(hint: str, answer: Sequence[str]) -> bool:
     return False
 
 
-def task_bases(hint: str, answer: Sequence[str]) -> frozenset[str]:
-    """Verbs that “enjoy + cook” gives as the task itself when the answer is “enjoy cooking”."""
+def task_bases(hint: str, answer: Sequence[str], *, full: bool) -> frozenset[str]:
+    """Verbs that “enjoy + cook” gives as the task itself when the answer is “enjoy cooking”.
+
+    An easier puzzle shows the rest of the answer, so there “cook” alone states the task.
+    """
     given = {letters(token) for token in hint_tokens(hint) if not ELLIPSIS.search(token)}
-    if "+" not in hint or not _names_another_word(hint, answer):
+    if full and ("+" not in hint or not _names_another_word(hint, answer)):
         return frozenset()
     forms = [
         form

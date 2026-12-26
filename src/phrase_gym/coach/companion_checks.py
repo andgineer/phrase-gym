@@ -1,12 +1,7 @@
 from phrase_gym.coach.hint_checks import HintAnswer, contains_words, parse_hint, words
 from phrase_gym.contracts.connecting_words import CONNECTING_WORDS
 from phrase_gym.contracts.languages import LearningLanguage
-from phrase_gym.contracts.sentence_contracts import ImportSentence, spans_of
-
-# Words that are also verb particles ("carry on", "get on", "take over") are left out, because a
-# phrasal-verb meaning may legitimately end on one before a prepositional continuation.
-FINAL_PREPOSITIONS = frozenset(["about", "of", "for", "to", "with", "at", "by", "from", "into"])
-PREPOSITIONS = FINAL_PREPOSITIONS | {"on", "in", "over"}
+from phrase_gym.contracts.sentence_contracts import ImportSentence
 
 
 def _content(companions: list[str], language: LearningLanguage) -> set[str]:
@@ -26,9 +21,14 @@ def companion_problems(
         own = sum(parse_hint(f"{place}.hints.{index}", hint, answer).companions, [])
         phrase = words(" ".join(own))
         meaning = words(meaning_text)
-        if len(phrase) > 1 and (
-            contains_words(meaning_text, phrase)
-            or (meaning and contains_words(" ".join(phrase), meaning))
+        # “not to” repeats nothing of “choose not to”; its content word says what it is about.
+        if (
+            len(phrase) > 1
+            and _content(own, answer.language)
+            and (
+                contains_words(meaning_text, phrase)
+                or (meaning and contains_words(" ".join(phrase), meaning))
+            )
         ):
             problems.append(
                 f"{place}.hints.{index}: “{' '.join(own)}” repeats the meaning; "
@@ -45,18 +45,7 @@ def companion_problems(
 
 
 def meaning_problems(place: str, sentence: ImportSentence, target_text: str) -> list[str]:
-    problems = []
     target = words(target_text)
     if target and contains_words(sentence.meaning, target):
-        problems.append(
-            f"{place}.meaning: it contains the answer “{target_text}”; paraphrase it instead",
-        )
-    last_hidden = spans_of(sentence.text, sentence.hidden)[-1]
-    after = words(sentence.text[last_hidden[1] :])
-    last = words(sentence.meaning)[-1:]
-    if last and after and last[0] in FINAL_PREPOSITIONS and after[0] in PREPOSITIONS:
-        problems.append(
-            f"{place}.meaning: it ends with “{last[0]}” before “{after[0]}” in the sentence; "
-            "make it fit the sentence frame",
-        )
-    return problems
+        return [f"{place}.meaning: it contains the answer “{target_text}”; paraphrase it instead"]
+    return []

@@ -322,9 +322,35 @@ def test_opening_letters_begin_with_the_first_hidden_word(
         built(text, [full], [hint])
 
 
-def test_a_verb_stated_by_the_full_hint_may_stand_beside_the_easier_gap() -> None:
+@pytest.mark.parametrize("full", ["suggest + understand", "sug…"])
+def test_the_base_verb_may_stand_beside_the_easier_gap(full: str) -> None:
     line = ("I suggest understanding it.", ["suggest understanding"])
-    puzzle = easy("understanding", hint="understand")
-    built(*line, ["suggest + understand"], puzzle)
+    built(*line, [full], easy("understanding", hint="understand"))
     with pytest.raises(ValidationError, match="hints cannot complete “understanding”"):
-        built(*line, ["sug…"], puzzle)
+        built(*line, [full], easy("understanding", hint="understandi…"))
+
+
+def test_an_easier_part_is_looked_for_inside_the_hidden_wording_only() -> None:
+    film = ("Please avoid talking during the film.", ["avoid talking"], ["a… + talk"])
+    assert built(*film, easy("ing", hint="not “to talk”")).puzzles()[1][1] == [(17, 20)]
+    twice = ("Keep singing during the film.", ["singing"], ["si…"])
+    with pytest.raises(ValidationError, match="give its occurrence"):
+        built(*twice, easy("ing", hint="not “to sing”"))
+    chosen = {"hidden": [{"text": "ing", "occurrence": 2}], "hints": ["la la la"]}
+    assert built(*twice, chosen).puzzles()[1][1] == [(9, 12)]
+
+
+@pytest.mark.parametrize(
+    ("text", "hidden", "hint", "easier"),
+    [
+        ("J'ai besoin d'un café.", "besoin d'", "b… d'", easy("besoin", hint="be…")),
+        ("J'ai besoin d’un café.", "besoin d’", "b… d’", easy("besoin", hint="be…")),
+        ("Je suis d'accord avec toi.", "d'accord", "d'…", easy("accord", hint="oui")),
+    ],
+)
+def test_an_elided_word_stands_whole_in_a_hint(
+    text: str, hidden: str, hint: str, easier: dict[str, Any]
+) -> None:
+    built(text, [hidden], [hint], easier)
+    with pytest.raises(ValidationError, match="hints cannot repeat the complete hidden wording"):
+        built(text, [hidden], [hidden], easier)

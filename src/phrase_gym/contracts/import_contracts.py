@@ -24,7 +24,7 @@ class ImportPhrase(StrictModel):
 
     @field_validator("sentences")
     @classmethod
-    def sentences_aredistinct(cls, sentences: list[ImportSentence]) -> list[ImportSentence]:
+    def sentences_are_distinct(cls, sentences: list[ImportSentence]) -> list[ImportSentence]:
         distinct([sentence.text for sentence in sentences], "sentence texts")
         identities = [sentence.sentence_id for sentence in sentences]
         if len(identities) != len(set(identities)):
@@ -33,10 +33,17 @@ class ImportPhrase(StrictModel):
 
     @field_validator("usage_contexts")
     @classmethod
-    def contexts_are_short_anddistinct(cls, values: list[str]) -> list[str]:
+    def contexts_are_short_and_distinct(cls, values: list[str]) -> list[str]:
         if any(len(value) > MAX_CONTEXT_LENGTH for value in values):
             raise ValueError(f"usage contexts must be at most {MAX_CONTEXT_LENGTH} characters")
         return distinct(values, "usage contexts")
+
+    def front_problems(self, language: LearningLanguage) -> list[str]:
+        return [
+            f"sentences.{index}: {problem}"
+            for index, sentence in enumerate(self.sentences)
+            for problem in sentence.front_problems(language)
+        ]
 
 
 class ImportLesson(StrictModel):
@@ -73,11 +80,10 @@ class PhrasePackage(StrictModel):
     @model_validator(mode="after")
     def fronts_are_fair(self) -> "PhrasePackage":
         problems = [
-            f"lessons.{at}.phrases.{number}.sentences.{index}: {problem}"
+            f"lessons.{at}.phrases.{number}.{problem}"
             for at, lesson in enumerate(self.lessons)
             for number, phrase in enumerate(lesson.phrases)
-            for index, sentence in enumerate(phrase.sentences)
-            for problem in sentence.front_problems(self.learning_language)
+            for problem in phrase.front_problems(self.learning_language)
         ]
         if problems:
             raise ValueError("; ".join(problems))

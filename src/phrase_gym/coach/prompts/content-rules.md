@@ -24,8 +24,8 @@ English cards with an English meaning layer; the same rules hold in every langua
 
 - Write each `text` first, complete and without a gap. It is spoken as reference audio, so write a
   short line that a real person would say to someone, in the right register. Read it aloud after its
-  partner line: a reply must answer it, politely, and words such as “it” or “that” must refer to
-  something the exchange names.
+  partner line: a reply must answer it, politely, and words such as “it”, “that” or “the brothers”
+  must refer to something the exchange names.
 - Let the surroundings point to the target: **Take a deep breath**, not **She's a ___ student**.
 - Aim for two or three sentences, each from a clearly different situation. A new name, date or
   object in the same frame is not a new situation. Keep one when a second would only repeat it, as
@@ -38,7 +38,7 @@ English cards with an English meaning layer; the same rules hold in every langua
 Then list in `hidden` the wording that realizes the target, copied exactly from `text`: all of it
 and nothing else. Wording that stands together is one part. Use separate parts, in sentence order,
 only when visible words stand between them, as in **She speaks neither French nor Italian.** Give
-`occurrence`, counted from 1, only when the same whole words stand in the sentence more than once.
+`occurrence`, counted from 1 in the sentence, only when that wording could be meant in two places.
 
 ### Support beside the sentence
 
@@ -51,64 +51,67 @@ only when visible words stand between them, as in **She speaks neither French no
   but let a plain translation such as `яблоко` stand in all of them rather than bend it.
 - `partner_line` is an optional short line by the other speaker; `situation` is an optional few
   words about where this is said. Add one only when the sentence needs it.
+- Whatever fixes the sense stands in the meaning or situation, so that every puzzle shows it, never
+  only in one puzzle's hint: `get off the bus` for **get off**, not `leave` with the hint `the bus`.
 
 ### Make two levels of puzzle
 
 Full recall hides the whole target. The easier puzzle is the same sentence with the same spoken
-answer and part of the target left visible; the learner meets it first. Compare what the learner
-must still supply after reading each hint: the easier puzzle must leave clearly less. So keep the
-full-recall hint light, and never let it print a word that the easier puzzle asks for or show more
-letters of a word than the easier puzzle does.
+answer and part of the target left visible; the learner meets it first. After reading each hint, the
+learner must have clearly less to supply in the easier puzzle, and still something worth recalling.
 
 | Target | Full-recall hint | Easier puzzle | Its hint |
 |---|---|---|---|
 | on the fence | `o… t… f…` | I'm still on the ___ about moving. | `sitting between two gardens` |
-| take it for granted | `t… i… f… g…` | We take it ___ ___. | `f… g…` |
-| reluctant | `re…` | He was reluc____ to admit it. | `dragging your feet` |
-| neither … nor | `n… / n…` | She speaks neither French ___ Italian. | `n…` |
-| suggest taking | `suggest + take` | I suggest tak___ a short break. | `not “to take”` |
-| look forward to meeting | `l… f… t… + meet` | I look ___ ___ meeting your team. | `f… t…` |
+| take it for granted | `t… i… f… g…` | We take it for ___. | `gr…` |
+| reluctant | `re…` | He was reluc____ to admit it. | `dragging his feet` |
+| neither … nor | `n… / n…` | She speaks neither French ___ Italian. | `pairs with “neither”` |
+| suggest taking | `s… + take` | I ___ taking a short break. | `offer an idea` |
+| | | I suggest ___ a short break. | `take` |
+| So far, so good. | `S… f… s… g…` | So far, so ___. | `not bad` |
 
-The easier puzzle hides something worth recalling: the core word of an expression, one half of a
-pair, its connecting words, or the end of a single word after about half its letters. Its `hidden`
-parts lie inside the sentence's `hidden` wording; a part can be the end of a word, such as `tant`
-in **reluctant**. Write one easier puzzle, or two when they practise different parts.
+- Hide at most half of the target's words: always a content word, or the one learners get wrong, as
+  **on** in **It's on me**. A visible first word such as **It's** or **That** is no easier puzzle.
+- For a single word hide the end, after about half its letters, such as `tant` in **reluctant**.
+- For wording that ends in an -ing form write two easier puzzles. One hides the word that the -ing
+  form depends on: **avoid** in **avoid talking**, **trouble** in **have trouble sleeping**. The
+  other hides the -ing form whole, with its base verb as the hint; an ending alone leaves nothing to
+  recall.
+- The full-recall hint stays light: it never prints a word that the easier puzzle asks for.
+
+`hidden` of an easier puzzle names parts of the sentence's `hidden` wording and is looked for only
+there. Write one easier puzzle, or two when they practise different parts.
 
 ### Give each puzzle one strong clue
 
-A hint is one short clue, at most 40 characters, that is on screen from the start. Choose the one
-that best separates the target from what else could be said there:
+A hint is one short clue, at most 40 characters, that is on screen from the start. It adds something
+the front does not show yet, in words the learner knows, and best separates the target from what
+else could be said there:
 
 - **First letters**, one group for each hidden word, in sentence order from the very first hidden
   word: `o… t… f…`. `fe…` for **on the fence** is wrong, because it says the answer starts with
   “fe”. A one-letter word stands as it is: `w… a gr… o… s…`. When more than five words
   are hidden, a row of letters is a riddle: give those of the first two or three and the count,
-  `H… h… y… · 7 words`. When the beginning of a word is visible, as in **reluc____**, choose
-  another kind of clue, because more letters would read as a new beginning.
+  `H… h… y… · 7 words`. A word of two or three letters, or one whose beginning is visible, as in
+  **reluc____**, needs another kind of clue in the easier puzzle.
 - **An idiom's literal picture**, in words, when it leads to a word of the idiom. A picture that
   also fits a plainer word is too weak: a musician without sheet music suggests *improvise* as
   much as **play it by ear**.
 - **A partner word or association** that belongs to the target in this sense and fits this very
   sentence, written so that it cannot be read as the answer: `as a mule` for **stubborn**, not
-  `mule…`. It suits short words best: letters of a three-letter word leave nothing for the
-  easier puzzle to add.
+  `mule…`. A relative of the word, or a partner that goes with many words, leads nowhere.
 - **The base verb**, always, when the target is a verb followed by an -ing form, because building
-  that form is the task: join it with ` + `, as in `suggest + take`. State the first verb whole
-  only when another verb would fit as well; otherwise give its first letters. Never write the
-  ending. The easier puzzle then shows the first verb and the stem and hides the ending.
+  that form is the task: `s… + take` at full recall. Never write the ending.
 
-One clue is enough. Combine two only when each alone still allows another answer. Do not repeat
-the meaning, or a word already visible in the sentence, meaning, situation or partner line. Avoid
-grammar labels, except for the article that a noun needs. Add a second hint only when it is a
-different clue, equally strong, for this very sentence; the app shows one of them at random. First
-letters suit every sentence of a card; a picture or partner word belongs only where it fits. Vary
-the kind of clue between sentences when another kind is as strong.
+One clue is enough. Combine two only when each alone still allows another answer. Avoid grammar
+labels, except for the article that a noun needs. Add a second hint only when it is a different
+clue, equally strong, for this very sentence; the app shows one of them at random. Vary the kind of
+clue between sentences when another kind is as strong.
 
 Every hint leaves real work. Dots belong only to a shortened hidden word, wherever its letters are
-missing, and it shows at most half of them. A hint never contains a gap or underscores. It never
+missing, and it shows less than half of them. A hint never contains a gap or underscores. It never
 names all the hidden words, leaves only small words to add, or names two complete words that make
-up half of the target. More than a quarter of the letters stay hidden. The base verb in ` + ` is
-the only exception.
+up half of the target. The base verb of an -ing form is the only exception.
 
 ### Explain briefly
 
@@ -128,8 +131,9 @@ the only exception.
    allows *firmly believe*; `s… b…` settles it. Try the other expressions of the same material too.
 2. **Compare the levels.** Name what remains to be supplied at full recall and in the easier
    puzzle. The second must be clearly less, and neither may be nothing.
-3. **Restore the answer.** Check that the sentence is natural aloud, the meaning and register are
-   right, `hidden` covers exactly the target, and nothing visible contains it.
+3. **Restore the answer.** Ask whether someone would say exactly this here, or would choose another
+   word. Check that the meaning and register are right, `hidden` covers exactly the target, and
+   nothing visible contains it.
 4. **Check the level and languages.** Replace words above the learner's level, and text in the
    wrong language layer.
 5. **Check the help.** Every claim is true. No field mentions, quotes or explains a misspelling

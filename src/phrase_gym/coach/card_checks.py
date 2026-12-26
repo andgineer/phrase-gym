@@ -120,11 +120,9 @@ def _sentence_problems(
     problems += _puzzle_problems(place, sentence, (full, sentence.hints), target)
     if not sentence.easier and len(letters(complete_words(sentence.text, full))) > 1:
         problems.append(f"{place}.easier: add a puzzle that shows part of the hidden wording")
-    for index, puzzle in enumerate(sentence.easier):
-        spans = spans_of(sentence.text, puzzle.hidden)
+    for level, spans, hints in sentence.puzzles()[1:]:
         answer = HintAnswer(complete_words(sentence.text, spans), language, given)
-        name = f"{place}.easier.{index}"
-        problems += _puzzle_problems(name, sentence, (spans, puzzle.hints), answer)
+        problems += _puzzle_problems(f"{place}{level}", sentence, (spans, hints), answer)
     return problems + meaning_problems(place, sentence, target_text)
 
 

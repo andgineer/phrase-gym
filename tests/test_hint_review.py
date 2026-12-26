@@ -6,7 +6,8 @@ from typing import Any
 from unittest.mock import AsyncMock, Mock
 
 from phrase_gym.coach.card_checks import card_problems
-from phrase_gym.coach.preparation import Cli, prepare_card
+from phrase_gym.coach.preparation import prepare_card
+from phrase_gym.coach.preparation_cli import Cli
 from phrase_gym.contracts.coach_contracts import CoachWork
 
 
@@ -65,24 +66,24 @@ def test_a_competing_expression_finding_drives_revision_without_a_mechanical_rej
     revised["card"]["sentences"][0]["hints"][0] = "rem... / to lock the door"
     cli = Mock(spec=Cli)
     cli.ask = AsyncMock(
-        side_effect=[draft, {"findings": [finding]}, revised, {"findings": []}],
+        side_effect=lambda _, step, *__: {
+            "prepare": draft,
+            "review": {"findings": [finding]},
+            "revise": revised,
+            "review-2": {"findings": []},
+        }.get(step, {"attempts": []}),
     )
 
     result = asyncio.run(prepare_card(work, cli, tmp_path))
 
-    calls = cli.ask.call_args_list
-    assert [call.args[1] for call in calls] == ["prepare", "review", "revise", "review-2"]
-    review_prompt = calls[1].args[2]
-    fronts = review_prompt.split("<fronts>")[1].split("</fronts>")[0]
-    assert "Please __________ me to call Ana tonight." in fronts
-    assert "remind" not in fronts
-    revision_prompt = calls[2].args[2]
+    prompts = {call.args[1]: call.args[2] for call in cli.ask.call_args_list}
+    revision_prompt = prompts["revise"]
     review_payload = revision_prompt.split("<review_findings>")[1].split("</review_findings>")[0]
     automatic_payload = revision_prompt.split("<automatic_check_findings>")[1].split(
         "</automatic_check_findings>"
     )[0]
     assert json.loads(review_payload) == [finding]
     assert json.loads(automatic_payload) == []
-    final_review = calls[3].args[2].split("<draft_card>")[1].split("</draft_card>")[0]
+    final_review = prompts["review-2"].split("<draft_card>")[1].split("</draft_card>")[0]
     assert json.loads(final_review) == revised
     assert result.phrase.sentences[0].hints == ["rem... / to lock the door", "rem... / birthday"]

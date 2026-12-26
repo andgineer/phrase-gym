@@ -340,7 +340,8 @@ def main() -> None:
         return
     prompt, step = task(vendor, arguments)
     with log.open("a", encoding="utf-8") as launched:
-        launched.write(f"{step}\n")
+        # Both reading sessions run at once, so only their number is certain, not their order.
+        launched.write(f"{step.replace('-easier', '')}\n")
     if prompt == "ECHO-ENVIRONMENT":
         respond(vendor, arguments, {"environment": sorted(os.environ)}, step)
         return
@@ -350,6 +351,13 @@ def main() -> None:
     if prompt == "Reply OK":
         fail(vendor, "", prompt, step)
         respond(vendor, arguments, {"reply": "OK"}, step)
+        return
+    if step.startswith("attempt"):
+        # The reader gets fronts only, so nothing the learner typed can steer this answer.
+        fail(vendor, "", prompt, step)
+        puzzles = re.findall(r"^Puzzle (\d+)$", prompt, re.M)
+        attempts = [{"puzzle": int(at), "answer": "a guess", "others": []} for at in puzzles]
+        respond(vendor, arguments, {"attempts": attempts}, step)
         return
     typed = typed_input(prompt)
     text = typed["text"] if isinstance(typed, dict) else typed

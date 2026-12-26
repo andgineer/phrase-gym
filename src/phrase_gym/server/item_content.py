@@ -4,7 +4,7 @@ from dataclasses import dataclass
 from phrase_gym.contracts.coach_contracts import BASIC_SENTENCE, BasicCard
 from phrase_gym.contracts.import_contracts import ImportPhrase
 from phrase_gym.contracts.search_terms import search_key
-from phrase_gym.contracts.sentence_contracts import ImportSentence, spans_of
+from phrase_gym.contracts.sentence_contracts import ImportSentence
 
 
 @dataclass(frozen=True, slots=True)
@@ -23,20 +23,18 @@ class ItemContent:
 
 
 def _sentence(sentence: ImportSentence) -> SentenceContent:
-    easier = [
-        {"hidden": spans_of(sentence.text, puzzle.hidden), "hints": puzzle.hints}
-        for puzzle in sentence.easier
-    ]
+    (_, hidden, hints), *levels = sentence.puzzles()
+    easier = [{"hidden": spans, "hints": clues} for _, spans, clues in levels]
     return SentenceContent(
         sentence.sentence_id,
         {
             "text": sentence.text,
-            "hidden_json": json.dumps(spans_of(sentence.text, sentence.hidden)),
+            "hidden_json": json.dumps(hidden),
             "meaning": sentence.meaning,
             "situation": sentence.situation,
             "partner_line": sentence.partner_line,
             "instruction": None,
-            "hints_json": json.dumps(sentence.hints),
+            "hints_json": json.dumps(hints),
             "easier_json": json.dumps(easier),
         },
     )

@@ -408,32 +408,6 @@ RENT = line("Our rent rose by 10% last year.", "rose", "got higher", "ro... / su
             ),
             "sentences.1.hints.1: it shares “sharply” with sentences.1.hints.0",
         ),
-        (
-            word_card(
-                "posted",
-                line("Good luck! Keep me posted.", "posted", "updated", "pos... / waiting"),
-                line(
-                    "Keep me posted on the results.",
-                    "posted",
-                    "told more about",
-                    "pos... / job interview",
-                ),
-            ),
-            "sentences.1.meaning: it ends with “about” before “on”",
-        ),
-        (
-            word_card(
-                "unwilling",
-                line(
-                    "He seemed unwilling to change.",
-                    "unwilling",
-                    "not willing to",
-                    "unw... / at first",
-                ),
-                line("They were unwilling partners.", "unwilling", "reluctant", "unw... / forced"),
-            ),
-            "sentences.0.meaning: it ends with “to” before “to”",
-        ),
     ],
 )
 def test_companion_and_meaning_rules_name_the_problem(card: dict[str, Any], problem: str) -> None:
@@ -492,16 +466,18 @@ def test_a_phrasal_verb_meaning_may_end_on_its_particle(
     assert meaning_problems("s", parsed(line(text, target, meaning, "x... / y")), target) == []
 
 
-def test_the_word_after_the_last_gap_decides_the_meaning_frame() -> None:
-    sentence = line(
-        "Pick the kids up from school.",
-        "Pick",
-        "collect from",
-        "p... / car",
-        hidden=[{"text": "Pick", "occurrence": None}, {"text": "up", "occurrence": None}],
-    )
-    problems = meaning_problems("s", parsed(sentence), "pick up")
-    assert problems and "“from” before “from”" in problems[0]
+@pytest.mark.parametrize(
+    ("target", "text", "meaning"),
+    [
+        ("posted", "Keep me posted on the results.", "told more about"),
+        ("unwilling", "He seemed unwilling to change.", "not wanting to"),
+    ],
+)
+def test_a_meaning_may_end_on_a_small_word_before_the_rest_of_the_sentence(
+    target: str, text: str, meaning: str
+) -> None:
+    card = word_card(target, line(text, target, meaning, f"{target[:3]}..."))
+    assert card_problems(card, "coach-1", TYPED, "en") == []
 
 
 def test_a_wordless_meaning_is_not_repeated_by_every_companion() -> None:

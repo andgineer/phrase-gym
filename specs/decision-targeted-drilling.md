@@ -88,9 +88,22 @@ same learning item can support these different challenges.
 
 | Purpose | Visible part of the sentence | Support |
 |---|---|---|
-| Rebuild the lexical core | _____ it for _____ | t… g… |
-| Practise connecting words | take _____ _____ granted | Two short words |
+| Recall the core word | take it for _____ | gr… |
+| Recall the small word learners get wrong | take it _____ granted | a preposition |
 | Retrieve the whole chunk | _____ | Assume something without appreciating it · t… i… f… g… |
+
+An easier puzzle hides at most half of the target's words, and always a content word or the one
+learners get wrong. Dropping only the first word of a chunk, or hiding only an -ing ending beside
+its verb, makes no useful step. A verb with an -ing form gets a puzzle for each of its two verbs. A
+single word hides its end; a German noun hides its article too.
+
+Whatever fixes the sense stands beside every puzzle of the sentence, never only in one puzzle's
+clue: **выйти** alone also admits **ausgehen**. A clue adds something the front does not show, in
+words the learner knows.
+
+A German noun is practised where its article keeps the dictionary form. When a supplied sentence
+puts that article in another case, both of its puzzles name the case; when the noun follows
+**ein**, **mein** or nothing, only the noun is hidden.
 
 Every sentence has full recall, which hides the whole target. Its easier puzzles leave
 part of that wording visible and never hide anything else, so each has the same spoken
@@ -109,7 +122,7 @@ No clue may list all the hidden words, in any order, show nearly all of them in 
 form, or finish a word that a partial form leaves open. In Coach's cards two or more
 complete words also give away less than half of the answer: **take / granted** would leave
 only fillers. The exception is building an -ing form, where the clue states the base verb
-whole and never the ending: **enjoy + cook**. Dots stand wherever letters are missing, so
+whole and never the ending: **e… + cook**. Dots stand wherever letters are missing, so
 **steh…** misleads for **aufstehen**.
 
 Give each authored puzzle one strong clue. Add alternatives only when each works independently

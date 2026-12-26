@@ -51,8 +51,12 @@ class PuzzlePart(HiddenPart):
         return Part(self.text, self.occurrence, self.inside_word)
 
 
-def spans_of(text: str, hidden: Sequence[HiddenPart]) -> list[Span]:
-    return hidden_spans(text, [part.named() for part in hidden])
+def spans_of(
+    text: str,
+    hidden: Sequence[HiddenPart],
+    within: Sequence[Span] = (),
+) -> list[Span]:
+    return hidden_spans(text, [part.named() for part in hidden], within)
 
 
 class EasierPuzzle(StrictModel):
@@ -75,6 +79,17 @@ class ImportSentence(StrictModel):
     hints: Hints
     easier: list[EasierPuzzle] = Field(default_factory=list, max_length=MAX_EASIER_PUZZLES)
 
+    def puzzles(self) -> list[tuple[str, list[Span], list[str]]]:
+        """Full recall and then every easier puzzle: its place, its gaps and its hints."""
+        full = spans_of(self.text, self.hidden)
+        return [
+            ("", full, self.hints),
+            *(
+                (f".easier.{index}", spans_of(self.text, puzzle.hidden, full), puzzle.hints)
+                for index, puzzle in enumerate(self.easier)
+            ),
+        ]
+
     @model_validator(mode="after")
     def puzzles_are_fair(self) -> "ImportSentence":
         full = spans_of(self.text, self.hidden)
@@ -83,7 +98,7 @@ class ImportSentence(StrictModel):
         seen: list[list[Span]] = []
         for index, puzzle in enumerate(self.easier):
             try:
-                spans = spans_of(self.text, puzzle.hidden)
+                spans = spans_of(self.text, puzzle.hidden, full)
                 require_easier(self.text, full, spans)
                 if spans in seen:
                     raise ValueError("this puzzle repeats an earlier one")
@@ -128,7 +143,7 @@ class ImportSentence(StrictModel):
         given = self.given_verbs()
         problems = shown_answers(self.text, full, beside, language, full=True)
         for index, puzzle in enumerate(self.easier):
-            spans = spans_of(self.text, puzzle.hidden)
+            spans = spans_of(self.text, puzzle.hidden, full)
             found = shown_answers(self.text, spans, beside, language, full=False)
             levels = (full, self.hints), (spans, puzzle.hints)
             found += not_easier(self.text, *levels, given, language)
@@ -136,8 +151,12 @@ class ImportSentence(StrictModel):
         return problems
 
     def given_verbs(self) -> frozenset[str]:
-        """Base verbs that a full-recall hint such as “enjoy + cook” states as the task."""
+        """Base verbs that a hint such as “enjoy + cook” states as the task."""
         answer = [
             word.letters for word in answer_words(self.text, spans_of(self.text, self.hidden))
         ]
-        return frozenset().union(*(task_bases(hint, answer) for hint in self.hints))
+        easier = [hint for puzzle in self.easier for hint in puzzle.hints]
+        return frozenset().union(
+            *(task_bases(hint, answer, full=True) for hint in self.hints),
+            *(task_bases(hint, answer, full=False) for hint in easier),
+        )

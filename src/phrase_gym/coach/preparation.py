@@ -3,30 +3,15 @@ import shutil
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Protocol
+from typing import Any
 
+from phrase_gym.coach.blind_attempts import BlindReader
 from phrase_gym.coach.card_checks import card_problems, phrase_of, valid_sentences
 from phrase_gym.coach.card_fronts import card_fronts
+from phrase_gym.coach.preparation_cli import Cli, PreparationError
 from phrase_gym.coach.prompt_text import language_values, render, schema
 from phrase_gym.contracts.coach_contracts import CoachCorrection, CoachWork
 from phrase_gym.contracts.import_contracts import ImportPhrase
-
-
-class PreparationError(RuntimeError):
-    def __init__(self, reason: str, attempt: Path | None = None, *, retry_helps: bool = True):
-        super().__init__(reason)
-        self.attempt = attempt
-        self.retry_helps = retry_helps
-
-
-class Cli(Protocol):
-    async def ask(
-        self,
-        attempt: Path,
-        step: str,
-        prompt: str,
-        schema: dict[str, Any],
-    ) -> dict[str, Any]: ...
 
 
 def _shown(value: object) -> str:
@@ -53,9 +38,9 @@ def _findings(review: dict[str, Any]) -> list[dict[str, Any]]:
     return [finding for finding in findings if isinstance(finding, dict)]
 
 
-# A corrected card is reviewed once more; at most two reviews and two revisions per card, then one
-# repair of what the automatic checks still refuse.
-REVISION_ROUNDS = (("review", "revise"), ("review-2", "revise-2"))
+# A corrected card is tried and reviewed once more; at most two reviews and two revisions per card,
+# then one repair of what the automatic checks still refuse. A repaired card is not reviewed again.
+REVISION_ROUNDS = ("", "-2")
 
 
 @dataclass(frozen=True)
@@ -93,26 +78,23 @@ async def prepare_card(work: CoachWork, cli: Cli, attempt: Path) -> PreparedPhra
         )
         return _ready(await cli.ask(attempt, step, prompt, card_schema))
 
+    reader = BlindReader(cli, attempt, values)
     final = _ready(
         await cli.ask(attempt, "prepare", render("prepare.md", **values), card_schema),
     )
-    for review_step, revise_step in REVISION_ROUNDS:
+    for number in REVISION_ROUNDS:
         problems = card_problems(final, item_id, work.text, language)
+        fronts = await reader.tried(number, card_fronts(valid_sentences(final)))
         review = await cli.ask(
             attempt,
-            review_step,
-            render(
-                "review.md",
-                **values,
-                draft=_shown(final),
-                fronts=card_fronts(valid_sentences(final)),
-            ),
+            f"review{number}",
+            render("review.md", **values, draft=_shown(final), fronts=fronts),
             schema("review.schema.json"),
         )
         findings = _findings(review)
         if not findings and not problems:
             break
-        final = await revised(revise_step, final, findings, problems)
+        final = await revised(f"revise{number}", final, findings, problems)
     problems = card_problems(final, item_id, work.text, language)
     if problems:
         # The last revision can break a rule while following the reviewer; nothing else is lost.

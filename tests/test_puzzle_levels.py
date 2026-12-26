@@ -1,5 +1,6 @@
 """The easier puzzle asks for less than full recall, in the words of each language."""
 
+from http import HTTPStatus
 from typing import Any
 
 import pytest
@@ -109,3 +110,55 @@ def test_a_coach_card_is_judged_with_the_same_rules(
     }
     response = client.post(f"/api/imports/{request_id}/result", json=body)
     assert response.status_code == status, response.text
+    if status == HTTPStatus.CONFLICT:
+        assert "sentences.0: easier.0: the visible partner line shows" in response.json()["detail"]
+
+
+@pytest.mark.parametrize(
+    ("text", "hidden", "hint", "meaning", "partner_line", "problem"),
+    [
+        (
+            "You can have either tea or coffee.",
+            ["either", "or"],
+            "e… / o…",
+            "choose either one or the other",
+            None,
+            "the visible meaning shows the hidden wording “either … or”",
+        ),
+        (
+            "It was so cold that we left.",
+            ["so", "that"],
+            "s… / t…",
+            "It was so bad that we went home",
+            "So you say that you left?",
+            "the visible meaning shows the hidden wording “so … that”",
+        ),
+        (
+            "It was so cold that we left.",
+            ["so", "that"],
+            "s… / t…",
+            "We left because of the cold",
+            "So you say that you left?",
+            None,
+        ),
+        (
+            "She sings both well and loudly.",
+            ["both", "and"],
+            "b… / a…",
+            "both of these things and not only one",
+            None,
+            "the visible meaning shows the hidden wording “both … and”",
+        ),
+    ],
+)
+def test_a_meaning_never_shows_a_whole_pair_of_small_words(  # noqa: PLR0913
+    text: str,
+    hidden: list[str],
+    hint: str,
+    meaning: str,
+    partner_line: str | None,
+    problem: str | None,
+) -> None:
+    puzzle = easy(hidden[0], hint="first half")
+    card = built(text, hidden, [hint], puzzle, meaning=meaning, partner_line=partner_line)
+    assert shown(card, "en") == (problem or "")

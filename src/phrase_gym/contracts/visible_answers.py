@@ -44,12 +44,15 @@ def shown_answers(
     # A lone connecting word gives nothing away, unless it is the very target of full recall.
     if len(stretches) == 1 and (len(words) > 1 or full or carries_meaning(stretches[0], language)):
         leaks.insert(0, stretches[0])
-    in_order = len(stretches) > 1 and carries_meaning(" ".join(stretches), language)
+    apart = len(stretches) > 1
+    in_order = apart and carries_meaning(" ".join(stretches), language)
     problems = []
     for place, value in {"sentence": masked(text, spans), **beside}.items():
         shown = search_key(value)
         found = next((leak for leak in leaks if search_key(leak) in shown), None)
-        if found is None and in_order and _follows_in_order(stretches, shown):
+        # A meaning with "either … or" answers that pair; a partner line can hold it by chance.
+        paired = in_order or (apart and full and place == "meaning")
+        if found is None and paired and _follows_in_order(stretches, shown):
             found = " … ".join(stretches)
         if found:
             problems.append(f"the visible {place} shows the hidden wording “{found}”")

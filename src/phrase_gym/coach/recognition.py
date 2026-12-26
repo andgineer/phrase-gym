@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from phrase_gym.coach.basic_card import confirmed_card
-from phrase_gym.coach.preparation import Cli, PreparationError
+from phrase_gym.coach.preparation_cli import Cli, PreparationError
 from phrase_gym.coach.prompt_text import (
     DEFAULT_LEVEL,
     LANGUAGE_NAMES,

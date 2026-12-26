@@ -2,6 +2,7 @@ import re
 from dataclasses import dataclass, field
 
 from phrase_gym.coach.check_words import FUNCTION_WORDS
+from phrase_gym.contracts.connecting_words import carries_meaning
 from phrase_gym.contracts.hint_words import ELLIPSIS, SEPARATORS, letters
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.puzzle_rules import MIN_HIDDEN_SHARE, MIN_INNER_PART
@@ -149,7 +150,8 @@ def hint_problems(
     problems = parts.problems
     for companions in parts.companions:
         companion = words(" ".join(companions))
-        if companion and contains_words(visible, companion):
+        shown = contains_words(visible, companion) if companion else False
+        if shown and carries_meaning(" ".join(companion), answer.language):
             problems.append(
                 f"{field_name}: “{' '.join(companions)}” is already visible on the card",
             )
