@@ -16,29 +16,16 @@ their interval previews. Grade memory only. The learner can mirror pitch, stress
 rhythm and intonation as often as they like. Keep the [playback sequence](../decision-recording-and-comparison.md#observable-behavior)
 for both settings.
 
-## 5. Rebuild the whole phrase bank
-
-Inventory all existing lessons and targets by language. Reprepare them from the
-read-only sources with the new rules. Preserve attribution and lesson membership.
-Reconcile every source item with its new cards. Recover missing source material or
-resolve rejected entries before declaring coverage complete. Verify all text and audio
-links, then practise real items from each collection over simulated review days.
-
-**important** use GPT-6.3 Astra High for the rebuild. Do not do the job by yourself.
-
-**Check** that the installed app opens the populated bank, every sentence has playable
-audio, every schedule starts fresh and a backup restores the same library. Run review
-checks on a copy so test grades never enter the learner's bank.
-
 ## 6. Put the rebuilt app into daily use
 
 Use the [deployment command](../architecture.md#deployment) with explicit deployment
 authorization. Back up the existing installation and drain pending uploads first.
-Switch to the verified bank and keep the previous installation available for rollback.
+Switch to the rebuilt, verified bank and keep the previous installation available for rollback.
 Install the matching laptop Coach. Make the morning copy on the learner's computer follow
 the [backup folder in use](../architecture.md#backup-and-restore), with a separate local
 folder and archives for each bank.
 Verify the private address, service health, library counts, audio and backups.
+Run review checks on a copy so test grades never enter the learner's bank.
 
 **Finish** with the learner on the usual headset and iPhone Home Screen. Add a word
 through Coach, study it, record the full sentence and compare it in both autoplay

@@ -19,6 +19,9 @@ source coverage and attribution. Keep raw input, bare URLs and dialogue scripts 
 of complete imports. Distinguish blind answerability and language review from package
 validation and technical audio checks.
 
+When several collections contain the same expression, each keeps its own card and
+schedule. Existing course sentences keep their text and recording.
+
 Validate the whole submission before adding it. The preparation agent corrects validation errors and retries; unresolved failures retain the concrete error through the existing failure path. Identical input-ID/content retries return the same result; changed content under that ID asks for a new input ID. A new submission containing the same source/item identity must not silently duplicate or overwrite a learned phrase: show the conflict and permit a new phrase after the learner confirms deletion of the old one. No semantic deduplication service is required.
 
 ## Reference speech
