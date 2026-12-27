@@ -80,7 +80,7 @@
 | src/phrase\_gym/deploy/server\_backup.py               |       81 |        2 |     98% |  148, 172 |
 | src/phrase\_gym/deploy/server\_deploy.py               |       67 |        3 |     96% | 77-78, 86 |
 | src/phrase\_gym/deploy/server\_release.py              |       63 |        5 |     92% |   129-133 |
-| src/phrase\_gym/deploy/server\_switch.py               |      109 |        4 |     96% |105-106, 138, 181 |
+| src/phrase\_gym/deploy/server\_switch.py               |      110 |        4 |     96% |115-116, 148, 191 |
 | src/phrase\_gym/deploy/server\_unit.py                 |       32 |        0 |    100% |           |
 | src/phrase\_gym/deploy/service.py                      |       19 |        4 |     79% |     22-25 |
 | src/phrase\_gym/deploy/systemd.py                      |       35 |        0 |    100% |           |
@@ -155,7 +155,7 @@
 | src/phrase\_gym/server/storage.py                      |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                       |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py                |       17 |        0 |    100% |           |
-| **TOTAL**                                              | **6915** |  **310** | **96%** |           |
+| **TOTAL**                                              | **6916** |  **310** | **96%** |           |
 
 
 ## Setup coverage badge
