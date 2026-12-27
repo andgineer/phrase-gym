@@ -23,7 +23,6 @@ read-only sources with the new rules. Preserve attribution and lesson membership
 Reconcile every source item with its new cards. Recover missing source material or
 resolve rejected entries before declaring coverage complete. Verify all text and audio
 links, then practise real items from each collection over simulated review days.
-Update the learner guides and screenshots.
 
 **important** use GPT-6.3 Astra High for the rebuild. Do not do the job by yourself.
 

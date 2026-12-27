@@ -6,8 +6,8 @@
 **One phrase in. A speaking exercise out.**
 
 You hear “Could you walk me through it?” and want to use it yourself. Send it to Coach, with
-the original sentence if you have it. Coach builds a card with an explanation, situations that
-call for the phrase, a hint for the wording, and reference audio.
+the original sentence if you have it. Coach writes a few sentences that use it, turns each into
+puzzles with hints, adds a short explanation and records reference audio.
 
 Working through a language course? Give your AI agent a lesson and the Phrase Gym import guide.
 It picks useful expressions, builds the exercises, reuses suitable recordings from the course,
@@ -15,16 +15,18 @@ and generates audio where it’s missing. The finished lesson goes straight into
 
 <table>
 <tr>
-<td align="center" valign="top"><b>Say it from a situation</b><br><img src="docs/common/images/practice-cue.png" width="300" alt="Practice card with a fill-in-the-blank cue, parenthetical meaning, partner line, and hint"></td>
-<td align="center" valign="top"><b>Reveal and compare</b><br><img src="docs/common/images/practice-compare.png" width="300" alt="The same card revealed as So far, so good, with reference and recording playback controls"></td>
+<td align="center" valign="top"><b>Start with an example</b><br><img src="docs/common/images/practice-example.png" width="240" alt="A new expression, play it by ear, highlighted in a full sentence"></td>
+<td align="center" valign="top"><b>Recall it in a new sentence</b><br><img src="docs/common/images/practice-cue.png" width="240" alt="Another sentence with the whole expression missing, its meaning, a partner line and a hint"></td>
+<td align="center" valign="top"><b>Reveal and compare</b><br><img src="docs/common/images/practice-compare.png" width="240" alt="The revealed sentence with reference and recording playback controls and rating buttons"></td>
 </tr>
 </table>
 
-- **Use the phrase in different situations.** The same expression can come up in a meeting,
-  a phone call, or a chat with a friend. Say it from the prompt, with a hint in case the wording
-  escapes you.
-- **Hear how you said it.** Record your reply and play it back alongside the reference.
-  Your takes stay with the phrase so you can revisit them later.
+- **Work up to the whole expression.** See it in a full sentence first, then solve an easier
+  puzzle, then say the sentence with the whole expression missing.
+- **Use it in different situations.** The same expression can come up in a meeting, a phone call,
+  or a chat with a friend. Once you recall it, it comes back later in another sentence.
+- **Hear how you said it.** Record the sentence and play it back alongside its reference.
+  Your takes stay with that sentence so you can revisit them later.
 - **Go back to what you need.** Open a lesson from your course or search for a phrase by wording,
   meaning, or situation. Practise it on the spot.
 
@@ -45,15 +47,15 @@ a card shows and when it offers help.
 
 - **Bring the same phrase back in different situations.** In vocabulary experiments, changing
   the practice sentences improved recall, even though learners expected repeating them to work
-  better. In Phrase Gym, “So far, so good” can be an answer about a report or a group ride.
+  better. In Phrase Gym, “play it by ear” can be about a Sunday outing or a late evening at work.
   [Variable retrieval study](https://pmc.ncbi.nlm.nih.gov/articles/PMC11536137/)
-- **Say the reply before hearing it.** In a study of second-language requests, accuracy gains
+- **Say the sentence before hearing it.** In a study of second-language requests, accuracy gains
   carried across listening and speaking tasks, while speed gains stayed with the task learners
   had practised. That’s why speaking is part of the recall step itself.
   [Listening and speaking study](https://doi.org/10.1111/modl.12123)
 - **Give the meaning and leave the wording to recall.** In a study of word combinations, filling
   a gap after studying the phrase gave the best delayed results among the formats tested. I
-  adapted that for speech with a separate meaning and a short hint like “far / g…”.
+  adapted that for speech with a separate meaning and a short hint like “p… i… b… e…”.
   [Gap-fill study](https://doi.org/10.1111/modl.70007)
 
 [Research notes and the decisions they informed](specs/research/README.md)
@@ -70,7 +72,7 @@ a card shows and when it offers help.
   sense or give away the answer. I use the same card rules across model CLIs, check structure
   in code, and review actual model outputs in separate sessions. Coach uses a durable SQLite
   handoff, so the practice app stays usable while Coach prepares cards and generates reference
-  audio locally with Qwen or Piper.
+  audio locally with Qwen, StyleTTS2 or Piper.
   [Preparation and evaluation](specs/decision-external-preparation-agent.md)
 - **Keeping the database layer small by measuring it.** I prototyped SQLAlchemy against the
   real review and search paths. The first version let concurrent writes overwrite each other,

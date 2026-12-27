@@ -12,7 +12,7 @@ hide:
 # You know it.<br>*Can you say it?*
 
 Turn phrases from your lessons and videos into speaking practice.
-Reply from memory, then compare your voice with the example.
+Say the whole sentence from memory, then compare your voice with the example.
 
 [Install Phrase Gym :material-arrow-right:](installation.md){ .md-button .md-button--primary }
 
@@ -20,8 +20,30 @@ macOS or Linux · [Practise on your phone](private-access.md)
 
 </div>
 
-[![A prompt asks “How’s the report coming along?” with the hint “far / good”.](images/practice-cue.png){ width="48%" }](images/practice-cue.png)
-[![The answer “So far, so good” appears with playback controls for the example and your recording.](images/practice-compare.png){ width="48%" }](images/practice-compare.png)
+[![“I may work late. Let’s …” with a gap, a meaning, a question to answer and the first letters as a hint.](images/practice-cue.png){ width="48%" }](images/practice-cue.png)
+[![The answer “I may work late. Let’s play it by ear.” with buttons to hear the example, your recording or both.](images/practice-compare.png){ width="48%" }](images/practice-compare.png)
+
+</div>
+
+<div class="grid cards" markdown>
+
+-   [![A new expression, “play it by ear”, highlighted in a full sentence.](images/practice-example.png)](images/practice-example.png)
+
+    **Start with a full example**
+
+    Hear a new expression in a whole sentence and repeat it.
+
+-   [![The same sentence with only “by ear” missing and a hint about a pianist.](images/practice-puzzle.png)](images/practice-puzzle.png)
+
+    **Solve a small puzzle**
+
+    Fill an easy gap first. Then say all of it from memory.
+
+-   [![“Play it by ear” in the library with three sentences, each with its own audio.](images/library-phrase.png)](images/library-phrase.png)
+
+    **Meet it in another sentence**
+
+    On later days the expression comes back in a new situation.
 
 </div>
 
@@ -31,12 +53,8 @@ macOS or Linux · [Practise on your phone](private-access.md)
 
     Give Coach a line you liked or [import a lesson](importing-phrases.md) with its original recordings.
 
--   :material-chat-outline: **Try a different conversation**
-
-    Recall “So far, so good” when asked about a report, then again about a new job.
-
 -   :material-microphone-outline: **Hear your progress**
 
-    Listen back to earlier takes and hear what’s changed. Your recordings stay on your devices.
+    Listen back to earlier takes and hear what’s changed. Your recordings never go to an AI service.
 
 </div>
