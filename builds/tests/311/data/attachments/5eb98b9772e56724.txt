@@ -1,0 +1,18 @@
+Checking ubuntu@vm
+Only the published release is deployed, not this source checkout.
+Installing phrase-gym 1.0.0
+Database backup: /tmp/pytest-of-runner/pytest-0/test_a_rollback_after_a_switch0/laptop-deploy/backups/phrase-gym-20261227-153135.sqlite3
+Copying the library from /tmp/pytest-of-runner/pytest-0/test_a_rollback_after_a_switch0/laptop
+Copied and checked 2 phrases and 1 recordings
+Switching the service
+Saved phrase-gym-2026-12-27T1531Z.sqlite3.zst and 3 new of 3 audio files; 1 database snapshots kept
+Checking ubuntu@vm
+Only the published release is deployed, not this source checkout.
+Installing phrase-gym 1.0.0
+Database backup: /tmp/pytest-of-runner/pytest-0/test_a_rollback_after_a_switch0/laptop-deploy/backups/phrase-gym-20261227-153137.sqlite3
+Copying the library from /tmp/pytest-of-runner/pytest-0/test_a_rollback_after_a_switch0/laptop
+Copied and checked 2 phrases and 1 recordings
+Switching the service
+The new installation failed; returning to the previous one
+Checking ubuntu@vm
+Returning from /tmp/pytest-of-runner/pytest-0/test_a_rollback_after_a_switch0/vm/phrase-gym-20261227-153137 to the previous installation
