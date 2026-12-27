@@ -74,11 +74,14 @@
 | src/phrase\_gym/deploy/backup\_job.py                  |      105 |       11 |     90% |35, 59, 145-149, 153-156 |
 | src/phrase\_gym/deploy/coach\_service.py               |       56 |        0 |    100% |           |
 | src/phrase\_gym/deploy/launchd.py                      |       45 |        0 |    100% |           |
-| src/phrase\_gym/deploy/library\_move.py                |       80 |        1 |     99% |        97 |
-| src/phrase\_gym/deploy/remote\_host.py                 |       39 |        4 |     90% |26-27, 36, 55 |
-| src/phrase\_gym/deploy/server\_backup.py               |       28 |        0 |    100% |           |
-| src/phrase\_gym/deploy/server\_deploy.py               |      103 |        8 |     92% |151-155, 183-184, 195 |
-| src/phrase\_gym/deploy/server\_unit.py                 |       20 |        0 |    100% |           |
+| src/phrase\_gym/deploy/library\_move.py                |       90 |        1 |     99% |       127 |
+| src/phrase\_gym/deploy/live\_server.py                 |       28 |        0 |    100% |           |
+| src/phrase\_gym/deploy/remote\_host.py                 |       39 |        2 |     95% |     26-27 |
+| src/phrase\_gym/deploy/server\_backup.py               |       81 |        2 |     98% |  148, 172 |
+| src/phrase\_gym/deploy/server\_deploy.py               |       67 |        3 |     96% | 77-78, 86 |
+| src/phrase\_gym/deploy/server\_release.py              |       63 |        5 |     92% |   129-133 |
+| src/phrase\_gym/deploy/server\_switch.py               |      109 |        4 |     96% |105-106, 138, 181 |
+| src/phrase\_gym/deploy/server\_unit.py                 |       32 |        0 |    100% |           |
 | src/phrase\_gym/deploy/service.py                      |       19 |        4 |     79% |     22-25 |
 | src/phrase\_gym/deploy/systemd.py                      |       35 |        0 |    100% |           |
 | src/phrase\_gym/deploy/tailscale\_route.py             |       30 |        2 |     93% |     19-20 |
@@ -152,7 +155,7 @@
 | src/phrase\_gym/server/storage.py                      |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                       |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py                |       17 |        0 |    100% |           |
-| **TOTAL**                                              | **6676** |  **306** | **95%** |           |
+| **TOTAL**                                              | **6915** |  **310** | **96%** |           |
 
 
 ## Setup coverage badge
