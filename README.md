@@ -102,6 +102,7 @@
 | src/phrase\_gym/server/app.py                          |       91 |        0 |    100% |           |
 | src/phrase\_gym/server/appearance.py                   |       58 |        0 |    100% |           |
 | src/phrase\_gym/server/boundary.py                     |       66 |        5 |     92% |60, 76, 79-80, 90 |
+| src/phrase\_gym/server/client\_files.py                |       11 |        0 |    100% |           |
 | src/phrase\_gym/server/coach\_api\_contracts.py        |       16 |        0 |    100% |           |
 | src/phrase\_gym/server/coach\_cards.py                 |       26 |        1 |     96% |        13 |
 | src/phrase\_gym/server/coach\_inbox.py                 |       42 |        1 |     98% |        82 |
@@ -155,7 +156,7 @@
 | src/phrase\_gym/server/storage.py                      |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                       |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py                |       17 |        0 |    100% |           |
-| **TOTAL**                                              | **6916** |  **310** | **96%** |           |
+| **TOTAL**                                              | **6927** |  **310** | **96%** |           |
 
 
 ## Setup coverage badge
