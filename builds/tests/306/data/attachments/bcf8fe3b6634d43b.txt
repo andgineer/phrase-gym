@@ -1,0 +1,1 @@
+Phrase Gym data folder: /tmp/pytest-of-runner/pytest-0/test_the_default_library_is_a_0/phrase-gym-bank (database phrase-gym.sqlite3)
