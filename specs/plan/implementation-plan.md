@@ -18,15 +18,6 @@ for both settings.
 
 ## 6. Put the rebuilt app into daily use
 
-Use the [deployment command](../architecture.md#deployment) with explicit deployment
-authorization. Back up the existing installation and drain pending uploads first.
-Switch to the rebuilt, verified bank and keep the previous installation available for rollback.
-Install the matching laptop Coach. Make the morning copy on the learner's computer follow
-the [backup folder in use](../architecture.md#backup-and-restore), with a separate local
-folder and archives for each bank.
-Verify the private address, service health, library counts, audio and backups.
-Run review checks on a copy so test grades never enter the learner's bank.
-
 **Finish** with the learner on the usual headset and iPhone Home Screen. Add a word
 through Coach, study it, record the full sentence and compare it in both autoplay
 modes. Listen for natural phrasing and intonation. Reload, replay the saved take,
