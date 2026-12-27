@@ -3,7 +3,6 @@ import os
 from pathlib import Path
 
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
@@ -18,6 +17,7 @@ from phrase_gym.server.api.practice import practice_card_routes, practice_entry_
 from phrase_gym.server.api.recordings import recording_routes
 from phrase_gym.server.api.settings import settings_routes
 from phrase_gym.server.boundary import LocalBoundary, trusted_hosts
+from phrase_gym.server.client_files import ClientFiles
 from phrase_gym.server.coach_inbox import CoachResults
 from phrase_gym.server.coach_publication import CoachPublication
 from phrase_gym.server.coach_requests import CoachRequests
@@ -108,5 +108,5 @@ def create_app() -> FastAPI:
     mimetypes.add_type("application/manifest+json", ".webmanifest")
     static = Path(__file__).parent / "static"
     if static.is_dir():
-        app.mount("/", StaticFiles(directory=static, html=True), name="client")
+        app.mount("/", ClientFiles(directory=static, html=True), name="client")
     return app

@@ -69,3 +69,18 @@ def test_packaged_index_links_installation_assets(installed_client: TestClient):
         'rel="icon" href="/icon.svg"',
     ):
         assert snippet in html
+
+
+def test_only_files_named_by_their_content_are_kept_forever(
+    installed_client: TestClient, tmp_path: Path
+):
+    assets = tmp_path / "static" / "assets"
+    assets.mkdir()
+    (assets / "index-a1b2c3d4.js").write_text("export {}", encoding="utf-8")
+    asset = installed_client.get("/assets/index-a1b2c3d4.js")
+    assert asset.headers["cache-control"] == "public, max-age=31536000, immutable"
+    for path in ("/", "/manifest.webmanifest", "/icon.svg"):
+        assert "cache-control" not in installed_client.get(path).headers
+    missing = installed_client.get("/assets/index-gone.js")
+    assert missing.status_code == 404
+    assert "cache-control" not in missing.headers

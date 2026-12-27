@@ -8,7 +8,7 @@ Home-screen installation opens the same server-backed client in standalone mode.
 
 ## Stored reads and Sync
 
-The browser keeps what it reads from the service (practice counts, facts, lessons, Coach results, settings and the version) in local storage for up to 24 hours, as dinary does. Opening a page, switching back to the window or reloading reuses a stored read and makes no request. Writes, practice actions and anything that changes server data always go to the service.
+Stored reads serve the goal of [as few server calls as possible](architecture.md#requests-from-the-browser). The browser keeps what it reads from the service (practice counts, facts, lessons, Coach results, settings and the version) in local storage for up to 24 hours, as dinary does. Opening a page, switching tabs or languages, switching back to the window or reloading reuses a stored read and makes no request. Writes, practice actions and anything that changes server data always go to the service.
 
 A stored read is replaced on its next use when:
 
@@ -21,7 +21,7 @@ A stored read is replaced on its next use when:
 
 Returning to view also closes a practice card [left open since an earlier learning day](decision-core-trainer.md#current-views-and-retries).
 
-Starting Daily or Extra always asks the service, so a stale count can never advance practice past the server's real state. Lists in Library and today's studied phrases stay in memory only and follow the same rules on page return.
+Starting Daily or Extra always asks the service, so a stale count can never advance practice past the server's real state. Lesson and phrase lists and today's studied phrases follow the same rules.
 
 Retain the useful Vue pending-save behavior; it protects ordinary reloads and brief outages. Do not create an offline scheduling engine, service worker, synchronization service or availability framework. The browser must not advance through unconfirmed scheduled reviews while the application is unavailable.
 

@@ -38,6 +38,15 @@ Use one application database and data directory outside the model's workspace. K
 
 Record the prompt, answer and support with each saved take so later edits cannot misdescribe playback. A replacement meaning starts a new phrase. Simple take snapshots suffice; immutable profile registries, publication generations, cross-target dependency graphs and versioned job capabilities are not required.
 
+### Requests from the browser
+
+**The main goal of the client is as few server calls as possible.**
+
+- A request is made only when something the learner does needs it: starting or finishing a practice step, saving a recording, sending text to Coach, changing or deleting something, opening content this device does not hold yet, or pressing **Sync**.
+- Reference data (languages, settings, lesson and phrase lists, the version and similar lists) is fetched as rarely as possible. The device keeps it and reuses it until something the learner did changes it.
+- There is no polling. Returning to the app, moving between tabs or languages and the passing of time cause no request without a named need. The [stored-read rules](decision-online-only.md#stored-reads-and-sync) name every such need; a new one is added there first.
+- The client never checks for a newer version of itself and never reloads itself. The installed app updates on the platform's own schedule. Client files whose names carry a content hash are kept permanently, so they are downloaded once.
+
 ### Coach request lifetime
 
 Give each deliberate **Send** a fresh request ID independent of the text, capturing the current language choices and destination. Only an explicit repeat of a send whose answer was lost reuses its ID and frozen material; the page offers it as **Retry sending** beside the error and keeps the draft. A repeat is acknowledged from the waiting work or the live evidence of its finished request, with the destination it originally created or chose, even when an identical card in another lesson completed it. A repeat with nothing left is refused and queues nothing. Different material under a used ID conflicts, before or after the request finished. A late result, failure or dismissal for one request cannot affect another, even for identical input.
