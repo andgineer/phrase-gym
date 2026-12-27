@@ -21,7 +21,7 @@ const spillingButtons = (page: Page) =>
         contents.selectNodeContents(button)
         const inner = contents.getBoundingClientRect()
         const [left, right] = [inner.left - box.left, box.right - inner.right]
-        return left < 1 || right < 1 || Math.abs(left - right) > 2
+        return left < 3 || right < 3 || Math.abs(left - right) > 2
       })
       .map((button) => button.getAttribute('aria-label') ?? button.textContent?.trim()),
   )

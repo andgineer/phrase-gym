@@ -21,7 +21,7 @@ macOS или Linux · [Занятия на телефоне](private-access.md)
 </div>
 
 [![Предложение «I may work late. Let’s …» с пропуском, значением, вопросом собеседника и первыми буквами в подсказке.](images/practice-cue.png){ width="48%" }](images/practice-cue.png)
-[![Ответ «I may work late. Let’s play it by ear.» Можно послушать образец, свою запись или обе подряд.](images/practice-compare.png){ width="48%" }](images/practice-compare.png)
+[![Ответ «I may work late. Let’s play it by ear.» Можно послушать образец, свою запись или их подряд.](images/practice-compare.png){ width="48%" }](images/practice-compare.png)
 
 </div>
 

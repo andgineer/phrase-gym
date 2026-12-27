@@ -202,15 +202,22 @@ test('a long sentence scrolls above the buttons in a low desktop window', async 
   const [phrase] = value.lessons[0]!.phrases
   phrase!.sentences = [{ ...phrase!.sentences[0]!, text, hidden: [{ text: 'by five' }] }]
   await publishPackage(page, value, 1, { unmet: true })
-  await page.setViewportSize({ width: 1280, height: 720 })
   await page.goto('/')
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   const dock = page.locator('.rating-dock')
   const content = page.locator('.card-content')
   async function expectClear() {
-    const [text, buttons] = [(await content.boundingBox())!, (await dock.boundingBox())!]
-    expect(text.y + text.height).toBeLessThanOrEqual(buttons.y)
-    expect(text.height).toBeGreaterThan(80)
+    for (const height of [720, 600]) {
+      await page.setViewportSize({ width: 1280, height })
+      const [area, buttons] = [(await content.boundingBox())!, (await dock.boundingBox())!]
+      const firstLine = await content.locator('h2').evaluate((heading) => {
+        const words = document.createRange()
+        words.selectNodeContents(heading)
+        return words.getClientRects()[0]!.bottom
+      })
+      expect(area.y + area.height).toBeLessThanOrEqual(buttons.y)
+      expect(firstLine).toBeLessThanOrEqual(area.y + area.height)
+    }
   }
   await expect(dock.getByRole('button', { name: 'Continue' })).toBeVisible()
   await expectClear()

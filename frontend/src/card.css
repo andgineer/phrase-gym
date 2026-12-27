@@ -149,7 +149,7 @@
 @media (max-width: 360px) {
   .card-controls button {
     gap: 2px;
-    font-size: 0.8rem;
+    font-size: 0.75rem;
   }
   .rating-dock .ratings button {
     font-size: 0.875rem;
@@ -206,6 +206,11 @@
   /* All that stands above and below the card; a phone needs less of it. */
   max-height: calc(100dvh - 352px - var(--safe-top) - var(--safe-bottom));
   min-height: 230px;
+}
+@media (min-width: 541px) {
+  .has-ratings .practice-card {
+    padding-bottom: 12px;
+  }
 }
 @media (max-width: 540px) {
   .has-ratings .practice-card {
