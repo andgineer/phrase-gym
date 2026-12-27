@@ -30,7 +30,7 @@ def executable(  # noqa: PLR0913
         "VENDOR": vendor,
         "STATUS": status,
         "FAILURE": failure,
-        "LOG": f"{wrapper}.log",
+        "LAUNCHES": f"{wrapper}-launches",
         "ATTEMPTS": str((attempts_under or directory).resolve()),
     }
     return python_program(
@@ -42,8 +42,15 @@ def executable(  # noqa: PLR0913
 
 
 def launches(wrapper: Path) -> list[str]:
-    log = Path(f"{str(wrapper).removesuffix('.exe')}.log")
-    return log.read_text(encoding="utf-8").split() if log.exists() else []
+    folder = Path(f"{str(wrapper).removesuffix('.exe')}-launches")
+    return [path.read_text(encoding="utf-8") for path in sorted(folder.glob("*"))]
+
+
+def record_launch(step: str) -> None:
+    # One file each: on Windows two processes appending to one file can overwrite each other.
+    folder = Path(globals()["LAUNCHES"])
+    folder.mkdir(exist_ok=True)
+    (folder / f"{time.time_ns()}-{os.getpid()}").write_text(step, encoding="utf-8")
 
 
 # Login reports as the CLIs print them; "unknown" stands for output Coach cannot interpret.
@@ -334,16 +341,13 @@ def main() -> None:
     # runpy replaces argv[0], so the wrapper passes the vendor it imitates as a global.
     vendor = globals().get("VENDOR", "codex")
     arguments = sys.argv[1:]
-    log = Path(globals().get("LOG", os.devnull))
     if arguments[:2] in (["auth", "status"], ["login", "status"]):
-        with log.open("a", encoding="utf-8") as launched:
-            launched.write("status\n")
+        record_launch("status")
         print(STATUS_OUTPUT[vendor][globals().get("STATUS", "subscription")])
         return
     prompt, step = task(vendor, arguments)
-    with log.open("a", encoding="utf-8") as launched:
-        # Both reading sessions run at once, so only their number is certain, not their order.
-        launched.write(f"{step.replace('-easier', '')}\n")
+    # Both reading sessions run at once, so only their number is certain, not their order.
+    record_launch(step.replace("-easier", ""))
     if prompt == "ECHO-ENVIRONMENT":
         respond(vendor, arguments, {"environment": sorted(os.environ)}, step)
         return
