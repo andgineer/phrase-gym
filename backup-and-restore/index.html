@@ -544,6 +544,9 @@ Connect <a href="https://rclone.org/docs/">rclone</a> on the server to your clou
 on your computer with your own server address and folder:</p>
 <div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>backup<span class="w"> </span>ubuntu@203.0.113.10<span class="w"> </span>--remote<span class="w"> </span>yandex:Backup/phrase-gym
 </code></pre></div>
+<p>Without <code>--remote</code> the command keeps the folder already in use. After you
+<a href="../private-access/#replace-the-library-on-the-server">replace the library</a>, each library has
+its own folder.</p>
 <p>The first backup starts at once. The folder receives all your audio and a compressed copy of
 the database for each night. Older database copies are thinned out; audio is never removed,
 even after you delete a recording in the app.</p>

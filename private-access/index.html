@@ -423,6 +423,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Run it on a server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#replace-the-library-on-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Replace the library on the server
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -508,6 +525,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Run it on a server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#replace-the-library-on-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Replace the library on the server
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -556,6 +590,21 @@ Phrase Gym and Coach. Add the data folder that Phrase Gym printed when it starte
 <p>This works only while the server has no library. Your folder stays unchanged as a fallback.
 <strong>From then on, practise only at the new address.</strong></p>
 <p>To upgrade, <a href="../installation/">upgrade Phrase Gym</a> on your computer and run the command again.</p>
+<h3 id="replace-the-library-on-the-server">Replace the library on the server</h3>
+<p>A new version may refuse to open the library on the server. You can then install a new library
+beside it. <a href="../backup-and-restore/">Check the new library</a> and let recordings finish uploading on
+every device. The server cannot see recordings that still wait in a browser, so confirm this
+with the last option.</p>
+<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>deploy<span class="w"> </span>ubuntu@203.0.113.10<span class="w"> </span>--switch-library<span class="w"> </span><span class="s2">"/path/to/phrase-gym-bank"</span><span class="w"> </span>--uploads-finished
+</code></pre></div>
+<p>The address stays the same. The command checks the copied library on the server before switching.
+If the new version does not start, the previous one comes back by itself. The old library stays
+on the server unchanged, and the nightly backup moves to a new folder.</p>
+<p>To return to the previous version and library:</p>
+<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>deploy<span class="w"> </span>ubuntu@203.0.113.10<span class="w"> </span>--rollback
+</code></pre></div>
+<p>Practice since the switch stays in the new library and is not carried over. Then install the
+version that the command names on your computer, so that Coach matches the server.</p>
 
 
 

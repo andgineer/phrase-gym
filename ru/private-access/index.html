@@ -423,6 +423,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Запуск на сервере">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#replace-the-library-on-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Замена библиотеки на сервере
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -508,6 +525,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Запуск на сервере">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#replace-the-library-on-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Замена библиотеки на сервере
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -557,6 +591,21 @@ Phrase Gym и Coach. Укажите папку с данными, путь к к
 <p>Это возможно, только пока на сервере нет библиотеки. Ваша папка останется без изменений
 как запасная копия. <strong>После переноса занимайтесь только по новому адресу.</strong></p>
 <p>Для обновления <a href="../installation/">обновите Phrase Gym</a> на компьютере и повторите команду.</p>
+<h3 id="replace-the-library-on-the-server">Замена библиотеки на сервере</h3>
+<p>Новая версия может не открыть библиотеку, которая уже есть на сервере. Тогда новую библиотеку
+можно установить рядом со старой. <a href="../backup-and-restore/">Проверьте новую библиотеку</a>
+и дождитесь отправки записей со всех устройств. Сервер не видит записи, которые ещё ждут
+отправки в браузере, поэтому подтвердите это последним параметром.</p>
+<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>deploy<span class="w"> </span>ubuntu@203.0.113.10<span class="w"> </span>--switch-library<span class="w"> </span><span class="s2">"/path/to/phrase-gym-bank"</span><span class="w"> </span>--uploads-finished
+</code></pre></div>
+<p>Адрес не изменится. Перед переключением команда проверит скопированную библиотеку на сервере.
+Если новая версия не запустится, прежняя вернётся сама. Старая библиотека останется на сервере
+без изменений, а ночная копия будет сохраняться в новую папку.</p>
+<p>Чтобы вернуться к прежней версии и библиотеке, выполните:</p>
+<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>deploy<span class="w"> </span>ubuntu@203.0.113.10<span class="w"> </span>--rollback
+</code></pre></div>
+<p>Занятия после переключения останутся в новой библиотеке и не перенесутся в старую. Затем
+установите на компьютер версию, которую назовёт команда, чтобы Coach соответствовал серверу.</p>
 
 
 
