@@ -11,6 +11,21 @@ async function finishClip(page: Page) {
   })
 }
 
+// Buttons whose label or icon crosses their edge or stands off their centre.
+const spillingButtons = (page: Page) =>
+  page.locator('.card-controls button, .card-menu > button').evaluateAll((buttons) =>
+    buttons
+      .filter((button) => {
+        const box = button.getBoundingClientRect()
+        const contents = document.createRange()
+        contents.selectNodeContents(button)
+        const inner = contents.getBoundingClientRect()
+        const [left, right] = [inner.left - box.left, box.right - inner.right]
+        return left < 1 || right < 1 || Math.abs(left - right) > 2
+      })
+      .map((button) => button.getAttribute('aria-label') ?? button.textContent?.trim()),
+  )
+
 test.beforeEach(async ({ page }) => {
   await installFakeMedia(page)
   await page.goto('/')
@@ -187,6 +202,7 @@ test('phone audio controls fit and history returns to the same card', async ({
     expect(boxes[1].y).toBeGreaterThanOrEqual(boxes[0].y + boxes[0].height)
     expect(boxes[1].width).toBeGreaterThan(boxes[0].width)
     expect(Math.abs(boxes[0].y - boxes[2].y)).toBeLessThan(1)
+    expect(await spillingButtons(page)).toEqual([])
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width)
   }
   await page.screenshot({ path: testInfo.outputPath('phone-audio-controls.png') })

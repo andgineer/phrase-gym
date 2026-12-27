@@ -195,3 +195,29 @@ test('the chosen sentence and its comparison survive a reload', async ({ page })
     await page.reload()
   }
 })
+
+test('a long sentence scrolls above the buttons in a low desktop window', async ({ page }) => {
+  const text = `Please have the parcel ready ${'before the courier comes back '.repeat(12)}by five.`
+  const value = structuredClone(twoSentences)
+  const [phrase] = value.lessons[0]!.phrases
+  phrase!.sentences = [{ ...phrase!.sentences[0]!, text, hidden: [{ text: 'by five' }] }]
+  await publishPackage(page, value, 1, { unmet: true })
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/')
+  await page.getByRole('button', { name: 'Start', exact: true }).click()
+  const dock = page.locator('.rating-dock')
+  const content = page.locator('.card-content')
+  async function expectClear() {
+    const [text, buttons] = [(await content.boundingBox())!, (await dock.boundingBox())!]
+    expect(text.y + text.height).toBeLessThanOrEqual(buttons.y)
+    expect(text.height).toBeGreaterThan(80)
+  }
+  await expect(dock.getByRole('button', { name: 'Continue' })).toBeVisible()
+  await expectClear()
+  await dock.getByRole('button', { name: 'Continue' }).click()
+  await card(page).getByRole('button', { name: 'Reveal', exact: true }).click()
+  await dock.getByRole('button', { name: 'Continue' }).click()
+  await card(page).getByRole('button', { name: 'Reveal', exact: true }).click()
+  await expect(dock.getByRole('button', { name: 'Good', exact: true })).toBeVisible()
+  await expectClear()
+})
