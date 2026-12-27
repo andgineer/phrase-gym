@@ -293,6 +293,40 @@ def test_repeating_a_rollback_never_skips_to_an_even_older_installation(
     assert (live(server), server.running()) == (server.old, server.old.folder)
 
 
+def test_a_rollback_after_a_switch_that_never_started_stays_on_the_running_installation(
+    server, tmp_path, laptop_library
+):
+    deploy(server, tmp_path, switch_library=laptop_library[0])
+    second = live(server)
+    server.lose_connection_at("systemctl restart phrase-gym")
+    with pytest.raises(ServiceError, match="did not come back.*--rollback"):
+        deploy(server, tmp_path, switch_library=laptop_library[0])
+    server.reconnect()
+    assert (live(server), server.running()) == (second, second.folder)
+    deploy(server, tmp_path, rollback=True)
+    assert (live(server), server.running()) == (second, second.folder)
+    assert remembered(tmp_path) == f"yandex:Backup/{second.folder}"
+
+
+@pytest.mark.parametrize("delivered", [True, False])
+def test_a_finished_rollback_is_reported_even_when_the_connection_ends_with_it(
+    server, tmp_path, laptop_library, delivered
+):
+    deploy(server, tmp_path, switch_library=laptop_library[0])
+    second = live(server)
+    deploy(server, tmp_path, switch_library=laptop_library[0])
+    marker = Path(live(server).root) / "previous/unfinished-rollback"
+    server.lose_connection_at(f"rm -f {marker}", delivered=delivered)
+    assert second.data in deploy(server, tmp_path, rollback=True)
+    assert not server.connected
+    assert marker.exists() is not delivered
+    server.reconnect()
+    assert (live(server), server.running()) == (second, second.folder)
+    if not delivered:
+        deploy(server, tmp_path, rollback=True)
+        assert (live(server), server.running()) == (second, second.folder)
+
+
 def test_a_library_left_without_its_nightly_backup_is_reported(server, tmp_path, laptop_library):
     left_behind = server.system(SERVICE_PATH).read_bytes()
     deploy(server, tmp_path, switch_library=laptop_library[0])

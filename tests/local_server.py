@@ -14,6 +14,7 @@ from pathlib import Path
 from phrase_gym.deploy.remote_host import RemoteHost
 from phrase_gym.deploy.server_backup import SCRIPT_PATH, SERVICE_PATH, TIMER_PATH
 from phrase_gym.deploy.server_unit import DATABASE_NAME, UNIT_PATH, ServerInstall
+from phrase_gym.deploy.service import ServiceError
 from tests.executables import process_running, python_program
 
 TAKE = b"complete saved take"
@@ -116,6 +117,7 @@ class LocalServer(LocalHost):
     def __init__(self, monkeypatch, tmp_path, port, version):
         super().__init__(monkeypatch, tmp_path)
         self.state = tmp_path / "server"
+        self.connected, self.connection_ends_at = True, None
         self.disk = tmp_path / "disk"
         self.old = ServerInstall(
             "ubuntu", str(tmp_path / "vm"), version, port, "https://vm.example.ts.net:8443"
@@ -196,7 +198,19 @@ class LocalServer(LocalHost):
             script = script.replace(folder, f"{self.state}{folder}")
         return script
 
+    def lose_connection_at(self, text, *, delivered=False):
+        self.connection_ends_at, self.delivered = text, delivered
+
+    def reconnect(self):
+        self.connected, self.connection_ends_at = True, None
+
     def _run(self, script, stdout):
+        if self.connected and self.connection_ends_at and self.connection_ends_at in script:
+            self.connected = False
+            if self.delivered:
+                super()._run(self.on_this_computer(script), stdout)
+        if not self.connected:
+            raise ServiceError("ubuntu@vm: connection lost")
         return super()._run(self.on_this_computer(script), stdout)
 
     def health(self, install=None):

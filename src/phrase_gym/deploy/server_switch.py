@@ -1,7 +1,7 @@
 import argparse
 import shlex
 from collections.abc import Iterator
-from contextlib import contextmanager
+from contextlib import contextmanager, suppress
 from dataclasses import replace
 from datetime import datetime
 from pathlib import Path
@@ -32,7 +32,7 @@ from phrase_gym.deploy.tailscale_route import publish_route
 SYSTEM_FILES = (*BACKUP_FILES, (UNIT_PATH, "644"))
 
 
-# Tells a rollback that stopped halfway from a finished one, which must not be repeated.
+# There from before the switch until a finished return, so a repeated return cannot go further back.
 UNFINISHED = "unfinished-rollback"
 
 
@@ -45,12 +45,15 @@ def save_script(install: ServerInstall) -> str:
         f"if [ -f {path} ]; then cp {path} {shlex.quote(previous_file(install, path))}; fi\n"
         for path, _ in SYSTEM_FILES
     ]
-    return f"mkdir {shlex.quote(f'{install.root}/previous')}\n" + "".join(copies)
+    return (
+        f"mkdir {shlex.quote(f'{install.root}/previous')}\n"
+        + "".join(copies)
+        + f"touch {shlex.quote(previous_file(install, UNFINISHED))}\n"
+    )
 
 
 def restore_script(install: ServerInstall) -> str:
     lines = [
-        f"touch {shlex.quote(previous_file(install, UNFINISHED))}",
         f"sudo systemctl disable --quiet --now {TIMER_UNIT} 2>/dev/null || true",
     ]
     for path, mode in BACKUP_FILES:
@@ -72,7 +75,7 @@ def restore_script(install: ServerInstall) -> str:
 
 
 def unfinished_rollback(host: RemoteHost, live: ServerInstall) -> ServerInstall | None:
-    """The installation that an interrupted rollback was leaving when it reached the live one."""
+    """The installation whose switch or rollback stopped with its predecessor already live."""
     markers = host.capture(
         f"ls -d {shlex.quote(live.home)}/phrase-gym*/previous/{UNFINISHED} 2>/dev/null || true",
     )
@@ -83,15 +86,22 @@ def unfinished_rollback(host: RemoteHost, live: ServerInstall) -> ServerInstall 
     return None
 
 
-def restore_previous(host: RemoteHost, install: ServerInstall, folder: Path) -> ServerInstall:
+def restore_previous(
+    host: RemoteHost,
+    install: ServerInstall,
+    folder: Path,
+) -> tuple[ServerInstall, str | None]:
     previous = parse_unit(server_file(host, previous_file(install, UNIT_PATH)))
     if previous is None:
         raise ServiceError(f"{install.root} has no previous installation to return to.")
     host.run(restore_script(install))
-    remember_destination(folder, nightly_destination(host, previous))
+    destination = nightly_destination(host, previous)
+    remember_destination(folder, destination)
     host.run(health_script(previous))
-    host.run(f"rm {shlex.quote(previous_file(install, UNFINISHED))}")
-    return previous
+    # Nothing may fail after this: without the marker, a repeat would go one installation further.
+    with suppress(ServiceError):
+        host.run(f"rm -f {shlex.quote(previous_file(install, UNFINISHED))}")
+    return previous, destination
 
 
 @contextmanager
@@ -115,7 +125,7 @@ def restored_on_failure(host: RemoteHost, install: ServerInstall, folder: Path) 
         reason = str(error) or type(error).__name__
         print("The new installation failed; returning to the previous one", flush=True)
         try:
-            previous = restore_previous(host, install, folder)
+            previous, _ = restore_previous(host, install, folder)
         except ServiceError as failure:
             raise ServiceError(
                 f"The switch failed ({reason}) and the previous installation did not come back "
@@ -181,8 +191,7 @@ def roll_back(host: RemoteHost, folder: Path) -> str:
         raise ServiceError("The server has no Phrase Gym to roll back.")
     left = unfinished_rollback(host, live) or live
     print(f"Returning from {left.root} to the previous installation", flush=True)
-    previous = restore_previous(host, left, folder)
-    destination = nightly_destination(host, previous)
+    previous, destination = restore_previous(host, left, folder)
     return "\n".join(
         [
             f"Phrase Gym {previous.version} runs at {previous.origin} with its library in "
