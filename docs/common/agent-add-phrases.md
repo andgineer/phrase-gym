@@ -294,12 +294,10 @@ request is prepared on its own, even for text sent before. The response returns 
 rejections, failures, corrections and cards that were **already in the Library** because an
 identical card existed. Report any rejection or failure.
 
-Coach prepares the cards and synthesizes their audio locally. The English reference voice in
-Settings covers English Coach cards. It defaults to Qwen’s Aiden on supported Apple silicon
-Macs, with Piper on unsupported hosts. Coach automatically prefers Qwen for supported catalog
-languages, uses Serbian StyleTTS2 on supported Macs and Piper elsewhere. Qwen failures on
-supported hosts require an explicit retry. The English setting does not change other languages.
-Voice selection happens in Coach.
+Coach prepares the cards and synthesizes their audio locally. Coach chooses the voice
+from the language: on supported Apple silicon Macs it uses Qwen for the languages Qwen speaks
+and StyleTTS2 for Serbian, with Piper for other languages and on other hosts. Qwen failures on
+supported hosts require an explicit retry.
 See [Coach’s voices](piper-voice.md) for first-use downloads and local configuration. Use
 `POST /api/imports` to preserve external source attribution in a complete package with references.
 

@@ -215,7 +215,6 @@ def prepare_typed(client: TestClient, typed: str, **changes: object) -> dict[str
         "native_language": "ru",
         "translation": False,
         "provider": "autodetect",
-        "speech_backend": "auto",
     }
     card = coach_card(work["package_id"], **changes)
     response = client.post(

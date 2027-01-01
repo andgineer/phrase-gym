@@ -208,7 +208,6 @@ def test_submissions_capture_the_page_language_and_the_native_language(
         "text": "by and large",
         **snapshot,
         "provider": "autodetect",
-        "speech_backend": "auto",
     }
 
 

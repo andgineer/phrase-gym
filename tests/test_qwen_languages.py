@@ -59,8 +59,7 @@ def test_each_codec_language_and_speaker_reaches_the_child(language, tmp_path, m
 @pytest.mark.parametrize("failure", ["", "setup", "synthesis", "truncated"])
 def test_worker_prefers_qwen_and_requires_deliberate_retry(client, language, failure):
     calls = []
-    choice = "auto" if language == "en" else "piper"
-    request = submit(client, language, choice)
+    request = submit(client, language)
     voice = FakeVoice("Qwen", calls, AUDIO, failure)
     speech = SpeechRouter(FakeVoice("Piper", calls), voice)
     api, prep = ClientCoachApi(client), FakePreparer(calls)
@@ -81,22 +80,12 @@ def test_worker_prefers_qwen_and_requires_deliberate_retry(client, language, fai
 
 @pytest.mark.parametrize("language", LEARNING_LANGUAGES)
 @pytest.mark.parametrize("qwen_host", [False, True])
-def test_piper_serves_only_codec_or_host_boundary_and_english_override(language, qwen_host):
+def test_piper_serves_only_where_qwen_cannot(language, qwen_host):
     calls = []
     router = SpeechRouter(
         FakeVoice("Piper", calls), FakeVoice("Qwen", calls, AUDIO) if qwen_host else None
     )
-    for choice in ("auto", "piper", "qwen"):
-        calls.clear()
-        if language == "en" and choice == "qwen" and not qwen_host:
-            with pytest.raises(RuntimeError, match="Apple silicon"):
-                asyncio.run(router.provide_voice(language, choice))
-            continue
-        asyncio.run(router.provide_voice(language, choice))
-        expected = (
-            "Qwen"
-            if qwen_host and language in EXPECTED and not (language == "en" and choice == "piper")
-            else "Piper"
-        )
-        assert calls == [(expected + " setup", language)]
+    asyncio.run(router.provide_voice(language))
+    expected = "Qwen" if qwen_host and language in EXPECTED else "Piper"
+    assert calls == [(expected + " setup", language)]
     assert set(PROFILES) == set(EXPECTED)

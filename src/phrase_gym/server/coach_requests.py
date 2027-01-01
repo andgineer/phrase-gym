@@ -213,7 +213,6 @@ class CoachRequests:
                 return CoachClaim(
                     **request_work(row).model_dump(),
                     provider=settings.coach_provider,
-                    speech_backend=settings.coach_speech_backend,
                 )
         return None
 

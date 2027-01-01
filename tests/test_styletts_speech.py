@@ -18,16 +18,15 @@ from tests.phrase_packages import request_status, spoken_reference, submit_coach
 from tests.test_coach_speech_routing import FakeVoice
 
 
-@pytest.mark.parametrize("choice", ["auto", "piper", "qwen"])
 @pytest.mark.parametrize("failure", ["", "setup", "synthesis"])
-def test_serbian_choice_ignores_english_setting_without_fallback(choice, failure):
+def test_serbian_never_falls_back_to_piper_on_a_supported_host(failure):
     calls = []
     speech = SpeechRouter(
         FakeVoice("Piper", calls), None, FakeVoice("StyleTTS2", calls, failure=failure)
     )
 
     async def run():
-        speak = await speech.provide_voice("sr", choice)
+        speak = await speech.provide_voice("sr")
         await speak("vidimo se sutra")
 
     if failure:

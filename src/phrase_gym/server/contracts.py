@@ -4,7 +4,7 @@ from typing import Annotated, Any, Literal
 
 from pydantic import Field, create_model, field_validator, model_validator
 
-from phrase_gym.contracts.coach_contracts import CoachProvider, CoachSpeechBackend
+from phrase_gym.contracts.coach_contracts import CoachProvider
 from phrase_gym.contracts.languages import LearningLanguage, MeaningLanguage, NativeLanguage
 from phrase_gym.contracts.strict_model import StrictModel
 
@@ -74,7 +74,6 @@ class Settings(StrictModel):
     weekly_target: Annotated[int, Field(ge=1, le=MAX_WEEKLY_TARGET)] | None
     weekly_target_paused: bool
     coach_provider: CoachProvider
-    coach_speech_backend: CoachSpeechBackend = "auto"
 
     @model_validator(mode="after")
     def some_practice_is_allowed(self) -> "Settings":

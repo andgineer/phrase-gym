@@ -14,7 +14,6 @@ from phrase_gym.coach.worker import process_once
 from phrase_gym.contracts.coach_contracts import (
     BasicCard,
     CoachClaim,
-    CoachSpeechBackend,
 )
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.reference_wav import pcm_wav
@@ -70,39 +69,30 @@ class FakePreparer:
         return ENGLISH_CARD if request.learning_language == "en" else GERMAN_CARD
 
 
-def submit(client: TestClient, language: LearningLanguage, choice: CoachSpeechBackend) -> str:
+def submit(client: TestClient, language: LearningLanguage) -> str:
     target = ENGLISH_CARD.target if language == "en" else GERMAN_CARD.target
-    sent = submit_coach(client, target, language)
-    settings = client.get("/api/settings").json()
-    assert settings["coach_speech_backend"] == "auto"
-    if choice != "auto":
-        saved = client.patch("/api/settings", json=settings | {"coach_speech_backend": choice})
-        assert saved.json()["coach_speech_backend"] == choice
-    return sent.json()["request_id"]
+    return submit_coach(client, target, language).json()["request_id"]
 
 
 @pytest.mark.parametrize(
-    ("language", "choice", "qwen_host", "chosen"),
+    ("language", "qwen_host", "chosen"),
     [
-        ("en", "auto", True, "Qwen"),
-        ("en", "auto", False, "Piper"),
-        ("en", "piper", True, "Piper"),
-        ("en", "qwen", True, "Qwen"),
-        ("de", "auto", True, "Qwen"),
-        ("de", "qwen", False, "Piper"),
-        ("sr", "auto", True, "Piper"),
-        ("sr", "qwen", False, "Piper"),
+        ("en", True, "Qwen"),
+        ("en", False, "Piper"),
+        ("de", True, "Qwen"),
+        ("de", False, "Piper"),
+        ("sr", True, "Piper"),
+        ("sr", False, "Piper"),
     ],
 )
 def test_worker_routes_only_new_audio_and_publishes_once(
     client: TestClient,
     language: LearningLanguage,
-    choice: CoachSpeechBackend,
     qwen_host: bool,
     chosen: str,
 ) -> None:
     calls: list[tuple[str, str]] = []
-    request = submit(client, language, choice)
+    request = submit(client, language)
     piper = FakeVoice("Piper", calls)
     qwen = FakeVoice("Qwen", calls, QWEN_AUDIO) if qwen_host else None
     api, prep, speech = ClientCoachApi(client), FakePreparer(calls), SpeechRouter(piper, qwen)
@@ -116,10 +106,6 @@ def test_worker_routes_only_new_audio_and_publishes_once(
     raw = spoken_reference(client, item["id"])
     assert raw == (QWEN_AUDIO if chosen == "Qwen" else PIPER_AUDIO)
 
-    settings = client.get("/api/settings").json()
-    opposite = "auto" if choice == "piper" else "piper"
-    changed = client.patch("/api/settings", json=settings | {"coach_speech_backend": opposite})
-    assert changed.json()["coach_speech_backend"] == opposite
     resubmitted = submit_coach(client, card.target, language).json()["request_id"]
     assert resubmitted != request
     # The repeated card matches the first exactly, so the first keeps its original reference.
@@ -130,31 +116,25 @@ def test_worker_routes_only_new_audio_and_publishes_once(
 
 
 @pytest.mark.parametrize(
-    ("choice", "qwen_failure", "piper_failure", "prepared", "error"),
+    ("qwen_failure", "piper_failure", "prepared", "error"),
     [
-        ("qwen", "unsupported", "", False, "Apple silicon"),
-        ("qwen", "setup", "", False, "Qwen setup failed"),
-        ("qwen", "synthesis", "", True, "Qwen synthesis failed"),
-        ("qwen", "truncated", "", True, "reference audio is incomplete"),
-        ("auto", "setup", "setup", False, "Qwen setup failed"),
-        ("auto", "synthesis", "synthesis", True, "Qwen synthesis failed"),
+        ("setup", "", False, "Qwen setup failed"),
+        ("synthesis", "", True, "Qwen synthesis failed"),
+        ("truncated", "", True, "reference audio is incomplete"),
+        ("setup", "setup", False, "Qwen setup failed"),
+        ("synthesis", "synthesis", True, "Qwen synthesis failed"),
     ],
 )
 def test_unavailable_speech_is_retryable_without_publishing(
     client: TestClient,
-    choice: CoachSpeechBackend,
     qwen_failure: str,
     piper_failure: str,
     prepared: bool,
     error: str,
 ) -> None:
     calls: list[tuple[str, str]] = []
-    request = submit(client, "en", choice)
-    qwen = (
-        FakeVoice("Qwen", calls, QWEN_AUDIO, qwen_failure)
-        if qwen_failure != "unsupported"
-        else None
-    )
+    request = submit(client, "en")
+    qwen = FakeVoice("Qwen", calls, QWEN_AUDIO, qwen_failure)
     speech = SpeechRouter(FakeVoice("Piper", calls, failure=piper_failure), qwen)
 
     assert process_once(ClientCoachApi(client), FakePreparer(calls), speech)
@@ -199,7 +179,7 @@ def test_qwen_installer_failure_is_acknowledged_before_a_deliberate_retry(
 
     monkeypatch.setattr(qwen_runtime, "_run", fail_install)
     calls: list[tuple[str, str]] = []
-    request = submit(client, "en", "qwen")
+    request = submit(client, "en")
     api, prep = ClientCoachApi(client), FakePreparer(calls)
     speech = SpeechRouter(FakeVoice("Piper", calls), QwenSpeech(runtime=runtime))
 
@@ -212,12 +192,24 @@ def test_qwen_installer_failure_is_acknowledged_before_a_deliberate_retry(
     assert not client.get("/api/phrases?language=en").json()["items"]
     assert not runtime.directory.exists()
 
-    settings = client.get("/api/settings").json()
-    assert client.patch(
-        "/api/settings", json=settings | {"coach_speech_backend": "piper"}
-    ).is_success
     retry = client.post(f"/api/coach/requests/{request}/retry")
     assert retry.json()["request_id"] == request
-    assert process_once(api, prep, speech)
-    assert calls == [("Piper setup", "en"), ("prepare", request), ("Piper", ENGLISH_CARD.text)]
+    repaired = SpeechRouter(FakeVoice("Piper", calls), FakeVoice("Qwen", calls, QWEN_AUDIO))
+    assert process_once(api, prep, repaired)
+    assert calls == [("Qwen setup", "en"), ("prepare", request), ("Qwen", ENGLISH_CARD.text)]
     assert request_status(client, request)["added_count"] == 1
+
+
+def test_coach_ignores_a_retired_field_sent_by_an_older_server() -> None:
+    claim = CoachClaim.model_validate(
+        {
+            "package_id": "request",
+            "text": "sign off",
+            "learning_language": "en",
+            "native_language": "ru",
+            "translation": False,
+            "provider": "autodetect",
+            "speech_backend": "piper",
+        },
+    )
+    assert "speech_backend" not in claim.model_dump()

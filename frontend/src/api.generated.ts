@@ -733,12 +733,6 @@ export interface components {
              * @enum {string}
              */
             provider: "autodetect" | "codex" | "claude" | "gemini-free";
-            /**
-             * Speech Backend
-             * @default auto
-             * @enum {string}
-             */
-            speech_backend: "auto" | "qwen" | "piper";
             /** Text */
             text: string;
             /** Translation */
@@ -1608,12 +1602,6 @@ export interface components {
              * @enum {string}
              */
             coach_provider: "autodetect" | "codex" | "claude" | "gemini-free";
-            /**
-             * Coach Speech Backend
-             * @default auto
-             * @enum {string}
-             */
-            coach_speech_backend: "auto" | "qwen" | "piper";
             /** Daily Due Limit */
             daily_due_limit: number;
             /** Daily New Limit */
@@ -1648,11 +1636,6 @@ export interface components {
              * @enum {string}
              */
             coach_provider?: "autodetect" | "codex" | "claude" | "gemini-free";
-            /**
-             * Coach Speech Backend
-             * @enum {string}
-             */
-            coach_speech_backend?: "auto" | "qwen" | "piper";
             /** Daily Due Limit */
             daily_due_limit?: number;
             /** Daily New Limit */

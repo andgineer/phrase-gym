@@ -48,7 +48,6 @@ test('Settings groups its choices into four labelled panels in order', async ({ 
     await expect(daily.getByLabel(label)).toBeVisible()
   await expect(daily.getByRole('checkbox', { name: 'Play reference on Reveal' })).toBeVisible()
   await expect(panel(page, 'Coach').getByLabel('Coach provider')).toBeVisible()
-  await expect(panel(page, 'Coach').getByLabel('English reference voice')).toBeVisible()
 })
 
 test('the native language chosen under I speak names each row’s help choice', async ({ page }) => {

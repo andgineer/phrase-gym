@@ -103,26 +103,6 @@ test('the Coach provider starts at Autodetect and a chosen one persists', async 
   expect((await storedSettings(page)).coach_provider).toBe('claude')
 })
 
-test('the English reference voice defaults to Qwen and persists both choices', async ({ page }) => {
-  await page.goto('/')
-  const openSettings = () => page.getByRole('button', { name: 'Settings', exact: true }).click()
-  await openSettings()
-  const voice = page.getByLabel('English reference voice')
-  await expect(voice).toHaveValue('auto')
-  await expect(voice.locator('option')).toHaveText(['Qwen', 'Piper'])
-  await expect(page.getByText(/failures require Retry/)).toBeVisible()
-  await expect(page.getByText(/Other languages choose automatically/)).toBeVisible()
-  await savingSettings(page, () => voice.selectOption({ label: 'Piper' }))
-
-  await page.reload()
-  await openSettings()
-  await expect(voice).toHaveValue('piper')
-  await savingSettings(page, () => voice.selectOption({ label: 'Qwen' }))
-  await page.reload()
-  await openSettings()
-  await expect(voice).toHaveValue('auto')
-})
-
 test('a choice switched back while it is being saved ends as chosen last', async ({ page }) => {
   await page.goto('/#en/settings')
   const autoplay = page.getByRole('checkbox', { name: 'Play reference on Reveal' })

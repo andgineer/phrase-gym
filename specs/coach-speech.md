@@ -46,12 +46,6 @@ illustrates the intended delivery. Preserve native 24 kHz mono 16-bit PCM. A tak
 the token budget may be truncated. Retry it once with a larger bounded budget and fail if
 the second take also reaches the limit.
 
-The browser’s **Qwen** choice maps to `auto` so unsupported hosts can use Piper.
-To exercise strict selection through the [HTTP API](development.md#http-api), send
-`{"coach_speech_backend": "qwen"}` with `PATCH /api/settings`; other settings keep their
-values. An unsupported host must fail clearly. Restore `auto` for normal
-selection or `piper` for explicit Piper. This field affects English alone.
-
 ### Serbian StyleTTS2
 
 Use the pinned upstream [Serbian model](https://huggingface.co/adlinga/styletts2-76m-serbian/tree/5b451e8a938f94b4c38b6158fc72be74c67a0a09)

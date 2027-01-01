@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import Field, model_validator
+from pydantic import ConfigDict, Field, model_validator
 
 from phrase_gym.contracts.import_contracts import ImportPhrase
 from phrase_gym.contracts.languages import LearningLanguage, NativeLanguage
@@ -18,7 +18,6 @@ from phrase_gym.contracts.sentence_gaps import (
 from phrase_gym.contracts.strict_model import IDENTITY_PATTERN, StrictModel
 
 CoachProvider = Literal["autodetect", "codex", "claude", "gemini-free"]
-CoachSpeechBackend = Literal["auto", "qwen", "piper"]
 BASIC_SENTENCE = "s1"
 
 
@@ -33,8 +32,10 @@ class CoachWork(StrictModel):
 class CoachClaim(CoachWork):
     """Claimed work with the preparation choices in effect when Coach claimed it."""
 
+    # Coach can be upgraded before its server, which may still send retired fields.
+    model_config = ConfigDict(extra="ignore")
+
     provider: CoachProvider
-    speech_backend: CoachSpeechBackend = "auto"
 
 
 class CoachCorrection(StrictModel):

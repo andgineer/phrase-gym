@@ -2,7 +2,7 @@ import json
 import sqlite3
 from typing import Any, get_args
 
-from phrase_gym.contracts.coach_contracts import CoachProvider, CoachSpeechBackend
+from phrase_gym.contracts.coach_contracts import CoachProvider
 from phrase_gym.contracts.languages import LEARNING_LANGUAGES, LearningLanguage
 from phrase_gym.server.contracts import TRANSLATION_DEFAULTS, Settings
 
@@ -37,12 +37,8 @@ def read_settings(connection: sqlite3.Connection) -> Settings:
     }
     known["translation"] = defaults | translation
     # A backend saved by a later version reads as the default.
-    for key, choices in (
-        ("coach_provider", CoachProvider),
-        ("coach_speech_backend", CoachSpeechBackend),
-    ):
-        if known.get(key) not in get_args(choices):
-            known.pop(key, None)
+    if known.get("coach_provider") not in get_args(CoachProvider):
+        known.pop("coach_provider", None)
     return Settings.model_validate(DEFAULTS | known)
 
 

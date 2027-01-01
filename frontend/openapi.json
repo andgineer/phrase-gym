@@ -148,7 +148,6 @@
         "type": "object"
       },
       "CoachClaim": {
-        "additionalProperties": false,
         "description": "Claimed work with the preparation choices in effect when Coach claimed it.",
         "properties": {
           "learning_language": {
@@ -175,16 +174,6 @@
               "gemini-free"
             ],
             "title": "Provider",
-            "type": "string"
-          },
-          "speech_backend": {
-            "default": "auto",
-            "enum": [
-              "auto",
-              "qwen",
-              "piper"
-            ],
-            "title": "Speech Backend",
             "type": "string"
           },
           "text": {
@@ -2823,16 +2812,6 @@
             "title": "Coach Provider",
             "type": "string"
           },
-          "coach_speech_backend": {
-            "default": "auto",
-            "enum": [
-              "auto",
-              "qwen",
-              "piper"
-            ],
-            "title": "Coach Speech Backend",
-            "type": "string"
-          },
           "daily_due_limit": {
             "maximum": 500.0,
             "minimum": 0.0,
@@ -2922,15 +2901,6 @@
               "gemini-free"
             ],
             "title": "Coach Provider",
-            "type": "string"
-          },
-          "coach_speech_backend": {
-            "enum": [
-              "auto",
-              "qwen",
-              "piper"
-            ],
-            "title": "Coach Speech Backend",
             "type": "string"
           },
           "daily_due_limit": {
