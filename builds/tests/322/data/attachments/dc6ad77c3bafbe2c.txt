@@ -1,0 +1,2 @@
+Building 5b7c078 (commit 5b7c078)
+Building HEAD (commit 5b7c078)
