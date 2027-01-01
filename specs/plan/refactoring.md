@@ -1,125 +1,114 @@
 # Phrase Gym refactoring plan
 
-Use this plan when asked to implement the refactoring. Start with the first remaining
-stage unless the request names one. The [product ladder](implementation-plan.md)
-keeps its own order. Read the [rationale](../decision-refactoring.md) for the
-failure cases, intended boundaries and exclusions.
+Two batches: first the bugs a learner can notice, then the duplicated code. Start with the
+first remaining batch unless the request names one. The [product ladder](implementation-plan.md)
+keeps its own order. The [rationale](../decision-refactoring.md) holds the lasting rules and
+what to leave alone.
 
-## Delivery rule for every stage
+## Delivery
 
-1. Read [AGENTS.md](../../AGENTS.md) and the relevant decisions. Follow the
-   [orchestration handout](orchestration-handout.md) with this stage as the assignment.
-   Check main and preserve unrelated edits. Inspect Actions for the remote HEAD before edits.
-2. Reproduce the case with a focused test, implement just this stage and obtain
-   independent review. Resolve findings and rerun affected checks. For browser
-   behavior use the built client and real server, silent contexts and deterministic
-   barriers. Follow the browser startup precautions. Fake external boundaries.
-3. Remove only the completed stage from this plan in the same commit. Keep remaining
-   numbers stable. With the last stage remove the plan and retain the rationale.
-   Run the [full gate](../../AGENTS.md#done-gate) in order, `uv run inv pre` then
-   `uv run inv test`. Inspect both results before committing.
-4. Commit this stage separately on main and push to origin/main. **Wait for every
-   workflow on the exact pushed SHA to pass before starting another stage.**
-   Inspect failures, fix them within the stage, repeat the gate and push, then
-   verify the new SHA. Missing, cancelled or inaccessible checks block progression.
-5. Report the stage, commit, local results, CI links and outcomes, and any outstanding
-   device checks. Stop after one stage unless asked for more. No release or deployment.
+- Each batch is one deliverable under the [orchestration handout](orchestration-handout.md):
+  one implementer, one independent review, one [full gate](../../AGENTS.md#done-gate), one
+  commit on main and one CI verification. Finish batch 1, including CI, before batch 2.
+- Write the named test first and see it fail for each bug in batch 1, except where the item
+  says otherwise. Add no further test matrix.
+- Remove a finished batch from this file in its own commit. Delete the file with the last one.
+- Deployment is not included.
 
-## 1. Make the practice session own card transitions
+## Batch 1. Fix the bugs
 
-Work in `App.vue`, `StudyCard.vue`, `usePracticeSession.ts` and `usePractice.ts`.
-Use one displayed-card selection for rendering, capture and replay. Route a new
-completion and Retry through the same session guard. Settle media before advancing,
-check the view token again and reuse the pending completion ID and outcome on Retry.
-Block Retry during microphone acquisition or finalization. Release input on every
-exit from practice, including automatic exhaustion and deletion. Keep desktop input
-between cards and preserve [touch and autoplay behavior](../decision-recording-and-comparison.md).
+### 1.1 Turn the microphone off when practice ends
 
-**Prove** a failed grade followed by recording and Retry retains the final bytes
-on the original sentence before the retry request. Cover a next card and a last
-card, a pending permission request, normal last grade, phrase deletion and browsing
-history. Assert recorder state and track lifetime separately.
+`usePracticeSession.ts`, `App.vue`. On desktop the input stays open between cards on purpose.
+When the displayed card becomes null (last card graded, card closed or its phrase deleted),
+call `capture.release()` after the final take is retained. Keep the input between cards and
+the [touch behavior](../decision-recording-and-comparison.md#browser-constraints).
 
-## 2. Finish each recording safely
+**Test:** grading the last card ends the input track. Grading a card with a next one keeps it live.
 
-In `useCapture.ts`, `takeTransfers.ts` and the journal helpers, release the take's
-lock on every terminal path after writes settle. Keep a nonempty checkpoint
-recoverable if the final write fails. Report a local failure and keep the card
-available when an attempted advance cannot retain its take. Allow deliberate silent
-practice afterward. Remove empty capture placeholders without queuing an upload.
+### 1.2 Finish the recording before Retry advances
 
-**Prove** a failed final write after a successful checkpoint allows recovery
-while the original tab remains open. Verify one incomplete upload, no duplicate,
-no recovery of a live recording, and no pending entry, POST or refusal for zero bytes.
-Extend `recording-save-status.spec.ts` and the session tests.
+`App.vue` sends Retry straight to `practice.retry`, bypassing the session. Add `session.retry()`
+that shares the guard and `settleMedia()` with `complete()`, then resends the same pending
+completion. Disable the Retry button in `StudyCard.vue` while the microphone is being requested
+or the take is being processed.
 
-## 3. Preserve the latest settings edit through save and Sync
+**Test:** fail a grade on the last card, record again, press Retry. The take is retained for its
+own sentence before the request goes out, recording has stopped and the completion ID is unchanged.
 
-In `useSettingsAutosave.ts`, `useSettings.ts` and `SettingsPanel.vue`, serialize
-saves and compare the latest edit with the acknowledged document. Refresh the
-mounted editor through the existing [Sync path](../decision-online-only.md#stored-reads-and-sync).
-Reuse the shared settings read. Protect newer, unsaved and failed edits from late
-refreshes. Loading server state must never trigger a save.
+### 1.3 Save only the settings that changed
 
-**Prove** off → on → off across a held PUT sends on then off and reloads off.
-With Settings open, change a limit from a second client, Sync, edit another field
-and reload. Both edits must survive. Cover a delayed refresh racing a local edit
-and a failed save. Check that Sync adds no duplicate settings GET.
+Today the client sends the whole document, so an old copy on one device undoes another device's
+changes, and a reversal made during a save is dropped.
 
-## 4. Preserve Coach drafts during submission
+- **Server** (`api/settings.py`, `settings.py`, `contracts.py`): replace `PUT /api/settings` with
+  `PATCH`. Inside one write transaction apply the submitted fields to the stored settings, merge
+  `translation` per language, validate the combined result and return it. An explicit null still
+  clears the weekly target. Unknown fields stay rejected. Derive the partial contract from
+  `Settings` instead of maintaining a second field list.
+- **Client** (`useSettingsAutosave.ts`, `useSettings.ts`): send the difference between the draft
+  and the last acknowledged settings. When a save finishes, compare the draft with the answer and
+  send any remaining difference. Apply the answer to fields without a newer edit. After a failure
+  keep the edit and send it with the next one, without an automatic retry loop.
+- A full document is still a valid partial one, so existing test callers change only the method.
+  Regenerate the API types. Update the command in `coach-speech.md` and record the rule in
+  [Stored reads and Sync](../decision-online-only.md#stored-reads-and-sync).
+- Add no settings request and no refresh of the open editor on Sync.
 
-Read the [Coach quality decision](../decision-coach-quality.md). In `CoachPage.vue`
-and `useCoachSubmission.ts`, bind Send and Retry to the submitted text, destination
-and replacement identity. On success clear only the matching draft and replacement.
-Keep [request identity and retry semantics](../architecture.md#coach-request-lifetime).
+**Tests:** off → on → off during a held save ends off on the server. Two clients holding the same
+old copy change different fields and both changes survive. Two translation choices for different
+languages also survive. A change that would leave both daily limits at zero is refused.
 
-**Prove** with a held response that new text survives and choosing another failed
-request with identical text preserves its replacement ID. An unchanged send clears
-normally. After a lost response, explicit Retry reuses the frozen request and original ID.
+### 1.4 Keep text typed while Coach is sending
 
-## 5. Read each Library page and Coach inbox consistently
+`CoachPage.vue`. `send()` compares the draft with itself after the answer and always clears it.
+Capture the sent text before the request and pass that to `settled()`. Let `settled()` alone
+decide whether to clear the replacement. Keep the
+[request identity](../architecture.md#coach-request-lifetime).
 
-Read the [Coach quality decision](../decision-coach-quality.md). Use the existing
-`Database.snapshot()` for the related queries in `LibraryService.phrases`,
-`LibraryService.phrase` and `CoachResults.inbox`. Keep write transactions unchanged.
+**Test:** with a held answer, newly typed text survives. An unchanged draft is cleared.
 
-**Prove** with two SQLite connections in WAL mode and a controlled commit between
-queries that deletion yields a coherent list or details response. A final Coach
-rejection must yield either pending work or the notice. A subsequent read must
-show the committed change. No sleep-based races.
+### 1.5 Forget an empty recording
 
-## 6. Read the learning timezone once per scheduling operation
+`useCapture.ts`, `takeTransfers.ts`. A take with no audio is stored as pending, and the server
+refuses it later. Delete its journal entry and release its lock instead. Keep the immediate
+“No audio was captured” message.
 
-Trace `phrase_counts.py`, `lesson_choices.py` and `practice_selection.py` into
-`scheduling.py`. Resolve the zone from settings once within the read snapshot or
-write transaction and pass it to date calculations in loops. Update all callers.
-Preserve FSRS, learning-day boundaries, filters and ordering.
+**Test:** an empty take leaves no journal entry, no upload request and no later refusal notice.
 
-**Prove** with SQL tracing that increasing studied rows at fixed lesson count
-does not increase settings SELECTs for summaries, lesson choices or selection.
-Compare due counts and chosen cards across midnight, DST and a timezone change
-between operations. Use query counts for the regression assertion.
+### 1.6 Read each list from one snapshot
 
-## 7. Share verified speech model installation
+Use `Database.snapshot()` instead of `read()` in `LibraryService.phrases`,
+`LibraryService.phrase` and `CoachResults.inbox`. The existing suites cover the results; add no
+race test.
 
-Read [Coach quality](../decision-coach-quality.md) and [speech runtimes](../coach-speech.md).
-Extract the common manifest, verification, staging and concurrent publication
-logic from `qwen_model.py` and `styletts_model.py`. Supply model-specific pins,
-paths, fetch function and diagnostics as data. Apply the stronger symlink checks
-to both. Keep runtime setup, synthesis, Piper and installed cache paths unchanged.
+## Batch 2. Remove the duplication
 
-**Prove** with parameterized temporary directories and fake downloads that both
-models reuse valid caches, reject unexpected, missing, corrupt and symlinked
-content, leave no partial installation on failure and verify a concurrent winner.
+Behavior, messages, prompts, provider payloads and cache folders stay the same. Read
+[Coach quality](../decision-coach-quality.md) first.
 
-## 8. Share quota duration handling
+### 2.1 One installer for pinned voice models
 
-Read [Coach quality](../decision-coach-quality.md) and the
-[provider rules](../architecture.md#coach-provider-selection). Share the pure
-relative reset parser and duration formatter in `coach/agents/ai_agent.py` and
-`antigravity_errors.py`. Keep provider-specific classification, absolute reset
-times, messages and fallback rules in their adapters.
+Move the manifest reading, download, verification, staging and publication shared by
+`qwen_model.py` and `styletts_model.py` into one module. Each voice keeps its repository,
+revision, manifest, folder and display name as data. Apply the stricter StyleTTS symlink checks to
+both. Combine the matching cases of `test_qwen_assets.py` and `test_styletts_assets.py` into one
+parameterized suite. Leave the speech runtime installers and Piper alone.
 
-**Prove** both adapters retain their diagnostics for missing reset times,
-sub-minute waits and multi-day durations, including Antigravity's daily/weekly
-boundary and subscription absolute times. Use synthetic CLI output.
+### 2.2 One home for CLI error reading
+
+Split `coach/agents/ai_agent.py`: running a CLI stays, interpreting its errors moves to a new
+module. Share the safe file read, the first-match summary loop, the relative reset parser and the
+duration format with `antigravity_errors.py`. Each provider keeps its own error patterns, advice,
+absolute reset times and failure wording. Update importers and tests, with no re-exports. The
+existing message tests must pass with only their imports changed.
+
+### 2.3 Read the timezone once per operation
+
+In `scheduling.py` let `effective_due`, `learning_day`, `next_day_start` and `graded_today` take
+the zone instead of a connection. Callers resolve it once inside their transaction, so loops in
+`phrase_counts.py`, `lesson_choices.py` and `practice_selection.py` stop reading settings per
+phrase. Add no cache.
+
+**Test:** the number of settings reads for lesson counts is the same with 2 and 20 studied phrases.
+Existing scheduling tests cover day boundaries.

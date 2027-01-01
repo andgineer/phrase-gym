@@ -1,98 +1,53 @@
 # Refactoring rationale and scope
 
-The goal is to make a learner action have one owner from start to finish.
-Keep the current Vue interface, generated contract, SQLite schema, scheduling
-policy and separation between server and Coach. Spend complexity where a
-mistake can lose work, leave a microphone open or give inconsistent answers.
+Refactor to make the code simpler: one owner per rule, no copied workflows and focused modules.
+Fix bugs a learner can notice. Leave theoretical failures alone when they are very rare and
+recover by themselves. The Vue interface, database schema, scheduling policy and the separation
+of server and Coach are not refactoring targets.
 
-## Practice owns the transition, capture owns the take
+## Rules
 
-A failed grade leaves the learner on a card where they can record again.
-Retry can then advance directly through the practice request code, bypassing the
-session that normally stops recording. The old sentence still owns the take.
-If the last card disappears, the learner can lose the Stop control while recording
-continues. A separate failure occurs on ordinary completion. The recorder stops,
-but the desktop input track stays live because the application remains mounted.
+**The practice session owns every card change.** Grading, Retry, deletion and running out of cards
+all finish the current take before the card changes. Otherwise a recording can outlive the screen
+that holds its Stop button. Leaving practice also closes the microphone. Between cards a desktop
+input stays open for the [Bluetooth reason](decision-recording-and-comparison.md#browser-constraints).
 
-These are different lifetimes. The session knows which card is displayed and
-whether the learner is leaving. It should apply that decision to every transition.
-The recorder knows when the encoder has finished. Keep [desktop input reuse and
-touch release](decision-recording-and-comparison.md#browser-constraints) intact.
-The reducer remains pure. Sharing the displayed card also keeps history playback
-and capture tied to the same sentence without changing the grade target.
+**A settings save carries only what the learner changed.** Each device may hold an old copy of the
+settings because [stored reads](decision-online-only.md#stored-reads-and-sync) are reused. Sending the
+whole copy would silently undo changes made on another device. Refreshing more often would cost
+requests and still leave a gap. The server combines the change with its current settings and
+validates the result. If two devices change the same setting, the last one wins.
 
-Browser storage introduces a third lifetime. A failed final journal write can
-leave a usable checkpoint locked until the owning document closes. The lock is
-per take, so unrelated recordings still work. Releasing it too early would let
-another tab upload an unfinished take. Release it after the writer finishes,
-even on failure. A zero-byte recording has nothing to recover and otherwise
-becomes a permanent server refusal. The learner should see the capture error
-once and retain control of any recoverable audio.
+**An answer is compared with what was sent, not with what is on screen.** The learner can keep
+typing or switching while a request runs. Settings then sends the remaining difference. Coach keeps
+the new text, because each Send is a [separate request](architecture.md#coach-request-lifetime).
+This difference in intent is why the two do not share a form framework.
 
-## Separate the submitted value from the editable value
+**An answer built from several queries reads one database snapshot.** A deletion or a Coach result
+saved between the queries cannot then produce a contradictory answer. This takes no write lock.
 
-A settings change can be reversed while the first request is in flight. Comparing
-the reversal with the previous saved value drops it. The server can then store
-autoplay on while the screen shows off and reports success. Comparing with the
-acknowledgement keeps the latest edit authoritative. A second risk comes from
-saving whole documents. Sync can refresh playback while leaving the open editor
-stale, so a later edit silently restores another device's old limit. The editor
-and playback need the same [refreshed settings](decision-online-only.md#stored-reads-and-sync).
-This scope covers explicit refresh and local edits, without promising general
-multi-device conflict resolution.
+**Date calculations receive the timezone as an input.** One operation resolves it once, so its cost
+does not grow with the library. A process-wide cache is excluded because it could outlive a
+timezone change.
 
-Coach has a similar timing issue but different intent. An acknowledgement of
-one Send can erase the next phrase if it compares the live draft to itself.
-Even identical text can refer to a different failed request. Preserve the
-[submitted identity](architecture.md#coach-request-lifetime) separately from the
-draft. Settings coalesces edits, whereas each deliberate Coach Send is distinct.
-A shared form framework would obscure that difference.
-
-## One database view per answer
-
-A Library listing can read a phrase just before another tab deletes it, then
-index an empty sentence list. Coach can read notices just before the final
-rejection commits and count pending work just after it. The resulting empty inbox
-with zero pending work can be reused for up to 24 hours. Each query is valid
-alone. A deferred SQLite read transaction gives all parts of the answer one
-consistent view while allowing writers to proceed under WAL. Reuse the existing
-[database boundary](architecture.md#database-access) without adding polling or
-a write lock.
-
-Scheduling has a separate cost. A summary of 10,000 due rows issued 10,000
-settings reads to resolve one timezone. Lesson summaries repeat the work and
-selection can incur it while holding a write lock. Passing the zone into date
-calculations makes their inputs explicit and keeps settings reads independent
-of phrase count. A process-wide cache would risk using yesterday's preference
-after the learner changes timezone.
-
-## Share invariants, keep provider choices local
-
-Qwen and StyleTTS install pinned files through nearly identical workflows.
-Their checks already differ for a symlink at the model directory root. Both
-verify file hashes. The reason to consolidate is to maintain one verification
-and publication rule. Each backend still owns its revision, manifest, location
-and [runtime constraints](coach-speech.md). A general speech plugin layer would
-add complexity without helping either installer.
-
-The CLI adapters also duplicate relative quota duration parsing and formatting.
-Those calculations can be tested once. Provider-specific error recognition and
-advice determine what Coach does next and must stay explicit. These changes
-have no language-quality objective. Preserve prompts, model choices, provider
-payloads and interpretation of card answers.
+**Voices share installation, providers share parsing.** Verifying and publishing a pinned model is
+one rule for every voice. Reading CLI output and reset durations is one rule for every provider.
+Revisions, error patterns and advice stay with the voice or provider they describe, without a
+general plugin layer.
 
 ## Where to stop
 
-The largest handwritten production Python and TypeScript modules measured 256
-and 255 lines, close to the repository's 250-line target. No production module
-justifies wholesale decomposition on size alone. The useful split is where two
-paths enforce the same rule differently. Keep Extra and Daily under one owner
-for request ordering and reconciliation. Keep publication and completion
-transactions whole. A long Vue prop list alone does not justify a global store.
+The code has no oversized modules to break up: handwritten production files stay near the
+[250-line target](../AGENTS.md#architecture-and-file-structure). Split a file when it holds two
+responsibilities, not to reach a number.
 
-Add regression tests beside the workflow they exercise. Large test files such
-as `test_card_checks.py` and `study.spec.ts` cover several groups of behavior.
-Use focused suites for new cases and move related tests together when that
-clarifies ownership. Avoid unrelated test reshuffling and line-count targets
-as measures of success. The evidence of improvement is observable behavior,
-bounded database work and one implementation of each shared rule.
+Leave these as they are:
+
+- The repeated constructors of the practice services. A base class would couple separate workflows
+  to save a few lines.
+- The Qwen and StyleTTS runtime installers. Their steps differ where it matters.
+- Daily and Extra request ordering in one composable, and whole publication and completion
+  transactions.
+- The long property list of the practice card. It does not justify a global store.
+- A take whose final write fails in browser storage. Its last checkpoint is recovered when the app
+  is next opened after the original page closes.
