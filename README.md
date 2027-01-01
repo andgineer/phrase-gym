@@ -89,7 +89,7 @@
 | src/phrase\_gym/deploy/tailscale\_route.py             |       30 |        2 |     93% |     19-20 |
 | src/phrase\_gym/deploy/windows\_host.py                |       69 |       30 |     57% |21-75, 126-134, 138 |
 | src/phrase\_gym/deploy/windows\_task.py                |       50 |        0 |    100% |           |
-| src/phrase\_gym/installation.py                        |       44 |        2 |     95% |     55-56 |
+| src/phrase\_gym/installation.py                        |       45 |        2 |     96% |     56-57 |
 | src/phrase\_gym/server/allowance.py                    |       27 |        0 |    100% |           |
 | src/phrase\_gym/server/api/coach.py                    |       79 |        0 |    100% |           |
 | src/phrase\_gym/server/api/deletion.py                 |       27 |        1 |     96% |        29 |
@@ -158,7 +158,7 @@
 | src/phrase\_gym/server/storage.py                      |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                       |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py                |       18 |        0 |    100% |           |
-| **TOTAL**                                              | **6990** |  **304** | **96%** |           |
+| **TOTAL**                                              | **6991** |  **304** | **96%** |           |
 
 
 ## Setup coverage badge
