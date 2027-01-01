@@ -32,7 +32,7 @@ def server(monkeypatch, tmp_path):
     found = LocalServer(monkeypatch, tmp_path, port, __version__)
     for module in (server_deploy, server_backup):
         monkeypatch.setattr(module, "RemoteHost", lambda destination: found)
-    monkeypatch.setattr(server_deploy, "source_checkout", lambda: None)
+    monkeypatch.setattr(server_deploy, "require_published", lambda: None)
     for module in (server_deploy, server_switch):
         monkeypatch.setattr(module, "reachable_from_here", lambda install: True)
     found.health()
@@ -47,6 +47,7 @@ def deploy(server, tmp_path, **options):
         "rollback": False,
         "uploads_finished": True,
         "wheel": None,
+        "ref": None,
         "https_port": 8443,
         "port": server.old.port,
     }

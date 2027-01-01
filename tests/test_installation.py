@@ -1,4 +1,6 @@
 import json
+import re
+import subprocess
 import sys
 from importlib.metadata import PackageNotFoundError
 from pathlib import Path
@@ -7,7 +9,12 @@ import pytest
 
 from phrase_gym import installation
 from phrase_gym.coach import main as coach_cli
-from phrase_gym.installation import __version__, source_checkout, version_text
+from phrase_gym.installation import (
+    __version__,
+    current_version,
+    source_checkout,
+    version_text,
+)
 from phrase_gym.server import main as server_cli
 
 
@@ -71,3 +78,32 @@ def test_both_commands_print_their_version_on_one_line(monkeypatch, capsys, comm
         cli.main()
     assert exit_.value.code == 0
     assert capsys.readouterr().out == f"{command} {__version__} (source checkout {checkout})\n"
+
+
+def git(folder, *args):
+    settings = ["user.name=t", "user.email=t@example.org", "commit.gpgsign=false"]
+    options = [part for setting in settings for part in ("-c", setting)]
+    subprocess.run(["git", *options, *args], cwd=folder, check=True, capture_output=True)
+
+
+def test_an_editable_install_follows_its_checkout_without_a_reinstall(monkeypatch, tmp_path):
+    monkeypatch.setattr(installation, "version", lambda name: "0.0.1")
+    monkeypatch.setattr(installation, "source_checkout", lambda: tmp_path)
+    assert current_version() == "0.0.1"
+    git(tmp_path, "init", "-q")
+    (tmp_path / "app.py").write_text("one", encoding="utf-8")
+    git(tmp_path, "add", ".")
+    git(tmp_path, "commit", "-qm", "one")
+    assert current_version() == "0.0.1"
+    git(tmp_path, "tag", "v1.0.2")
+    assert current_version() == "1.0.2"
+    git(tmp_path, "commit", "-qm", "two", "--allow-empty")
+    assert re.fullmatch(r"1\.0\.2\+g[0-9a-f]{7,}", current_version())
+    (tmp_path / "app.py").write_text("edited", encoding="utf-8")
+    assert re.fullmatch(r"1\.0\.2\+g[0-9a-f]{7,}\.dirty", current_version())
+
+
+def test_a_regular_install_reports_its_recorded_version(monkeypatch):
+    monkeypatch.setattr(installation, "version", lambda name: "1.0.2")
+    monkeypatch.setattr(installation, "source_checkout", lambda: None)
+    assert current_version() == "1.0.2"

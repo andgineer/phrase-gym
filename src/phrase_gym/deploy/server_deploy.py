@@ -2,7 +2,7 @@ import argparse
 import tempfile
 from pathlib import Path
 
-from phrase_gym.deploy.checkout_package import build_checkout
+from phrase_gym.deploy.checkout_package import build_ref
 from phrase_gym.deploy.library_move import move_library, require_no_library
 from phrase_gym.deploy.live_server import live_install, require_openable
 from phrase_gym.deploy.remote_host import RemoteHost
@@ -37,10 +37,16 @@ def add_deploy_options(parser: argparse.ArgumentParser) -> None:
         default=8020,
         help="Loopback port on the server (default: %(default)s)",
     )
-    parser.add_argument(
+    package = parser.add_mutually_exclusive_group()
+    package.add_argument(
+        "--ref",
+        help="Build and deploy this version tag or commit of the source checkout; an install "
+        "from source always needs it",
+    )
+    package.add_argument(
         "--wheel",
         type=Path,
-        help="Deploy this package file instead of this version or source checkout",
+        help="Deploy this package file instead of the published release",
     )
     library = parser.add_mutually_exclusive_group()
     library.add_argument(
@@ -90,6 +96,19 @@ def upgrade(
     return notes
 
 
+def require_published() -> None:
+    if checkout := source_checkout():
+        raise ServiceError(
+            f"Phrase Gym is installed from source in {checkout}. Name the version to deploy: "
+            "--ref v1.2.3 for a release, --ref HEAD for the latest commit, or any commit hash.",
+        )
+    if "+" in __version__:
+        raise ServiceError(
+            f"Version {__version__} was built from source and is not on PyPI. Deploy its package "
+            "file with --wheel.",
+        )
+
+
 def deploy_server(args: argparse.Namespace, folder: Path | None = None) -> str:
     folder = folder or deploy_folder()
     if args.switch_library and not args.uploads_finished:
@@ -97,11 +116,16 @@ def deploy_server(args: argparse.Namespace, folder: Path | None = None) -> str:
             "The server cannot see recordings that still wait in a browser. Open Phrase Gym on "
             "every device, let the uploads finish, then repeat with --uploads-finished.",
         )
-    checkout = source_checkout()
-    if checkout is None or args.wheel or args.rollback:
+    if args.rollback or args.wheel:
         return deploy_package(args, folder)
-    with tempfile.TemporaryDirectory(prefix="phrase-gym-package-") as output:
-        args.wheel = build_checkout(checkout, Path(output))
+    if not args.ref:
+        require_published()
+        return deploy_package(args, folder)
+    checkout = source_checkout()
+    if checkout is None:
+        raise ServiceError("--ref builds from source, so it needs Phrase Gym installed with -e.")
+    with tempfile.TemporaryDirectory(prefix="phrase-gym-package-") as build:
+        args.wheel = build_ref(checkout, args.ref, Path(build))
         return deploy_package(args, folder)
 
 

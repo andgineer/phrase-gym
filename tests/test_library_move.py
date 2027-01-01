@@ -146,6 +146,7 @@ def test_deploy_refuses_a_second_library_before_any_change(monkeypatch, tmp_path
 
     monkeypatch.setattr(server_deploy, "RemoteHost", lambda destination: Occupied())
     monkeypatch.setattr(server_deploy, "source_checkout", lambda: None)
+    monkeypatch.setattr(server_deploy, "__version__", "1.2.3")
     monkeypatch.setattr(server_deploy, "machine_origin", lambda host, port: "https://vm.ts.net")
     monkeypatch.setattr(server_deploy, "check_route", lambda *args: None)
     args = argparse.Namespace(
@@ -154,6 +155,7 @@ def test_deploy_refuses_a_second_library_before_any_change(monkeypatch, tmp_path
         port=8020,
         library=tmp_path,
         wheel=None,
+        ref=None,
         switch_library=None,
         rollback=False,
     )

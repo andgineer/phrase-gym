@@ -15,7 +15,6 @@ from phrase_gym.deploy import remote_host, server_deploy, server_release, tailsc
 from phrase_gym.deploy.remote_host import RemoteHost
 from phrase_gym.deploy.server_unit import ServerInstall, server_unit
 from phrase_gym.deploy.service import ServiceError
-from phrase_gym.installation import __version__
 from phrase_gym.server import storage
 
 ORIGIN = "https://vm.example.ts.net:8443"
@@ -61,9 +60,20 @@ class FakeHost:
         output.write(self.database)
 
 
-def deploy(monkeypatch, tmp_path, host, reachable=True, https_port=8443, wheel=None, checkout=None):
+def deploy(
+    monkeypatch,
+    tmp_path,
+    host,
+    reachable=True,
+    https_port=8443,
+    wheel=None,
+    checkout=None,
+    ref=None,
+    version="1.2.3",
+):
     monkeypatch.setattr(server_deploy, "RemoteHost", lambda destination: host)
     monkeypatch.setattr(server_deploy, "source_checkout", lambda: checkout)
+    monkeypatch.setattr(server_deploy, "__version__", version)
     monkeypatch.setattr(server_deploy, "reachable_from_here", lambda install: reachable)
     args = argparse.Namespace(
         host="ubuntu@vm",
@@ -71,6 +81,7 @@ def deploy(monkeypatch, tmp_path, host, reachable=True, https_port=8443, wheel=N
         port=8020,
         library=None,
         wheel=wheel,
+        ref=ref,
         switch_library=None,
         rollback=False,
     )
@@ -85,7 +96,7 @@ def test_deploy_installs_this_release_and_publishes_it_only_when_healthy(monkeyp
     host = FakeHost(database=b"library")
     report = deploy(monkeypatch, tmp_path, host)
     order = [
-        step(host, f"phrase-gym=={__version__}"),
+        step(host, "phrase-gym==1.2.3"),
         step(host, "sqlite3"),
         step(host, "systemctl restart phrase-gym"),
         step(host, "/api/health"),
@@ -114,20 +125,37 @@ def test_a_package_file_replaces_the_published_release(monkeypatch, tmp_path):
     assert "Phrase Gym 9.1.0.dev2 runs at" in report
 
 
-def test_a_source_checkout_deploys_its_own_commit(monkeypatch, tmp_path):
-    def build(checkout, output):
-        assert checkout == tmp_path / "checkout"
-        wheel = output / "phrase_gym-1.0.1+gabc1234-py3-none-any.whl"
+def test_ref_deploys_exactly_that_version_of_the_checkout(monkeypatch, tmp_path):
+    def build(checkout, ref, folder):
+        assert (checkout, ref) == (tmp_path / "checkout", "abc1234")
+        wheel = folder / "phrase_gym-1.0.1+gabc1234-py3-none-any.whl"
         wheel.write_bytes(b"this commit")
         return wheel
 
-    monkeypatch.setattr(server_deploy, "build_checkout", build)
+    monkeypatch.setattr(server_deploy, "build_ref", build)
     host = FakeHost()
-    report = deploy(monkeypatch, tmp_path, host, checkout=tmp_path / "checkout")
+    report = deploy(monkeypatch, tmp_path, host, checkout=tmp_path / "checkout", ref="abc1234")
     assert host.sent.getvalue() == b"this commit"
     assert "phrase-gym==" not in host.scripts[step(host, "uv pip install")]
     assert '"version":"1.0.1+gabc1234"' in host.scripts[step(host, "/api/health")]
     assert "Phrase Gym 1.0.1+gabc1234 runs at" in report
+
+
+@pytest.mark.parametrize(
+    ("options", "message"),
+    [
+        ({"checkout": "/src/phrase-gym"}, "installed from source in /src/phrase-gym.*--ref"),
+        ({"version": "1.0.2+gabc1234"}, "not on PyPI"),
+        ({"ref": "v1.0.2"}, "needs Phrase Gym installed with -e"),
+    ],
+)
+def test_an_unclear_source_is_refused_before_the_server_is_contacted(
+    monkeypatch, tmp_path, options, message
+):
+    host = FakeHost()
+    with pytest.raises(ServiceError, match=message):
+        deploy(monkeypatch, tmp_path, host, **options)
+    assert host.scripts == []
 
 
 @pytest.mark.parametrize("name", ["other-1.0-py3-none-any.whl", "phrase_gym-1.0.tar.gz"])

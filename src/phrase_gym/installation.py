@@ -1,4 +1,6 @@
 import json
+import re
+import subprocess
 from importlib.metadata import PackageNotFoundError, distribution, version
 from pathlib import Path
 from urllib.parse import unquote, urlparse
@@ -6,7 +8,19 @@ from urllib.parse import unquote, urlparse
 from platformdirs import user_data_path
 
 DISTRIBUTION = "phrase-gym"
-__version__ = version(DISTRIBUTION)
+DESCRIBE = (
+    "git",
+    "describe",
+    "--dirty",
+    "--tags",
+    "--long",
+    "--abbrev=7",
+    "--match",
+    "v[0-9]*.[0-9]*.[0-9]*",
+)
+DESCRIPTION = re.compile(
+    r"v(?P<tag>[\d.]+)-(?P<distance>\d+)-(?P<commit>g[0-9a-f]+)(?P<dirty>-dirty)?",
+)
 # Libraries of earlier releases stay in the "phrase-gym" folder, which this version never opens.
 LIBRARY_APP = "phrase-gym-bank"
 
@@ -26,6 +40,36 @@ def source_checkout() -> Path | None:
     if not origin.get("dir_info", {}).get("editable"):
         return None
     return Path(unquote(urlparse(origin.get("url", "")).path))
+
+
+def checkout_version(checkout: Path) -> str | None:
+    try:
+        result = subprocess.run(  # noqa: S603
+            DESCRIBE,
+            cwd=checkout,
+            capture_output=True,
+            text=True,
+            check=False,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
+        )
+    except OSError:
+        return None
+    found = DESCRIPTION.fullmatch(result.stdout.strip())
+    if not found:
+        return None
+    if found["distance"] == "0" and not found["dirty"]:
+        return found["tag"]
+    return f"{found['tag']}+{found['commit']}{'.dirty' if found['dirty'] else ''}"
+
+
+def current_version() -> str:
+    # An editable install records its version once, while its code follows the checkout.
+    checkout = source_checkout()
+    followed = checkout_version(checkout) if checkout else None
+    return followed or version(DISTRIBUTION)
+
+
+__version__ = current_version()
 
 
 def version_text(command: str) -> str:

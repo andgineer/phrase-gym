@@ -44,6 +44,11 @@ repos:
         pass_filenames: false
   - repo: local
     hooks:
+      - id: portable-release-tools
+        name: Release and deployment code runs on Python 3.10
+        entry: uvx vermin==1.6.0 --quiet --no-tips --eval-annotations --target=3.10- --violations
+        language: system
+        files: ^(scripts/release|src/phrase_gym/(installation|deploy/(?!windows_)\w+))\.py$
       - id: uv-lock
         name: Dependency lock
         entry: uv lock --check
