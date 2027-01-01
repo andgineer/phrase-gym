@@ -1,0 +1,4 @@
+Checking ubuntu@vm
+Installing phrase-gym 1.2.3
+Database backup: /tmp/pytest-of-runner/pytest-0/test_deploy_installs_this_rele0/backups/phrase-gym-20270101-194355.sqlite3
+Starting the service
