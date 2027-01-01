@@ -1,0 +1,1 @@
+Building commit 8ee3b98 from /tmp/pytest-of-runner/pytest-0/test_an_outdated_committed_cli0/checkout

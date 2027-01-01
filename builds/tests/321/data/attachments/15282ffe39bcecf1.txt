@@ -1,0 +1,2 @@
+Checking ubuntu@vm
+Installing phrase-gym 0.0+gb2872dae6
