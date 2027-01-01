@@ -11,7 +11,7 @@ from phrase_gym.server.practice_views import (
     PracticeConflictError,
     start_traversal,
 )
-from phrase_gym.server.scheduling import learning_day
+from phrase_gym.server.scheduling import learning_day, learning_zone
 from phrase_gym.server.storage import Database
 
 
@@ -41,7 +41,8 @@ class ExtraPractice:
                 return ExtraResult(receipt=receipt, replayed=True, state=None)
             require_lesson(connection, request.lesson_id, request.language)
             now = self.clock()
-            day = learning_day(connection, now)
+            zone = learning_zone(connection)
+            day = learning_day(zone, now)
             language = request.language
             due_target, new_target = extend_targets(connection, day, language)
             start_traversal(connection, day, language, "extra", request.lesson_id)
@@ -56,9 +57,9 @@ class ExtraPractice:
                 "VALUES (?, 'extra', ?, ?)",
                 (request.operation_id, payload, receipt.model_dump_json()),
             )
-            advance(connection, now, language, self.rng)
+            advance(connection, now, zone, language, self.rng)
             return ExtraResult(
                 receipt=receipt,
                 replayed=False,
-                state=practice_state(connection, now, day, language),
+                state=practice_state(connection, now, zone, language),
             )

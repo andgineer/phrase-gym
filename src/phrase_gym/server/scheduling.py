@@ -31,28 +31,27 @@ def learning_zone(connection: sqlite3.Connection) -> ZoneInfo:
     return ZoneInfo(read_settings(connection).learning_timezone)
 
 
-def learning_day(connection: sqlite3.Connection, instant: datetime) -> str:
-    return instant.astimezone(learning_zone(connection)).date().isoformat()
+def learning_day(zone: ZoneInfo, instant: datetime) -> str:
+    return instant.astimezone(zone).date().isoformat()
 
 
-def next_day_start(connection: sqlite3.Connection, instant: datetime) -> datetime:
-    zone = learning_zone(connection)
+def next_day_start(zone: ZoneInfo, instant: datetime) -> datetime:
     tomorrow = instant.astimezone(zone).date() + timedelta(days=1)
     return datetime.combine(tomorrow, datetime.min.time(), zone).astimezone(UTC)
 
 
-def effective_due(connection: sqlite3.Connection, phrase: ScheduleRecord) -> datetime:
+def effective_due(zone: ZoneInfo, phrase: ScheduleRecord) -> datetime:
     # A changed timezone must not reopen a phrase on the learning day it was studied or graded.
     latest = phrase.last_review or phrase.studied_at
     if phrase.due_at is None or latest is None:
         raise ValueError("A studied phrase must have a due date and a review or study date.")
     due = datetime.fromisoformat(phrase.due_at)
-    return max(due, next_day_start(connection, datetime.fromisoformat(latest)))
+    return max(due, next_day_start(zone, datetime.fromisoformat(latest)))
 
 
-def graded_today(connection: sqlite3.Connection, phrase: ScheduleRecord, day: str) -> bool:
+def graded_today(zone: ZoneInfo, phrase: ScheduleRecord, day: str) -> bool:
     last = phrase.last_review
-    return last is not None and learning_day(connection, datetime.fromisoformat(last)) == day
+    return last is not None and learning_day(zone, datetime.fromisoformat(last)) == day
 
 
 def _scheduler(connection: sqlite3.Connection) -> Scheduler:
@@ -60,7 +59,7 @@ def _scheduler(connection: sqlite3.Connection) -> Scheduler:
 
 
 def _review(
-    connection: sqlite3.Connection,
+    zone: ZoneInfo,
     scheduler: Scheduler,
     fsrs_json: str | None,
     rating: str,
@@ -68,34 +67,36 @@ def _review(
 ) -> Card:
     card = Card.from_dict(json.loads(fsrs_json)) if fsrs_json else Card()
     updated, _ = scheduler.review_card(card, RATINGS[rating], review_datetime=instant)
-    updated.due = max(updated.due, next_day_start(connection, instant))
+    updated.due = max(updated.due, next_day_start(zone, instant))
     return updated
 
 
 def schedule(
     connection: sqlite3.Connection,
+    zone: ZoneInfo,
     fsrs_json: str | None,
     rating: str,
     instant: datetime,
 ) -> tuple[str, str]:
-    updated = _review(connection, _scheduler(connection), fsrs_json, rating, instant)
+    updated = _review(zone, _scheduler(connection), fsrs_json, rating, instant)
     return json.dumps(updated.to_dict()), updated.due.isoformat()
 
 
 def return_days(
     connection: sqlite3.Connection,
+    zone: ZoneInfo,
     phrase: PhraseRecord,
     instant: datetime,
 ) -> dict[str, int] | None:
-    day = learning_day(connection, instant)
-    if graded_today(connection, phrase, day):
+    day = learning_day(zone, instant)
+    if graded_today(zone, phrase, day):
         return None
     scheduler = _scheduler(connection)
     today = date.fromisoformat(day)
     days = {}
     for rating in RATINGS:
-        due = _review(connection, scheduler, phrase.fsrs_json, rating, instant).due
-        days[rating] = (date.fromisoformat(learning_day(connection, due)) - today).days
+        due = _review(zone, scheduler, phrase.fsrs_json, rating, instant).due
+        days[rating] = (date.fromisoformat(learning_day(zone, due)) - today).days
     return days
 
 

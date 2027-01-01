@@ -2,6 +2,7 @@ import random
 import sqlite3
 from collections.abc import Sequence
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from phrase_gym.server.contracts import Stage
 from phrase_gym.server.practice_contracts import Rating
@@ -12,9 +13,9 @@ from phrase_gym.server.scheduling import effective_due
 FOLLOWING: dict[Stage, Stage] = {"discover": "reconstruct", "reconstruct": "recall"}
 
 
-def is_rehearsal(connection: sqlite3.Connection, phrase: PhraseRecord, now: datetime) -> bool:
+def is_rehearsal(zone: ZoneInfo, phrase: PhraseRecord, now: datetime) -> bool:
     """Library Practice ahead of the next due visit, whose help and variety it must not use up."""
-    return phrase.studied_at is not None and effective_due(connection, phrase) > now
+    return phrase.studied_at is not None and effective_due(zone, phrase) > now
 
 
 def finish_step(connection: sqlite3.Connection, phrase: PhraseRecord, stage: Stage) -> None:

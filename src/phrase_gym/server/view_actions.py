@@ -8,7 +8,7 @@ from phrase_gym.server.practice_views import (
     require_view,
     view_phrase,
 )
-from phrase_gym.server.scheduling import learning_day
+from phrase_gym.server.scheduling import learning_day, learning_zone
 from phrase_gym.server.storage import Database
 
 
@@ -20,10 +20,11 @@ class ViewActions:
     def reveal(self, action: ViewAction) -> PracticeCard:
         now = self.clock()
         with self.database.write() as connection:
-            view = require_view(connection, learning_day(connection, now), action)
+            zone = learning_zone(connection)
+            view = require_view(connection, learning_day(zone, now), action)
             connection.execute(
                 "UPDATE current_view SET revealed=1 WHERE language=?",
                 (view.language,),
             )
             view = load_view(connection, view.language) or view
-            return practice_card(connection, view, view_phrase(connection, view), now)
+            return practice_card(connection, view, view_phrase(connection, view), now, zone)

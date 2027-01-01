@@ -15,11 +15,11 @@ from phrase_gym.coach.agents import antigravity
 from phrase_gym.coach.gemini_cli import GeminiCli
 from phrase_gym.coach.paths import runtime_python
 from phrase_gym.coach.piper_speech import PiperSpeech, configured_piper
-from phrase_gym.coach.qwen_model import QwenModel
+from phrase_gym.coach.qwen_model import QWEN_MODEL
 from phrase_gym.coach.qwen_runtime import QwenRuntime
 from phrase_gym.coach.recognition import Recognizer
 from phrase_gym.coach.speech_routing import SpeechRouter
-from phrase_gym.coach.styletts_model import StyleTTSModel
+from phrase_gym.coach.styletts_model import STYLETTS_MODEL
 from phrase_gym.coach.styletts_runtime import StyleTTSRuntime
 from phrase_gym.coach.voice_download import DownloadError, PinnedFile
 from phrase_gym.coach.voice_provisioning import PINNED_VOICES, PinnedVoice, VoiceProvisioner
@@ -114,8 +114,8 @@ def test_coach_keeps_runtimes_and_models_in_one_per_user_folder(
     assert speech.provisioner.voice_file == speech.config_path
     assert speech.provisioner.runtime_dir == data / "piper-1.8.0"
     assert speech.provisioner.cache_dir == data / "models" / "voices"
-    assert QwenModel().directory.parent == data / "models"
-    assert StyleTTSModel().directory.parent == data / "models"
+    assert QWEN_MODEL.directory.parent == data / "models"
+    assert STYLETTS_MODEL.directory.parent == data / "models"
     assert QwenRuntime().directory.parent == data
     assert StyleTTSRuntime().directory.parent == data
 

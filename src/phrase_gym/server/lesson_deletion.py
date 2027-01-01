@@ -14,6 +14,7 @@ from phrase_gym.server.lesson_contracts import (
     LessonPhraseCount,
 )
 from phrase_gym.server.practice_selection import keep_begun_phrases
+from phrase_gym.server.scheduling import learning_zone
 from phrase_gym.server.storage import Database
 
 
@@ -67,18 +68,19 @@ class LessonDeletion:
                     confirmation=expected,
                 )
             now = self.clock()
+            zone = learning_zone(connection)
             data_dir = self.database.data_dir
             unfinished = [
                 phrase["language"]
                 for phrase in phrases
-                if remove_phrase(connection, data_dir, phrase["id"], phrase["language"], now)
+                if remove_phrase(connection, data_dir, phrase, now, zone)
             ]
             connection.execute(
                 "UPDATE current_view SET lesson_id=NULL WHERE lesson_id=?",
                 (lesson_id,),
             )
             for language in unfinished:
-                keep_begun_phrases(connection, now, language, self.rng)
+                keep_begun_phrases(connection, now, zone, language, self.rng)
             connection.execute("DELETE FROM lessons WHERE id=?", (lesson_id,))
         return LessonDeletionResult(
             title=title,

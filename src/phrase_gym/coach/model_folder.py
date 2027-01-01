@@ -4,8 +4,8 @@ import sys
 from pathlib import Path
 
 from phrase_gym.coach import paths
-from phrase_gym.coach.qwen_model import REVISION as QWEN_REVISION
-from phrase_gym.coach.styletts_model import REVISION as STYLETTS_REVISION
+from phrase_gym.coach.qwen_model import QWEN_MODEL
+from phrase_gym.coach.styletts_model import STYLETTS_MODEL
 from phrase_gym.coach.voice_file import (
     configured_voice_file,
     read_voice_file,
@@ -13,7 +13,7 @@ from phrase_gym.coach.voice_file import (
     write_voice_file,
 )
 
-MODEL_FOLDERS = (f"qwen-{QWEN_REVISION}", f"styletts-{STYLETTS_REVISION}")
+MODEL_FOLDERS = (QWEN_MODEL.folder, STYLETTS_MODEL.folder)
 
 
 def move_cached_models() -> None:

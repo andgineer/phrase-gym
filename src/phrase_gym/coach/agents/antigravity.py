@@ -9,7 +9,8 @@ from collections.abc import Callable
 from pathlib import Path
 
 from phrase_gym.coach.agents.antigravity_discovery import discover_models
-from phrase_gym.coach.agents.antigravity_errors import AGY_MODEL_REJECTED, read_stderr_safe
+from phrase_gym.coach.agents.antigravity_errors import AGY_MODEL_REJECTED
+from phrase_gym.coach.agents.cli_errors import read_text_safe
 from phrase_gym.coach.agents.subprocess import SubprocessResult
 
 logger = logging.getLogger(__name__)
@@ -90,7 +91,7 @@ def launch_agy(
         usage = _unwrap_agy_envelope(result)
         if _agy_rejected_model(result):
             continue
-        if result.exit_code == 0 and read_stderr_safe(result.stdout_path):
+        if result.exit_code == 0 and read_text_safe(result.stdout_path):
             with _agy_switch_lock:
                 _agy_model_switches[model] = replacement
             if saved:
@@ -103,7 +104,7 @@ def launch_agy(
 
 def _agy_rejected_model(result: SubprocessResult) -> bool:
     return result.exit_code != 0 and bool(
-        AGY_MODEL_REJECTED.search(read_stderr_safe(result.stderr_path)),
+        AGY_MODEL_REJECTED.search(read_text_safe(result.stderr_path)),
     )
 
 

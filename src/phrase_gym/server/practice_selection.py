@@ -3,6 +3,7 @@ import random
 import sqlite3
 from dataclasses import dataclass
 from datetime import datetime
+from zoneinfo import ZoneInfo
 
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.allowance import daily_progress
@@ -23,6 +24,7 @@ def due_phrases(
     connection: sqlite3.Connection,
     view: ViewRecord,
     now: datetime,
+    zone: ZoneInfo,
 ) -> list[PhraseRecord]:
     clause, parameters = _lesson_filter(view)
     skipped = set(json.loads(view.skipped_json))
@@ -33,7 +35,7 @@ def due_phrases(
         f"{clause} ORDER BY due_at, created_at, position, id",
         (now.isoformat(), *parameters),
     )
-    return [row for row in rows if row.id not in skipped and effective_due(connection, row) <= now]
+    return [row for row in rows if row.id not in skipped and effective_due(zone, row) <= now]
 
 
 def new_phrases(connection: sqlite3.Connection, view: ViewRecord) -> list[PhraseRecord]:
@@ -68,6 +70,7 @@ def _held_phrases(
     connection: sqlite3.Connection,
     view: ViewRecord,
     day: str,
+    zone: ZoneInfo,
     current: str | None,
 ) -> list[PhraseRecord]:
     begun = dict.fromkeys([*json.loads(view.awaiting_json), *([current] if current else [])])
@@ -77,19 +80,20 @@ def _held_phrases(
         for phrase_id in begun
         if phrase_id not in skipped
     ]
-    return [row for row in rows if row and not graded_today(connection, row, day)]
+    return [row for row in rows if row and not graded_today(zone, row, day)]
 
 
 def waiting_phrases(
     connection: sqlite3.Connection,
     view: ViewRecord,
     now: datetime,
+    zone: ZoneInfo,
     current: str | None = None,
 ) -> tuple[Waiting, Waiting]:
     """Due and new phrases of the session, with an unfinished current card among them."""
-    day = learning_day(connection, now)
+    day = learning_day(zone, now)
     progress = daily_progress(connection, day, view.language)
-    held = _held_phrases(connection, view, day, current)
+    held = _held_phrases(connection, view, day, zone, current)
 
     def category(
         kept: list[PhraseRecord],
@@ -104,7 +108,7 @@ def waiting_phrases(
     return (
         category(
             [phrase for phrase in held if phrase.studied_at],
-            due_phrases(connection, view, now),
+            due_phrases(connection, view, now, zone),
             progress.due_allowance,
             progress.due_completed,
         ),
@@ -121,9 +125,10 @@ def draw_phrase(
     connection: sqlite3.Connection,
     view: ViewRecord,
     now: datetime,
+    zone: ZoneInfo,
     rng: random.Random,
 ) -> PhraseRecord | None:
-    due, new = waiting_phrases(connection, view, now)
+    due, new = waiting_phrases(connection, view, now, zone)
     # A phrase begun on an earlier day takes a new slot before an unmet one.
     begun = [phrase for phrase in new.others if phrase.next_stage != "discover"]
     unmet = [phrase for phrase in new.others if phrase.next_stage == "discover"]
@@ -144,13 +149,14 @@ def draw_phrase(
 def advance(
     connection: sqlite3.Connection,
     now: datetime,
+    zone: ZoneInfo,
     language: LearningLanguage,
     rng: random.Random,
 ) -> None:
     view = load_view(connection, language)
     if view is None:
         return
-    phrase = draw_phrase(connection, view, now, rng)
+    phrase = draw_phrase(connection, view, now, zone, rng)
     if phrase is None:
         clear_phrase(connection, language)
     else:
@@ -160,10 +166,11 @@ def advance(
 def keep_begun_phrases(
     connection: sqlite3.Connection,
     now: datetime,
+    zone: ZoneInfo,
     language: LearningLanguage,
     rng: random.Random,
 ) -> None:
     """Goes on after the open card is gone, or a new Start would drop phrases awaiting recall."""
     view = load_view(connection, language)
-    if view and _held_phrases(connection, view, learning_day(connection, now), None):
-        advance(connection, now, language, rng)
+    if view and _held_phrases(connection, view, learning_day(zone, now), zone, None):
+        advance(connection, now, zone, language, rng)

@@ -6,10 +6,11 @@ from functools import partial
 from pathlib import Path
 
 from phrase_gym.coach.bounded_process import OutputLimitError, run_bounded
-from phrase_gym.coach.qwen_model import QwenModel
+from phrase_gym.coach.qwen_model import QWEN_MODEL
 from phrase_gym.coach.qwen_profiles import PROFILES, delivery_instruction
 from phrase_gym.coach.qwen_runtime import QwenRuntime
 from phrase_gym.coach.speech_backend import Speak
+from phrase_gym.coach.voice_model import VoiceModel
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.reference_wav import (
     MAX_REFERENCE_BYTES,
@@ -36,7 +37,7 @@ def token_budget(text: str) -> int:
 @dataclass
 class QwenSpeech:
     runtime: QwenRuntime = field(default_factory=QwenRuntime)
-    model: QwenModel = field(default_factory=QwenModel)
+    model: VoiceModel = QWEN_MODEL
 
     async def provide_voice(self, language: LearningLanguage) -> Speak:
         if language not in PROFILES:

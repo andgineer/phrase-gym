@@ -11,7 +11,7 @@ from phrase_gym.server.practice_views import (
     load_view,
     start_traversal,
 )
-from phrase_gym.server.scheduling import learning_day
+from phrase_gym.server.scheduling import learning_day, learning_zone
 from phrase_gym.server.storage import Database
 
 
@@ -30,7 +30,8 @@ class DailyPractice:
         with self.database.write() as connection:
             require_lesson(connection, lesson_id, language)
             now = self.clock()
-            day = learning_day(connection, now)
+            zone = learning_zone(connection)
+            day = learning_day(zone, now)
             view = load_view(connection, language)
             if view is None or view.learning_date != day:
                 # A new learning date closes an unfinished earlier view without a grade.
@@ -44,5 +45,5 @@ class DailyPractice:
                 )
             view = load_view(connection, language)
             if view is not None and not view.phrase_id:
-                advance(connection, now, language, self.rng)
-            return practice_state(connection, now, day, language)
+                advance(connection, now, zone, language, self.rng)
+            return practice_state(connection, now, zone, language)

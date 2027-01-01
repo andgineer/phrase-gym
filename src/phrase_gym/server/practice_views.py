@@ -2,6 +2,7 @@ import json
 import sqlite3
 from datetime import datetime
 from uuid import uuid4
+from zoneinfo import ZoneInfo
 
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.contracts import PracticeMode
@@ -119,6 +120,7 @@ def practice_card(
     view: ViewRecord,
     phrase: PhraseRecord,
     now: datetime,
+    zone: ZoneInfo,
 ) -> PracticeCard:
     if view.view_token is None or view.kind is None or view.stage is None:
         raise StaleViewError("This card is no longer current. Open Daily to continue.")
@@ -127,7 +129,7 @@ def practice_card(
     revealed = bool(view.revealed)
     answer = returns = None
     if revealed:
-        days = return_days(connection, phrase, now) if view.stage == "recall" else None
+        days = return_days(connection, zone, phrase, now) if view.stage == "recall" else None
         returns = RatingReturnDays(**days) if days else None
         answer = CardAnswer(
             target=phrase.target,
@@ -146,12 +148,12 @@ def practice_card(
         kind=view.kind,
         stage=view.stage,
         revealed=revealed,
-        closes_at=next_day_start(connection, now).isoformat(),
+        closes_at=next_day_start(zone, now).isoformat(),
         instruction=sentence.instruction,
         prompt=puzzle_prompt(sentence, puzzle),
         hint=puzzle.hints[view.hint_index] if view.hint_index is not None else None,
         answer=answer,
         return_days=returns,
         # Saved takes carry an answer snapshot, so the hidden front withholds them.
-        recordings=view_recordings(connection, view.view_token) if revealed else [],
+        recordings=view_recordings(connection, zone, view.view_token) if revealed else [],
     )

@@ -6,7 +6,8 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-from phrase_gym.coach.agents.ai_agent import _run_agent_cli, agent_failure
+from phrase_gym.coach.agents.ai_agent import _run_agent_cli
+from phrase_gym.coach.agents.cli_errors import agent_failure
 from phrase_gym.coach.agents.subprocess import SubprocessError, SubprocessResult
 from phrase_gym.coach.paths import coach_workspace
 

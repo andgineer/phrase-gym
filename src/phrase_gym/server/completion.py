@@ -29,7 +29,7 @@ from phrase_gym.server.practice_views import (
     view_phrase,
 )
 from phrase_gym.server.records import ShownPhraseRecord, ViewRecord, fetch_one
-from phrase_gym.server.scheduling import learning_day
+from phrase_gym.server.scheduling import learning_day, learning_zone
 from phrase_gym.server.storage import Database
 
 
@@ -54,13 +54,12 @@ def _continue(
     connection: sqlite3.Connection,
     view: ViewRecord,
     phrase: ShownPhraseRecord,
-    now: datetime,
+    rehearsal: bool,
     rng: random.Random,
 ) -> bool:
     """Finishes an ungraded step and tells whether the next one is already on screen."""
     if view.kind is None or view.stage is None:
         raise StaleViewError("This card is no longer current. Open Daily to continue.")
-    rehearsal = bool(view.practice) and is_rehearsal(connection, phrase, now)
     if not rehearsal:
         finish_step(connection, phrase, view.stage)
     if view.stage == "reconstruct" and not view.practice:
@@ -76,19 +75,6 @@ def _continue(
     )
     show_phrase(connection, phrase, following, rng)
     return True
-
-
-def _rate(
-    connection: sqlite3.Connection,
-    view: ViewRecord,
-    phrase: ShownPhraseRecord,
-    rating: Rating,
-    now: datetime,
-) -> bool:
-    updated = apply_rating(connection, phrase, rating, now)
-    if updated:
-        remember_recall(connection, view)
-    return updated
 
 
 def _outcome_kind(view: ViewRecord, outcome: Outcome) -> str:
@@ -133,7 +119,8 @@ class PracticeCompletion:
                 receipt = CompletionReceipt.model_validate_json(previous["result_json"])
                 return CompletionResult(receipt=receipt, replayed=True, state=None)
             now = self.clock()
-            day = learning_day(connection, now)
+            zone = learning_zone(connection)
+            day = learning_day(zone, now)
             view = require_view(connection, day, request)
             phrase = view_phrase(connection, view)
             if view.kind is None or view.stage is None or view.sentence_id is None:
@@ -144,10 +131,13 @@ class PracticeCompletion:
             if request.outcome == "skipped":
                 _pass_card(connection, view, phrase.id)
             elif request.outcome == "continued":
-                shown = _continue(connection, view, phrase, now, self.rng)
+                rehearsal = bool(view.practice) and is_rehearsal(zone, phrase, now)
+                shown = _continue(connection, view, phrase, rehearsal, self.rng)
             else:
                 rating = request.outcome
-                fsrs_updated = _rate(connection, view, phrase, rating, now)
+                fsrs_updated = apply_rating(connection, phrase, rating, now, zone)
+                if fsrs_updated:
+                    remember_recall(connection, view)
             receipt = CompletionReceipt(
                 completion_id=request.completion_id,
                 phrase_id=phrase.id,
@@ -176,8 +166,8 @@ class PracticeCompletion:
                 )
             else:
                 if not shown:
-                    advance(connection, now, view.language, self.rng)
-                state = practice_state(connection, now, day, view.language)
+                    advance(connection, now, zone, view.language, self.rng)
+                state = practice_state(connection, now, zone, view.language)
             return CompletionResult(receipt=receipt, replayed=False, state=state)
 
     def grade_skipped(self, request: GradeSkippedRequest) -> GradeSkippedResult:
@@ -193,7 +183,8 @@ class PracticeCompletion:
                 raise PracticeConflictError("This skipped card cannot be graded.")
             receipt = CompletionReceipt.model_validate_json(row["result_json"])
             now = self.clock()
-            day = learning_day(connection, now)
+            zone = learning_zone(connection)
+            day = learning_day(zone, now)
             if row["rating"] and row["rating"] != request.rating:
                 raise PracticeConflictError("This card already has a saved grade.")
             updated = bool(row["fsrs_updated"])
@@ -211,7 +202,7 @@ class PracticeCompletion:
                     raise PracticeConflictError(
                         "This skipped card is no longer available to grade.",
                     )
-                updated = apply_rating(connection, phrase, request.rating, now)
+                updated = apply_rating(connection, phrase, request.rating, now, zone)
                 language = phrase.language
             grade = receipt.model_copy(
                 update={"rating": request.rating, "skipped": False, "fsrs_updated": updated},

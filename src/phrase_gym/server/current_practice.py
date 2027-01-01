@@ -10,7 +10,7 @@ from phrase_gym.server.practice_views import (
     practice_card,
     view_phrase,
 )
-from phrase_gym.server.scheduling import learning_day
+from phrase_gym.server.scheduling import learning_day, learning_zone
 from phrase_gym.server.storage import Database
 
 
@@ -23,7 +23,8 @@ class CurrentPractice:
         # Reconciliation only reads, so it never closes another tab's Practice or an old view.
         now = self.clock()
         with self.database.snapshot() as connection:
-            day = learning_day(connection, now)
+            zone = learning_zone(connection)
+            day = learning_day(zone, now)
             view = load_view(connection, language)
             phrase = None
             if (
@@ -36,7 +37,7 @@ class CurrentPractice:
                     phrase = view_phrase(connection, view)
                 except StaleViewError:
                     phrase = None
-            card = practice_card(connection, view, phrase, now) if view and phrase else None
+            card = practice_card(connection, view, phrase, now, zone) if view and phrase else None
             return PracticeState(
                 card=card,
                 progress=daily_progress(connection, day, language),

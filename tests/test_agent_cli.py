@@ -5,14 +5,10 @@ from unittest.mock import patch
 
 import pytest
 
-from phrase_gym.coach.agents.ai_agent import (
-    _format_duration,
-    _inject_skip_git_flag,
-    _parse_reset_in,
-    _run_agent_cli,
-    _summarise_stderr,
-    agent_failure,
-)
+from phrase_gym.coach.agents.ai_agent import _inject_skip_git_flag, _run_agent_cli
+from phrase_gym.coach.agents.cli_errors import _summarise_stderr, agent_failure
+from phrase_gym.coach.agents.cli_errors import format_duration as _format_duration
+from phrase_gym.coach.agents.cli_errors import parse_reset_in as _parse_reset_in
 from phrase_gym.coach.agents.subprocess import SubprocessResult
 from tests.coach_environment import assert_only_the_login_is_used, set_learner_environment
 

@@ -19,7 +19,7 @@ from phrase_gym.server.records import (
     fetch_all,
     fetch_one,
 )
-from phrase_gym.server.scheduling import effective_due, learning_day
+from phrase_gym.server.scheduling import effective_due, learning_day, learning_zone
 from phrase_gym.server.sentences import find_sentence, phrase_sentences, reference_url
 from phrase_gym.server.storage import Database
 
@@ -93,9 +93,8 @@ class LibraryService:
             )
             if row is None:
                 return None
-            due = (
-                learning_day(connection, effective_due(connection, row)) if row.studied_at else None
-            )
+            zone = learning_zone(connection)
+            due = learning_day(zone, effective_due(zone, row)) if row.studied_at else None
             sentences = phrase_sentences(connection, phrase_id)
         return PhraseDetails(
             id=row.id,
@@ -130,7 +129,8 @@ class LibraryService:
                 "ORDER BY julianday(captured_at) DESC, id DESC LIMIT ? OFFSET ?",
                 (sentence_id, limit + 1, offset),
             )
-            items = [saved_recording(connection, row) for row in rows[:limit]]
+            zone = learning_zone(connection)
+            items = [saved_recording(zone, row) for row in rows[:limit]]
         return RecordingPage(
             items=items,
             next_offset=offset + limit if len(rows) > limit else None,

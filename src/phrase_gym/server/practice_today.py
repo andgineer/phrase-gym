@@ -11,7 +11,7 @@ from phrase_gym.server.practice_selection import due_phrases, new_phrases, waiti
 from phrase_gym.server.practice_state import finished_message
 from phrase_gym.server.practice_views import load_view
 from phrase_gym.server.records import ViewRecord
-from phrase_gym.server.scheduling import learning_day
+from phrase_gym.server.scheduling import learning_day, learning_zone
 from phrase_gym.server.settings_store import read_settings
 from phrase_gym.server.storage import Database
 
@@ -35,7 +35,8 @@ class TodayPractice:
         now = self.clock()
         with self.database.snapshot() as connection:
             require_lesson(connection, lesson_id, language)
-            day = learning_day(connection, now)
+            zone = learning_zone(connection)
+            day = learning_day(zone, now)
             current = load_view(connection, language)
             view = ViewRecord(
                 language=language,
@@ -65,11 +66,11 @@ class TodayPractice:
             progress = daily_progress(connection, day, language)
             # Daily resumes its regular card before drawing, even after a lesson/limit change.
             resumed = view.phrase_id if not view.practice else None
-            due, new = waiting_phrases(connection, view, now, resumed)
+            due, new = waiting_phrases(connection, view, now, zone, resumed)
             # Extra starts a new traversal, so its availability ignores the current skipped IDs.
             extra_view = replace(view, skipped_json="[]")
             settings = read_settings(connection)
-            extra_due = due_phrases(connection, extra_view, now)
+            extra_due = due_phrases(connection, extra_view, now, zone)
             extra_new = new_phrases(connection, extra_view)
             extra_available = bool(
                 (settings.daily_due_limit and extra_due)
@@ -80,7 +81,7 @@ class TodayPractice:
                 due_count=due.count,
                 new_count=new.count,
                 extra_available=extra_available,
-                message=finished_message(connection, view, now, progress),
-                fresh_until=fresh_until(connection, now, language),
+                message=finished_message(connection, view, now, zone, progress),
+                fresh_until=fresh_until(connection, now, zone, language),
                 coach_pending=coach_pending(connection),
             )

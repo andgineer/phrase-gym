@@ -2,6 +2,7 @@ import sqlite3
 from collections.abc import Callable
 from datetime import UTC, date, datetime, time, timedelta
 from typing import cast
+from zoneinfo import ZoneInfo
 
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.facts_contracts import (
@@ -24,14 +25,17 @@ from phrase_gym.server.streak import practice_streak, practice_week
 LONG_TERM_STABILITY_DAYS = 21
 
 
-def _day_bounds(connection: sqlite3.Connection, day: str) -> tuple[str, str]:
-    zone = learning_zone(connection)
+def _day_bounds(zone: ZoneInfo, day: str) -> tuple[str, str]:
     start = datetime.combine(date.fromisoformat(day), time.min, zone)
     end = datetime.combine(date.fromisoformat(day) + timedelta(days=1), time.min, zone)
     return start.astimezone(UTC).isoformat(), end.astimezone(UTC).isoformat()
 
 
-def _recordings(connection: sqlite3.Connection, today: tuple[str, LearningLanguage] | None) -> int:
+def _recordings(
+    connection: sqlite3.Connection,
+    zone: ZoneInfo,
+    today: tuple[str, LearningLanguage] | None,
+) -> int:
     if today is None:
         return connection.execute("SELECT COUNT(*) FROM recordings").fetchone()[0]
     day, language = today
@@ -40,12 +44,13 @@ def _recordings(connection: sqlite3.Connection, today: tuple[str, LearningLangua
         "SELECT COUNT(*) FROM recordings JOIN phrases ON phrases.id=recordings.phrase_id "
         "WHERE phrases.language=? AND julianday(captured_at)>=julianday(?) "
         "AND julianday(captured_at)<julianday(?)",
-        (language, *_day_bounds(connection, day)),
+        (language, *_day_bounds(zone, day)),
     ).fetchone()[0]
 
 
 def _totals(
     connection: sqlite3.Connection,
+    zone: ZoneInfo,
     today: tuple[str, LearningLanguage] | None,
 ) -> PracticeTotals:
     """Today's figures for one language, or everything done in every language."""
@@ -66,13 +71,14 @@ def _totals(
         got_it=ratings.get("got_it", 0),
         effort=ratings.get("effort", 0),
         not_yet=ratings.get("not_yet", 0),
-        recordings=_recordings(connection, today),
+        recordings=_recordings(connection, zone, today),
     )
 
 
 def _library(
     connection: sqlite3.Connection,
     now: datetime,
+    zone: ZoneInfo,
     language: LearningLanguage,
 ) -> LibraryCounts:
     rows = fetch_all(
@@ -81,7 +87,7 @@ def _library(
         f"SELECT {SCHEDULE_COLUMNS} FROM phrases WHERE language=?",  # noqa: S608
         (language,),
     )
-    summary = schedule_summary(connection, rows, now)
+    summary = schedule_summary(zone, rows, now)
     long_term = connection.execute(
         "SELECT COUNT(*) FROM phrases WHERE language=? "
         "AND json_extract(fsrs_json, '$.stability')>=?",
@@ -104,7 +110,8 @@ class PracticeFactsService:
     def facts(self, language: LearningLanguage) -> PracticeFacts:
         with self.database.snapshot() as connection:
             now = self.clock()
-            day = learning_day(connection, now)
+            zone = learning_zone(connection)
+            day = learning_day(zone, now)
             # The streak, the weekly target and Progress count practice in every language.
             dates = [
                 row[0]
@@ -116,14 +123,14 @@ class PracticeFactsService:
                 learning_date=day,
                 streak=practice_streak(dates, day),
                 week=practice_week(dates, day, read_settings(connection)),
-                today=_totals(connection, (day, language)),
+                today=_totals(connection, zone, (day, language)),
                 work=CumulativeWork(
-                    **_totals(connection, None).model_dump(),
+                    **_totals(connection, zone, None).model_dump(),
                     practice_days=len(dates),
                 ),
-                library=_library(connection, now, language),
+                library=_library(connection, now, zone, language),
                 notices=import_notices(connection),
-                fresh_until=fresh_until(connection, now, language),
+                fresh_until=fresh_until(connection, now, zone, language),
             )
 
     def studied(

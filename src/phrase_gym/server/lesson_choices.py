@@ -7,6 +7,7 @@ from phrase_gym.server.contracts import LessonChoice, LessonPage
 from phrase_gym.server.lesson_contracts import LessonOption
 from phrase_gym.server.phrase_counts import SCHEDULE_COLUMNS, schedule_summary
 from phrase_gym.server.records import LessonRecord, LessonScheduleRecord, fetch_all, fetch_one
+from phrase_gym.server.scheduling import learning_zone
 from phrase_gym.server.storage import Database
 
 
@@ -38,6 +39,7 @@ class LessonChoices:
         clause, parameters = word_prefix_filter("search_text", query_terms(query))
         now = self.clock()
         with self.database.snapshot() as connection:
+            zone = learning_zone(connection)
             lessons = fetch_all(
                 connection,
                 LessonRecord,
@@ -68,7 +70,7 @@ class LessonChoices:
                 by_lesson.setdefault(row.lesson_id, []).append(row)
 
             def choice(lesson: LessonRecord) -> LessonChoice:
-                counts = schedule_summary(connection, by_lesson.get(lesson.id, []), now)
+                counts = schedule_summary(zone, by_lesson.get(lesson.id, []), now)
                 return LessonChoice(
                     id=lesson.id,
                     title=lesson.title,
@@ -79,6 +81,6 @@ class LessonChoices:
             return LessonPage(
                 items=[choice(lesson) for lesson in lessons[:limit]],
                 next_offset=offset + limit if len(lessons) > limit else None,
-                all_lessons=schedule_summary(connection, phrases, now),
+                all_lessons=schedule_summary(zone, phrases, now),
                 selected=choice(selected) if selected else None,
             )

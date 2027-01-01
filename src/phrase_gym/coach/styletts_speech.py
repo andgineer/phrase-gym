@@ -7,8 +7,9 @@ from pathlib import Path
 
 from phrase_gym.coach.bounded_process import OutputLimitError, run_bounded
 from phrase_gym.coach.speech_backend import Speak
-from phrase_gym.coach.styletts_model import StyleTTSModel
+from phrase_gym.coach.styletts_model import STYLETTS_MODEL
 from phrase_gym.coach.styletts_runtime import StyleTTSRuntime
+from phrase_gym.coach.voice_model import VoiceModel
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.reference_wav import (
     MAX_REFERENCE_BYTES,
@@ -26,7 +27,7 @@ SCRIPT = Path(__file__).with_name("styletts_generate.py")
 @dataclass
 class StyleTTSSpeech:
     runtime: StyleTTSRuntime = field(default_factory=StyleTTSRuntime)
-    model: StyleTTSModel = field(default_factory=StyleTTSModel)
+    model: VoiceModel = STYLETTS_MODEL
 
     async def provide_voice(self, language: LearningLanguage) -> Speak:
         if language != "sr":
