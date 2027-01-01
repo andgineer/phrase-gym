@@ -123,7 +123,8 @@ The Git tag is the package version; no committed file holds it. On a release tag
 that version, such as `1.0.2`. On any other commit it adds the commit to the latest release, such
 as `1.0.2+gabc1234`, which PyPI refuses. Installed commands and the server read the version from
 the package metadata. An editable install asks Git at startup, so it follows the checkout without
-a reinstall, and marks uncommitted changes with `.dirty`. The committed API contract carries a fixed placeholder version.
+a reinstall, and marks uncommitted changes with `.dirty`. The committed API contract carries a
+fixed placeholder version.
 
 The [fresh bank](architecture.md#releases-and-data-compatibility) starts a new schema baseline.
 Within a released bank, a database schema change adds the next numbered SQL step under the server's schema directory
@@ -159,7 +160,4 @@ any release tag or commit, pushed or not:
 uv run phrase-gym deploy <ssh-host> --ref HEAD
 ```
 
-`scripts/verup.sh ss` prints the version of the current commit without publishing.
-`scripts/verup_action.sh` retains the scaffold's shortened-tag helper; major/minor tags are not
-package releases. Use the Invoke commands above for PyPI releases. Restoring or testing this
-tooling does not itself create a release tag.
+`inv version` prints the version of the current commit.

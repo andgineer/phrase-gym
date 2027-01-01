@@ -31,7 +31,7 @@ def ver_task_factory(version_type: str):
     def ver(context: Context, dry_run=False):
         """Tag the current commit as the next version; --dry-run only previews it."""
         suffix = " --dry-run" if dry_run else ""
-        context.run(f"./scripts/verup.sh {version_type}{suffix}")
+        context.run(f"uv run python scripts/release.py {version_type}{suffix}")
 
     return ver
 
