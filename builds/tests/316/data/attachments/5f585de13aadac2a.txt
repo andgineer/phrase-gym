@@ -1,0 +1,2 @@
+Coach is preparing “usage-limit” (en).
+Coach could not prepare “usage-limit”: Gemini: Antigravity API quota exhausted (rate limit) — reduce parallelism or wait (during recognize) (details: /tmp/pytest-of-runner/pytest-0/test_a_service_failure_is_a_se2/attempts/20270101-114224-205090-coach-d9d2472b-0df2-4034-a03d-66af4f43b8f1)
