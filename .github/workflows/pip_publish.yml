@@ -3,39 +3,28 @@ on:
   push:
     tags: ['v*.*.*']
 permissions:
+  actions: read
   contents: write
-  pull-requests: write
 jobs:
-  check-tag:
-    runs-on: ubuntu-24.04
-    outputs:
-      version: ${{ steps.version.outputs.version }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.13'
-      - name: Validate release tag and package version
-        id: version
-        env:
-          RELEASE_TAG: ${{ github.ref_name }}
-        run: |
-          python - <<'PY'
-          import os
-          from scripts.release import validate_tag
-          version = validate_tag(os.environ['RELEASE_TAG'])
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write(f'version={version}\n')
-          PY
   checks:
-    needs: check-tag
-    uses: ./.github/workflows/ci.yml
-    secrets: inherit
-  publish:
-    needs: [check-tag, checks]
+    name: Wait for the tests of this commit
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: 0.11.7
+      - run: uv run --frozen python -m scripts.publish wait-for-checks "$GITHUB_SHA"
+        env:
+          GH_TOKEN: ${{ github.token }}
+  publish:
+    needs: checks
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The package version is read from the tag.
+          fetch-depth: 0
       - uses: astral-sh/setup-uv@v6
         with:
           version: 0.11.7
@@ -47,7 +36,12 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: uv run inv build
+      - run: uv run --frozen inv build
+      - name: Require the tagged version in the built files
+        id: version
+        run: |
+          uv run --frozen python -m scripts.publish require-version "$GITHUB_REF_NAME"
+          echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@release/v1
         with:
@@ -57,7 +51,7 @@ jobs:
       - name: Create release
         uses: softprops/action-gh-release@v2
         with:
-          name: Release ${{ needs.check-tag.outputs.version }}
+          name: Release ${{ steps.version.outputs.version }}
           tag_name: ${{ github.ref_name }}
           target_commitish: ${{ github.sha }}
-          body: https://pypi.org/project/phrase-gym/${{ needs.check-tag.outputs.version }}/
+          body: https://pypi.org/project/phrase-gym/${{ steps.version.outputs.version }}/

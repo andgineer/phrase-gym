@@ -72,6 +72,20 @@ test('Coach normalizes pasted lines, Enter sends, and errors preserve the draft'
   await expect(send).toBeEnabled()
 })
 
+test('the version of a source build stays inside a narrow phone header', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 })
+  const version = '1.0.2+gabc1234'
+  await page.route('**/api/health', (route) => route.fulfill({ json: { status: 'ok', version } }))
+  await page.goto('/')
+  await expect(page.locator('.app-version')).toHaveText(`v${version}`)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)
+  const header = await page.locator('.brand-row').boundingBox()
+  const sync = page.getByRole('button', { name: 'Sync' })
+  expect(header!.height).toBe((await sync.boundingBox())!.height)
+  await sync.click()
+  await expect(page.locator('.sync-button')).toHaveAttribute('data-syncs', '1')
+})
+
 test('Library offers Coach after an empty search and after matching results', async ({ page }) => {
   await page.goto('/')
   await page.getByRole('link', { name: 'Coach', exact: true }).click()

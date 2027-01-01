@@ -12,11 +12,20 @@
 }
 .brand-meta {
   display: flex;
+  min-width: 0;
   align-items: center;
   gap: 10px;
 }
 .app-version {
-  white-space: nowrap;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.app-commit {
+  font-size: 0.7rem;
 }
 .sync-button {
   padding: 8px 14px;

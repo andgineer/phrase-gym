@@ -10,11 +10,11 @@ from pathlib import Path
 
 import pytest
 
-from phrase_gym.__about__ import __version__
 from phrase_gym.deploy import server_backup, server_deploy, server_release, server_switch
 from phrase_gym.deploy.server_backup import SCRIPT_PATH, SERVICE_PATH, TIMER_PATH
 from phrase_gym.deploy.server_unit import DATABASE_NAME, UNIT_PATH, parse_unit, server_unit
 from phrase_gym.deploy.service import ServiceError
+from phrase_gym.installation import __version__
 from tests.local_server import OLD_REMOTE, TAKE, LocalServer
 
 pytestmark = pytest.mark.skipif(
@@ -32,6 +32,7 @@ def server(monkeypatch, tmp_path):
     found = LocalServer(monkeypatch, tmp_path, port, __version__)
     for module in (server_deploy, server_backup):
         monkeypatch.setattr(module, "RemoteHost", lambda destination: found)
+    monkeypatch.setattr(server_deploy, "source_checkout", lambda: None)
     for module in (server_deploy, server_switch):
         monkeypatch.setattr(module, "reachable_from_here", lambda install: True)
     found.health()

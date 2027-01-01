@@ -4,7 +4,6 @@ on:
   push:
     branches: [main]
   pull_request:
-  workflow_call:
 
 permissions:
   contents: write
@@ -63,11 +62,11 @@ jobs:
           name: python-coverage-comment-action
           path: python-coverage-comment-action.txt
       - name: Coveralls
-        if: always() && github.event_name != 'workflow_call'
+        if: always()
         continue-on-error: true
         uses: coverallsapp/github-action@v2
       - name: Codecov
-        if: always() && github.event_name != 'workflow_call'
+        if: always()
         continue-on-error: true
         uses: codecov/codecov-action@v4.0.1
         with:
@@ -100,7 +99,6 @@ jobs:
   test-report:
     name: Publish test report
     needs: server
-    # Only this job writes gh-pages, so a release's own copy of CI never queues behind the docs site.
     if: ${{ !cancelled() && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-24.04
     # The docs workflow writes to gh-pages too. Without `queue: max` a pending job is cancelled.

@@ -1,6 +1,6 @@
 from fastapi.testclient import TestClient
 
-from phrase_gym.__about__ import __version__
+from phrase_gym.installation import __version__
 
 
 def test_health_reports_installed_version_in_the_generated_contract(client: TestClient) -> None:

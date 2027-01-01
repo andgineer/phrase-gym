@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import { cachedRead } from '../readCache'
 import { syncReads } from '../composables/usePageReturn'
 import type { components } from '../api.generated'
@@ -15,6 +15,8 @@ const pages: { page: Page; label: string }[] = [
   { page: 'settings', label: 'Settings' },
 ]
 const version = ref('')
+const release = computed(() => version.value.split('+')[0])
+const commit = computed(() => version.value.slice(release.value.length))
 const syncing = ref(false)
 const syncs = ref(0)
 async function readVersion() {
@@ -48,7 +50,10 @@ onMounted(readVersion)
         Phrase Gym<span>◌</span>
       </a>
       <span class="brand-meta">
-        <span v-if="version" class="muted app-version">v{{ version }}</span>
+        <span v-if="version" class="muted app-version">
+          <span>v{{ release }}</span
+          ><span class="app-commit">{{ commit }}</span>
+        </span>
         <button
           type="button"
           class="sync-button"

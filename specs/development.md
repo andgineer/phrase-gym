@@ -118,8 +118,11 @@ uv run inv build
 
 This builds the Vue client into `src/phrase_gym/server/static/` before the Python wheel and
 source distribution. Do not publish a wheel built from an outdated client.
-`src/phrase_gym/__about__.py` is the package-version source;
-Hatch reads it for both distributions.
+
+The Git tag is the package version; no committed file holds it. On a release tag the build gets
+that version, such as `1.0.2`. On any other commit it adds the commit to the latest release, such
+as `1.0.2+gabc1234`, which PyPI refuses. Installed commands and the server read the version from
+the package metadata. The committed API contract carries a fixed placeholder version.
 
 The [fresh bank](architecture.md#releases-and-data-compatibility) starts a new schema baseline.
 Within a released bank, a database schema change adds the next numbered SQL step under the server's schema directory
@@ -140,14 +143,18 @@ inv ver-feature   # minor
 inv ver-release   # major
 ```
 
-The version task asks for confirmation, updates the version and `uv.lock`, and regenerates the
-API contract. It stages and commits those files, creates an annotated `vMAJOR.MINOR.PATCH` tag,
-and atomically pushes the branch and tag. Git runs the installed hooks during the commit.
-The tag workflow verifies tag/version agreement, runs CI for that exact tag, builds the package,
+The version task asks for confirmation, then creates an annotated `vMAJOR.MINOR.PATCH` tag on the
+current commit and pushes only the tag. It changes no files, so a release has no commit or test
+run of its own. The tag workflow looks up the CI run of that exact commit on `main`, waits for it
+when necessary and publishes only if it passed. After a failed or cancelled run, rerun CI and then
+the failed release job. The workflow checks that the built files carry the tagged version,
 publishes to PyPI using `PYPI_USERNAME` and `PYPI_PASSWORD` repository secrets, and creates a GitHub
-release with the same tag. Ordinary branch pushes do not publish a package.
+release with the same tag. Branch pushes do not publish a package.
 
-`scripts/verup.sh ss` prints a PEP 440 snapshot identifier without publishing.
+An urgent server fix needs neither PyPI nor CI: [deploy the commit](architecture.md#deployment)
+from the checkout.
+
+`scripts/verup.sh ss` prints the version of the current commit without publishing.
 `scripts/verup_action.sh` retains the scaffold's shortened-tag helper; major/minor tags are not
 package releases. Use the Invoke commands above for PyPI releases. Restoring or testing this
 tooling does not itself create a release tag.

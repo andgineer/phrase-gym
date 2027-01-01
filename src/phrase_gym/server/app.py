@@ -6,7 +6,7 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
-from phrase_gym.__about__ import __version__
+from phrase_gym.installation import __version__
 from phrase_gym.server.api.coach import coach_claim_routes, coach_inbox_routes, coach_routes
 from phrase_gym.server.api.deletion import deletion_routes
 from phrase_gym.server.api.facts import practice_facts_routes

@@ -7,8 +7,8 @@ from pathlib import Path
 
 from invoke import Collection, Context, task
 
-from phrase_gym.__about__ import __version__
 from phrase_gym.contracts.private_origin import tailscale_host
+from phrase_gym.installation import __version__
 from scripts.private_access import existing_tailscale_origin
 
 DOCS_PATH = Path("docs")
@@ -29,7 +29,7 @@ def version(_context: Context):
 def ver_task_factory(version_type: str):
     @task
     def ver(context: Context, dry_run=False):
-        """Bump, commit and push a version tag; --dry-run only previews it."""
+        """Tag the current commit as the next version; --dry-run only previews it."""
         suffix = " --dry-run" if dry_run else ""
         context.run(f"./scripts/verup.sh {version_type}{suffix}")
 

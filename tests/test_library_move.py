@@ -145,6 +145,7 @@ def test_deploy_refuses_a_second_library_before_any_change(monkeypatch, tmp_path
             return "phrase-gym.sqlite3\n" if "ls -A" in script else "ubuntu\n/home/ubuntu\n"
 
     monkeypatch.setattr(server_deploy, "RemoteHost", lambda destination: Occupied())
+    monkeypatch.setattr(server_deploy, "source_checkout", lambda: None)
     monkeypatch.setattr(server_deploy, "machine_origin", lambda host, port: "https://vm.ts.net")
     monkeypatch.setattr(server_deploy, "check_route", lambda *args: None)
     args = argparse.Namespace(

@@ -6,9 +6,8 @@ from pathlib import Path
 import pytest
 
 from phrase_gym import installation
-from phrase_gym.__about__ import __version__
 from phrase_gym.coach import main as coach_cli
-from phrase_gym.installation import source_checkout, version_text
+from phrase_gym.installation import __version__, source_checkout, version_text
 from phrase_gym.server import main as server_cli
 
 

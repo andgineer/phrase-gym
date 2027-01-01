@@ -1,7 +1,8 @@
 import argparse
+import tempfile
 from pathlib import Path
 
-from phrase_gym.__about__ import __version__
+from phrase_gym.deploy.checkout_package import build_checkout
 from phrase_gym.deploy.library_move import move_library, require_no_library
 from phrase_gym.deploy.live_server import live_install, require_openable
 from phrase_gym.deploy.remote_host import RemoteHost
@@ -19,7 +20,7 @@ from phrase_gym.deploy.server_switch import roll_back, switch_library
 from phrase_gym.deploy.server_unit import DEFAULT_FOLDER, ServerInstall
 from phrase_gym.deploy.service import ServiceError
 from phrase_gym.deploy.tailscale_route import check_route, machine_origin, publish_route
-from phrase_gym.installation import source_checkout
+from phrase_gym.installation import __version__, source_checkout
 
 
 def add_deploy_options(parser: argparse.ArgumentParser) -> None:
@@ -39,7 +40,7 @@ def add_deploy_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--wheel",
         type=Path,
-        help="Deploy this package file instead of the published release",
+        help="Deploy this package file instead of this version or source checkout",
     )
     library = parser.add_mutually_exclusive_group()
     library.add_argument(
@@ -91,12 +92,21 @@ def upgrade(
 
 def deploy_server(args: argparse.Namespace, folder: Path | None = None) -> str:
     folder = folder or deploy_folder()
-    version = wheel_version(args.wheel) if args.wheel else __version__
     if args.switch_library and not args.uploads_finished:
         raise ServiceError(
             "The server cannot see recordings that still wait in a browser. Open Phrase Gym on "
             "every device, let the uploads finish, then repeat with --uploads-finished.",
         )
+    checkout = source_checkout()
+    if checkout is None or args.wheel or args.rollback:
+        return deploy_package(args, folder)
+    with tempfile.TemporaryDirectory(prefix="phrase-gym-package-") as output:
+        args.wheel = build_checkout(checkout, Path(output))
+        return deploy_package(args, folder)
+
+
+def deploy_package(args: argparse.Namespace, folder: Path) -> str:
+    version = wheel_version(args.wheel) if args.wheel else __version__
     host = RemoteHost(args.host)
     print(f"Checking {args.host}", flush=True)
     if args.rollback:
@@ -111,8 +121,6 @@ def deploy_server(args: argparse.Namespace, folder: Path | None = None) -> str:
         require_no_library(host, install)
     if live and not args.switch_library:
         require_openable(host, live, args.wheel)
-    if source_checkout() and not args.wheel:
-        print("Only the published release is deployed, not this source checkout.", flush=True)
     if args.switch_library:
         install, notes = switch_library(host, args, install, folder)
     else:

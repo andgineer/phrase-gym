@@ -11,11 +11,11 @@ from contextlib import closing
 
 import pytest
 
-from phrase_gym.__about__ import __version__
 from phrase_gym.deploy import remote_host, server_deploy, server_release, tailscale_route
 from phrase_gym.deploy.remote_host import RemoteHost
 from phrase_gym.deploy.server_unit import ServerInstall, server_unit
 from phrase_gym.deploy.service import ServiceError
+from phrase_gym.installation import __version__
 from phrase_gym.server import storage
 
 ORIGIN = "https://vm.example.ts.net:8443"
@@ -61,8 +61,9 @@ class FakeHost:
         output.write(self.database)
 
 
-def deploy(monkeypatch, tmp_path, host, reachable=True, https_port=8443, wheel=None):
+def deploy(monkeypatch, tmp_path, host, reachable=True, https_port=8443, wheel=None, checkout=None):
     monkeypatch.setattr(server_deploy, "RemoteHost", lambda destination: host)
+    monkeypatch.setattr(server_deploy, "source_checkout", lambda: checkout)
     monkeypatch.setattr(server_deploy, "reachable_from_here", lambda install: reachable)
     args = argparse.Namespace(
         host="ubuntu@vm",
@@ -111,6 +112,22 @@ def test_a_package_file_replaces_the_published_release(monkeypatch, tmp_path):
     assert "phrase-gym==" not in installed
     assert '"version":"9.1.0.dev2"' in host.scripts[step(host, "/api/health")]
     assert "Phrase Gym 9.1.0.dev2 runs at" in report
+
+
+def test_a_source_checkout_deploys_its_own_commit(monkeypatch, tmp_path):
+    def build(checkout, output):
+        assert checkout == tmp_path / "checkout"
+        wheel = output / "phrase_gym-1.0.1+gabc1234-py3-none-any.whl"
+        wheel.write_bytes(b"this commit")
+        return wheel
+
+    monkeypatch.setattr(server_deploy, "build_checkout", build)
+    host = FakeHost()
+    report = deploy(monkeypatch, tmp_path, host, checkout=tmp_path / "checkout")
+    assert host.sent.getvalue() == b"this commit"
+    assert "phrase-gym==" not in host.scripts[step(host, "uv pip install")]
+    assert '"version":"1.0.1+gabc1234"' in host.scripts[step(host, "/api/health")]
+    assert "Phrase Gym 1.0.1+gabc1234 runs at" in report
 
 
 @pytest.mark.parametrize("name", ["other-1.0-py3-none-any.whl", "phrase_gym-1.0.tar.gz"])

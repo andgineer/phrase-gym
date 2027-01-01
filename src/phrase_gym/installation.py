@@ -1,13 +1,12 @@
 import json
-from importlib.metadata import PackageNotFoundError, distribution
+from importlib.metadata import PackageNotFoundError, distribution, version
 from pathlib import Path
 from urllib.parse import unquote, urlparse
 
 from platformdirs import user_data_path
 
-from phrase_gym.__about__ import __version__
-
 DISTRIBUTION = "phrase-gym"
+__version__ = version(DISTRIBUTION)
 # Libraries of earlier releases stay in the "phrase-gym" folder, which this version never opens.
 LIBRARY_APP = "phrase-gym-bank"
 
