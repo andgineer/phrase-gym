@@ -4,7 +4,6 @@
 
 | Name                                                   |    Stmts |     Miss |   Cover |   Missing |
 |------------------------------------------------------- | -------: | -------: | ------: | --------: |
-| src/phrase\_gym/\_\_about\_\_.py                       |        1 |        0 |    100% |           |
 | src/phrase\_gym/coach/access.py                        |      119 |        4 |     97% |57-58, 68, 141 |
 | src/phrase\_gym/coach/agents/ai\_agent.py              |       54 |        2 |     96% |     85-86 |
 | src/phrase\_gym/coach/agents/antigravity.py            |      131 |        8 |     94% |38, 129, 182-183, 193-196 |
@@ -74,13 +73,14 @@
 | src/phrase\_gym/contracts/visible\_answers.py          |       39 |        0 |    100% |           |
 | src/phrase\_gym/contracts/word\_text.py                |       13 |        0 |    100% |           |
 | src/phrase\_gym/deploy/backup\_job.py                  |      105 |       11 |     90% |35, 59, 145-149, 153-156 |
+| src/phrase\_gym/deploy/checkout\_package.py            |       48 |        4 |     92% |15, 28, 52-53 |
 | src/phrase\_gym/deploy/coach\_service.py               |       56 |        0 |    100% |           |
 | src/phrase\_gym/deploy/launchd.py                      |       45 |        0 |    100% |           |
 | src/phrase\_gym/deploy/library\_move.py                |       90 |        1 |     99% |       127 |
 | src/phrase\_gym/deploy/live\_server.py                 |       28 |        0 |    100% |           |
 | src/phrase\_gym/deploy/remote\_host.py                 |       39 |        2 |     95% |     26-27 |
 | src/phrase\_gym/deploy/server\_backup.py               |       81 |        2 |     98% |  148, 172 |
-| src/phrase\_gym/deploy/server\_deploy.py               |       67 |        3 |     96% | 77-78, 86 |
+| src/phrase\_gym/deploy/server\_deploy.py               |       73 |        3 |     96% | 78-79, 87 |
 | src/phrase\_gym/deploy/server\_release.py              |       63 |        5 |     92% |   129-133 |
 | src/phrase\_gym/deploy/server\_switch.py               |      110 |        4 |     96% |115-116, 148, 191 |
 | src/phrase\_gym/deploy/server\_unit.py                 |       32 |        0 |    100% |           |
@@ -158,7 +158,7 @@
 | src/phrase\_gym/server/storage.py                      |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                       |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py                |       18 |        0 |    100% |           |
-| **TOTAL**                                              | **6923** |  **299** | **96%** |           |
+| **TOTAL**                                              | **6976** |  **303** | **96%** |           |
 
 
 ## Setup coverage badge
