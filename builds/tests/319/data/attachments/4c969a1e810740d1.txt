@@ -1,0 +1,27 @@
+Checking ubuntu@vm
+Only the published release is deployed, not this source checkout.
+Installing phrase-gym 1.0.1
+Database backup: /tmp/pytest-of-runner/pytest-0/test_a_rebuilt_library_goes_li0/laptop-deploy/backups/phrase-gym-20270101-155137.sqlite3
+Copying the library from /tmp/pytest-of-runner/pytest-0/test_a_rebuilt_library_goes_li0/laptop
+Copied and checked 2 phrases and 1 recordings
+Switching the service
+Saved phrase-gym-2027-01-01T1551Z.sqlite3.zst and 3 new of 3 audio files; 1 database snapshots kept
+Making the first backup
+Saved phrase-gym-2027-01-01T1551Z.sqlite3.zst and 0 new of 3 audio files; 1 database snapshots kept
+Phrase Gym data folder: /tmp/pytest-of-runner/pytest-0/test_a_rebuilt_library_goes_li0/vm/phrase-gym-20270101-155137/data (database phrase-gym.sqlite3)
+INFO:     Started server process [4852]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:51379 (Press CTRL+C to quit)
+INFO:     127.0.0.1:34192 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34200 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:34204 - "GET /api/recordings/d84d79b8-e360-4e9c-8b79-280b41cf36c9/audio HTTP/1.1" 200 OK
+Checking ubuntu@vm
+Only the published release is deployed, not this source checkout.
+Installing phrase-gym 1.0.1
+Database backup: /tmp/pytest-of-runner/pytest-0/test_a_rebuilt_library_goes_li0/laptop-deploy/backups/phrase-gym-20270101-155139.sqlite3
+Starting the service
+Checking ubuntu@vm
+Returning from /tmp/pytest-of-runner/pytest-0/test_a_rebuilt_library_goes_li0/vm/phrase-gym-20270101-155137 to the previous installation
+Checking ubuntu@vm
+Returning from /tmp/pytest-of-runner/pytest-0/test_a_rebuilt_library_goes_li0/vm/phrase-gym to the previous installation
