@@ -15,9 +15,9 @@ and generates audio where it’s missing. The finished lesson goes straight into
 
 <table>
 <tr>
-<td align="center" valign="top"><b>Start with an example</b><br><img src="docs/common/images/practice-example.png" width="240" alt="A new expression, play it by ear, highlighted in a full sentence"></td>
-<td align="center" valign="top"><b>Recall it in a new sentence</b><br><img src="docs/common/images/practice-cue.png" width="240" alt="Another sentence with the whole expression missing, its meaning, a partner line and a hint"></td>
-<td align="center" valign="top"><b>Reveal and compare</b><br><img src="docs/common/images/practice-compare.png" width="240" alt="The revealed sentence with reference and recording playback controls and rating buttons"></td>
+<td align="center" valign="top"><b>Start with an example</b><br><img src="https://raw.githubusercontent.com/andgineer/phrase-gym/main/docs/common/images/practice-example.png" width="240" alt="A new expression, play it by ear, highlighted in a full sentence"></td>
+<td align="center" valign="top"><b>Recall it in a new sentence</b><br><img src="https://raw.githubusercontent.com/andgineer/phrase-gym/main/docs/common/images/practice-cue.png" width="240" alt="Another sentence with the whole expression missing, its meaning, a partner line and a hint"></td>
+<td align="center" valign="top"><b>Reveal and compare</b><br><img src="https://raw.githubusercontent.com/andgineer/phrase-gym/main/docs/common/images/practice-compare.png" width="240" alt="The revealed sentence with reference and recording playback controls and rating buttons"></td>
 </tr>
 </table>
 
