@@ -9,7 +9,8 @@ RELEASE_TAG = re.compile(r"v(\d+)\.(\d+)\.(\d+)")
 
 
 def git(*args: str) -> str:
-    return subprocess.check_output(["git", *args], cwd=ROOT, text=True).strip()
+    command = ["git", *args]
+    return subprocess.check_output(command, cwd=ROOT, text=True).strip()  # noqa: S603
 
 
 def release_versions(tags: list[str]) -> list[tuple[int, ...]]:

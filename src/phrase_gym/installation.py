@@ -3,7 +3,8 @@ import re
 import subprocess
 from importlib.metadata import PackageNotFoundError, distribution, version
 from pathlib import Path
-from urllib.parse import unquote, urlparse
+from urllib.parse import urlparse
+from urllib.request import url2pathname
 
 from platformdirs import user_data_path
 
@@ -39,7 +40,7 @@ def source_checkout() -> Path | None:
     origin = json.loads(direct_url)
     if not origin.get("dir_info", {}).get("editable"):
         return None
-    return Path(unquote(urlparse(origin.get("url", "")).path))
+    return Path(url2pathname(urlparse(origin.get("url", "")).path))
 
 
 def checkout_version(checkout: Path) -> str | None:

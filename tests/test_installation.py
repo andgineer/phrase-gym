@@ -48,6 +48,13 @@ def test_only_an_editable_install_counts_as_a_source_checkout(monkeypatch, direc
     assert source_checkout() == checkout
 
 
+def test_the_checkout_path_is_usable_on_this_system(monkeypatch, tmp_path):
+    folder = tmp_path / "phrase gym"
+    direct_url = {"url": folder.as_uri(), "dir_info": {"editable": True}}
+    monkeypatch.setattr(installation, "distribution", lambda name: Distribution(direct_url))
+    assert source_checkout() == folder
+
+
 def test_a_missing_distribution_is_not_a_source_checkout(monkeypatch):
     def missing(name):
         raise PackageNotFoundError(name)
