@@ -1,0 +1,9 @@
+Checking ubuntu@vm
+Installing phrase-gym 0.0+g88d501a55
+Database backup: /tmp/pytest-of-runner/pytest-0/test_after_a_rollback_the_back0/laptop-deploy/backups/phrase-gym-20270101-182924.sqlite3
+Copying the library from /tmp/pytest-of-runner/pytest-0/test_after_a_rollback_the_back0/laptop
+Copied and checked 2 phrases and 1 recordings
+Switching the service
+Saved phrase-gym-2027-01-01T1829Z.sqlite3.zst and 3 new of 3 audio files; 1 database snapshots kept
+Checking ubuntu@vm
+Returning from /tmp/pytest-of-runner/pytest-0/test_after_a_rollback_the_back0/vm/phrase-gym-20270101-182924 to the previous installation
