@@ -33,6 +33,8 @@ For a root-session request to implement the next stage, follow the [orchestratio
 | Scaffold tasks and release commands | `uv run inv --list` |
 | Build documentation | `uv run inv build-docs` |
 | Build the client and Python distributions | `uv run inv build` |
+| Tag the current tested commit as a release (only on explicit request) | `uv run inv ver-bug`, `ver-feature` or `ver-release` |
+| Deploy the current commit to the server without CI or PyPI (only on explicit request) | `uv run phrase-gym deploy <ssh-host>` |
 
 Use `uv sync --frozen` and `npm --prefix frontend ci`; install browser binaries from `frontend/` with `npx playwright install chromium webkit`. Python 3.13 and application dependencies are pinned in `uv.lock`. Use Node 22.12+ on an LTS release (`.nvmrc`). The pre-commit framework runs the pre gate and needs uv, Python, Node and the client dependencies; `inv pre` runs the same hooks manually. Dependency changes update their committed lockfiles. Piper uses its separately pinned private environment described in [Coach speech runtimes](specs/coach-speech.md#piper). Missing dependencies or browsers are environment failures to fix, not reasons to skip suites.
 
