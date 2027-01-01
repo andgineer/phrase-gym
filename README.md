@@ -47,7 +47,7 @@
 | src/phrase\_gym/coach/server\_api.py                   |       53 |        3 |     94% | 33-34, 39 |
 | src/phrase\_gym/coach/speech\_backend.py               |        6 |        0 |    100% |           |
 | src/phrase\_gym/coach/speech\_platform.py              |        7 |        0 |    100% |           |
-| src/phrase\_gym/coach/speech\_routing.py               |       37 |        0 |    100% |           |
+| src/phrase\_gym/coach/speech\_routing.py               |       33 |        0 |    100% |           |
 | src/phrase\_gym/coach/styletts\_generate.py            |       28 |       28 |      0% |      3-40 |
 | src/phrase\_gym/coach/styletts\_model.py               |        3 |        0 |    100% |           |
 | src/phrase\_gym/coach/styletts\_runtime.py             |       66 |        5 |     92% |89, 98-101 |
@@ -57,7 +57,7 @@
 | src/phrase\_gym/coach/voice\_model.py                  |       42 |        4 |     90% |     54-58 |
 | src/phrase\_gym/coach/voice\_provisioning.py           |       70 |        2 |     97% |    72, 87 |
 | src/phrase\_gym/coach/worker.py                        |      105 |        5 |     95% |84-85, 87, 116, 152 |
-| src/phrase\_gym/contracts/coach\_contracts.py          |       67 |        1 |     99% |        74 |
+| src/phrase\_gym/contracts/coach\_contracts.py          |       66 |        1 |     98% |        75 |
 | src/phrase\_gym/contracts/connecting\_words.py         |       12 |        0 |    100% |           |
 | src/phrase\_gym/contracts/hint\_words.py               |       33 |        1 |     97% |        28 |
 | src/phrase\_gym/contracts/import\_contracts.py         |       65 |        2 |     97% |    31, 38 |
@@ -111,10 +111,10 @@
 | src/phrase\_gym/server/coach\_notices.py               |       15 |        0 |    100% |           |
 | src/phrase\_gym/server/coach\_publication.py           |       58 |        1 |     98% |        80 |
 | src/phrase\_gym/server/coach\_receipts.py              |       23 |        0 |    100% |           |
-| src/phrase\_gym/server/coach\_requests.py              |      119 |        2 |     98% |   80, 228 |
+| src/phrase\_gym/server/coach\_requests.py              |      119 |        2 |     98% |   80, 227 |
 | src/phrase\_gym/server/coach\_wakeup.py                |       31 |        0 |    100% |           |
 | src/phrase\_gym/server/completion.py                   |      113 |        2 |     98% |   62, 127 |
-| src/phrase\_gym/server/contracts.py                    |       79 |        0 |    100% |           |
+| src/phrase\_gym/server/contracts.py                    |       78 |        0 |    100% |           |
 | src/phrase\_gym/server/current\_practice.py            |       26 |        0 |    100% |           |
 | src/phrase\_gym/server/daily.py                        |       32 |        0 |    100% |           |
 | src/phrase\_gym/server/deletion.py                     |       50 |        0 |    100% |           |
@@ -154,11 +154,11 @@
 | src/phrase\_gym/server/schema\_upgrade.py              |       40 |        0 |    100% |           |
 | src/phrase\_gym/server/sentences.py                    |        8 |        0 |    100% |           |
 | src/phrase\_gym/server/settings.py                     |       38 |        0 |    100% |           |
-| src/phrase\_gym/server/settings\_store.py              |       37 |        0 |    100% |           |
+| src/phrase\_gym/server/settings\_store.py              |       36 |        0 |    100% |           |
 | src/phrase\_gym/server/storage.py                      |      102 |        2 |     98% |   74, 145 |
 | src/phrase\_gym/server/streak.py                       |       23 |        0 |    100% |           |
 | src/phrase\_gym/server/view\_actions.py                |       18 |        0 |    100% |           |
-| **TOTAL**                                              | **6991** |  **304** | **96%** |           |
+| **TOTAL**                                              | **6984** |  **304** | **96%** |           |
 
 
 ## Setup coverage badge
