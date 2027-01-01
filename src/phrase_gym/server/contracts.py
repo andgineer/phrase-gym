@@ -1,7 +1,8 @@
+from copy import copy
 from datetime import datetime
-from typing import Annotated, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import Field, create_model, field_validator, model_validator
 
 from phrase_gym.contracts.coach_contracts import CoachProvider, CoachSpeechBackend
 from phrase_gym.contracts.languages import LearningLanguage, MeaningLanguage, NativeLanguage
@@ -93,6 +94,20 @@ class Settings(StrictModel):
 
     def meaning_language(self, language: LearningLanguage) -> MeaningLanguage:
         return self.native_language if self.translates(language) else language
+
+
+def _omittable_fields(model: type[StrictModel]) -> dict[str, Any]:
+    fields = {}
+    for name, field in model.model_fields.items():
+        omittable = copy(field)
+        omittable.default = None
+        # The generated client would otherwise require every field that publishes a default.
+        omittable.json_schema_extra = lambda schema: schema.pop("default", None)
+        fields[name] = (field.annotation, omittable)
+    return fields
+
+
+SettingsChange = create_model("SettingsChange", __base__=StrictModel, **_omittable_fields(Settings))
 
 
 class LanguageUse(StrictModel):

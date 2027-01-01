@@ -21,7 +21,7 @@ async function loseFirstExtraResponse(page: Page): Promise<string[]> {
 
 async function limitNewToOne(page: Page) {
   const settings = await (await page.request.get('/api/settings')).json()
-  await page.request.put('/api/settings', { data: { ...settings, daily_new_limit: 1 } })
+  await page.request.patch('/api/settings', { data: { ...settings, daily_new_limit: 1 } })
 }
 async function finishDaily(page: Page) {
   await limitNewToOne(page)

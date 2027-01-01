@@ -58,7 +58,7 @@ async function press(page: Page, name: string) {
 
 async function setLimits(page: Page, due: number, fresh: number) {
   const settings = await (await page.request.get('/api/settings')).json()
-  const response = await page.request.put('/api/settings', {
+  const response = await page.request.patch('/api/settings', {
     data: { ...settings, daily_due_limit: due, daily_new_limit: fresh },
   })
   expect(response.ok()).toBe(true)

@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 
-from phrase_gym.server.contracts import ReturnPaceChoice, Settings
+from phrase_gym.server.contracts import ReturnPaceChoice, Settings, SettingsChange
 from phrase_gym.server.settings import SettingsService
 
 
@@ -15,10 +15,10 @@ def settings_routes(service: SettingsService) -> APIRouter:
     def return_paces() -> list[ReturnPaceChoice]:
         return service.return_paces()
 
-    @router.put("/settings")
-    def update_settings(settings: Settings) -> Settings:
+    @router.patch("/settings")
+    def change_settings(changes: SettingsChange) -> Settings:
         try:
-            return service.update(settings)
+            return service.change(changes)
         except ValueError as error:
             raise HTTPException(422, str(error)) from error
 

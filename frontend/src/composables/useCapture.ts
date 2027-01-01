@@ -11,6 +11,7 @@ import type { StoredTake, TakeSnapshot } from '../practiceTypes'
 type CaptureOptions = {
   context: () => Promise<TakeSnapshot>
   retain: (take: StoredTake) => Promise<void>
+  forget: (take: StoredTake) => Promise<void>
   finished: (take: StoredTake) => Promise<void>
   failure: () => Promise<void>
 }
@@ -156,7 +157,7 @@ export function useCapture(options: CaptureOptions) {
           take.duration_ms = Math.round(performance.now() - started)
           take.complete = !interrupted && take.audio.byteLength > 0
           take.status = 'pending'
-          await options.retain(take)
+          await (take.audio.byteLength ? options.retain(take) : options.forget(take))
         } catch (cause) {
           take.complete = false
           error.value = String(cause)

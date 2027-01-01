@@ -189,7 +189,7 @@ usePageReturn(() => Promise.all([loadPreferences(), loadLanguageLine().catch(() 
         @play-mine="session.playMine"
         @compare="session.compareMine"
         @retry-save="takeTransfers.retry"
-        @retry-completion="practice.retry"
+        @retry-completion="session.retry"
       />
     </template>
     <template v-else>

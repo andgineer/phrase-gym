@@ -68,7 +68,7 @@ test('a confirmed settings save applies after leaving Settings during the reques
   await settings(page).click()
   const reference = await referenceUrl(page, texts[0])
   const path = '/api/settings'
-  const save = await holdResponse(page, path, 'PUT')
+  const save = await holdResponse(page, path, 'PATCH')
   try {
     await page.getByRole('checkbox', { name: 'Play reference on Reveal' }).check()
     await expect.poll(save.committed).toBe(true)
@@ -96,7 +96,7 @@ test('reopening Settings during a save waits for a fresh draft before the next c
   const held = new Promise<void>((resolve) => (release = resolve))
   let saves = 0
   await page.route('**/api/settings', async (route) => {
-    if (route.request().method() === 'PUT') {
+    if (route.request().method() === 'PATCH') {
       saves++
       await held
     }

@@ -40,11 +40,13 @@ export function usePracticeSession(
   )
   watch(
     () => displayedCard.value?.view_token,
-    () => {
+    (token) => {
       mediaScope++
       compareOnStop = null
       referenceHeard = false
       playback.stop()
+      // Nothing is left to record; between cards a desktop input stays open.
+      if (!token) void capture.release()
     },
     { flush: 'sync' },
   )
@@ -59,6 +61,7 @@ export function usePracticeSession(
       return { phrase_id, sentence_id, view_token, mode, kind, stage, ...front }
     },
     retain: takeTransfers.retain,
+    forget: takeTransfers.forget,
     finished: async (take: StoredTake) => {
       const current = displayedCard.value
       const sameView = current?.view_token === take.view_token
@@ -159,18 +162,21 @@ export function usePracticeSession(
     playback.stop()
   }
 
-  async function complete(outcome: Outcome) {
+  async function finishCard(send: () => Promise<void>) {
     const target = card.value?.view_token
     if (reviewIndex.value !== null || completing.value || practice.cardBusy.value || !target) return
     completing.value = true
     try {
       await settleMedia()
       // A completion is bound to the card it was pressed on, never to one shown meanwhile.
-      if (card.value?.view_token === target) await practice.complete(outcome)
+      if (card.value?.view_token === target) await send()
     } finally {
       completing.value = false
     }
   }
+
+  const complete = (outcome: Outcome) => finishCard(() => practice.complete(outcome))
+  const retry = () => finishCard(practice.retry)
 
   async function leave() {
     await settleMedia()
@@ -215,6 +221,7 @@ export function usePracticeSession(
     playMine,
     compareMine,
     complete,
+    retry,
     leave,
     leaveOldCard,
     settleMedia,

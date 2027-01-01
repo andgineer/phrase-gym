@@ -181,4 +181,4 @@ class Practice:
     def set_limits(self, due: int, new: int) -> None:
         settings = self.client.get("/api/settings").json()
         settings |= {"daily_due_limit": due, "daily_new_limit": new}
-        assert self.client.put("/api/settings", json=settings).status_code == 200
+        assert self.client.patch("/api/settings", json=settings).status_code == 200

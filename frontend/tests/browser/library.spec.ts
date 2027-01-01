@@ -5,6 +5,7 @@ import { openDetails } from './extra-package'
 import { seedTake, startDaily } from './practice-api'
 import {
   importPackage as importWith,
+  journalTakes,
   publishPackage,
   libraryPhrase,
   phraseSearch,
@@ -266,21 +267,7 @@ test('a take pending for a deleted phrase stays recoverable until discarded', as
   await expect(refused).toBeVisible()
   await refused.getByRole('button', { name: 'Discard recording' }).tap()
   await expect(refused).toHaveCount(0)
-  expect(
-    await page.evaluate(async () => {
-      const db = await new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open('phrase-gym.bank.v1', 1)
-        request.onsuccess = () => resolve(request.result)
-        request.onerror = () => reject(request.error)
-      })
-      const keys = await new Promise<IDBValidKey[]>((resolve) => {
-        const request = db.transaction('journal').objectStore('journal').getAllKeys()
-        request.onsuccess = () => resolve(request.result)
-      })
-      db.close()
-      return keys.filter((key) => String(key).startsWith('take:'))
-    }),
-  ).toEqual([])
+  expect(await journalTakes(page)).toEqual([])
 })
 
 test('outstanding file cleanup stays visible until retry succeeds', async ({ page }) => {

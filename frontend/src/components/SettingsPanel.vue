@@ -9,10 +9,11 @@ import ReturnPaceSettings from './ReturnPaceSettings.vue'
 import { useSettingsAutosave } from '../composables/useSettingsAutosave'
 
 type Settings = components['schemas']['Settings']
+type SettingsChange = components['schemas']['SettingsChange']
 type PaceChoice = components['schemas']['ReturnPaceChoice']
 const props = defineProps<{
   loadSettings: () => Promise<Settings>
-  saveSettings: (draft: Settings) => Promise<Settings | undefined>
+  saveSettings: (changes: SettingsChange) => Promise<Settings>
   saving: boolean
 }>()
 const settings = ref<Settings | null>(null)

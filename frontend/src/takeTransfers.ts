@@ -51,6 +51,11 @@ async function retain(take: StoredTake) {
   }
 }
 
+async function forget(take: StoredTake) {
+  await journalDelete(`${takePrefix}${take.id}`)
+  releaseCapture(take.id)
+}
+
 async function readPending() {
   const pending = (await takeEntries()).filter(({ value }) => value.status === 'pending')
   const ids = new Set(pending.map(({ value }) => value.id))
@@ -167,6 +172,7 @@ export const takeTransfers = {
   retrying,
   rejected,
   retain,
+  forget,
   flush,
   retry,
   recover,

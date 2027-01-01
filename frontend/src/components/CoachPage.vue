@@ -45,11 +45,10 @@ async function send() {
   if (!destination.value) return
   const replaces =
     replacing.value?.text === coachText(text.value) ? replacing.value.requestId : null
-  const saved = await submit(text.value, destination.value, replaces)
-  if (saved) {
-    settled(text.value, replaces)
-    replacing.value = null
-  } else if (unavailable.value) await reload()
+  const sent = text.value
+  const saved = await submit(sent, destination.value, replaces)
+  if (saved) settled(sent, replaces)
+  else if (unavailable.value) await reload()
 }
 
 async function retrySending() {
@@ -57,10 +56,11 @@ async function retrySending() {
   if (repeated) settled(repeated.text, repeated.replaces ?? null)
 }
 
-// A draft edited while its send was unanswered stays for the learner.
+// A draft edited while its send was unanswered stays for the learner, with its own replacement.
 function settled(sent: string, replaces: string | null) {
-  if (coachText(text.value) === coachText(sent)) text.value = ''
-  if (replaces && replacing.value?.requestId === replaces) replacing.value = null
+  const unchanged = coachText(text.value) === coachText(sent)
+  if (unchanged) text.value = ''
+  if (unchanged || (replaces && replacing.value?.requestId === replaces)) replacing.value = null
   // The replaced failure leaves the inbox.
   if (replaces) void inbox.load()
 }

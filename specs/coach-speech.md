@@ -47,9 +47,9 @@ the token budget may be truncated. Retry it once with a larger bounded budget an
 the second take also reaches the limit.
 
 The browser’s **Qwen** choice maps to `auto` so unsupported hosts can use Piper.
-To exercise strict selection through the [HTTP API](development.md#http-api), read
-`GET /api/settings`, change `coach_speech_backend` to `qwen` and send the full document
-with `PUT /api/settings`. An unsupported host must fail clearly. Restore `auto` for normal
+To exercise strict selection through the [HTTP API](development.md#http-api), send
+`{"coach_speech_backend": "qwen"}` with `PATCH /api/settings`; other settings keep their
+values. An unsupported host must fail clearly. Restore `auto` for normal
 selection or `piper` for explicit Piper. This field affects English alone.
 
 ### Serbian StyleTTS2

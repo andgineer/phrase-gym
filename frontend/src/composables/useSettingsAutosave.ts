@@ -1,59 +1,50 @@
 import { ref, watch, type Ref } from 'vue'
 import type { components } from '../api.generated'
+import { changesFrom, withChanges, withoutChanges, type SettingsChange } from '../settingsChanges'
 
 type Settings = components['schemas']['Settings']
 
 export function useSettingsAutosave(
   settings: Ref<Settings | null>,
-  saveSettings: (draft: Settings) => Promise<Settings | undefined>,
+  saveSettings: (changes: SettingsChange) => Promise<Settings>,
 ) {
   const message = ref('')
   const failed = ref(false)
-  let saved = ''
+  let acknowledged: SettingsChange = {}
   let inFlight = false
-  let queued = false
 
   function loaded(value: Settings) {
-    saved = JSON.stringify(value)
-    settings.value = value
+    acknowledged = value
+    settings.value = withChanges(value, null)
   }
 
   async function persist() {
-    if (!settings.value) return
-    if (inFlight) {
-      queued = true
-      return
-    }
+    if (!settings.value || inFlight) return
+    const changes = changesFrom(acknowledged, settings.value)
+    if (!changes) return
+    const sent = withChanges(settings.value, null)
     inFlight = true
-    const sent = JSON.stringify(settings.value)
+    let newer: SettingsChange | null = null
     try {
-      const answer = await saveSettings(JSON.parse(sent) as Settings)
-      if (answer) {
-        saved = JSON.stringify(answer)
-        message.value = 'Settings saved.'
-        failed.value = false
-        // A newer edit made during the request stays and is saved next.
-        if (JSON.stringify(settings.value) === sent) settings.value = answer
-      }
+      const answer = await saveSettings(changes)
+      newer = changesFrom(sent, settings.value)
+      acknowledged = answer
+      settings.value = withChanges(answer, newer)
+      message.value = 'Settings saved.'
+      failed.value = false
     } catch (cause) {
+      newer = changesFrom(sent, settings.value)
+      // The server may have applied a save whose answer was lost, so the next one repeats it.
+      acknowledged = withoutChanges(acknowledged, changes)
       message.value = String(cause)
       failed.value = true
     } finally {
       inFlight = false
-      if (queued) {
-        queued = false
-        if (JSON.stringify(settings.value) !== saved) void persist()
-      }
     }
+    if (newer) await persist()
   }
 
-  watch(
-    settings,
-    (draft) => {
-      if (draft && JSON.stringify(draft) !== saved) void persist()
-    },
-    { deep: true },
-  )
+  watch(settings, () => void persist(), { deep: true })
 
   return { message, failed, loaded }
 }

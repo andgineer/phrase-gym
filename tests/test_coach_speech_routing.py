@@ -76,7 +76,7 @@ def submit(client: TestClient, language: LearningLanguage, choice: CoachSpeechBa
     settings = client.get("/api/settings").json()
     assert settings["coach_speech_backend"] == "auto"
     if choice != "auto":
-        saved = client.put("/api/settings", json=settings | {"coach_speech_backend": choice})
+        saved = client.patch("/api/settings", json=settings | {"coach_speech_backend": choice})
         assert saved.json()["coach_speech_backend"] == choice
     return sent.json()["request_id"]
 
@@ -118,7 +118,7 @@ def test_worker_routes_only_new_audio_and_publishes_once(
 
     settings = client.get("/api/settings").json()
     opposite = "auto" if choice == "piper" else "piper"
-    changed = client.put("/api/settings", json=settings | {"coach_speech_backend": opposite})
+    changed = client.patch("/api/settings", json=settings | {"coach_speech_backend": opposite})
     assert changed.json()["coach_speech_backend"] == opposite
     resubmitted = submit_coach(client, card.target, language).json()["request_id"]
     assert resubmitted != request
@@ -213,7 +213,9 @@ def test_qwen_installer_failure_is_acknowledged_before_a_deliberate_retry(
     assert not runtime.directory.exists()
 
     settings = client.get("/api/settings").json()
-    assert client.put("/api/settings", json=settings | {"coach_speech_backend": "piper"}).is_success
+    assert client.patch(
+        "/api/settings", json=settings | {"coach_speech_backend": "piper"}
+    ).is_success
     retry = client.post(f"/api/coach/requests/{request}/retry")
     assert retry.json()["request_id"] == request
     assert process_once(api, prep, speech)

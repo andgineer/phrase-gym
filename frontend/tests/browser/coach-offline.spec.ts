@@ -1,5 +1,11 @@
 import { expect, test } from './fixtures'
-import { nameFirstCoachLesson, importStatus, silentReference, reloadFresh } from './helpers'
+import {
+  coachField,
+  nameFirstCoachLesson,
+  importStatus,
+  silentReference,
+  reloadFresh,
+} from './helpers'
 
 test.use({ coachEnabled: false, viewport: { width: 390, height: 844 } })
 
@@ -141,4 +147,32 @@ test('a content rejection stays in Coach and bold help renders without asterisks
   const details = page.locator('section.phrase-details')
   await expect(details.locator('.answer-help strong')).toHaveText('by and large')
   await expect(details.locator('.answer-help')).not.toContainText('**')
+})
+
+test('text typed during a send stays for the next one; an unchanged draft is cleared', async ({
+  page,
+}) => {
+  await page.goto('/#en/coach')
+  const field = coachField(page)
+  const saved = page.getByRole('status').filter({ hasText: 'Saved for Coach.' })
+  await nameFirstCoachLesson(page)
+  const sent: string[] = []
+  let answer!: () => void
+  const held = new Promise<void>((resolve) => (answer = resolve))
+  await page.route('**/api/coach/requests', async (route) => {
+    sent.push(route.request().postDataJSON().text)
+    await held
+    await route.continue()
+  })
+  await field.fill(typed)
+  await field.press('Enter')
+  await expect.poll(() => sent).toEqual([typed])
+  await field.fill('reluctant')
+  answer()
+  await expect(saved).toBeVisible()
+  await expect(field).toHaveValue('reluctant')
+
+  await field.press('Enter')
+  await expect(field).toHaveValue('')
+  expect(sent).toEqual([typed, 'reluctant'])
 })

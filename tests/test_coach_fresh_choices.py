@@ -34,7 +34,7 @@ def finish(client: TestClient, request_id: str, **changes: object) -> None:
 
 def change_settings(client: TestClient, **changes: object) -> None:
     settings = client.get("/api/settings").json()
-    client.put("/api/settings", json=settings | changes).raise_for_status()
+    client.patch("/api/settings", json=settings | changes).raise_for_status()
 
 
 def only_card(client: TestClient) -> dict[str, Any]:

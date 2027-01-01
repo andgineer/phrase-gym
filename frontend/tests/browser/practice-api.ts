@@ -17,7 +17,7 @@ async function post<T>(page: Page, path: string, data: object): Promise<T> {
 
 export async function setSettings(page: Page, changes: Partial<Settings>) {
   const settings = await (await page.request.get('/api/settings')).json()
-  const response = await page.request.put('/api/settings', { data: { ...settings, ...changes } })
+  const response = await page.request.patch('/api/settings', { data: { ...settings, ...changes } })
   expect(response.status()).toBe(200)
 }
 

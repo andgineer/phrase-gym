@@ -21,6 +21,8 @@ A stored read is replaced on its next use when:
 
 Returning to view also closes a practice card [left open since an earlier learning day](decision-core-trainer.md#current-views-and-retries).
 
+A settings save sends only what the learner changed since the last settings the service confirmed, because another device may have changed the rest. The service combines it with its current settings, refuses an invalid result and answers with the whole. That answer updates this device, except where the learner has already changed something again; that newer change is sent next. A failed save keeps the edit and sends it with the next change, without repeating on its own.
+
 Starting Daily or Extra always asks the service, so a stale count can never advance practice past the server's real state. Lesson and phrase lists and today's studied phrases follow the same rules.
 
 Retain the useful Vue pending-save behavior; it protects ordinary reloads and brief outages. Do not create an offline scheduling engine, service worker, synchronization service or availability framework. The browser must not advance through unconfirmed scheduled reviews while the application is unavailable.

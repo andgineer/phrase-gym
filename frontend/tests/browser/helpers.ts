@@ -211,10 +211,32 @@ export async function moveServerClock(page: Page, instant: string) {
   await forgetClientReads(page)
 }
 
+export type JournalTake = { sentence_id: string; status: string; complete: boolean }
+
+// The takes this browser still keeps for itself.
+export function journalTakes(page: Page): Promise<JournalTake[]> {
+  return page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open('phrase-gym.bank.v1', 1)
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    const takes = await new Promise<JournalTake[]>((resolve, reject) => {
+      const range = IDBKeyRange.bound('take:', 'take:\uffff')
+      const request = db.transaction('journal').objectStore('journal').getAll(range)
+      request.onsuccess = () => resolve(request.result)
+      request.onerror = () => reject(request.error)
+    })
+    db.close()
+    return takes.map(({ sentence_id, status, complete }) => ({ sentence_id, status, complete }))
+  })
+}
+
 // Settings save on each change; waits for that change's own request to be accepted.
 export async function savingSettings(page: Page, change: () => Promise<unknown>) {
   const saved = page.waitForResponse(
-    (response) => response.url().endsWith('/api/settings') && response.request().method() === 'PUT',
+    (response) =>
+      response.url().endsWith('/api/settings') && response.request().method() === 'PATCH',
   )
   await change()
   const response = await saved

@@ -291,7 +291,7 @@ def test_timezone_change_keeps_stored_learning_dates(practice: Practice) -> None
     assert practice.log()[0]["learning_date"] == "2026-10-28"
     settings = practice.client.get("/api/settings").json()
     settings["learning_timezone"] = "Asia/Tokyo"
-    assert practice.client.put("/api/settings", json=settings).status_code == 200
+    assert practice.client.patch("/api/settings", json=settings).status_code == 200
     found = facts(practice)
     assert found["learning_date"] == "2026-10-29"
     assert found["today"]["completions"] == 0

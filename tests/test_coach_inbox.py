@@ -218,10 +218,10 @@ def test_coach_reads_the_provider_chosen_in_settings_when_it_claims_work(
     submit_coach(client, "on the fence")
     settings = client.get("/api/settings").json()
     assert settings["coach_provider"] == "autodetect"
-    saved = client.put("/api/settings", json=settings | {"coach_provider": "claude"})
+    saved = client.patch("/api/settings", json=settings | {"coach_provider": "claude"})
     assert saved.json()["coach_provider"] == "claude"
     assert client.post("/api/imports/coach/next").json()["provider"] == "claude"
-    refused = client.put("/api/settings", json=settings | {"coach_provider": "paid-api"})
+    refused = client.patch("/api/settings", json=settings | {"coach_provider": "paid-api"})
     assert refused.status_code == 422
 
 

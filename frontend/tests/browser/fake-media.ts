@@ -5,18 +5,20 @@ export async function installFakeMedia(page: Page) {
     Object.defineProperty(navigator, 'mediaDevices', {
       configurable: true,
       value: {
-        getUserMedia: async () => ({
-          getTracks: () => [],
-          getAudioTracks: () => [
-            {
-              readyState: 'live',
-              muted: false,
-              stop() {},
-              getSettings: () => ({ sampleRate: 48000, channelCount: 1 }),
-              onended: null,
+        getUserMedia: async () => {
+          const track = {
+            readyState: 'live',
+            muted: false,
+            stop() {
+              track.readyState = 'ended'
             },
-          ],
-        }),
+            getSettings: () => ({ sampleRate: 48000, channelCount: 1 }),
+            onended: null,
+          }
+          const host = window as unknown as { __inputTracks?: { readyState: string }[] }
+          ;(host.__inputTracks ??= []).push(track)
+          return { getTracks: () => [track], getAudioTracks: () => [track] }
+        },
       },
     })
     class SilentRecorder {

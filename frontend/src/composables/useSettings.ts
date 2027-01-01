@@ -4,6 +4,7 @@ import { cachedRead } from '../readCache'
 import type { components } from '../api.generated'
 
 type Settings = components['schemas']['Settings']
+type SettingsChange = components['schemas']['SettingsChange']
 
 export function useSettings() {
   const autoplayReference = ref(false)
@@ -21,9 +22,10 @@ export function useSettings() {
     autoplayReference.value = settings?.autoplay_reference_on_reveal ?? false
   }
 
-  async function saveSettings(draft: Settings) {
-    if (pendingSave.value) return
-    const request = api<Settings>('/settings', { method: 'PUT', body: JSON.stringify(draft) })
+  async function saveSettings(changes: SettingsChange) {
+    // A closed editor may still be sending its last change.
+    while (pendingSave.value) await pendingSave.value.catch(() => null)
+    const request = api<Settings>('/settings', { method: 'PATCH', body: JSON.stringify(changes) })
     pendingSave.value = request
     try {
       const saved = await request

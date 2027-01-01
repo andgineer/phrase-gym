@@ -55,7 +55,7 @@ class LibraryService:
         if lesson_id:
             clause += " AND phrases.lesson_id=?"
             parameters.append(lesson_id)
-        with self.database.read() as connection:
+        with self.database.snapshot() as connection:
             rows = connection.execute(
                 "SELECT phrases.id, phrases.target, phrases.contexts_json, "  # noqa: S608
                 f"lessons.title AS lesson_title, CASE WHEN {primary} THEN 0 ELSE 1 END AS rank "
@@ -83,7 +83,7 @@ class LibraryService:
         )
 
     def phrase(self, phrase_id: str) -> PhraseDetails | None:
-        with self.database.read() as connection:
+        with self.database.snapshot() as connection:
             row = fetch_one(
                 connection,
                 ShownPhraseRecord,

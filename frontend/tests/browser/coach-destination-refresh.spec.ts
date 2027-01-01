@@ -183,7 +183,7 @@ test('a Send after a lost answer is a new request with the current choices', asy
   await page.goto('/#en/coach')
   const sent = await loseSend(page, 'First lesson')
   const settings = await (await page.request.get('/api/settings')).json()
-  const changed = await page.request.put('/api/settings', {
+  const changed = await page.request.patch('/api/settings', {
     data: { ...settings, translation: { ...settings.translation, en: true } },
   })
   expect(changed.ok()).toBeTruthy()

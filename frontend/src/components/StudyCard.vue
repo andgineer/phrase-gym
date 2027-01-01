@@ -166,7 +166,11 @@ const progressValue = computed(() => {
         <p v-if="retryingSave" role="status" class="muted">Saving recording…</p>
         <p v-if="practiceError" role="alert" class="error">
           {{ practiceError }}
-          <button v-if="canRetry && !reviewed" :disabled="busy" @click="emit('retryCompletion')">
+          <button
+            v-if="canRetry && !reviewed"
+            :disabled="busy || requesting || processing"
+            @click="emit('retryCompletion')"
+          >
             Retry
           </button>
         </p>

@@ -38,7 +38,7 @@ def week(practice: Practice) -> dict[str, Any]:
 def put_target(client: TestClient, target: int | None, paused: bool = False) -> Any:
     settings = client.get("/api/settings").json()
     settings |= {"weekly_target": target, "weekly_target_paused": paused}
-    return client.put("/api/settings", json=settings)
+    return client.patch("/api/settings", json=settings)
 
 
 def set_target(client: TestClient, target: int | None, paused: bool = False) -> None:
@@ -138,7 +138,7 @@ def test_grades_count_as_practice_days_but_passing_does_not(
 def test_target_outside_one_to_six_days_is_rejected(practice: Practice, target: object) -> None:
     set_target(practice.client, 2)
     settings = practice.client.get("/api/settings").json() | {"weekly_target": target}
-    assert practice.client.put("/api/settings", json=settings).status_code == 422
+    assert practice.client.patch("/api/settings", json=settings).status_code == 422
     assert practice.client.get("/api/settings").json()["weekly_target"] == 2
 
 
@@ -161,7 +161,7 @@ def test_a_completion_keeps_its_week_when_the_timezone_changes(practice: Practic
     assert practice.log()[0]["learning_date"] == "2026-11-08"
     assert week(practice) == {"practice_days": 1, "target": 2}
     settings = practice.client.get("/api/settings").json() | {"learning_timezone": "Asia/Tokyo"}
-    assert practice.client.put("/api/settings", json=settings).status_code == 200
+    assert practice.client.patch("/api/settings", json=settings).status_code == 200
     # Already Monday in Tokyo: the Sunday completion stays in the previous week.
     assert facts(practice)["learning_date"] == "2026-11-09"
     assert week(practice) == {"practice_days": 0, "target": 2}

@@ -95,7 +95,7 @@ test('moving a studied phrase keeps its schedule, take and original lesson in co
   due.setUTCDate(due.getUTCDate() + 1)
   await moveServerClock(page, due.toISOString())
   const settings = await (await page.request.get('/api/settings')).json()
-  const limits = await page.request.put('/api/settings', {
+  const limits = await page.request.patch('/api/settings', {
     data: { ...settings, daily_new_limit: 0 },
   })
   expect(limits.ok()).toBeTruthy()
@@ -178,7 +178,7 @@ test('open today lists drop deleted phrases before paging while practice totals 
     7,
   )
   const settings = await (await page.request.get('/api/settings')).json()
-  const changed = await page.request.put('/api/settings', {
+  const changed = await page.request.patch('/api/settings', {
     data: { ...settings, daily_new_limit: 7, weekly_target: 2 },
   })
   expect(changed.ok()).toBeTruthy()

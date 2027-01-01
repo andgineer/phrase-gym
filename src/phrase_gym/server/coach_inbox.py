@@ -50,7 +50,7 @@ class CoachResults:
         self.database = database
 
     def inbox(self) -> CoachInbox:
-        with self.database.read() as connection:
+        with self.database.snapshot() as connection:
             failures = fetch_all(
                 connection,
                 ImportRecord,

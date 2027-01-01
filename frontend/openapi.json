@@ -2907,6 +2907,95 @@
         "title": "Settings",
         "type": "object"
       },
+      "SettingsChange": {
+        "additionalProperties": false,
+        "properties": {
+          "autoplay_reference_on_reveal": {
+            "title": "Autoplay Reference On Reveal",
+            "type": "boolean"
+          },
+          "coach_provider": {
+            "enum": [
+              "autodetect",
+              "codex",
+              "claude",
+              "gemini-free"
+            ],
+            "title": "Coach Provider",
+            "type": "string"
+          },
+          "coach_speech_backend": {
+            "enum": [
+              "auto",
+              "qwen",
+              "piper"
+            ],
+            "title": "Coach Speech Backend",
+            "type": "string"
+          },
+          "daily_due_limit": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Daily Due Limit",
+            "type": "integer"
+          },
+          "daily_new_limit": {
+            "maximum": 500.0,
+            "minimum": 0.0,
+            "title": "Daily New Limit",
+            "type": "integer"
+          },
+          "learning_timezone": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Learning Timezone",
+            "type": "string"
+          },
+          "native_language": {
+            "enum": [
+              "ru",
+              "en"
+            ],
+            "title": "Native Language",
+            "type": "string"
+          },
+          "return_pace": {
+            "enum": [
+              "often",
+              "balanced",
+              "rarely"
+            ],
+            "title": "Return Pace",
+            "type": "string"
+          },
+          "translation": {
+            "additionalProperties": {
+              "type": "boolean"
+            },
+            "title": "Translation",
+            "type": "object"
+          },
+          "weekly_target": {
+            "anyOf": [
+              {
+                "maximum": 6.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weekly Target"
+          },
+          "weekly_target_paused": {
+            "title": "Weekly Target Paused",
+            "type": "boolean"
+          }
+        },
+        "title": "SettingsChange",
+        "type": "object"
+      },
       "StudiedPage": {
         "additionalProperties": false,
         "properties": {
@@ -4693,13 +4782,13 @@
         },
         "summary": "Settings"
       },
-      "put": {
-        "operationId": "update_settings_api_settings_put",
+      "patch": {
+        "operationId": "change_settings_api_settings_patch",
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/Settings"
+                "$ref": "#/components/schemas/SettingsChange"
               }
             }
           },
@@ -4727,7 +4816,7 @@
             "description": "Validation Error"
           }
         },
-        "summary": "Update Settings"
+        "summary": "Change Settings"
       }
     },
     "/api/settings/return-paces": {

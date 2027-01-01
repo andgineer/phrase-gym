@@ -66,7 +66,7 @@ def send(client: TestClient, text: str) -> str:
 
 def choose(client: TestClient, provider: str) -> None:
     settings = client.get("/api/settings").json()
-    assert client.put("/api/settings", json=settings | {"coach_provider": provider}).is_success
+    assert client.patch("/api/settings", json=settings | {"coach_provider": provider}).is_success
 
 
 def run(client: TestClient, preparer: object, text: str) -> dict[str, object]:

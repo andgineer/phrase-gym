@@ -11,6 +11,7 @@ import {
   savingSettings,
 } from './helpers'
 
+const storedSettings = async (page: Page) => (await page.request.get('/api/settings')).json()
 const status = (page: Page, text: string) => page.getByRole('status').filter({ hasText: text })
 
 test.beforeEach(async ({ page }) => installFakeMedia(page))
@@ -99,8 +100,7 @@ test('the Coach provider starts at Autodetect and a chosen one persists', async 
   await page.reload()
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
   await expect(provider).toHaveValue('claude')
-  const stored = await (await page.request.get('/api/settings')).json()
-  expect(stored.coach_provider).toBe('claude')
+  expect((await storedSettings(page)).coach_provider).toBe('claude')
 })
 
 test('the English reference voice defaults to Qwen and persists both choices', async ({ page }) => {
@@ -121,6 +121,59 @@ test('the English reference voice defaults to Qwen and persists both choices', a
   await page.reload()
   await openSettings()
   await expect(voice).toHaveValue('auto')
+})
+
+test('a choice switched back while it is being saved ends as chosen last', async ({ page }) => {
+  await page.goto('/#en/settings')
+  const autoplay = page.getByRole('checkbox', { name: 'Play reference on Reveal' })
+  const sent: boolean[] = []
+  let answer!: () => void
+  const held = new Promise<void>((resolve) => (answer = resolve))
+  await page.route('**/api/settings', async (route) => {
+    if (route.request().method() === 'GET') return route.continue()
+    sent.push(route.request().postDataJSON().autoplay_reference_on_reveal)
+    await held
+    await route.continue()
+  })
+  await autoplay.check()
+  await expect.poll(() => sent).toEqual([true])
+  await autoplay.uncheck()
+  answer()
+  await expect.poll(() => sent).toEqual([true, false])
+  await expect
+    .poll(async () => (await storedSettings(page)).autoplay_reference_on_reveal)
+    .toBe(false)
+  await expect(autoplay).not.toBeChecked()
+})
+
+test('two open editors holding the same settings keep each other’s changes', async ({
+  page,
+  context,
+}) => {
+  const other = await context.newPage()
+  for (const editor of [page, other]) {
+    await editor.goto('/#en/settings')
+    await expect(editor.getByLabel('Due phrases per day')).toHaveValue('20')
+  }
+  const help = (editor: Page, language: string) =>
+    editor
+      .getByRole('list', { name: 'Learning languages' })
+      .getByRole('listitem')
+      .filter({ hasText: language })
+      .getByRole('checkbox', { name: 'Help in Russian' })
+  const limit = async (editor: Page, label: string, value: string) => {
+    await editor.getByLabel(label).fill(value)
+    await editor.getByLabel(label).blur()
+  }
+  await savingSettings(page, () => limit(page, 'Due phrases per day', '10'))
+  await savingSettings(other, () => limit(other, 'New phrases per day', '3'))
+  await savingSettings(page, () => help(page, 'English').check())
+  await savingSettings(other, () => help(other, 'German').uncheck())
+  expect(await storedSettings(page)).toMatchObject({
+    daily_due_limit: 10,
+    daily_new_limit: 3,
+    translation: { en: true, de: false },
+  })
 })
 
 test.describe('mobile', () => {

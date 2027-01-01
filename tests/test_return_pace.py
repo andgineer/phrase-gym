@@ -23,7 +23,7 @@ def days_until_due(practice: Practice, phrase_id: str) -> int:
 
 def set_pace(practice: Practice, pace: str) -> None:
     settings = practice.client.get("/api/settings").json() | {"return_pace": pace}
-    assert practice.client.put("/api/settings", json=settings).status_code == 200
+    assert practice.client.patch("/api/settings", json=settings).status_code == 200
 
 
 def revealed_new_card(practice: Practice) -> Card:
@@ -40,7 +40,7 @@ def test_return_pace_defaults_to_balanced_and_counts_good_returns(practice: Prac
         {"pace": "rarely", "first_month_returns": 2, "first_year_returns": 4},
     ]
     settings = practice.client.get("/api/settings").json() | {"return_pace": "never"}
-    assert practice.client.put("/api/settings", json=settings).status_code == 422
+    assert practice.client.patch("/api/settings", json=settings).status_code == 422
 
 
 @pytest.mark.parametrize(

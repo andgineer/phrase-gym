@@ -78,11 +78,11 @@ def test_settings_hold_the_native_language_and_a_translation_choice_per_language
     }
     assert not {"card_language", "help_language", "learning_language"} & settings.keys()
     changed = settings | {"translation": {"en": True, "es": False}}
-    assert client.put("/api/settings", json=changed).status_code == 200
+    assert client.patch("/api/settings", json=changed).status_code == 200
     stored = client.get("/api/settings").json()["translation"]
     assert (stored["en"], stored["de"], stored["es"]) == (True, True, False)
     refused = settings | {"translation": {"xx": True}}
-    assert client.put("/api/settings", json=refused).status_code == 422
+    assert client.patch("/api/settings", json=refused).status_code == 422
 
 
 def test_a_stored_card_or_help_language_is_ignored_and_dropped_by_the_next_save(
@@ -96,7 +96,7 @@ def test_a_stored_card_or_help_language_is_ignored_and_dropped_by_the_next_save(
         )
     settings = client.get("/api/settings").json()
     assert (settings["translation"]["en"], settings["translation"]["de"]) == (False, True)
-    assert client.put("/api/settings", json=settings).status_code == 200
+    assert client.patch("/api/settings", json=settings).status_code == 200
     with database.read() as connection:
         [document] = connection.execute("SELECT document FROM settings").fetchone()
     assert "card_language" not in document and "help_language" not in document
@@ -248,7 +248,7 @@ def test_a_german_only_day_extends_the_streak_and_counts_toward_the_weekly_targe
     publish(practice.client, english(4))
     publish(practice.client, german(4))
     settings = practice.client.get("/api/settings").json() | {"weekly_target": 3}
-    assert practice.client.put("/api/settings", json=settings).status_code == 200
+    assert practice.client.patch("/api/settings", json=settings).status_code == 200
     practice.rate(practice.card(language="en"), "not_yet")
     practice.later(days=1)
     practice.rate(practice.card(language="de"), "not_yet")

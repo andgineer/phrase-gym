@@ -248,7 +248,7 @@ def test_a_corrected_wording_is_shown_in_the_coach_inbox_and_never_on_the_card(
 ) -> None:
     settings = client.get("/api/settings").json()
     changed = settings | {"native_language": native_language}
-    assert client.put("/api/settings", json=changed).status_code == 200
+    assert client.patch("/api/settings", json=changed).status_code == 200
     request_id = claimed(client, "definately")
     correction = {"original": "definately", "corrected": "definitely"}
     card = basic(

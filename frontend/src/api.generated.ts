@@ -643,13 +643,13 @@ export interface paths {
         };
         /** Settings */
         get: operations["settings_api_settings_get"];
-        /** Update Settings */
-        put: operations["update_settings_api_settings_put"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /** Change Settings */
+        patch: operations["change_settings_api_settings_patch"];
         trace?: never;
     };
     "/api/settings/return-paces": {
@@ -1638,6 +1638,45 @@ export interface components {
             weekly_target: number | null;
             /** Weekly Target Paused */
             weekly_target_paused: boolean;
+        };
+        /** SettingsChange */
+        SettingsChange: {
+            /** Autoplay Reference On Reveal */
+            autoplay_reference_on_reveal?: boolean;
+            /**
+             * Coach Provider
+             * @enum {string}
+             */
+            coach_provider?: "autodetect" | "codex" | "claude" | "gemini-free";
+            /**
+             * Coach Speech Backend
+             * @enum {string}
+             */
+            coach_speech_backend?: "auto" | "qwen" | "piper";
+            /** Daily Due Limit */
+            daily_due_limit?: number;
+            /** Daily New Limit */
+            daily_new_limit?: number;
+            /** Learning Timezone */
+            learning_timezone?: string;
+            /**
+             * Native Language
+             * @enum {string}
+             */
+            native_language?: "ru" | "en";
+            /**
+             * Return Pace
+             * @enum {string}
+             */
+            return_pace?: "often" | "balanced" | "rarely";
+            /** Translation */
+            translation?: {
+                [key: string]: boolean;
+            };
+            /** Weekly Target */
+            weekly_target?: number | null;
+            /** Weekly Target Paused */
+            weekly_target_paused?: boolean;
         };
         /** StudiedPage */
         StudiedPage: {
@@ -2896,7 +2935,7 @@ export interface operations {
             };
         };
     };
-    update_settings_api_settings_put: {
+    change_settings_api_settings_patch: {
         parameters: {
             query?: never;
             header?: never;
@@ -2905,7 +2944,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["Settings"];
+                "application/json": components["schemas"]["SettingsChange"];
             };
         };
         responses: {

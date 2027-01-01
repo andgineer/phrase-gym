@@ -142,7 +142,7 @@ def test_stored_extra_target_extends_but_zero_setting_disables(practice: Practic
 def test_invalid_daily_limits_are_rejected(practice: Practice, limits: dict[str, int]) -> None:
     settings = practice.client.get("/api/settings").json()
     assert settings["daily_due_limit"] == 20 and settings["daily_new_limit"] == 5
-    assert practice.client.put("/api/settings", json=settings | limits).status_code == 422
+    assert practice.client.patch("/api/settings", json=settings | limits).status_code == 422
     assert practice.client.get("/api/settings").json() == settings
 
 
@@ -223,7 +223,7 @@ def test_timezone_change_closes_the_old_view_and_keeps_first_recall_later(
     assert belgrade["kind"] == "recall"
     settings = practice.client.get("/api/settings").json()
     settings["learning_timezone"] = "Europe/London"
-    assert practice.client.put("/api/settings", json=settings).status_code == 200
+    assert practice.client.patch("/api/settings", json=settings).status_code == 200
     assert practice.action("reveal", belgrade).status_code == 409
     london = practice.daily()
     assert london["card"] is None

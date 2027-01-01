@@ -40,7 +40,7 @@ test('a recording save carries a pending deletion refresh and Today blocks stale
   const settings = await (await page.request.get('/api/settings')).json()
   expect(
     (
-      await page.request.put('/api/settings', {
+      await page.request.patch('/api/settings', {
         data: { ...settings, daily_new_limit: 7 },
       })
     ).ok(),
