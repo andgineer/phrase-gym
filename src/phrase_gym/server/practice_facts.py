@@ -102,6 +102,35 @@ def _library(
     )
 
 
+def practice_facts(
+    connection: sqlite3.Connection,
+    now: datetime,
+    zone: ZoneInfo,
+    language: LearningLanguage,
+) -> PracticeFacts:
+    day = learning_day(zone, now)
+    # The streak, the weekly target and Progress count practice in every language.
+    dates = [
+        row[0]
+        for row in connection.execute(
+            "SELECT DISTINCT learning_date FROM practice_log",
+        )
+    ]
+    return PracticeFacts(
+        learning_date=day,
+        streak=practice_streak(dates, day),
+        week=practice_week(dates, day, read_settings(connection)),
+        today=_totals(connection, zone, (day, language)),
+        work=CumulativeWork(
+            **_totals(connection, zone, None).model_dump(),
+            practice_days=len(dates),
+        ),
+        library=_library(connection, now, zone, language),
+        notices=import_notices(connection),
+        fresh_until=fresh_until(connection, now, zone, language),
+    )
+
+
 class PracticeFactsService:
     def __init__(self, database: Database, clock: Callable[[], datetime] | None = None):
         self.database = database
@@ -109,29 +138,7 @@ class PracticeFactsService:
 
     def facts(self, language: LearningLanguage) -> PracticeFacts:
         with self.database.snapshot() as connection:
-            now = self.clock()
-            zone = learning_zone(connection)
-            day = learning_day(zone, now)
-            # The streak, the weekly target and Progress count practice in every language.
-            dates = [
-                row[0]
-                for row in connection.execute(
-                    "SELECT DISTINCT learning_date FROM practice_log",
-                )
-            ]
-            return PracticeFacts(
-                learning_date=day,
-                streak=practice_streak(dates, day),
-                week=practice_week(dates, day, read_settings(connection)),
-                today=_totals(connection, zone, (day, language)),
-                work=CumulativeWork(
-                    **_totals(connection, zone, None).model_dump(),
-                    practice_days=len(dates),
-                ),
-                library=_library(connection, now, zone, language),
-                notices=import_notices(connection),
-                fresh_until=fresh_until(connection, now, zone, language),
-            )
+            return practice_facts(connection, self.clock(), learning_zone(connection), language)
 
     def studied(
         self,

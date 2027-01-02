@@ -1,5 +1,6 @@
 import { ref, type Ref } from 'vue'
 import { postPractice } from '../practiceApi'
+import { keepCounts } from '../practiceReads'
 import type { PracticeView } from '../practiceReducer'
 import type { GradeSkippedResult, Rating, ReviewedCard } from '../studyTypes'
 
@@ -22,10 +23,14 @@ export function useReviewedCards({ view, busy, error, epoch }: Run) {
     gradingSkipped.value = true
     error.value = ''
     try {
-      const result = await postPractice<GradeSkippedResult>('grade-skipped', {
-        completion_id: completionId,
-        rating,
-      })
+      const result = await postPractice<GradeSkippedResult>(
+        'grade-skipped',
+        {
+          completion_id: completionId,
+          rating,
+        },
+        ({ counts }) => keepCounts(counts),
+      )
       if (mine === epoch() && result.receipt.rating) {
         skipped.outcome = result.receipt.rating
         view.value = { ...view.value, progress: result.progress }

@@ -80,7 +80,7 @@ test('silent Daily resumes a revealed card, rates and skips with automatic advan
   await page.goto('/')
   await importPackage(page, dailyPackage, 2)
   await expect(card(page)).toHaveCount(0)
-  await expect(page.getByTestId('lesson-counts')).toHaveText('0 due · 2 new')
+  await expect(page.locator('.waiting-counts')).toHaveText('0 due2 new')
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   await expect(modeLine(page)).toHaveText('1 / 5 new')
   await expect(page.getByTestId('practice-phrase')).toHaveCount(0)
@@ -90,12 +90,12 @@ test('silent Daily resumes a revealed card, rates and skips with automatic advan
   await rateNew(page, false, true, 'Hard')
   await expect(modeLine(page)).toHaveText('2 / 5 new')
   await rateNew(page, false, true, 'Hard')
-  await expect(page.getByTestId('lesson-counts')).toHaveText(/^Nothing waiting today · Next due: /)
+  await expect(page.locator('.start-summary')).toContainText('Next due: ')
 
   const tomorrow = new Date(Date.now() + 26 * 3600 * 1000).toISOString()
   await moveServerClock(page, tomorrow)
   await page.reload()
-  await expect(page.getByTestId('lesson-counts')).toHaveText('2 due · 0 new')
+  await expect(page.locator('.waiting-counts')).toHaveText('2 due0 new')
   await expect(card(page)).toHaveCount(0)
   await page.getByRole('button', { name: 'Start', exact: true }).click()
   await expect(modeLine(page)).toHaveText('1 / 20 due')
@@ -120,7 +120,7 @@ test('silent Daily resumes a revealed card, rates and skips with automatic advan
   await expect(card(page).getByText('Longer help for So far, so good.')).toBeVisible()
   await page.getByRole('button', { name: 'Skip' }).click()
   await expect(card(page)).toHaveCount(0)
-  await expect(page.getByTestId('lesson-counts')).toHaveText('1 due · 0 new')
+  await expect(page.locator('.waiting-counts')).toHaveText('1 due0 new')
 })
 
 test('recorded Daily keeps front and rehearsal takes and saves late uploads to their phrase', async ({

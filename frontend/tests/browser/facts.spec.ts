@@ -163,8 +163,6 @@ test('an open entry recomputes facts and counts when it returns on a new learnin
   await expect(message).toBeVisible()
   await expect(fact(page, 'today-title')).toHaveText('Today — 1 new')
   await expect(fact(page, 'library')).toHaveText('1 later · 5 new')
-  const counts = page.getByTestId('lesson-counts')
-  await expect(counts).toHaveText('0 due · 5 new')
   await press(page, 'See today’s phrases')
   const studied = facts(page).getByRole('list', { name: 'Today’s phrases' }).getByRole('listitem')
   await expect(studied).toHaveCount(1)
@@ -183,7 +181,7 @@ test('an open entry recomputes facts and counts when it returns on a new learnin
   await expect(message).toHaveCount(0)
   await expect(studied).toHaveCount(0)
   await expect(fact(page, 'streak')).toHaveText('🔥 1-day practice streak')
-  await expect(counts).toHaveText('1 due · 5 new')
+  await expect(page.locator('.waiting-counts')).toHaveText('1 due1 new')
 })
 
 test('returning reuses stored reads, Sync refreshes loaded pages and a new day resets the studied list', async ({
@@ -214,8 +212,6 @@ test('returning reuses stored reads, Sync refreshes loaded pages and a new day r
   await expect(options).toHaveCount(22)
   await options.filter({ hasText: 'Unit 21' }).click()
   await expect(lesson).toHaveValue('Unit 21 · Facts course')
-  const counts = page.getByTestId('lesson-counts')
-  await expect(counts).toHaveText('0 due · 1 new')
 
   const loads = count('/api/practice/facts')
   const sameDayPhrases = page.waitForResponse((response) => {
@@ -232,7 +228,6 @@ test('returning reuses stored reads, Sync refreshes loaded pages and a new day r
   await Promise.all([sameDayPhrases, sameDayLessons])
   await expect.poll(() => count('/api/practice/facts')).toBe(loads + 1)
   await expect(lesson).toHaveValue('Unit 21 · Facts course')
-  await expect(counts).toHaveText('0 due · 1 new')
   await lesson.click()
   await expect(options).toHaveCount(22)
   await expect(page.getByRole('button', { name: 'More lessons' })).toHaveCount(0)
@@ -244,29 +239,22 @@ test('returning reuses stored reads, Sync refreshes loaded pages and a new day r
   const newList = page.waitForRequest((request) =>
     request.url().includes('/api/practice/studied?language=en&learning_date=2026-11-03'),
   )
-  const refreshed = page.waitForRequest((request) => {
-    const url = new URL(request.url())
-    return (
-      url.pathname === '/api/lessons' &&
-      url.searchParams.get('offset') === '0' &&
-      url.searchParams.get('limit') === '21'
-    )
-  })
+  const lessonLoads = count('/api/lessons')
   await returnToPage(page)
-  await Promise.all([newList, refreshed])
+  await newList
   await expect(fact(page, 'library')).toHaveText('6 due now · 15 new')
   await expect(fact(page, 'total-title')).toHaveText('Total — 21 phrases')
   await expect(fact(page, 'today-title')).toHaveCount(0)
   await expect(studied).toHaveCount(0)
+  // Time alone changes nothing in the lesson list.
+  expect(count('/api/lessons')).toBe(lessonLoads)
   await lesson.click()
   await expect(options).toHaveCount(22)
   await lesson.press('Escape')
-  await expect(counts).toHaveText('0 due · 1 new')
 
   // The remounted picker loads only the first page, yet still names the later lesson.
   await page.getByRole('navigation').getByRole('button', { name: 'Library', exact: true }).click()
   await expect(lesson).toHaveValue('Unit 21 · Facts course')
-  await expect(counts).toHaveText('0 due · 1 new')
   await lesson.click()
   await expect(options).toHaveCount(21)
 })
@@ -301,8 +289,11 @@ test('the completion message stays visible when the entry facts cannot load', as
   await expect(card(page).getByTestId('practice-phrase')).toBeVisible()
   await page.route('**/api/practice/facts?*', (route) => route.fulfill({ status: 503, json: {} }))
   await rateNew(page)
+  const message = page.getByText("Today's practice is complete.", { exact: true })
+  await expect(message).toBeVisible()
+  await syncPage(page)
   await expect(facts(page).getByRole('alert')).toHaveText('Error: Request failed (503)')
-  await expect(page.getByText("Today's practice is complete.", { exact: true })).toBeVisible()
+  await expect(message).toBeVisible()
 })
 
 test.describe('mobile', () => {

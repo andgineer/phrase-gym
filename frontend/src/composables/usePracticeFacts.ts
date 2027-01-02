@@ -1,6 +1,6 @@
 import { computed, onMounted, ref, shallowRef, watch } from 'vue'
 import { api } from '../api'
-import { cachedRead } from '../readCache'
+import { factsTopics, readFacts } from '../practiceReads'
 import { useDeletionRefresh } from '../libraryDeletion'
 import { takeTransfers } from '../takeTransfers'
 import type { PracticeFacts, StudiedPage, StudiedPhrase } from '../factsTypes'
@@ -8,8 +8,6 @@ import { observeLearningDay } from '../learningDay'
 import type { LearningLanguage } from '../languages'
 import { usePageReturn } from './usePageReturn'
 import { usePagedList } from './usePagedList'
-
-const studiedTopics = ['practice', 'lessons', 'coach', 'settings'] as const
 
 // Today and Total describe this language; Progress and the streak count every language.
 export function usePracticeFacts(language: LearningLanguage) {
@@ -20,7 +18,7 @@ export function usePracticeFacts(language: LearningLanguage) {
     () =>
       `/practice/studied?language=${language}&learning_date=${facts.value?.learning_date ?? ''}`,
     5,
-    studiedTopics,
+    factsTopics,
   )
   const rebasePending = ref(false)
   const canLoadMore = computed(() => !rebasePending.value && studied.canLoadMore.value)
@@ -32,11 +30,7 @@ export function usePracticeFacts(language: LearningLanguage) {
     if (list && listing.value && !studied.current()) rebasePending.value = true
     const request = ++sequence
     try {
-      const next = await cachedRead<PracticeFacts>(
-        `/practice/facts?language=${language}`,
-        studiedTopics,
-        (read) => Date.parse(read.fresh_until),
-      )
+      const next = await readFacts(language)
       if (request !== sequence) return
       observeLearningDay(next.learning_date)
       facts.value = next

@@ -867,6 +867,7 @@ export interface components {
         };
         /** CompletionResult */
         CompletionResult: {
+            counts: components["schemas"]["EntryCounts"] | null;
             receipt: components["schemas"]["CompletionReceipt"];
             /** Replayed */
             replayed: boolean;
@@ -911,6 +912,18 @@ export interface components {
             /** Hints */
             hints: string[];
         };
+        /**
+         * EntryCounts
+         * @description What the practice entry shows once this step is saved.
+         */
+        EntryCounts: {
+            facts: components["schemas"]["PracticeFacts"];
+            /** Language */
+            language: string;
+            /** Lesson Id */
+            lesson_id: string | null;
+            today: components["schemas"]["PracticeToday"];
+        };
         /** ExistingLesson */
         ExistingLesson: {
             /**
@@ -951,6 +964,7 @@ export interface components {
         };
         /** GradeSkippedResult */
         GradeSkippedResult: {
+            counts: components["schemas"]["EntryCounts"];
             progress: components["schemas"]["PracticeProgress"];
             receipt: components["schemas"]["CompletionReceipt"];
         };

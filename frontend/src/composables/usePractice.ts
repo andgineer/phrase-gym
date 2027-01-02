@@ -2,6 +2,7 @@ import { computed, ref, type Ref } from 'vue'
 import { ApiError, api } from '../api'
 import type { LearningLanguage } from '../languages'
 import { postPractice } from '../practiceApi'
+import { keepCounts } from '../practiceReads'
 import {
   completedPractice,
   extendedPractice,
@@ -178,7 +179,9 @@ export function usePractice(language: Ref<LearningLanguage>) {
     busy.value = true
     error.value = ''
     try {
-      const result = await postPractice<CompletionResult>('complete', request)
+      const result = await postPractice<CompletionResult>('complete', request, ({ counts }) =>
+        keepCounts(counts),
+      )
       // The server kept this completion; a card the learner already left stays closed.
       if (mine !== epoch) return
       const completed = view.value

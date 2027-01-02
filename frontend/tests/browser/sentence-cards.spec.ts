@@ -108,7 +108,7 @@ for (const onReveal of [false, true])
     expect(noonReference).not.toBe(parcelReference)
 
     await page.goto('/')
-    await expect(page.getByTestId('lesson-counts')).toHaveText('0 due · 1 new')
+    await expect(page.locator('.waiting-counts')).toHaveText('0 due1 new')
     await page.getByRole('button', { name: 'Start', exact: true }).click()
     await expect(prompt(page)).toHaveText('Please have the parcel ready by five __________.')
     let before = (await playedMedia(page)).length
@@ -190,7 +190,7 @@ test('the chosen sentence and its comparison survive a reload', async ({ page })
     await expectPlayed(page, 0, [await referenceUrl(page, text), take.url])
     await card(page).getByRole('button', { name: 'Hard', exact: true }).click()
     // The page stores today's counts once it shows them; moving the clock then drops them.
-    await expect(page.getByTestId('lesson-counts')).toContainText('Nothing waiting today')
+    await expect(page.locator('.start-summary')).toContainText('Next due: ')
     await moveServerClock(page, new Date(Date.now() + 26 * 3600 * 1000).toISOString())
     await page.reload()
   }

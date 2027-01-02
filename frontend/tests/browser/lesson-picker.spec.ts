@@ -27,7 +27,7 @@ test('lesson filtering supports Escape, Enter and arrow navigation without losin
   await lesson.press('ArrowUp')
   await lesson.press('Enter')
   await expect(lesson).toHaveValue('')
-  await expect(page.getByTestId('lesson-counts')).toHaveText('0 due · 3 new')
+  await expect(page.locator('.waiting-counts')).toHaveText('0 due3 new')
 })
 
 test('a chosen lesson beyond the first page keeps its name and is read with one request', async ({

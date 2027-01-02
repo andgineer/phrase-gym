@@ -77,3 +77,13 @@ class StudiedPhrase(StrictModel):
 class StudiedPage(StrictModel):
     items: list[StudiedPhrase]
     next_offset: int | None
+
+
+class PracticeToday(StrictModel):
+    learning_date: str
+    due_count: int
+    new_count: int
+    extra_available: bool
+    message: str
+    fresh_until: str
+    coach_pending: int

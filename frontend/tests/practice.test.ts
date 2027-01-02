@@ -69,15 +69,14 @@ it('ignores a late card for a superseded appearance and reconciles replayed comp
   }
   const receipt = { completion_id: 'done-1' } as CompletionResult['receipt']
   const next = state(card('next'))
-  expect(completedPractice(view, pending, { receipt, replayed: true, state: null })).toEqual({
+  const answer = { receipt, replayed: false, state: next, counts: null }
+  expect(completedPractice(view, pending, { ...answer, replayed: true, state: null })).toEqual({
     view,
     reconcile: true,
   })
   const moved = openedState(state(card('newer')))
-  expect(
-    completedPractice(moved, pending, { receipt, replayed: false, state: next }).reconcile,
-  ).toBe(true)
-  expect(completedPractice(view, pending, { receipt, replayed: false, state: next })).toEqual({
+  expect(completedPractice(moved, pending, answer).reconcile).toBe(true)
+  expect(completedPractice(view, pending, answer)).toEqual({
     view: openedState(next),
     reconcile: false,
   })
@@ -97,6 +96,7 @@ it('looks back only at a finished card whose answer was shown', () => {
     receipt: { completion_id: 'done-1', skipped: false, rating: null, ...changes } as never,
     replayed: false,
     state: state(card('next')),
+    counts: null,
   })
   expect(reviewedCard(view, pending, result({}))).toEqual({
     card: example,
@@ -134,6 +134,7 @@ it('completes once while saving and advances to the returned card', async () => 
     receipt: { completion_id: request.completion_id } as CompletionResult['receipt'],
     replayed: false,
     state: state(card('second')),
+    counts: null,
   })
   await first
   expect(practice.view.value.card?.view_token).toBe('second')

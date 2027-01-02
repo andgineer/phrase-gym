@@ -75,7 +75,11 @@ test('Coach normalizes pasted lines, Enter sends, and errors preserve the draft'
 test('the version of a source build stays inside a narrow phone header', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 })
   const version = '1.0.2+gabc1234'
-  await page.route('**/api/health', (route) => route.fulfill({ json: { status: 'ok', version } }))
+  await page.route('**/api/**', async (route) => {
+    const response = await route.fetch()
+    const headers = { ...response.headers(), 'phrase-gym-version': version }
+    await route.fulfill({ response, headers })
+  })
   await page.goto('/')
   await expect(page.locator('.app-version')).toHaveText(`v${version}`)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320)

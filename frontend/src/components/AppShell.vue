@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed, onMounted, ref } from 'vue'
-import { cachedRead } from '../readCache'
+import { computed, ref } from 'vue'
+import { appVersion } from '../libraryMark'
 import { syncReads } from '../composables/usePageReturn'
-import type { components } from '../api.generated'
 import { hashFor, type Page, type Screen } from '../composables/useAppNavigation'
 import type { LearningLanguage } from '../languages'
 
@@ -14,29 +13,19 @@ const pages: { page: Page; label: string }[] = [
   { page: 'coach', label: 'Coach' },
   { page: 'settings', label: 'Settings' },
 ]
-const version = ref('')
-const release = computed(() => version.value.split('+')[0])
-const commit = computed(() => version.value.slice(release.value.length))
+const release = computed(() => appVersion.value.split('+')[0])
+const commit = computed(() => appVersion.value.slice(release.value.length))
 const syncing = ref(false)
 const syncs = ref(0)
-async function readVersion() {
-  try {
-    version.value = (await cachedRead<components['schemas']['Health']>('/health', [])).version
-  } catch {
-    // Practice remains usable if the version read fails.
-  }
-}
 async function sync() {
   syncing.value = true
   try {
     await syncReads()
-    await readVersion()
   } finally {
     syncing.value = false
     syncs.value++
   }
 }
-onMounted(readVersion)
 </script>
 
 <template>
@@ -50,7 +39,7 @@ onMounted(readVersion)
         Phrase Gym<span>◌</span>
       </a>
       <span class="brand-meta">
-        <span v-if="version" class="muted app-version">
+        <span v-if="appVersion" class="muted app-version">
           <span>v{{ release }}</span
           ><span class="app-commit">{{ commit }}</span>
         </span>

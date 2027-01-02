@@ -43,7 +43,7 @@ Record the prompt, answer and support with each saved take so later edits cannot
 **The main goal of the client is as few server calls as possible.**
 
 - A request is made only when something the learner does needs it: starting or finishing a practice step, saving a recording, sending text to Coach, changing or deleting something, opening content this device does not hold yet, or pressing **Sync**.
-- Reference data (languages, settings, lesson and phrase lists, the version and similar lists) is fetched as rarely as possible. The device keeps it and reuses it until something the learner did changes it.
+- Reference data (languages, settings, lesson and phrase lists, the version and similar lists) is fetched as rarely as possible. The device keeps it, whatever its age, until something the learner did or a [change made elsewhere](decision-online-only.md#changes-made-elsewhere) outdates it.
 - There is no polling. Returning to the app, moving between tabs or languages and the passing of time cause no request without a named need. The [stored-read rules](decision-online-only.md#stored-reads-and-sync) name every such need; a new one is added there first.
 - The client never checks for a newer version of itself and never reloads itself. The installed app updates on the platform's own schedule. Client files whose names carry a content hash are kept permanently, so they are downloaded once. The page itself is compared by content alone: after a rollback the older page replaces a newer copy, whatever the file dates say.
 

@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { api } from '../src/api'
-import { cachedRead, dayMs, forgetReads, pruneReads } from '../src/readCache'
-import { invalidate, topicsWrittenBy } from '../src/readTopics'
+import { cachedRead, forgetReads, pruneReads } from '../src/readCache'
+import { everyTopic, invalidate, topicsWrittenBy } from '../src/readTopics'
 
 let answer = 0
 const fetched: string[] = []
@@ -37,17 +37,15 @@ test('a stored read is reused without a request until a write changes its topic'
   ])
 })
 
-test('a read expires at its own time bound or after a day', async () => {
+test('a read expires only at its own time bound', async () => {
   vi.useFakeTimers({ now: 0, toFake: ['Date'] })
   expect((await read((data) => (data.answer === 1 ? 1000 : Infinity))).answer).toBe(1)
   vi.setSystemTime(999)
   expect((await read()).answer).toBe(1)
   vi.setSystemTime(1000)
   expect((await read()).answer).toBe(2)
-  vi.setSystemTime(1000 + dayMs - 1)
+  vi.setSystemTime(1000 + 400 * 24 * 60 * 60 * 1000)
   expect((await read()).answer).toBe(2)
-  vi.setSystemTime(1000 + dayMs)
-  expect((await read()).answer).toBe(3)
 })
 
 test('simultaneous reads share one request, and a mark during it keeps the answer stale', async () => {
@@ -81,10 +79,12 @@ test('opening the app drops reads that can no longer be reused', async () => {
 })
 
 test('writes name the data they can change', () => {
-  expect(topicsWrittenBy('/practice/rate')).toEqual(['practice'])
-  expect(topicsWrittenBy('/recordings')).toEqual(['practice'])
-  expect(topicsWrittenBy('/imports/coach-1/notice')).toEqual(['practice'])
+  expect(topicsWrittenBy('/practice/daily')).toEqual(['practice'])
+  expect(topicsWrittenBy('/practice/reveal')).toEqual([])
+  expect(topicsWrittenBy('/practice/complete')).toEqual(['practice', 'facts'])
+  expect(topicsWrittenBy('/recordings')).toEqual(['facts'])
+  expect(topicsWrittenBy('/imports/coach-1/notice')).toEqual(['facts'])
   expect(topicsWrittenBy('/settings')).toEqual(['settings'])
   expect(topicsWrittenBy('/coach/requests/coach-1/retry')).toEqual(['coach', 'lessons'])
-  expect(topicsWrittenBy('/phrases/one')).toEqual(['practice', 'lessons', 'coach', 'settings'])
+  expect(topicsWrittenBy('/phrases/one')).toEqual(everyTopic)
 })

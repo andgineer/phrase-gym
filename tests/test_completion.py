@@ -154,7 +154,12 @@ def test_exact_retry_returns_the_original_receipt_after_advances_and_restart(
         state = practice.rate(state["card"], "not_yet")["state"]
     current = practice.card()
     replay = practice.finish(first, "not_yet", completion_id)
-    assert replay == {"receipt": original["receipt"], "replayed": True, "state": None}
+    assert replay == {
+        "receipt": original["receipt"],
+        "replayed": True,
+        "state": None,
+        "counts": None,
+    }
     assert practice.card() == current
     assert len(practice.log()) == 3
     with TestClient(create_app()) as restarted:
@@ -266,3 +271,34 @@ def test_grading_skip_requires_reveal_and_the_same_learning_day(
     assert response.status_code == 409
     assert practice.phrase(card["phrase_id"])["last_review"] is None
     assert practice.log() == []
+
+
+def entry(practice: Practice, lesson_id: str | None = None) -> dict:
+    today = practice.today(lesson_id)
+    return {"language": "en", "lesson_id": lesson_id, "today": today, "facts": practice.facts()}
+
+
+def test_every_finished_step_answers_with_what_the_entry_then_shows(practice: Practice) -> None:
+    steps = 0
+    while card := practice.daily()["card"]:
+        practice.reveal(card)
+        outcome = "got_it" if card["stage"] == "recall" else "continued"
+        assert practice.finish(card, outcome)["counts"] == entry(practice)
+        steps += 1
+    assert steps > 3
+
+
+def test_counts_belong_to_the_chosen_lesson_and_follow_a_late_grade(practice: Practice) -> None:
+    lesson_id = practice.rows("SELECT lesson_id FROM phrases LIMIT 1")[0]["lesson_id"]
+    card = practice.reach_recall(lesson_id)
+    practice.reveal(card)
+    completion_id = str(uuid4())
+    skipped = practice.finish(card, "skipped", completion_id)
+    assert skipped["counts"] == entry(practice, lesson_id)
+    replay = practice.finish(card, "skipped", completion_id)
+    assert replay["replayed"] and replay["counts"] is None
+    graded = practice.client.post(
+        "/api/practice/grade-skipped",
+        json={"completion_id": completion_id, "rating": "got_it"},
+    ).json()
+    assert graded["counts"] == entry(practice, lesson_id)

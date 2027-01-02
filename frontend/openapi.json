@@ -600,6 +600,16 @@
       "CompletionResult": {
         "additionalProperties": false,
         "properties": {
+          "counts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/EntryCounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "receipt": {
             "$ref": "#/components/schemas/CompletionReceipt"
           },
@@ -621,7 +631,8 @@
         "required": [
           "receipt",
           "replayed",
-          "state"
+          "state",
+          "counts"
         ],
         "title": "CompletionResult",
         "type": "object"
@@ -736,6 +747,41 @@
         "title": "EasierPuzzle",
         "type": "object"
       },
+      "EntryCounts": {
+        "additionalProperties": false,
+        "description": "What the practice entry shows once this step is saved.",
+        "properties": {
+          "facts": {
+            "$ref": "#/components/schemas/PracticeFacts"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "lesson_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lesson Id"
+          },
+          "today": {
+            "$ref": "#/components/schemas/PracticeToday"
+          }
+        },
+        "required": [
+          "language",
+          "lesson_id",
+          "today",
+          "facts"
+        ],
+        "title": "EntryCounts",
+        "type": "object"
+      },
       "ExistingLesson": {
         "additionalProperties": false,
         "properties": {
@@ -847,6 +893,9 @@
       "GradeSkippedResult": {
         "additionalProperties": false,
         "properties": {
+          "counts": {
+            "$ref": "#/components/schemas/EntryCounts"
+          },
           "progress": {
             "$ref": "#/components/schemas/PracticeProgress"
           },
@@ -856,7 +905,8 @@
         },
         "required": [
           "receipt",
-          "progress"
+          "progress",
+          "counts"
         ],
         "title": "GradeSkippedResult",
         "type": "object"

@@ -29,7 +29,6 @@ const choices = computed(() => [
   })),
 ])
 const shown = computed(() => (current.value ? label(current.value) : ''))
-const counts = computed(() => (selected.value ? current.value : lessons.page.value?.all_lessons))
 const empty = computed(
   () =>
     lessons.page.value?.all_lessons.phrase_count === 0 &&
@@ -41,15 +40,6 @@ const empty = computed(
 const noMatches = computed(
   () => query.value.trim() && lessons.loaded.value && !lessons.items.value.length,
 )
-const summary = computed(() => {
-  const value = counts.value
-  if (!value) return ''
-  if (!value.phrase_count) return 'No phrases in this lesson'
-  if (value.due_count || value.new_count) return `${value.due_count} due · ${value.new_count} new`
-  return value.next_due
-    ? `Nothing waiting today · Next due: ${value.next_due}`
-    : 'Nothing waiting today'
-})
 let debounce: number | undefined
 
 function openList() {
@@ -203,15 +193,6 @@ defineExpose({ reload, loading: lessons.loading })
         </button>
       </div>
     </div>
-    <p
-      v-if="summary"
-      :class="{ 'visually-hidden': compact }"
-      class="muted"
-      :aria-hidden="compact || undefined"
-      data-testid="lesson-counts"
-    >
-      {{ summary }}
-    </p>
     <p v-if="lessons.error.value" role="alert" class="error">{{ lessons.error.value }}</p>
   </div>
 </template>

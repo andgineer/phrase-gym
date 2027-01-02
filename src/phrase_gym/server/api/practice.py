@@ -5,17 +5,17 @@ from fastapi import APIRouter, HTTPException
 
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.completion import PracticeCompletion
+from phrase_gym.server.completion_contracts import CompletionResult, GradeSkippedResult
 from phrase_gym.server.current_practice import CurrentPractice
 from phrase_gym.server.daily import DailyPractice
 from phrase_gym.server.extra import ExtraPractice
+from phrase_gym.server.facts_contracts import PracticeToday
 from phrase_gym.server.lesson_membership import UnknownLessonError
 from phrase_gym.server.phrase_practice import PhrasePractice, UnknownPhraseError
 from phrase_gym.server.practice_contracts import (
     CompletionRequest,
-    CompletionResult,
     ExtraResult,
     GradeSkippedRequest,
-    GradeSkippedResult,
     OpenDaily,
     OpenExtra,
     OpenPhrasePractice,
@@ -23,7 +23,7 @@ from phrase_gym.server.practice_contracts import (
     PracticeState,
     ViewAction,
 )
-from phrase_gym.server.practice_today import PracticeToday, TodayPractice
+from phrase_gym.server.practice_today import TodayPractice
 from phrase_gym.server.practice_views import PracticeConflictError
 from phrase_gym.server.view_actions import ViewActions
 

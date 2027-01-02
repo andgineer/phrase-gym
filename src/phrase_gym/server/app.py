@@ -7,6 +7,7 @@ from pydantic import BaseModel
 from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from phrase_gym.installation import __version__
+from phrase_gym.server.answer_marks import AnswerMarks
 from phrase_gym.server.api.coach import coach_claim_routes, coach_inbox_routes, coach_routes
 from phrase_gym.server.api.deletion import deletion_routes
 from phrase_gym.server.api.facts import practice_facts_routes
@@ -55,7 +56,11 @@ def create_app() -> FastAPI:
     database = Database(data_dir)
     cleanup = FileCleanup(database)
     cleanup.retry()
-    app = FastAPI(title="Phrase Gym", version=__version__)
+    app = FastAPI(
+        title="Phrase Gym",
+        version=__version__,
+        separate_input_output_schemas=False,
+    )
     app.state.database = database
     importer = Importer(database)
     app.state.importer = importer
@@ -95,6 +100,7 @@ def create_app() -> FastAPI:
     app.include_router(deletion_routes(app.state.deletion, app.state.lesson_deletion))
     app.include_router(settings_routes(SettingsService(database)))
     app.include_router(language_routes(LanguageLineService(database)))
+    app.add_middleware(AnswerMarks, database=database, version=__version__)
     app.add_middleware(LocalBoundary, tailscale_origin=remote_origin)
     app.add_middleware(
         TrustedHostMiddleware,

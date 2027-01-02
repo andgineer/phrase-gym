@@ -204,7 +204,8 @@ def test_an_exact_retry_of_continue_never_skips_a_step(client: TestClient) -> No
     puzzle = original["state"]["card"]
     for _ in range(2):
         replay = practice.finish(example, "continued", first_id)
-        assert replay == {"receipt": original["receipt"], "replayed": True, "state": None}
+        assert replay["replayed"] and replay["receipt"] == original["receipt"]
+        assert replay["state"] is replay["counts"] is None
         assert practice.card() == puzzle
     assert practice.complete(example, "skipped", first_id).status_code == 409
     assert practice.complete(example, "continued").status_code == 409

@@ -2,15 +2,18 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import type { Page } from '@playwright/test'
+import { installFakeMedia } from './fake-media'
 import { expect, test } from './fixtures'
 import {
   coachField,
+  journalTakes,
   libraryPhrase,
   nameFirstCoachLesson,
   phraseItem,
   publishPackage,
   referenceUrl,
   silentReference,
+  skipLearningSteps,
   syncPage,
 } from './helpers'
 import { setSettings } from './practice-api'
@@ -42,13 +45,7 @@ const counts = (language: string) => [
   `GET /practice/facts?language=${language}`,
   `GET /practice/today?language=${language}`,
 ]
-const opening = [
-  'GET /health',
-  'GET /languages',
-  'GET /settings',
-  lessons('en'),
-  ...counts('en'),
-].sort()
+const opening = ['GET /languages', 'GET /settings', lessons('en'), ...counts('en')].sort()
 
 // WebKit's private contexts drop stored audio with each document; the learner's browser does not.
 const persistentTest = test.extend({
@@ -214,12 +211,142 @@ test('five cards cost one call per action and one per sentence heard', async ({
     ].sort(),
   )
 
-  // Practice changes these three; everything else is still on the device.
   await calls.ignore()
+  // The steps brought the counts they changed, and everything else is still on the device.
+  await showTab(page, 'Practice')
+  await showTab(page, 'Library')
   await showTab(page, 'Practice')
   await reopen(page)
   await returnToApp(page)
-  expect(await calls.take()).toEqual([lessons('en'), ...counts('en')].sort())
+  await expect(page.locator('.waiting-counts')).toHaveText('0 due3 new')
+  expect(await calls.take()).toEqual([phrases('en')])
+})
+
+test('graded cards bring the facts that the entry then shows', async ({ page, workerServer }) => {
+  await skipLearningSteps(page)
+  const calls = serverCalls(page, workerServer.logs)
+  await open(page)
+  await calls.ignore()
+  await start(page).click()
+  for (let index = 0; index < 3; index++) {
+    await button(page, 'Reveal').click()
+    await heard(page)
+    await button(page, 'Good').click()
+    await expect(answer(page)).toHaveCount(0)
+  }
+  const shown = async () => {
+    await expect(page.getByTestId('today-title')).toHaveText('Today — 3 new')
+    await expect(page.getByTestId('library')).toHaveText('3 later')
+    await expect(page.locator('.start-summary')).toContainText("Today's practice is complete.")
+  }
+  await shown()
+  await page.goto('about:blank')
+  await page.goto('/')
+  await shown()
+  const made = (await calls.take()).filter((call) => !call.endsWith('/reference'))
+  expect(made).toEqual(
+    [
+      'POST /practice/daily',
+      ...Array<string>(3).fill('POST /practice/complete'),
+      ...Array<string>(3).fill('POST /practice/reveal'),
+    ].sort(),
+  )
+})
+
+test('days later only the counts that time changes are read again', async ({
+  page,
+  workerServer,
+}) => {
+  const calls = serverCalls(page, workerServer.logs)
+  await open(page)
+  await showTab(page, 'Library')
+  await showTab(page, 'Settings')
+  await calls.ignore()
+  const later = new Date(Date.now() + 9 * 24 * 3600 * 1000)
+  await expect(await page.request.post(`/__test/clock/${later.toISOString()}`)).toBeOK()
+  await page.clock.setFixedTime(later)
+  await reopen(page)
+  await showTab(page, 'Library')
+  await showTab(page, 'Settings')
+  // Settings always counts each language's phrases anew, because it offers deletion.
+  expect(await calls.take()).toEqual(['GET /languages', ...counts('en')].sort())
+})
+
+test('a change made elsewhere arrives with the next answer and reloads a list once opened', async ({
+  page,
+  workerServer,
+}) => {
+  const calls = serverCalls(page, workerServer.logs)
+  await open(page)
+  await showTab(page, 'Library')
+  await expect(listed(page)).toHaveCount(3)
+  await showTab(page, 'Practice')
+  await calls.ignore()
+
+  const elsewhere = { ...course('en', ['By and large, it worked.']), package_id: 'elsewhere' }
+  await publishPackage(page, { ...elsewhere, source_id: 'elsewhere' } as never, 1, { unmet: true })
+  await calls.ignore()
+  await showTab(page, 'Library')
+  await showTab(page, 'Practice')
+  await returnToApp(page)
+  expect(await calls.take()).toEqual([])
+
+  // Any answer brings the news; only what is opened afterwards is read again, and only once.
+  await start(page).click()
+  await expect(answer(page)).toBeVisible()
+  expect(await calls.take()).toEqual(['POST /practice/daily'])
+  await showTab(page, 'Library')
+  await expect(listed(page)).toHaveCount(4)
+  expect(await calls.take()).toEqual([lessons('en'), phrases('en')].sort())
+  await showTab(page, 'Practice')
+  expect(await calls.take()).toEqual(counts('en').sort())
+  await showTab(page, 'Library')
+  await reopen(page)
+  expect(await calls.take()).toEqual(['GET /languages', 'GET /settings'])
+  await reopen(page)
+  expect(await calls.take()).toEqual([])
+})
+
+test('a new application version costs no request and keeps the card and an unsent take', async ({
+  page,
+  workerServer,
+}) => {
+  await installFakeMedia(page)
+  const calls = serverCalls(page, workerServer.logs)
+  await open(page)
+  await start(page).click()
+  await expect(answer(page)).toBeVisible()
+  let upgraded = false
+  await page.route('**/api/**', async (route) => {
+    const path = new URL(route.request().url()).pathname
+    if (path === '/api/recordings' && !upgraded) return route.abort()
+    if (!upgraded) return route.continue()
+    const response = await route.fetch()
+    await route.fulfill({
+      response,
+      headers: { ...response.headers(), 'phrase-gym-version': '99.0.0' },
+    })
+  })
+  await button(page, 'Record a take').click()
+  await button(page, 'Stop recording').click()
+  await expect
+    .poll(async () => (await journalTakes(page)).map((take) => take.status))
+    .toEqual(['pending'])
+  await calls.ignore()
+  await page.evaluate(() => Object.assign(window, { sameDocument: true }))
+
+  upgraded = true
+  await button(page, 'Continue').click()
+  await expect(page.locator('.app-version')).toHaveText('v99.0.0')
+  await expect(button(page, 'Reveal')).toBeVisible()
+  expect(await page.evaluate(() => 'sameDocument' in window)).toBe(true)
+  const made = await calls.take()
+  expect(made.filter((call) => call !== 'POST /recordings')).toEqual(['POST /practice/complete'])
+  await showTab(page, 'Practice')
+  await expect.poll(async () => (await journalTakes(page)).length).toBe(0)
+  await calls.ignore()
+  await showTab(page, 'Library')
+  expect(await calls.take()).toEqual([phrases('en')])
 })
 
 persistentTest(

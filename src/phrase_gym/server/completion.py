@@ -3,27 +3,35 @@ import random
 import sqlite3
 from collections.abc import Callable
 from datetime import UTC, datetime
+from zoneinfo import ZoneInfo
 
+from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.server.allowance import daily_progress
 from phrase_gym.server.appearance import Appearance, remember_recall, show_phrase
+from phrase_gym.server.completion_contracts import (
+    CompletionResult,
+    EntryCounts,
+    GradeSkippedResult,
+)
 from phrase_gym.server.grading import apply_rating, log_grade
 from phrase_gym.server.learning_steps import FOLLOWING, finish_step, is_rehearsal
 from phrase_gym.server.practice_contracts import (
     CompletionReceipt,
     CompletionRequest,
-    CompletionResult,
     GradeSkippedRequest,
-    GradeSkippedResult,
     Outcome,
     PracticeState,
     Rating,
 )
+from phrase_gym.server.practice_facts import practice_facts
 from phrase_gym.server.practice_selection import advance
 from phrase_gym.server.practice_state import practice_state
+from phrase_gym.server.practice_today import practice_today
 from phrase_gym.server.practice_views import (
     PracticeConflictError,
     StaleViewError,
     clear_phrase,
+    load_view,
     require_view,
     view_mode,
     view_phrase,
@@ -91,6 +99,21 @@ def _outcome_kind(view: ViewRecord, outcome: Outcome) -> str:
     return "step" if outcome == "continued" else "completion"
 
 
+def _entry_counts(
+    connection: sqlite3.Connection,
+    now: datetime,
+    zone: ZoneInfo,
+    language: LearningLanguage,
+    lesson_id: str | None,
+) -> EntryCounts:
+    return EntryCounts(
+        language=language,
+        lesson_id=lesson_id,
+        today=practice_today(connection, now, zone, language, lesson_id),
+        facts=practice_facts(connection, now, zone, language),
+    )
+
+
 class PracticeCompletion:
     def __init__(
         self,
@@ -117,7 +140,7 @@ class PracticeCompletion:
                 ):
                     raise PracticeConflictError("This completion ID was used for another action")
                 receipt = CompletionReceipt.model_validate_json(previous["result_json"])
-                return CompletionResult(receipt=receipt, replayed=True, state=None)
+                return CompletionResult(receipt=receipt, replayed=True, state=None, counts=None)
             now = self.clock()
             zone = learning_zone(connection)
             day = learning_day(zone, now)
@@ -168,7 +191,12 @@ class PracticeCompletion:
                 if not shown:
                     advance(connection, now, zone, view.language, self.rng)
                 state = practice_state(connection, now, zone, view.language)
-            return CompletionResult(receipt=receipt, replayed=False, state=state)
+            return CompletionResult(
+                receipt=receipt,
+                replayed=False,
+                state=state,
+                counts=_entry_counts(connection, now, zone, view.language, view.lesson_id),
+            )
 
     def grade_skipped(self, request: GradeSkippedRequest) -> GradeSkippedResult:
         with self.database.write() as connection:
@@ -209,7 +237,10 @@ class PracticeCompletion:
             )
             if phrase is not None:
                 log_grade(connection, grade, phrase, now)
+            view = load_view(connection, language)
+            lesson_id = view.lesson_id if view else None
             return GradeSkippedResult(
                 receipt=grade,
                 progress=daily_progress(connection, day, language),
+                counts=_entry_counts(connection, now, zone, language, lesson_id),
             )

@@ -4,6 +4,7 @@ from collections.abc import Iterator
 from contextlib import closing, contextmanager
 from pathlib import Path
 
+from phrase_gym.server.library_changes import record_change, start_record
 from phrase_gym.server.schema_upgrade import (
     BASELINE_VERSION,
     SCHEMA_VERSION,
@@ -75,6 +76,7 @@ class Database:
             if current != SCHEMA_VERSION:
                 apply_steps(connection, current)
             connection.execute("UPDATE imports SET status='pending' WHERE status='preparing'")
+            start_record(connection)
         if backup is not None:
             print(
                 f"Upgraded the Phrase Gym database from schema {found} to {SCHEMA_VERSION}; "
@@ -120,7 +122,10 @@ class Database:
         connection = self.connect()
         try:
             connection.execute("BEGIN IMMEDIATE")
+            unchanged = connection.total_changes
             yield connection
+            if connection.total_changes > unchanged:
+                record_change(connection)
             connection.commit()
         except BaseException:
             connection.rollback()

@@ -1,6 +1,5 @@
 import { computed, ref, shallowRef } from 'vue'
-import { api } from '../api'
-import { isCurrent, startMark, storedRead, type ReadMark } from '../readCache'
+import { freshRead, isCurrent, storedRead, type ReadMark } from '../readCache'
 import type { Topic } from '../readTopics'
 
 type Page<T> = { items: T[]; next_offset: number | null }
@@ -12,7 +11,7 @@ const largestPage = 100
 export function usePagedList<T, P extends Page<T> = Page<T>>(
   path: () => string,
   pageSize = 20,
-  topics: readonly Topic[] = ['practice', 'lessons', 'coach'],
+  topics: readonly Topic[] = ['lessons', 'coach'],
   keeping?: Keeping<P>,
 ) {
   const items = shallowRef<T[]>([])
@@ -26,11 +25,10 @@ export function usePagedList<T, P extends Page<T> = Page<T>>(
   let sequence = 0
   let mark: ReadMark | null = null
 
-  async function read(path: string) {
-    if (keeping?.when()) return storedRead<P>(path, topics, keeping.until)
-    const started = startMark(topics)
-    return { data: await api<P>(path), mark: started }
-  }
+  const read = (path: string) =>
+    keeping?.when()
+      ? storedRead<P>(path, topics, keeping.until)
+      : freshRead<P>(path, topics).promise
 
   async function fetchItems(offset: number, wanted: number) {
     const request = ++sequence
@@ -77,7 +75,7 @@ export function usePagedList<T, P extends Page<T> = Page<T>>(
     loaded,
     error,
     // Whether the first page still reflects every write since it was read, within its time bound.
-    current: () => loaded.value && isCurrent(mark, topics),
+    current: () => loaded.value && isCurrent(mark),
     reload: () => fetchItems(0, pageSize),
     // Reloads every item already shown, so a chosen later item keeps fresh data.
     refresh: () => fetchItems(0, Math.max(items.value.length, pageSize)),

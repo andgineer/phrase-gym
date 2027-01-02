@@ -105,17 +105,6 @@ class CompletionReceipt(StrictModel):
     fsrs_updated: bool
 
 
-class CompletionResult(StrictModel):
-    receipt: CompletionReceipt
-    replayed: bool
-    state: PracticeState | None
-
-
-class GradeSkippedResult(StrictModel):
-    receipt: CompletionReceipt
-    progress: PracticeProgress
-
-
 class OpenExtra(StrictModel):
     operation_id: OperationId
     language: LearningLanguage

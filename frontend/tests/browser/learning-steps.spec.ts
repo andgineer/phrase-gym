@@ -223,7 +223,7 @@ const shownCard = async (page: Page) =>
 async function missEverything(page: Page) {
   const rated: string[] = []
   const example = answer(page).locator('mark')
-  const entry = page.getByTestId('lesson-counts')
+  const entry = page.getByRole('button', { name: 'Start', exact: true })
   await expect(card(page)).toBeVisible()
   while (!(await entry.count())) {
     const studying = (await example.count()) > 0

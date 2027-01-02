@@ -104,7 +104,7 @@ test('typed text waits for offline Coach; failures arrive with the facts and can
     })
   }
   await page.getByRole('navigation').getByRole('button', { name: 'Practice' }).click()
-  await expect(page.getByTestId('lesson-counts')).toHaveText('0 due · 1 new')
+  await expect(page.locator('.waiting-counts')).toHaveText('0 due1 new')
   await reloadFresh(page, '/#en/coach')
   await expect(results).toHaveCount(1)
   await expect(results).toContainText('English · Already in your Library')
