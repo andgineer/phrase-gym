@@ -1,0 +1,2 @@
+Coach is preparing “I am very tired” (de).
+Coach could not prepare “I am very tired”: Это английский текст, а не немецкий. (details: /tmp/pytest-of-runner/pytest-0/test_english_typed_for_german_0/attempts/20270102-034916-694146-coach-9f1a3623-7d3f-4c98-b668-f050b7f095da)

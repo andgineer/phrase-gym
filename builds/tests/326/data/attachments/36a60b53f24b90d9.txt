@@ -1,0 +1,9 @@
+Checking ubuntu@vm
+Installing phrase-gym 0.0.0+gf762eb774
+Database backup: /tmp/pytest-of-runner/pytest-0/test_a_failed_automatic_return0/laptop-deploy/backups/phrase-gym-20270102-035033.sqlite3
+Copying the library from /tmp/pytest-of-runner/pytest-0/test_a_failed_automatic_return0/laptop
+Copied and checked 2 phrases and 1 recordings
+Switching the service
+The new installation failed; returning to the previous one
+Checking ubuntu@vm
+Returning from /tmp/pytest-of-runner/pytest-0/test_a_failed_automatic_return0/vm/phrase-gym-20270102-035033 to the previous installation
