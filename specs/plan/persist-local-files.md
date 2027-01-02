@@ -1,6 +1,6 @@
 # Save local Phrase Gym evidence and keys
 
-Status: waiting for confirmation. Nothing below has been done. This file is itself uncommitted.
+Status: waiting for confirmation. Nothing below has been done.
 
 ## Problem
 - **`.env`** (API keys and the deploy host) is ignored by Git and exists only locally.

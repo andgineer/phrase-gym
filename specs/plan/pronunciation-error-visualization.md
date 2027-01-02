@@ -1,6 +1,6 @@
 # Pronunciation error visualization
 
-Help the learner hear and retry one difficult sound while rehearsing a revealed answer. This work follows the [practice redesign](implementation-plan.md).
+Help the learner hear and retry one difficult sound while rehearsing a revealed answer. The [ladder](implementation-plan.md) sets when this work starts.
 
 ## Where analysis runs
 

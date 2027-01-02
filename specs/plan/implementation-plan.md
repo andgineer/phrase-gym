@@ -16,12 +16,43 @@ their interval previews. Grade memory only. The learner can mirror pitch, stress
 rhythm and intonation as often as they like. Keep the [playback sequence](../decision-recording-and-comparison.md#observable-behavior)
 for both settings.
 
-## 6. Put the rebuilt app into daily use
+## 1. Save the local evidence and keys
 
-**Finish** with the learner on the usual headset and iPhone Home Screen. Add a word
-through Coach, study it, record the full sentence and compare it in both autoplay
-modes. Listen for natural phrasing and intonation. Reload, replay the saved take,
-rate the item and verify the scheduled return. Repeat with a rebuilt course card.
+Follow [the local files plan](persist-local-files.md). It waits for the learner's
+confirmation of what to archive and for the learner to save the keys.
+
+**Finish** with the archive verified by a test extraction and named in the Coach
+quality decision.
+
+## 2. Reduce server calls
+
+Follow [the server calls plan](reduce-server-calls.md) in its own order. Offline
+practice builds on the result.
+
+**Finish** with the measured request targets met and guarded by browser tests.
+
+## 3. Show library progress and practice history
+
+Follow [the library progress plan](library-progress.md).
+
+**Finish** when its acceptance checks pass: earlier days can be browsed and lesson
+counts match the phrases they open.
+
+## 4. Practise offline
+
+Follow [the offline practice plan](offline-practice.md). Settle its open questions
+with the learner, then run its iPhone trial. Replace the
+[online-only decision](../decision-online-only.md) before writing production code.
+
+**Finish** with a downloaded session practised, recorded and graded without a
+connection, then delivered to the server exactly once.
+
+## 5. Highlight pronunciation errors
+
+Follow [the pronunciation plan](pronunciation-error-visualization.md), starting with
+its English feasibility trial. Build the optional check only if the trial supports it.
+
+**Finish** with the working check, or with a recorded recommendation to stop.
 
 ## Standing authorization for the local English demo
 
