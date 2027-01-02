@@ -1,0 +1,6 @@
+Coach is preparing “stubborn” (en).
+Coach prepared “stubborn” with Gemini free (gemini-4-hydrogen-low, low) after: The prepared card failed its checks: sentences.0: Value error, hints cannot repeat the complete hidden wording: “stubborn”; The prepared card failed its checks: sentences.0: Value error, hints cannot repeat the complete hidden wording: “stubborn” (details: /tmp/pytest-of-runner/pytest-0/test_failed_card_checks_leave_0/attempts/20270102-151530-059223-coach-6e7b643f-e25a-4dea-8b5c-876a3b5e5752-routes.json)
+Coach published “stubborn” after 2 s.
+Coach is preparing “stubborn again” (en).
+Coach prepared “stubborn again” with Gemini free (gemini-4-hydrogen-low, low) after: The prepared card failed its checks: sentences.0: Value error, hints cannot repeat the complete hidden wording: “stubborn again”; The prepared card failed its checks: sentences.0: Value error, hints cannot repeat the complete hidden wording: “stubborn again” (details: /tmp/pytest-of-runner/pytest-0/test_failed_card_checks_leave_0/attempts/20270102-151531-682661-coach-3d3fb52e-1d0d-4339-8dbf-ec51970682ff-routes.json)
+Coach published “stubborn again” after 2 s.

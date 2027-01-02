@@ -1,0 +1,2 @@
+tiny-claude #1 'clean': card
+tiny-claude #2 'insufficient': refused: No English word or expression was found in the input.

@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    sqlite3.connect(sys.argv[1]).backup(sqlite3.connect(sys.argv[2]))
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.DatabaseError: file is not a database
+Traceback (most recent call last):
+  File "<string>", line 3, in <module>
+    sqlite3.connect(sys.argv[1]).backup(sqlite3.connect(sys.argv[2]))
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+sqlite3.DatabaseError: file is not a database
