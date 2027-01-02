@@ -1,0 +1,7 @@
+Available backups: 2027-01-02
+Chosen backup: 2027-01-02
+The library is complete: 2 phrases and 1 recordings
+Installing phrase-gym 0.0.0+gfd9e61f9d
+Copying the library of 2027-01-02
+Copied and checked 2 phrases and 1 recordings
+Starting the service

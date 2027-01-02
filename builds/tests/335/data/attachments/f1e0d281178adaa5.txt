@@ -1,0 +1,2 @@
+didn't find section in config file
+rclone on the server cannot open yandex:Backup/phrase-gym-20270102-154734; configure it first.

@@ -1,0 +1,18 @@
+Available backups: 2027-01-02, 2027-01-01
+Chosen backup: 2027-01-02
+Downloading 3 audio files; this can take several minutes
+The library is complete: 2 phrases and 1 recordings
+Installing phrase-gym 0.0.0+gfd9e61f9d
+Copying the library of 2027-01-02
+Copied and checked 2 phrases and 1 recordings
+Starting the service
+The restored library did not start; removing it from the server
+Available backups: 2027-01-02, 2027-01-01
+Chosen backup: 2027-01-02
+Downloading 3 audio files; this can take several minutes
+The library is complete: 2 phrases and 1 recordings
+Installing phrase-gym 0.0.0+gfd9e61f9d
+Copying the library of 2027-01-02
+Copied and checked 2 phrases and 1 recordings
+Starting the service
+Saved phrase-gym-2027-01-02T1548Z.sqlite3.zst and 3 new of 3 audio files; 1 database snapshots kept
