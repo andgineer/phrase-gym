@@ -1,0 +1,8 @@
+## run/tiny-claude
+
+- Inputs: 2 (1 card, 1 refused)
+- Calls: 6, 3.0 per input
+- Tokens: 0, 0 per reported call (uncached input 0, cache read 0, cache write 0, output 0)
+- Time: 0 s, 0 s per input
+- Calls without token counts: 6
+

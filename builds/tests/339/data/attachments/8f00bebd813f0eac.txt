@@ -1,0 +1,3 @@
+Coach is preparing “reluctant” (en).
+Coach prepared “reluctant” with Claude subscription (claude-opus-5-5, medium) after: Codex: rate limit hit; submit the text again later (during review) (details: /tmp/pytest-of-runner/pytest-0/test_a_failed_review_discards_0/attempts/20270102-205622-896750-coach-c7b3c225-c843-4f7d-81b0-21f22cbb1e61-routes.json)
+Coach published “reluctant” after 1 s.
