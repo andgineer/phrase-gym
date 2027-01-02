@@ -182,9 +182,9 @@ database and audio into one archive. It reports a broken or outdated backup by e
 unpacked archive is a normal data folder that the [deploy command](#deployment) can load onto
 an empty server.
 
-The app has no backup or restore controls. The nightly backup needs no action from the learner,
-and restoring is a rare step that replaces the whole library, so it stays a deliberate procedure
-outside the app.
+A backup counts only if it can be restored. Restoring runs from the learner's computer rather
+than from a button in the app, because the app is unavailable when its server or library is lost.
+The [restore plan](plan/restore-backup.md) turns today's manual steps into one tested command.
 
 ## Releases and data compatibility
 
