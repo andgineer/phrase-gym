@@ -112,7 +112,6 @@ Card quality on the paid routes comes from strong models. Weaker, cheaper models
 | OpenAI subscription | `gpt-6.1-sol` at medium effort prepares the card. Separate calls on the same model answer its fronts blind, review it and revise it, for at most two rounds. A card the mechanical checks still refuse gets one more call to repair exactly that. |
 | Anthropic subscription | `claude-opus-5-5` at medium effort, in the same flow. |
 | Gemini free | One recognition call with `gemini-4-hydrogen-low` under the Antigravity routing policy. The program builds [basic wording practice](decision-targeted-drilling.md#basic-wording-practice) from the confirmed text. |
-| Gemini subscription | Preparation design remains open until measured on that subscription. |
 
 The paid routes keep this flow until a token-saving change passes measurement on the same held-out inputs with fresh blind semantic review: no fewer complete cards, no lower cue quality and no materially wrong result. A change that lowers card quality is rejected whatever it saves. Most of each paid call is CLI overhead, not Coach content, which is where savings are sought first.
 
@@ -124,4 +123,4 @@ Gemini free accepts lower card quality: a gap in the learner's own sentence or a
 
 ## Repair and scope
 
-A bad phrase is fixed by confirmed deletion and a corrected submission through Coach or the external agent. An internal **Recreate** action can follow the Coach page path later if useful; it is not a prerequisite for studying a course batch. The [plan](plan/implementation-plan.md) owns ordering and acceptance. The generic Phrase Gym request API is the entry point; course extraction plugins, direct source integration, source mutation and native desktop UI are not hidden prerequisites.
+A bad phrase is fixed by confirmed deletion and a corrected submission through Coach or the external agent. There is no **Recreate** action: preparing the same text again under the same rules can repeat the fault, while a new submission lets the learner change the wording or add the context that was missing. The [plan](plan/implementation-plan.md) owns ordering and acceptance. The generic Phrase Gym request API is the entry point; course extraction plugins, direct source integration, source mutation and native desktop UI are not hidden prerequisites.

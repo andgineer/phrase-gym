@@ -8,7 +8,7 @@ Retain the original Vue visual and interaction design. The brand row with instal
 
 The home-screen client uses the existing dotted brand icon, a web manifest and Apple installation metadata. The shell and rating dock reserve the device safe areas; the scrolling card content clears both the header and dock. Text fields use at least 16 px, and the interface follows the system dark palette. The manifest opens Practice and offers a Coach shortcut where the browser supports shortcuts. The [availability rules](decision-online-only.md) also apply to the installed client.
 
-The Python server must work on both macOS and Linux. Coach and its per-user background service must work on macOS, Linux and Windows. CI runs the Python tests and a real background-service check on Linux and Windows besides the full macOS gate. The MVP media player and recording experience target browsers on macOS; Linux browser audio support is deferred until after the MVP. Running the server on Linux does not require a Linux browser.
+The Python server must work on both macOS and Linux. Coach and its per-user background service must work on macOS, Linux and Windows. CI runs the Python tests and a real background-service check on Linux and Windows besides the full macOS gate. Playback and recording target browsers on macOS and the iPhone Home Screen app, the devices the learner practises on. Linux browser audio is not supported: the learner does not practise there, and every audio change would need checking on one more platform. Running the server on Linux does not require a Linux browser.
 
 Phrase Gym owns phrases, practice, scheduling, settings, recordings, the durable preparation request state and publication of ready content. A separately runnable, headless Python Coach owns reference synthesis, preparation CLI calls and their heavier dependencies. Phrase Gym owns the only user interface. Server startup must not depend on Piper, a model runtime or a preparation CLI subprocess. Already prepared practice remains available while Coach is stopped.
 
@@ -120,7 +120,7 @@ If the new installation does not become healthy or the private address stops ans
 
 ## Coach provider selection
 
-The **Coach provider** setting defaults to **Autodetect**. Coach tries the learner’s available access routes in the following order. Gemini free is the only Gemini route until a [subscription preparation flow](decision-external-preparation-agent.md#preparation-by-provider) is qualified.
+The **Coach provider** setting defaults to **Autodetect**. Coach tries the learner’s available access routes in the following order. Gemini free is the only Gemini route. A Gemini subscription is not supported: two subscription routes already prepare full cards and Gemini free covers their outages, so a third would add a [preparation flow](decision-external-preparation-agent.md#preparation-by-provider) to measure and maintain with no gain the learner is known to need.
 
 | Setting | Routes, in order |
 |---|---|
@@ -128,9 +128,9 @@ The **Coach provider** setting defaults to **Autodetect**. Coach tries the learn
 | A pinned subscription | The selected subscription, then Gemini free |
 | Gemini free | Gemini free only |
 
-A pin persists across submissions and fallback never changes it. Explicit CLI flags override Settings for the Coach process. Existing `--cli codex` and `--cli claude` pin their respective subscriptions. `--cli gemini` pins the existing free Antigravity route. If qualified, a Gemini subscription gets its own selection and follows Codex in Autodetect.
+A pin persists across submissions and fallback never changes it. Explicit CLI flags override Settings for the Coach process. Existing `--cli codex` and `--cli claude` pin their respective subscriptions. `--cli gemini` pins the existing free Antigravity route.
 
-Use the learner’s normal subscription login, never an API key, without changing global settings or prompting for login. Each CLI gets a copy of the learner’s environment without any vendor’s API keys or billing switches, such as Codex’s API-key login or Claude Code’s Bedrock, Vertex and Foundry switches, and without the session variables of a Claude Code that started Coach, so Coach behaves as if run from the learner’s own terminal. Claude Code’s subscription token from `claude setup-token` is a login, not an API key, so it is kept. Subscription routes use included quota only. Skip an unavailable subscription or a call that would use paid overage or a billable API instead. A future Gemini subscription route requires evidence of subscription access. A successful free Antigravity call supplies evidence for the free route alone. No paid API fallback is allowed.
+Use the learner’s normal subscription login, never an API key, without changing global settings or prompting for login. Each CLI gets a copy of the learner’s environment without any vendor’s API keys or billing switches, such as Codex’s API-key login or Claude Code’s Bedrock, Vertex and Foundry switches, and without the session variables of a Claude Code that started Coach, so Coach behaves as if run from the learner’s own terminal. Claude Code’s subscription token from `claude setup-token` is a login, not an API key, so it is kept. Subscription routes use included quota only. Skip an unavailable subscription or a call that would use paid overage or a billable API instead. A successful free Antigravity call is evidence for the free route alone. No paid API fallback is allowed.
 
 Check subscriptions lazily in routing order. Prefer the signed-in CLI’s reliable access status. When that is inconclusive, use one short, bounded **Reply OK** request on a known subscription-only model, with its exact ID and supported effort. The probe must use the subscription login with no API key, paid API path or model substitution. Success establishes working access to that model without identifying the learner’s exact plan. A model also available for free cannot distinguish the tiers. Treat a denial, timeout or quota error as unavailable for now. Cache the result briefly per provider in the session and invalidate it after an account or configuration change or an actual access failure. Avoid probing for every card.
 
@@ -181,6 +181,10 @@ learner's computer copies the backup from Yandex Disk, runs this check on it and
 database and audio into one archive. It reports a broken or outdated backup by email. An
 unpacked archive is a normal data folder that the [deploy command](#deployment) can load onto
 an empty server.
+
+The app has no backup or restore controls. The nightly backup needs no action from the learner,
+and restoring is a rare step that replaces the whole library, so it stays a deliberate procedure
+outside the app.
 
 ## Releases and data compatibility
 

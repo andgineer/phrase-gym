@@ -43,6 +43,11 @@ For **I _____ a short break**, supply **suggest + take** when the task is produc
 **suggest taking**. Removing those base words turns the task into guessing which
 recommendation the author chose. Keep such task-defining information during recall.
 
+Vary a construction through several complete sentences, such as **I talked him into joining
+us** and **She talked me into staying longer**. Do not generate sentences by substituting
+words into a pattern such as **talk [someone] into [doing something]**. Substitution can
+produce unnatural sentences, and each sentence needs its own checked clue and reference audio.
+
 ### Phrases
 
 Teach the useful sequence, including its connecting words. Keep **at the latest**
