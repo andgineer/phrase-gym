@@ -8,7 +8,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
-from phrase_gym.deploy import remote_host, server_deploy
+from phrase_gym.deploy import package_choice, remote_host, server_deploy
 from phrase_gym.deploy.library_move import audio_tail, move_library, prepare_library
 from phrase_gym.deploy.remote_host import RemoteHost
 from phrase_gym.deploy.server_unit import DATABASE_NAME, ServerInstall
@@ -145,8 +145,8 @@ def test_deploy_refuses_a_second_library_before_any_change(monkeypatch, tmp_path
             return "phrase-gym.sqlite3\n" if "ls -A" in script else "ubuntu\n/home/ubuntu\n"
 
     monkeypatch.setattr(server_deploy, "RemoteHost", lambda destination: Occupied())
-    monkeypatch.setattr(server_deploy, "source_checkout", lambda: None)
-    monkeypatch.setattr(server_deploy, "__version__", "1.2.3")
+    monkeypatch.setattr(package_choice, "source_checkout", lambda: None)
+    monkeypatch.setattr(package_choice, "__version__", "1.2.3")
     monkeypatch.setattr(server_deploy, "machine_origin", lambda host, port: "https://vm.ts.net")
     monkeypatch.setattr(server_deploy, "check_route", lambda *args: None)
     args = argparse.Namespace(

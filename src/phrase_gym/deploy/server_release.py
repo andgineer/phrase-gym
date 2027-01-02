@@ -17,6 +17,7 @@ from phrase_gym.deploy.server_unit import (
     server_unit,
 )
 from phrase_gym.deploy.service import ServiceError
+from phrase_gym.deploy.tailscale_route import publish_route
 
 PYTHON_VERSION = "3.13"
 HEALTH_SECONDS = 60
@@ -96,6 +97,19 @@ echo "Phrase Gym did not start within {HEALTH_SECONDS} s; last answer: $out" >&2
 sudo journalctl -u {SERVICE_NAME} -n 30 --no-pager >&2
 exit 1
 """
+
+
+def start_release(host: RemoteHost, install: ServerInstall) -> None:
+    host.run(start_script(install))
+    host.run(health_script(install))
+    publish_route(host, install.origin, install.port)
+
+
+def answers_on_server(host: RemoteHost, install: ServerInstall) -> bool:
+    answer = host.capture(
+        f"curl -fsS --max-time 5 http://127.0.0.1:{install.port}/api/health 2>/dev/null || true",
+    )
+    return f'"version":"{install.version}"' in answer
 
 
 def prune_script(install: ServerInstall) -> str:

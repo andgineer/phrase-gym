@@ -16,34 +16,27 @@ their interval previews. Grade memory only. The learner can mirror pitch, stress
 rhythm and intonation as often as they like. Keep the [playback sequence](../decision-recording-and-comparison.md#observable-behavior)
 for both settings.
 
-## 1. Restore a backup with one command
-
-Follow [the restore plan](restore-backup.md).
-
-**Finish** when a real nightly backup has been restored and practised from, without
-touching the live library.
-
-## 2. Reduce server calls
+## 1. Reduce server calls
 
 Follow [the server calls plan](reduce-server-calls.md) in its own order. Offline
 practice builds on the result.
 
 **Finish** with the measured request targets met and guarded by browser tests.
 
-## 3. Set the level of each language
+## 2. Set the level of each language
 
 Follow [the language level plan](language-level.md).
 
 **Finish** when a level changed in Settings reaches the next card Coach prepares.
 
-## 4. Show library progress and practice history
+## 3. Show library progress and practice history
 
 Follow [the library progress plan](library-progress.md).
 
 **Finish** when its acceptance checks pass: earlier days can be browsed and lesson
 counts match the phrases they open.
 
-## 5. Practise offline
+## 4. Practise offline
 
 Follow [the offline practice plan](offline-practice.md). Settle its open questions
 with the learner, then run its iPhone trial. Replace the
@@ -52,7 +45,7 @@ with the learner, then run its iPhone trial. Replace the
 **Finish** with a downloaded session practised, recorded and graded without a
 connection, then delivered to the server exactly once.
 
-## 6. Highlight pronunciation errors
+## 5. Highlight pronunciation errors
 
 Follow [the pronunciation plan](pronunciation-error-visualization.md), starting with
 its English feasibility trial. Build the optional check only if the trial supports it.

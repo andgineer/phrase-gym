@@ -13,11 +13,13 @@ from pathlib import Path
 
 from phrase_gym.deploy.remote_host import RemoteHost
 from phrase_gym.deploy.server_backup import SCRIPT_PATH, SERVICE_PATH, TIMER_PATH
-from phrase_gym.deploy.server_unit import DATABASE_NAME, UNIT_PATH, ServerInstall
+from phrase_gym.deploy.server_unit import DATABASE_NAME, UNIT_PATH, ServerInstall, parse_unit
 from phrase_gym.deploy.service import ServiceError
+from tests.cloud_disk import CloudDisk
 from tests.executables import process_running, python_program
 
 TAKE = b"complete saved take"
+SYSTEM_PATHS = (UNIT_PATH, SERVICE_PATH, TIMER_PATH, SCRIPT_PATH)
 OLD_REMOTE = "yandex:Backup/phrase-gym"
 # Written by release 0.9.1, so a changed template and its parser cannot pass by agreeing.
 RELEASED_UNITS = Path(__file__).parent / "released_units"
@@ -34,10 +36,7 @@ def command(unit):
 with (state / "systemctl.log").open("a", encoding="utf-8") as log:
     log.write(" ".join(words) + "\\n")
 failing = state / "failing"
-if words == ["restart", "phrase-gym"]:
-    if failing.exists() and failing.read_text(encoding="utf-8") in command("phrase-gym.service"):
-        failing.unlink()
-        sys.exit("restart refused")
+def stop():
     running = state / "pid"
     if running.exists():
         pid = int(running.read_text(encoding="utf-8"))
@@ -48,10 +47,17 @@ if words == ["restart", "phrase-gym"]:
                 os.kill(pid, 0)
         except ProcessLookupError:
             pass
+if words == ["disable", "phrase-gym"]:
+    stop()
+if words == ["restart", "phrase-gym"]:
+    if failing.exists() and failing.read_text(encoding="utf-8") in command("phrase-gym.service"):
+        failing.unlink()
+        sys.exit("restart refused")
+    stop()
     with (state / "service.log").open("ab") as log:
         process = subprocess.Popen(
             command("phrase-gym.service").split(), stdin=subprocess.DEVNULL, stdout=log, stderr=log)
-    running.write_text(str(process.pid), encoding="utf-8")
+    (state / "pid").write_text(str(process.pid), encoding="utf-8")
     (state / "running").write_text(command("phrase-gym.service"), encoding="utf-8")
 if words == ["start", "phrase-gym-backup.service"]:
     subprocess.run(command("phrase-gym-backup.service").split(), check=True)
@@ -64,22 +70,6 @@ mkdir -p "$release/bin"
 printf '#!/bin/sh\\nexec "{python}" "$@"\\n' > "$release/bin/python"
 printf '#!/bin/sh\\n{start}\\n' > "$release/bin/phrase-gym"
 chmod 755 "$release/bin/python" "$release/bin/phrase-gym"
-"""
-
-RCLONE = """#!/bin/bash
-set -e
-disk() {{ echo "{disk}/${{1#yandex:}}"; }}
-case "$1" in
-  lsd) ;;
-  mkdir) mkdir -p "$(disk "$2")" ;;
-  lsf) ls -p "$(disk "$3")" | grep -v / || true ;;
-  copy) while read -r name; do
-      mkdir -p "$(dirname "$(disk "$6")/$name")"; cp "$5/$name" "$(disk "$6")/$name"
-    done < "$4" ;;
-  copyto) case "$2" in yandex:*) cp "$(disk "$2")" "$3" ;; *) cp "$2" "$(disk "$3")" ;; esac ;;
-  moveto) mv "$(disk "$2")" "$(disk "$3")" ;;
-  deletefile) rm "$(disk "$2")" ;;
-esac
 """
 
 OLD_SERVER = """
@@ -118,7 +108,8 @@ class LocalServer(LocalHost):
         super().__init__(monkeypatch, tmp_path)
         self.state = tmp_path / "server"
         self.connected, self.connection_ends_at = True, None
-        self.disk = tmp_path / "disk"
+        self.cloud, self.cloud_configured = CloudDisk(tmp_path, self.programs), True
+        self.disk = self.cloud.root
         self.old = ServerInstall(
             "ubuntu", str(tmp_path / "vm"), version, port, "https://vm.example.ts.net:8443"
         )
@@ -126,8 +117,6 @@ class LocalServer(LocalHost):
         self.program("sudo", '#!/bin/sh\nexec "$@"\n')
         self.program("id", "#!/bin/sh\necho ubuntu\n")
         self.program("journalctl", f"#!/bin/sh\ntail -n 30 {self.state}/service.log\n")
-        self.program("rclone", RCLONE.format(disk=self.disk))
-        self.program("zstd", '#!/bin/sh\ncp "$3" "$5"\n')
         self.program("uv", UV.format(python=sys.executable, start=self.start_command()))
         python_program(self.programs / "systemctl", SYSTEMCTL.format(state=str(self.state)))
         address = "vm.example.ts.net:8443"
@@ -185,6 +174,13 @@ class LocalServer(LocalHost):
     def fail_next_restart_of(self, folder):
         (self.state / "failing").write_text(f"/{folder}/releases/", encoding="utf-8")
 
+    def be_replaced_by_an_empty_one(self):
+        self.stop()
+        shutil.rmtree(self.old.home)
+        Path(self.old.home).mkdir()
+        for path in SYSTEM_PATHS:
+            self.system(path).unlink()
+
     def running(self):
         """The folder of the installation that really runs, whatever the service file says."""
         command = (self.state / "running").read_text(encoding="utf-8")
@@ -196,7 +192,8 @@ class LocalServer(LocalHost):
     def on_this_computer(self, script):
         for folder in ("/etc/systemd/system", "/usr/local/bin"):
             script = script.replace(folder, f"{self.state}{folder}")
-        return script
+        # The computer and the server share the fake rclone, but not its configuration.
+        return script if self.cloud_configured else f"export RCLONE_IS_NOT_CONFIGURED=1\n{script}"
 
     def lose_connection_at(self, text, *, delivered=False):
         self.connection_ends_at, self.delivered = text, delivered
@@ -231,3 +228,31 @@ class LocalServer(LocalHost):
         running = self.state / "pid"
         if running.exists() and process_running(pid := int(running.read_text(encoding="utf-8"))):
             os.kill(pid, signal.SIGKILL)
+
+
+def files_below(folder):
+    return {
+        str(path.relative_to(folder)): path.read_bytes()
+        for path in Path(folder).rglob("*")
+        if path.is_file()
+    }
+
+
+def system_files(server):
+    return {
+        path: server.system(path).read_bytes()
+        for path in SYSTEM_PATHS
+        if server.system(path).exists()
+    }
+
+
+def live(server):
+    return parse_unit(server.system(UNIT_PATH).read_text(encoding="utf-8"))
+
+
+def installations(server):
+    return sorted(path.name for path in Path(server.old.home).glob("phrase-gym*"))
+
+
+def remembered(tmp_path):
+    return (tmp_path / "laptop-deploy/backup-destination").read_text(encoding="utf-8").strip()

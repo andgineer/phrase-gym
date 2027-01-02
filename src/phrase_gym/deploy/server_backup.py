@@ -5,13 +5,18 @@ import shlex
 from importlib.resources import files
 from pathlib import Path
 
-from platformdirs import user_data_path
-
+from phrase_gym.deploy.backup_job import SNAPSHOT_NAME
+from phrase_gym.deploy.backup_record import (
+    deploy_folder,
+    recorded_destination,
+    remember_destination,
+)
 from phrase_gym.deploy.live_server import live_install, require_openable, server_file
 from phrase_gym.deploy.remote_host import RemoteHost
-from phrase_gym.deploy.server_unit import DATABASE_NAME, ServerInstall
+from phrase_gym.deploy.server_unit import DATABASE_NAME, DEFAULT_FOLDER, ServerInstall
 from phrase_gym.deploy.service import ServiceError
 
+DEFAULT_REMOTE = "yandex:Backup/phrase-gym"
 SCRIPT_PATH = "/usr/local/bin/phrase-gym-backup"
 UNIT = "phrase-gym-backup"
 SERVICE_PATH = f"/etc/systemd/system/{UNIT}.service"
@@ -26,7 +31,7 @@ def add_backup_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--remote",
         help="rclone folder for the database snapshots and audio (default: the one in use, "
-        "at first yandex:Backup/phrase-gym)",
+        f"at first {DEFAULT_REMOTE})",
     )
 
 
@@ -111,6 +116,15 @@ def nightly_script(install: ServerInstall, remote: str) -> str:
     return setup_script(install, remote) + f"sudo systemctl start --no-block {UNIT}.service\n"
 
 
+def remove_nightly_script() -> str:
+    """An installation left behind must not go on thinning the backups it wrote."""
+    paths = " ".join(path for path, _ in BACKUP_FILES)
+    return (
+        f"sudo systemctl disable --quiet --now {TIMER_UNIT} 2>/dev/null || true\n"
+        f"sudo rm -f {paths}\nsudo systemctl daemon-reload\n"
+    )
+
+
 def nightly_destination(host: RemoteHost, install: ServerInstall) -> str | None:
     line = START_LINE.search(server_file(host, SERVICE_PATH))
     return line["remote"] if line and line["data"] == install.data else None
@@ -151,21 +165,23 @@ def require_own_destination(host: RemoteHost, install: ServerInstall, remote: st
             )
 
 
-def deploy_folder() -> Path:
-    return user_data_path("phrase-gym-deploy")
-
-
-def remember_destination(folder: Path, remote: str | None) -> None:
-    """The learner's own job that copies the backup to this computer reads this file."""
-    path = folder / "backup-destination"
-    if remote is None:
-        path.unlink(missing_ok=True)
+def require_unused_destination(host: RemoteHost, install: ServerInstall, remote: str) -> None:
+    """A replaced server leaves no trace of the library that wrote the snapshots found there."""
+    name = re.split(r"[/:]", remote.rstrip("/"))[-1]
+    current = (nightly_destination(host, install) or "").rstrip("/")
+    # Only the default folder name can have been used by another library before.
+    if remote.rstrip("/") == current or name == install.folder != DEFAULT_FOLDER:
         return
-    folder.mkdir(parents=True, exist_ok=True, mode=0o700)
-    path.write_text(f"{remote}\n", encoding="utf-8")
+    names = host.capture(f"rclone lsf --files-only {shlex.quote(remote)}").splitlines()
+    if any(SNAPSHOT_NAME.match(name) for name in names):
+        raise ServiceError(
+            f"{remote} already holds backups, perhaps of another library; "
+            "choose another folder with --remote.",
+        )
 
 
 def install_backup(args: argparse.Namespace, folder: Path | None = None) -> str:
+    folder = folder or deploy_folder()
     host = RemoteHost(args.host)
     live = live_install(host)
     if live is None:
@@ -173,13 +189,14 @@ def install_backup(args: argparse.Namespace, folder: Path | None = None) -> str:
     remote = (
         args.remote
         or nightly_destination(host, live)
-        or sibling_destination("yandex:Backup/phrase-gym", live.folder)
+        or sibling_destination(recorded_destination(folder) or DEFAULT_REMOTE, live.folder)
     )
     require_own_destination(host, live, remote)
     require_openable(host, live, None)
     host.run(check_script(live, remote))
+    require_unused_destination(host, live, remote)
     host.run(setup_script(live, remote))
-    remember_destination(folder or deploy_folder(), remote)
+    remember_destination(folder, remote)
     print("Making the first backup", flush=True)
     host.run(
         f"sudo systemctl start {UNIT}.service || {{\n"

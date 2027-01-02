@@ -114,9 +114,9 @@ A deployment refuses an HTTPS port used by another app or open to the public bef
 
 The first deployment can take the learner's library along. It sends a snapshot of the database and the audio files that the library refers to. Stored audio paths are absolute, so the snapshot is rewritten for the server's data folder. The learner's own folder is never changed and remains the fallback. Before the library goes live, the server compares every received file with what was sent and opens the library with the new release. A normal deployment refuses to overwrite an existing library.
 
-A [fresh bank](#releases-and-data-compatibility) replaces a live library that the new release cannot open. It is installed beside the current installation in a dated folder with its own release and data, because the previous installation must stay complete and unchanged for rollback, even when both carry the same version number. The switch keeps the private address. The running service is not touched until the new bank has passed its check and the current database is on the learner's computer. The server cannot see takes still waiting in a browser, so the operator must confirm that uploads have finished.
+A [fresh bank](#releases-and-data-compatibility) or a [restored backup](#backup-and-restore) can replace a live library. It is installed beside the current installation in a dated folder with its own release and data, because the previous installation must stay complete and unchanged for rollback, even when both carry the same version number. The switch keeps the private address. The running service is not touched until the new bank has passed its check and the current database is on the learner's computer, except that a [restore](#backup-and-restore) does without that copy when the database is damaged. The server cannot see takes still waiting in a browser, so the operator must confirm that uploads have finished.
 
-If the new installation does not become healthy or the private address stops answering, the previous release, data folder, service definition and nightly backup come back automatically. After a successful switch the operator can return to them with one command. Repeating a return that was interrupted, or whose outcome never reached the operator, finishes that same return, so it cannot reach an even older bank by accident. Neither direction moves practice between the banks, and the bank left behind stays on the server. Never merge the two histories.
+If the new installation does not become healthy or the private address stops answering, the previous release, data folder, service definition and nightly backup come back automatically. If the previous installation did not work before the switch either, the report says so. After a successful switch the operator can return to them with one command. Repeating a return that was interrupted, or whose outcome never reached the operator, finishes that same return, so it cannot reach an even older bank by accident. Neither direction moves practice between the banks, and the bank left behind stays on the server. Never merge the two histories.
 
 ## Coach provider selection
 
@@ -152,7 +152,7 @@ server snapshot. Treat backups as private learner data.
 
 A restore must preserve the original until the replacement has been verified with a
 compatible application version. Keep the [pre-upgrade database copy](#releases-and-data-compatibility)
-distinct from a full backup. Live restore is outside scope.
+distinct from a full backup.
 
 The deployed server backs itself up every night without stopping to the learner's Yandex
 Disk, separate from the cloud provider that hosts the server. It uploads new audio and then
@@ -162,12 +162,16 @@ Audio is never removed from the backup, which keeps older snapshots complete and
 recordings the learner deleted.
 
 Each bank has its own backup folder. Thinning a shared folder would delete the snapshots of the
-previous bank, which its rollback may still need. A [switch](#deployment) therefore starts a new
-folder named after the new installation, and a rollback returns to the old one. The backup command
-refuses the folder of any other bank on the server. The deploy and backup commands record the
-folder in use on the learner's computer in `backup-destination`, a one-line text file in the
-per-user `phrase-gym-deploy` data folder (`~/Library/Application Support/phrase-gym-deploy` on
-macOS), which the morning copy reads.
+previous bank, which its rollback may still need. A [switch](#deployment) or a restore therefore
+starts a new folder named after the new installation, and a rollback returns to the old one. The
+backup command refuses the folder of any other bank on the server, and any folder that already
+holds snapshots this installation is not known to have written, because a replaced server leaves no
+trace of its bank. The deploy, backup and restore commands record the folder in use on the
+learner's computer in `backup-destination`, a one-line text file in the per-user
+`phrase-gym-deploy` data folder (`~/Library/Application Support/phrase-gym-deploy` on macOS), which
+the morning copy and the restore read. A restore that cannot set up a new nightly backup keeps the
+record, or notes the restored folder if there was none, because it may be the only trace of where
+that backup is.
 
 The last snapshot on the disk tells which audio is already there. The disk is not asked,
 because Yandex limits requests: checking 2,762 files took five minutes on 2026-12-23. Yandex
@@ -178,13 +182,34 @@ minutes.
 A packaged command checks a data folder, the current library by default: the database and
 every audio file it refers to, recordings against their stored checksums. Each morning the
 learner's computer copies the backup from Yandex Disk, runs this check on it and packs the
-database and audio into one archive. It reports a broken or outdated backup by email. An
-unpacked archive is a normal data folder that the [deploy command](#deployment) can load onto
-an empty server.
+database and audio into one archive. It reports a broken or outdated backup by email.
 
-A backup counts only if it can be restored. Restoring runs from the learner's computer rather
-than from a button in the app, because the app is unavailable when its server or library is lost.
-The [restore plan](plan/restore-backup.md) turns today's manual steps into one tested command.
+A backup counts only if it can be restored, so one command brings a nightly backup or a morning
+archive back to a server. It runs on the learner's computer rather than from a button in the app,
+because the app is unavailable when its server or library is lost. It reads the cloud disk from
+that computer too, because a lost server takes its own cloud access with it. The source is only
+read, and only the chosen snapshot and the audio it refers to are downloaded: the folder also
+keeps the audio of deleted recordings.
+
+The backup is unpacked and checked on the learner's computer before the server changes. A damaged
+or incomplete one is refused, and the message names the next older one to try. A backup that
+needs a newer release is refused as such, not as damaged. Entries of an archive are untrusted:
+only the database and the audio it refers to are taken out. Files of deleted phrases that still
+waited for removal are never restored, so the restored library has nothing left to clean up, while
+audio still in use is kept. Moving a learner's own folder refuses that state instead, because
+there the files still exist and the running app can finish the job.
+
+An empty server gets a first [deployment](#deployment). If that fails, the server is emptied
+again, so the restore can simply be repeated. A server with a library keeps it: the restored one is
+installed beside it with the same automatic return and rollback as any switch. Practice since the
+backup will be missing, so one explicit option confirms the replacement and the finished uploads
+together. Unlike other switches, a restore continues when the live database cannot be
+copied to the learner's computer, because a damaged library is the usual reason to restore. It
+says so, and the damaged files stay on the server.
+
+A restore also succeeds without a nightly backup when the server cannot reach the cloud disk, as a
+new server usually cannot, and says how to set one up. The nightly job of the replaced library
+stops either way: it would go on thinning the very snapshots that were restored.
 
 ## Releases and data compatibility
 

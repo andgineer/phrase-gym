@@ -37,7 +37,10 @@ def damaged_audio(library: Path, connection: sqlite3.Connection) -> list[str]:
 
 
 def check_library(args: argparse.Namespace) -> str:
-    library = args.folder.resolve()
+    return checked_library(args.folder.resolve())
+
+
+def checked_library(library: Path) -> str:
     database = library / DATABASE_NAME
     if not database.is_file():
         raise ServiceError(f"{library} has no Phrase Gym library ({DATABASE_NAME})")

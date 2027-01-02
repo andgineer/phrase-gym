@@ -1,7 +1,6 @@
 import argparse
 import json
 import shutil
-import socket
 import sqlite3
 import sys
 import urllib.request
@@ -10,34 +9,28 @@ from pathlib import Path
 
 import pytest
 
-from phrase_gym.deploy import server_backup, server_deploy, server_release, server_switch
+from phrase_gym.deploy import (
+    server_backup,
+    server_deploy,
+    server_release,
+    server_switch,
+)
 from phrase_gym.deploy.server_backup import SCRIPT_PATH, SERVICE_PATH, TIMER_PATH
-from phrase_gym.deploy.server_unit import DATABASE_NAME, UNIT_PATH, parse_unit, server_unit
+from phrase_gym.deploy.server_unit import DATABASE_NAME, UNIT_PATH, server_unit
 from phrase_gym.deploy.service import ServiceError
-from phrase_gym.installation import __version__
-from tests.local_server import OLD_REMOTE, TAKE, LocalServer
+from tests.local_server import (
+    OLD_REMOTE,
+    TAKE,
+    files_below,
+    installations,
+    live,
+    remembered,
+    system_files,
+)
 
 pytestmark = pytest.mark.skipif(
     sys.platform == "win32", reason="the scripts run in the server's bash"
 )
-SYSTEM_PATHS = (UNIT_PATH, SERVICE_PATH, TIMER_PATH, SCRIPT_PATH)
-
-
-@pytest.fixture
-def server(monkeypatch, tmp_path):
-    with socket.socket() as free:
-        free.bind(("127.0.0.1", 0))
-        port = free.getsockname()[1]
-    # The same version on both sides, because a package file ahead of a release keeps its number.
-    found = LocalServer(monkeypatch, tmp_path, port, __version__)
-    for module in (server_deploy, server_backup):
-        monkeypatch.setattr(module, "RemoteHost", lambda destination: found)
-    monkeypatch.setattr(server_deploy, "require_published", lambda: None)
-    for module in (server_deploy, server_switch):
-        monkeypatch.setattr(module, "reachable_from_here", lambda install: True)
-    found.health()
-    yield found
-    found.stop()
 
 
 def deploy(server, tmp_path, **options):
@@ -58,34 +51,6 @@ def deploy(server, tmp_path, **options):
 def back_up(tmp_path, remote=None):
     args = argparse.Namespace(host="ubuntu@vm", remote=remote)
     return server_backup.install_backup(args, tmp_path / "laptop-deploy")
-
-
-def files_below(folder):
-    return {
-        str(path.relative_to(folder)): path.read_bytes()
-        for path in Path(folder).rglob("*")
-        if path.is_file()
-    }
-
-
-def system_files(server):
-    return {
-        path: server.system(path).read_bytes()
-        for path in SYSTEM_PATHS
-        if server.system(path).exists()
-    }
-
-
-def live(server):
-    return parse_unit(server.system(UNIT_PATH).read_text(encoding="utf-8"))
-
-
-def installations(server):
-    return sorted(path.name for path in Path(server.old.home).glob("phrase-gym*"))
-
-
-def remembered(tmp_path):
-    return (tmp_path / "laptop-deploy/backup-destination").read_text(encoding="utf-8").strip()
 
 
 def test_a_rebuilt_library_goes_live_beside_the_old_one_and_can_be_rolled_back(

@@ -35,6 +35,23 @@ The first backup starts at once. The folder receives all your audio and a compre
 the database for each night. Older database copies are thinned out; audio is never removed,
 even after you delete a recording in the app.
 
-To restore, download the folder, unpack the database copy you need with `zstd -d` and name it
-`phrase-gym.sqlite3` beside `references` and `recordings`. Then deploy to an empty server with
-`--library` and that folder.
+### Restore the server
+
+Install [rclone](https://rclone.org/docs/) and `zstd` on your computer and connect rclone to the
+same cloud disk. This command brings back the newest backup:
+
+```bash
+phrase-gym restore ubuntu@203.0.113.10
+```
+
+It lists the available dates; `--date 2027-01-31` picks an older one. On a new computer, add
+`--from yandex:Backup/phrase-gym` with your own folder. `--from` also takes a `.tar.gz` archive
+with the database, `references` and `recordings`, so you can restore without the cloud disk.
+
+If the server still has a library, the command explains what you would lose and changes nothing.
+Repeat it with `--replace-library` to go ahead. The present library stays on the server, and you
+can [return to it](private-access.md#replace-the-library-on-the-server) with
+`phrase-gym deploy ubuntu@203.0.113.10 --rollback`.
+
+The restored library gets its own folder for nightly backups. If the new server has no rclone
+connection yet, the command tells you how to set up the backup afterwards.

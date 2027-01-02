@@ -1,5 +1,6 @@
 import json
 from typing import Any
+from urllib.parse import urlsplit
 
 from phrase_gym.contracts.private_origin import tailscale_host
 from phrase_gym.deploy.remote_host import RemoteHost
@@ -38,7 +39,8 @@ def check_route(host: RemoteHost, origin: str, https_port: int, port: int) -> No
     require_free_route(config or {}, origin, https_port, port)
 
 
-def publish_route(host: RemoteHost, https_port: int, port: int) -> None:
+def publish_route(host: RemoteHost, origin: str, port: int) -> None:
+    https_port = urlsplit(origin).port or DEFAULT_HTTPS_PORT
     host.run(
         f"sudo tailscale serve --bg --yes --https={https_port} http://127.0.0.1:{port} >/dev/null",
     )

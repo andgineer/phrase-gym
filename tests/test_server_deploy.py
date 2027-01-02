@@ -11,7 +11,13 @@ from contextlib import closing
 
 import pytest
 
-from phrase_gym.deploy import remote_host, server_deploy, server_release, tailscale_route
+from phrase_gym.deploy import (
+    package_choice,
+    remote_host,
+    server_deploy,
+    server_release,
+    tailscale_route,
+)
 from phrase_gym.deploy.remote_host import RemoteHost
 from phrase_gym.deploy.server_unit import ServerInstall, server_unit
 from phrase_gym.deploy.service import ServiceError
@@ -72,8 +78,8 @@ def deploy(
     version="1.2.3",
 ):
     monkeypatch.setattr(server_deploy, "RemoteHost", lambda destination: host)
-    monkeypatch.setattr(server_deploy, "source_checkout", lambda: checkout)
-    monkeypatch.setattr(server_deploy, "__version__", version)
+    monkeypatch.setattr(package_choice, "source_checkout", lambda: checkout)
+    monkeypatch.setattr(package_choice, "__version__", version)
     monkeypatch.setattr(server_deploy, "reachable_from_here", lambda install: reachable)
     args = argparse.Namespace(
         host="ubuntu@vm",
@@ -132,7 +138,7 @@ def test_ref_deploys_exactly_that_version_of_the_checkout(monkeypatch, tmp_path)
         wheel.write_bytes(b"this commit")
         return wheel
 
-    monkeypatch.setattr(server_deploy, "build_ref", build)
+    monkeypatch.setattr(package_choice, "build_ref", build)
     host = FakeHost()
     report = deploy(monkeypatch, tmp_path, host, checkout=tmp_path / "checkout", ref="abc1234")
     assert host.sent.getvalue() == b"this commit"

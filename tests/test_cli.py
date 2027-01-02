@@ -36,6 +36,17 @@ def test_deploy_passes_the_destination_and_ports(monkeypatch, capsys):
     assert capsys.readouterr().out == "ubuntu@vm 9443 8020\n"
 
 
+def test_restore_needs_only_the_server(monkeypatch, capsys):
+    monkeypatch.setattr(cli, "restore_server", lambda args: str(sorted(vars(args).items())))
+    monkeypatch.setattr(sys, "argv", ["phrase-gym", "restore", "ubuntu@vm"])
+    cli.main()
+    assert capsys.readouterr().out == (
+        "[('command', 'restore'), ('date', None), ('host', 'ubuntu@vm'), ('https_port', 8443), "
+        "('port', 8020), ('ref', None), ('replace_library', False), ('source', None), "
+        "('wheel', None)]\n"
+    )
+
+
 def test_a_failed_deploy_explains_itself_and_exits_with_an_error(monkeypatch):
     def fail(args):
         raise ServiceError("ubuntu@vm: exit code 255; see above.")

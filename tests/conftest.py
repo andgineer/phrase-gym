@@ -1,4 +1,5 @@
 import shutil
+import socket
 import sqlite3
 from collections.abc import Iterator
 from contextlib import closing
@@ -9,9 +10,17 @@ import pytest
 from fastapi.testclient import TestClient
 
 from phrase_gym.coach import main
+from phrase_gym.deploy import (
+    package_choice,
+    server_backup,
+    server_deploy,
+    server_restore,
+    server_switch,
+)
 from phrase_gym.deploy.server_unit import DATABASE_NAME
+from phrase_gym.installation import __version__
 from phrase_gym.server.app import create_app
-from tests.local_server import TAKE
+from tests.local_server import TAKE, LocalServer
 from tests.phrase_packages import Package, lesson, make_package, phrase, publish, upload_take
 from tests.practice_client import Practice
 
@@ -56,3 +65,22 @@ def laptop_library(client: TestClient, package: Package, tmp_path: Path) -> tupl
     ):
         live.backup(copy)
     return folder, card["phrase_id"], recording
+
+
+@pytest.fixture
+def server(monkeypatch, tmp_path):
+    with socket.socket() as free:
+        free.bind(("127.0.0.1", 0))
+        port = free.getsockname()[1]
+    # The same version on both sides, because a package file ahead of a release keeps its number.
+    found = LocalServer(monkeypatch, tmp_path, port, __version__)
+    for module in (server_deploy, server_backup, server_restore):
+        monkeypatch.setattr(module, "RemoteHost", lambda destination: found)
+    monkeypatch.setattr(package_choice, "source_checkout", lambda: None)
+    for module in (package_choice, server_restore):
+        monkeypatch.setattr(module, "require_package", lambda args: None)
+    for module in (server_deploy, server_switch):
+        monkeypatch.setattr(module, "reachable_from_here", lambda install: True)
+    found.health()
+    yield found
+    found.stop()
