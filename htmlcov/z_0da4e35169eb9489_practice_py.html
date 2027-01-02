@@ -54,8 +54,8 @@
             </div>
         </aside>
         <h2>
-            <span class="text">61 statements &nbsp;</span>
-            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">61<span class="text"> run</span></button>
+            <span class="text">63 statements &nbsp;</span>
+            <button type="button" class="run button_toggle_run" value="run" data-shortcut="r" title="Toggle lines run">63<span class="text"> run</span></button>
             <button type="button" class="mis show_mis button_toggle_mis" value="mis" data-shortcut="m" title="Toggle lines missing">0<span class="text"> missing</span></button>
             <button type="button" class="exc show_exc button_toggle_exc" value="exc" data-shortcut="x" title="Toggle lines excluded">0<span class="text"> excluded</span></button>
         </h2>
@@ -65,7 +65,7 @@
             <a id="nextFileLink" class="nav" href="z_0da4e35169eb9489_recordings_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2027-01-02 19:35 +0000
+            created at 2027-01-02 21:00 +0000
         </p>
         <aside class="hidden">
             <button type="button" class="button_next_chunk" data-shortcut="j"></button>
@@ -87,17 +87,17 @@
     <p class="pln"><span class="n"><a id="t5" href="#t5">5</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t6" href="#t6">6</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">contracts</span><span class="op">.</span><span class="nam">languages</span> <span class="key">import</span> <span class="nam">LearningLanguage</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t7" href="#t7">7</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">completion</span> <span class="key">import</span> <span class="nam">PracticeCompletion</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t8" href="#t8">8</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">current_practice</span> <span class="key">import</span> <span class="nam">CurrentPractice</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t9" href="#t9">9</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">daily</span> <span class="key">import</span> <span class="nam">DailyPractice</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t10" href="#t10">10</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">extra</span> <span class="key">import</span> <span class="nam">ExtraPractice</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t11" href="#t11">11</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">lesson_membership</span> <span class="key">import</span> <span class="nam">UnknownLessonError</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t12" href="#t12">12</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">phrase_practice</span> <span class="key">import</span> <span class="nam">PhrasePractice</span><span class="op">,</span> <span class="nam">UnknownPhraseError</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t13" href="#t13">13</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">practice_contracts</span> <span class="key">import</span> <span class="op">(</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t14" href="#t14">14</a></span><span class="t">    <span class="nam">CompletionRequest</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t15" href="#t15">15</a></span><span class="t">    <span class="nam">CompletionResult</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t16" href="#t16">16</a></span><span class="t">    <span class="nam">ExtraResult</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t17" href="#t17">17</a></span><span class="t">    <span class="nam">GradeSkippedRequest</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run run2"><span class="n"><a id="t18" href="#t18">18</a></span><span class="t">    <span class="nam">GradeSkippedResult</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t8" href="#t8">8</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">completion_contracts</span> <span class="key">import</span> <span class="nam">CompletionResult</span><span class="op">,</span> <span class="nam">GradeSkippedResult</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t9" href="#t9">9</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">current_practice</span> <span class="key">import</span> <span class="nam">CurrentPractice</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t10" href="#t10">10</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">daily</span> <span class="key">import</span> <span class="nam">DailyPractice</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t11" href="#t11">11</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">extra</span> <span class="key">import</span> <span class="nam">ExtraPractice</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t12" href="#t12">12</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">facts_contracts</span> <span class="key">import</span> <span class="nam">PracticeToday</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t13" href="#t13">13</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">lesson_membership</span> <span class="key">import</span> <span class="nam">UnknownLessonError</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t14" href="#t14">14</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">phrase_practice</span> <span class="key">import</span> <span class="nam">PhrasePractice</span><span class="op">,</span> <span class="nam">UnknownPhraseError</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t15" href="#t15">15</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">practice_contracts</span> <span class="key">import</span> <span class="op">(</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t16" href="#t16">16</a></span><span class="t">    <span class="nam">CompletionRequest</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t17" href="#t17">17</a></span><span class="t">    <span class="nam">ExtraResult</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run run2"><span class="n"><a id="t18" href="#t18">18</a></span><span class="t">    <span class="nam">GradeSkippedRequest</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t19" href="#t19">19</a></span><span class="t">    <span class="nam">OpenDaily</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t20" href="#t20">20</a></span><span class="t">    <span class="nam">OpenExtra</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t21" href="#t21">21</a></span><span class="t">    <span class="nam">OpenPhrasePractice</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
@@ -105,7 +105,7 @@
     <p class="run run2"><span class="n"><a id="t23" href="#t23">23</a></span><span class="t">    <span class="nam">PracticeState</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t24" href="#t24">24</a></span><span class="t">    <span class="nam">ViewAction</span><span class="op">,</span>&nbsp;</span><span class="r"></span></p>
     <p class="run run2"><span class="n"><a id="t25" href="#t25">25</a></span><span class="t"><span class="op">)</span>&nbsp;</span><span class="r"></span></p>
-    <p class="run"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">practice_today</span> <span class="key">import</span> <span class="nam">PracticeToday</span><span class="op">,</span> <span class="nam">TodayPractice</span>&nbsp;</span><span class="r"></span></p>
+    <p class="run"><span class="n"><a id="t26" href="#t26">26</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">practice_today</span> <span class="key">import</span> <span class="nam">TodayPractice</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t27" href="#t27">27</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">practice_views</span> <span class="key">import</span> <span class="nam">PracticeConflictError</span>&nbsp;</span><span class="r"></span></p>
     <p class="run"><span class="n"><a id="t28" href="#t28">28</a></span><span class="t"><span class="key">from</span> <span class="nam">phrase_gym</span><span class="op">.</span><span class="nam">server</span><span class="op">.</span><span class="nam">view_actions</span> <span class="key">import</span> <span class="nam">ViewActions</span>&nbsp;</span><span class="r"></span></p>
     <p class="pln"><span class="n"><a id="t29" href="#t29">29</a></span><span class="t">&nbsp;</span><span class="r"></span></p>
@@ -186,7 +186,7 @@
             <a class="nav" href="z_0da4e35169eb9489_recordings_py.html">&#xbb; next</a>
             &nbsp; &nbsp; &nbsp;
             <a class="nav" href="https://coverage.readthedocs.io/en/7.18.0">coverage.py v7.18.0</a>,
-            created at 2027-01-02 19:35 +0000
+            created at 2027-01-02 21:00 +0000
         </p>
     </div>
 </footer>
