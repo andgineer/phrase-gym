@@ -5,14 +5,37 @@ import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
+from typing import Any
+from urllib.parse import unquote
 
 from phrase_gym.coach.bounded_process import OutputLimitError, run_bounded
 from phrase_gym.coach.paths import coach_data_dir, runtime_python
+from phrase_gym.coach.speech_platform import styletts_build
 from phrase_gym.coach.voice_download import PinnedFile, download, verified_file
 
 MANIFEST = Path(__file__).with_name("styletts_wheels.json")
 RUNTIME_FOLDER = "styletts2-serbian-1"
 PIP = ["-I", "-m", "pip", "--isolated", "--disable-pip-version-check", "--no-input"]
+
+
+def child_environment(home: Path) -> dict[str, str]:
+    environment = {"PATH": os.defpath, "LANG": "C.UTF-8", "HOME": str(home)}
+    if sys.platform == "win32":
+        # Windows cannot open sockets, which asyncio needs on import, without SYSTEMROOT.
+        environment |= {"SYSTEMROOT": os.environ["SYSTEMROOT"], "USERPROFILE": str(home)}
+        environment |= {"TEMP": str(home), "TMP": str(home)}
+    return environment
+
+
+def _artifacts(manifest: Path) -> dict[str, dict[str, Any]]:
+    """Each package's version and file for this platform; some packages serve only one."""
+    build = styletts_build()
+    packages: dict[str, dict[str, Any]] = json.loads(manifest.read_text(encoding="utf-8"))
+    return {
+        name: item | item.get("builds", {}).get(build, {})
+        for name, item in packages.items()
+        if "builds" not in item or build in item["builds"]
+    }
 
 
 async def _step(program: Path, args: list[str], cwd: Path) -> None:
@@ -21,7 +44,7 @@ async def _step(program: Path, args: list[str], cwd: Path) -> None:
             program,
             args,
             cwd=cwd,
-            environment={"PATH": os.defpath, "LANG": "C.UTF-8", "HOME": str(cwd)},
+            environment=child_environment(cwd),
             timeout=900,
             stdout_limit=64 * 1024,
             stderr_limit=64 * 1024,
@@ -59,7 +82,7 @@ class StyleTTSRuntime:
     fetch: Callable[[PinnedFile, Path], None] = download
 
     async def provide(self) -> Path:
-        artifacts = json.loads(self.manifest.read_text(encoding="utf-8"))
+        artifacts = _artifacts(self.manifest)
         versions = {name: item["version"] for name, item in artifacts.items()}
         if self.directory.exists():
             return await _verify(self.directory, versions)
@@ -67,20 +90,21 @@ class StyleTTSRuntime:
         self.directory.parent.mkdir(parents=True, exist_ok=True)
         with tempfile.TemporaryDirectory(
             dir=self.directory.parent,
-            prefix=".styletts-runtime-",
+            # PyTorch's deepest files must fit in Windows' 260-character paths.
+            prefix=".tts-",
         ) as temp:
             root = Path(temp)
             wheels, sources = [], []
             for item in artifacts.values():
                 pinned = PinnedFile(item["url"], item["sha256"], item["size"])
-                path = root / pinned.url.rsplit("/", 1)[1]
+                path = root / unquote(pinned.url.rsplit("/", 1)[1])
                 self.fetch(pinned, path)
                 if not verified_file(path, pinned) or path.is_symlink():
                     raise RuntimeError(
                         "StyleTTS2 runtime artifact checksum mismatch. Retry the card.",
                     )
                 (wheels if path.suffix == ".whl" else sources).append(str(path))
-            staging = root / "runtime"
+            staging = root / "v"
             await _step(Path(sys.executable), ["-I", "-m", "venv", str(staging)], root)
             executable = runtime_python(staging)
             await _step(executable, [*PIP, "install", "--no-index", "--no-deps", *wheels], root)

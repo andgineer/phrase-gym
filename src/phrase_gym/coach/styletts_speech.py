@@ -1,5 +1,4 @@
 import json
-import os
 import tempfile
 from dataclasses import dataclass, field
 from functools import partial
@@ -8,7 +7,7 @@ from pathlib import Path
 from phrase_gym.coach.bounded_process import OutputLimitError, run_bounded
 from phrase_gym.coach.speech_backend import Speak
 from phrase_gym.coach.styletts_model import STYLETTS_MODEL
-from phrase_gym.coach.styletts_runtime import StyleTTSRuntime
+from phrase_gym.coach.styletts_runtime import StyleTTSRuntime, child_environment
 from phrase_gym.coach.voice_model import VoiceModel
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.reference_wav import (
@@ -53,12 +52,10 @@ class StyleTTSSpeech:
                     executable,
                     ["-I", "-B", str(SCRIPT), str(model), str(request)],
                     cwd=root,
-                    environment={
-                        "PATH": os.defpath,
-                        "HOME": str(root),
+                    environment=child_environment(root)
+                    | {
                         "OMP_NUM_THREADS": "2",
                         "MKL_NUM_THREADS": "2",
-                        "LANG": "C.UTF-8",
                         "HF_HUB_OFFLINE": "1",
                         "HF_HUB_DISABLE_TELEMETRY": "1",
                         "HF_HOME": str(root),

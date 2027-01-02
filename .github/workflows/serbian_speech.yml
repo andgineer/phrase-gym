@@ -1,0 +1,40 @@
+name: Serbian speech
+on:
+  push:
+    branches: [main]
+    paths: &paths
+      - .github/workflows/serbian_speech.yml
+      - scripts/check_serbian_speech.py
+      - src/phrase_gym/coach/bounded_process.py
+      - src/phrase_gym/coach/speech_platform.py
+      - src/phrase_gym/coach/styletts_*
+      - src/phrase_gym/coach/voice_*
+  pull_request:
+    paths: *paths
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  synthesis:
+    name: Real synthesis (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, windows-2025]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          version: 0.11.7
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+      - run: uv sync --frozen
+      - run: uv run python -X utf8 scripts/check_serbian_speech.py "${{ runner.temp }}/speech"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: serbian-speech-${{ matrix.os }}
+          path: ${{ runner.temp }}/speech/*.wav

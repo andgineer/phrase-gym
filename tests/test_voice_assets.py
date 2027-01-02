@@ -44,7 +44,7 @@ STYLETTS = RuntimeCase(
     styletts_runtime,
     "torch",
     "2.15.0",
-    ".styletts-runtime-",
+    ".tts-",
     "runtime verification failed",
 )
 each_runtime = pytest.mark.parametrize("case", [QWEN, STYLETTS], ids=["qwen", "styletts"])
@@ -206,7 +206,7 @@ def test_styletts_runtime_failure_does_not_activate_and_retry_can_recover(
     with pytest.raises(RuntimeError):
         asyncio.run(runtime.provide())
     assert not runtime.directory.exists()
-    assert not list(runtime.directory.parent.glob(".styletts-runtime-*"))
+    assert not list(runtime.directory.parent.glob(".tts-*"))
     runtime.fetch = original
 
     async def succeed(_executable, args, **kwargs):

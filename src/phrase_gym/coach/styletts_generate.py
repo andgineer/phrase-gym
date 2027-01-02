@@ -2,6 +2,7 @@
 
 import contextlib
 import json
+import shutil
 import sys
 from pathlib import Path
 
@@ -22,7 +23,11 @@ def main() -> None:
         torch.manual_seed(42)
         # A short alias avoids eSpeak's path limit without changing its data.
         data = Path.cwd() / "espeak-ng-data"
-        data.symlink_to(espeakng_loader.get_data_path(), target_is_directory=True)
+        if sys.platform == "win32":
+            # Ordinary Windows accounts cannot create symbolic links.
+            shutil.copytree(espeakng_loader.get_data_path(), data)
+        else:
+            data.symlink_to(espeakng_loader.get_data_path(), target_is_directory=True)
         espeakng_loader.get_data_path = lambda: "espeak-ng-data"
         model = SerbianTTS(model_dir=sys.argv[1], device="cpu")
         request = json.loads(Path(sys.argv[2]).read_text(encoding="utf-8"))
