@@ -1,0 +1,72 @@
+{
+  "english": {
+    "language": "en",
+    "translation": false,
+    "inputs": [
+      "reluctant",
+      "take it for granted",
+      "get the hang of — It took me a week to get the hang of the new editor.",
+      "We strongly believe this will work",
+      "definately",
+      "colour",
+      "by and large",
+      "on the fence",
+      "come up with — She came up with a brilliant plan overnight.",
+      "thier",
+      "Ich habe keine Zeit",
+      "asdkj qwe zzp"
+    ]
+  },
+  "german": {
+    "language": "de",
+    "translation": true,
+    "inputs": [
+      "Tisch",
+      "See",
+      "aufstehen",
+      "anrufen — Ich rufe dich morgen an.",
+      "sich Sorgen machen — Mach dir keine Sorgen, das klappt schon.",
+      "Krankenhuas",
+      "morgen",
+      "das auto",
+      "Wie geht's?",
+      "I am very tired"
+    ]
+  },
+  "english-puzzles": {
+    "language": "en",
+    "translation": false,
+    "inputs": [
+      "mind waiting — Would you mind waiting outside for a minute?",
+      "keep interrupting",
+      "bite the bullet",
+      "Suit yourself.",
+      "gullible",
+      "put off — They put off the meeting until Friday.",
+      "for the time being — I'm staying with my parents for the time being.",
+      "frand lopsig"
+    ]
+  },
+  "german-puzzles": {
+    "language": "de",
+    "translation": true,
+    "inputs": [
+      "Teppich — Die Katze schläft auf dem Teppich.",
+      "Koffer — Ich nehme den Koffer mit.",
+      "Brücke",
+      "Nachbarin — Ich spreche mit meiner Nachbarin.",
+      "abholen — Ich hole dich um acht ab.",
+      "zumachen",
+      "Gute Besserung!",
+      "Krlumpf tasni"
+    ]
+  },
+  "serbian-puzzles": {
+    "language": "sr",
+    "translation": false,
+    "inputs": [
+      "gužva",
+      "zaboraviti — Zaboravio sam ključeve kod kuće."
+    ]
+  }
+}

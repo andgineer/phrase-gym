@@ -49,6 +49,29 @@ async function rateBothThenReturnTomorrow(page: Page) {
 
 test.beforeEach(async ({ page }) => installFakeMedia(page))
 
+test('an answer on its way while the clock moves does not count as tomorrow', async ({ page }) => {
+  await publishPackage(page, dailyPackage, 2)
+  await finishDaily(page)
+  let release = () => {}
+  const held = new Promise<void>((resolve) => (release = resolve))
+  let answered = () => {}
+  const fetched = new Promise<void>((resolve) => (answered = resolve))
+  await page.route('**/api/practice/today?*', async (route) => {
+    const response = await route.fetch()
+    answered()
+    await held
+    await route.fulfill({ response })
+  })
+  await page.goto('/')
+  await fetched
+  await moveServerClock(page, new Date(Date.now() + 26 * 3600 * 1000).toISOString())
+  release()
+  await expect(page.getByText(/Next due: /).first()).toBeVisible()
+  await page.unrouteAll({ behavior: 'wait' })
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Start', exact: true })).toBeEnabled()
+})
+
 test('silent Daily resumes a revealed card, rates and skips with automatic advance', async ({
   page,
 }) => {

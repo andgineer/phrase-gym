@@ -96,7 +96,8 @@ English lives at the site root and Russian under `ru/`. Keep the same page filen
 in each language. The [language menu](../docs/mkdocs.yml) uses the published site paths.
 
 Use the [homepage](../docs/src/en/index.md) to show the app in action with current screenshots,
-a few highlights and a prominent install link. Keep the [site navigation](../docs/mkdocs.yml)
+a few highlights and a prominent install link. After a visible change, build the
+client and retake them with `npm --prefix frontend run docs:screenshots`. Keep the [site navigation](../docs/mkdocs.yml)
 for brief help with setup and tasks outside the app. Skip walkthroughs of visible controls.
 Keep the shareable agent handoff out of learner navigation and search. Put checkout commands,
 API integration, runtime constraints, evidence and release operations in `specs/`.

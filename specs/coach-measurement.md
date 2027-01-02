@@ -6,7 +6,7 @@ Scope live checks to the providers, platforms and voices relevant to a requested
 
 ## Held-out inputs
 
-Keep evaluation inputs separate from prompt editing. For English, use the 12 inputs in `.phrase-gym-coach/compare-20261125/harness.py`. For German, use the set fixed on 2026-11-26 in `.phrase-gym-coach/german-step-20261126/held-out-set.json`. Verify each additional language separately with its own held-out set.
+Keep evaluation inputs separate from prompt editing. The fixed [input sets](../scripts/coach_inputs.json) hold the 12 English and 10 German inputs, the later English and German puzzle inputs, and two Serbian inputs. Verify each additional language separately with its own held-out set.
 
 An input is used up once it appears in an instruction, the guide, a test fixture or a development
 run, or once its result has guided a change to the instructions. It then serves development only.
@@ -28,14 +28,30 @@ These are used up:
 The next change to the instructions needs a fresh set, chosen before development starts, searched
 for in the repository and the earlier runs, and named here afterwards.
 
-Run one request per input per route so each result pairs with its baseline. Reuse `harness.py` and `analyze.py` from `.phrase-gym-coach/restricted-20261129`, which build each paid route as Coach does, and `gemini_harness.py` from `.phrase-gym-coach/german-step-20261126`. Write each run to its own dated folder under `.phrase-gym-coach/`.
+Run one request per input per route so each result pairs with its baseline. The runner prepares cards
+through the same code as Coach and keeps every prompt, answer and log. It stops when a service fails;
+the same command then continues with the unfinished inputs.
+
+```bash
+uv run python -m scripts.measure_coach .phrase-gym-coach/<name>-<date> english claude
+uv run python -m scripts.report_coach .phrase-gym-coach/<run> --blind .phrase-gym-coach/<review>
+```
+
+To measure another version, set `PYTHONPATH` to the `src` folder of its checkout and use another run
+folder. Pass both folders to one report, so that the reviewer gets one mixed batch.
+
+## Retention
+
+Everything under `.phrase-gym-coach/` is disposable once its decision is recorded. Before deleting a
+run, put its results, versions, defects and limits in the focused spec, and its inputs in the input
+sets. Old answers and blind reviews are not archived: a new comparison rescores its baseline anyway.
 
 ## Blind review
 
-Inspect every output yourself. A reviewer who did not write the code under test also judges the outputs blind in a fresh session. Keep version identities in a separate key. Rescore the baseline in the same blind batch so both versions use one scale. Follow `semantic-review.json` to record material errors with quotes, cue quality from 1 to 5, help quality and a note.
+Inspect every output yourself. A reviewer who did not write the code under test also judges the outputs blind in a fresh session. Give the reviewer only the `blind` folder, never the key beside it. Rescore the baseline in the same blind batch so both versions use one scale. Record material errors with quotes, cue quality from 1 to 5, help quality and a note.
 
 ## Usage and reporting
 
-Sum uncached input, cache reads, cache writes and output tokens. Count reasoning or thinking inside output. Read Codex usage from `--json` events, which the harness adds without changing the prompt, model or effort. Read Claude usage from its JSON envelope. Count every retry and report totals, per-call means, calls per request and elapsed time.
+Sum uncached input, cache reads, cache writes and output tokens. Count reasoning or thinking inside output. The report reads them from the Codex and Claude transcripts; Gemini free reports none. Count every retry and report totals, per-call means, calls per request and elapsed time.
 
 Report semantic review, software checks, token numbers and attended audio acceptance separately. Each implementation delivery requires the ordered [repository gate](../AGENTS.md#done-gate) and CI.

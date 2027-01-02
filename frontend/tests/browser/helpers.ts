@@ -194,6 +194,9 @@ export async function forgetClientReads(page: Page) {
   await page.evaluate(() => {
     for (const key of Object.keys(localStorage))
       if (key.startsWith('phrase-gym:read:')) localStorage.removeItem(key)
+    // An answer still on its way is stored after this, and only a new stamp makes it outdated.
+    for (const topic of ['practice', 'lessons', 'coach', 'settings'])
+      localStorage.setItem(`phrase-gym:topic:${topic}`, crypto.randomUUID())
   })
 }
 

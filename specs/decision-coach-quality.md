@@ -331,22 +331,9 @@ or attended device acceptance.
 
 ## Evidence retention
 
-This tracked spec is the authoritative current release decision and preserves the decisive
-results, provenance, defects, scores and usage without requiring private local files.
-Raw outputs, blind keys/reviews, harnesses and intermediate attempts remain intact in the
-ignored developer workspace under the privacy boundary; do not treat them as disposable:
-
-- `.phrase-gym-coach/coach-cards-20261226b/`: paired puzzle-card runs, Serbian cards, second lesson
-  trial, and one blind set that mixes both versions and the lesson.
-- `.phrase-gym-coach/coach-cards-20261226/`: puzzle-card runs of the preceding instructions, first
-  lesson trial, and the independent reading of 38 cards.
-- `.phrase-gym-coach/cloze-puzzles-20261225/`: twelve independently read puzzle cards.
-- `.phrase-gym-coach/quality-regression-20261206/`: original comparison and 132 judgments.
-- `.phrase-gym-coach/hint-contrast-trial-20261207/`: isolated patch, probes and replay.
-- `.phrase-gym-coach/quality-verification-20261210/`: final decision, complete comparisons,
-  88 paired judgments, conformance audit and artifact checksums. Its recorded rejection
-  verdict predates the user's accepted practical standard; the current decision is above.
-- `.phrase-gym-coach/quality-verification-20261210-resume1337/`: preserved continuation.
+This spec is the complete record: it preserves the decisive results, provenance, defects, scores and
+usage. The raw answers and reviews behind them are not kept, following the
+[retention rule](coach-measurement.md#retention), so old scores cannot be audited again.
 
 Do not accumulate later run logs in this spec. Update the current decision when accepted
 behavior changes it; Git retains superseded decisions and their evidence.

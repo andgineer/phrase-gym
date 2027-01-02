@@ -9,6 +9,7 @@
     "build": "vite build",
     "test": "vitest run",
     "test:browser": "playwright test",
+    "docs:screenshots": "playwright test --config playwright.screenshots.config.ts",
     "api-types": "openapi-typescript openapi.json -o src/api.generated.ts",
     "format": "prettier --write \"src/**/*.{ts,vue,css}\" \"tests/**/*.{ts,mjs}\" \"*.ts\" \"*.json\"",
     "format:check": "prettier --check \"src/**/*.{ts,vue,css}\" \"tests/**/*.{ts,mjs}\" \"*.ts\" \"*.json\""
