@@ -64,6 +64,8 @@ test('an answer on its way while the clock moves does not count as tomorrow', as
   })
   await page.goto('/')
   await fetched
+  // Facts answered after the move would rightly replace the held answer with tomorrow's.
+  await expect(page.getByRole('region', { name: 'Practice facts' })).toBeVisible()
   await moveServerClock(page, new Date(Date.now() + 26 * 3600 * 1000).toISOString())
   release()
   await expect(page.getByText(/Next due: /).first()).toBeVisible()
