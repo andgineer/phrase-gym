@@ -1,0 +1,2 @@
+tiny-gemini-free #1 'clean': basic card
+tiny-gemini-free #2 'insufficient': basic card

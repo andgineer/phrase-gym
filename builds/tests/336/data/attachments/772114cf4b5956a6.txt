@@ -1,0 +1,38 @@
+Checking ubuntu@vm
+Installing phrase-gym 0.0.0+gf5d5883ed
+Database backup: none, the server has no library yet
+Copying the library from /tmp/pytest-of-runner/pytest-0/test_an_established_backup_can1/laptop
+Copied 2 phrases and 1 recordings
+Starting the service
+Making the first backup
+Saved phrase-gym-2027-01-02T1720Z.sqlite3.zst and 3 new of 3 audio files; 1 database snapshots kept
+Phrase Gym data folder: /tmp/pytest-of-runner/pytest-0/test_an_established_backup_can1/vm/phrase-gym/data (database phrase-gym.sqlite3)
+INFO:     Started server process [3063]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:44601 (Press CTRL+C to quit)
+INFO:     127.0.0.1:48686 - "GET /api/health HTTP/1.1" 200 OK
+Making the first backup
+Saved phrase-gym-2027-01-02T1720Z.sqlite3.zst and 0 new of 3 audio files; 1 database snapshots kept
+Phrase Gym data folder: /tmp/pytest-of-runner/pytest-0/test_an_established_backup_can1/vm/phrase-gym/data (database phrase-gym.sqlite3)
+INFO:     Started server process [3063]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:44601 (Press CTRL+C to quit)
+INFO:     127.0.0.1:48686 - "GET /api/health HTTP/1.1" 200 OK
+Making the first backup
+Saved phrase-gym-2027-01-02T1720Z.sqlite3.zst and 0 new of 3 audio files; 1 database snapshots kept
+Phrase Gym data folder: /tmp/pytest-of-runner/pytest-0/test_an_established_backup_can1/vm/phrase-gym/data (database phrase-gym.sqlite3)
+INFO:     Started server process [3063]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:44601 (Press CTRL+C to quit)
+INFO:     127.0.0.1:48686 - "GET /api/health HTTP/1.1" 200 OK
+Making the first backup
+Saved phrase-gym-2027-01-02T1720Z.sqlite3.zst and 0 new of 3 audio files; 1 database snapshots kept
+Phrase Gym data folder: /tmp/pytest-of-runner/pytest-0/test_an_established_backup_can1/vm/phrase-gym/data (database phrase-gym.sqlite3)
+INFO:     Started server process [3063]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:44601 (Press CTRL+C to quit)
+INFO:     127.0.0.1:48686 - "GET /api/health HTTP/1.1" 200 OK

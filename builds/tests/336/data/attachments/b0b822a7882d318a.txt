@@ -1,0 +1,6 @@
+Checking ubuntu@vm
+Installing phrase-gym 0.0.0+gf5d5883ed
+Database backup: none, the server has no library yet
+Copying the library from /tmp/pytest-of-runner/pytest-0/test_a_new_server_never_takes_1/laptop
+Copied 2 phrases and 1 recordings
+Starting the service

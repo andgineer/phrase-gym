@@ -1,0 +1,43 @@
+Checking ubuntu@vm
+Installing phrase-gym 0.0.0+gf5d5883ed
+Database backup: /tmp/pytest-of-runner/pytest-0/test_a_library_left_without_it0/laptop-deploy/backups/phrase-gym-20270102-172517.sqlite3
+Copying the library from /tmp/pytest-of-runner/pytest-0/test_a_library_left_without_it0/laptop
+Copied and checked 2 phrases and 1 recordings
+Switching the service
+Saved phrase-gym-2027-01-02T1725Z.sqlite3.zst and 3 new of 3 audio files; 1 database snapshots kept
+Checking ubuntu@vm
+Installing phrase-gym 0.0.0+gf5d5883ed
+Database backup: /tmp/pytest-of-runner/pytest-0/test_a_library_left_without_it0/laptop-deploy/backups/phrase-gym-20270102-172519.sqlite3
+Starting the service
+Checking ubuntu@vm
+Installing phrase-gym 0.0.0+gf5d5883ed
+Database backup: /tmp/pytest-of-runner/pytest-0/test_a_library_left_without_it0/laptop-deploy/backups/phrase-gym-20270102-172520.sqlite3
+Starting the service
+Making the first backup
+Saved phrase-gym-2027-01-02T1725Z.sqlite3.zst and 0 new of 3 audio files; 1 database snapshots kept
+Phrase Gym data folder: /tmp/pytest-of-runner/pytest-0/test_a_library_left_without_it0/vm/phrase-gym-20270102-172517/data (database phrase-gym.sqlite3)
+INFO:     Started server process [13267]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:34703 (Press CTRL+C to quit)
+INFO:     127.0.0.1:56922 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [13267]
+Phrase Gym data folder: /tmp/pytest-of-runner/pytest-0/test_a_library_left_without_it0/vm/phrase-gym-20270102-172517/data (database phrase-gym.sqlite3)
+INFO:     Started server process [13363]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:34703 (Press CTRL+C to quit)
+INFO:     127.0.0.1:56944 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [13363]
+Phrase Gym data folder: /tmp/pytest-of-runner/pytest-0/test_a_library_left_without_it0/vm/phrase-gym-20270102-172517/data (database phrase-gym.sqlite3)
+INFO:     Started server process [13443]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:34703 (Press CTRL+C to quit)
+INFO:     127.0.0.1:56958 - "GET /api/health HTTP/1.1" 200 OK

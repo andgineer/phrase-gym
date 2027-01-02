@@ -1,0 +1,10 @@
+Making the first backup
+Saved phrase-gym-2027-01-02T1723Z.sqlite3.zst and 0 new of 3 audio files; 1 database snapshots kept
+Phrase Gym data folder: /tmp/pytest-of-runner/pytest-0/test_a_nightly_backup_brings_e0/vm/phrase-gym-20270102-172318/data (database phrase-gym.sqlite3)
+INFO:     Started server process [6318]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:38853 (Press CTRL+C to quit)
+INFO:     127.0.0.1:49082 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49092 - "GET /api/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:49106 - "GET /api/recordings/cdf13fd4-a44b-4740-85a6-d0d5e706565f/audio HTTP/1.1" 200 OK
