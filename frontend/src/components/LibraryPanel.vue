@@ -2,13 +2,9 @@
 import { ref } from 'vue'
 import { api, ApiError } from '../api'
 import { fileCleanup } from '../cleanupStatus'
+import { forgetReferences } from '../referenceAudio'
 import { announceDeletion, useDeletionRefresh } from '../libraryDeletion'
-import type {
-  DeletionResult,
-  DeletionTarget,
-  LessonDeletionPreview,
-  LessonDeletionResult,
-} from '../libraryTypes'
+import type { DeletionTarget, LessonDeletionPreview, LessonDeletionResult } from '../libraryTypes'
 import LessonDeleteDialog from './LessonDeleteDialog.vue'
 import LessonPicker from './LessonPicker.vue'
 import DeleteDialog from './DeleteDialog.vue'
@@ -20,6 +16,7 @@ const props = defineProps<{
   language: LearningLanguage
   disabled: boolean
   play: (url: string) => Promise<void>
+  playReference: (url: string) => Promise<void>
   stopPlayback: () => void
 }>()
 const emit = defineEmits<{
@@ -49,13 +46,13 @@ function refreshList() {
   void finder.value?.reload()
 }
 
-function deleted(result: DeletionResult) {
+function deleted(text: string) {
   const target = pendingDelete.value
   pendingDelete.value = null
   props.stopPlayback()
   open(null)
   if (target) emit('deleted', [target.id])
-  notice.value = `Deleted “${result.deleted_text}”.`
+  notice.value = `Deleted “${text}”.`
 }
 
 async function deleteLesson(confirmation?: string) {
@@ -77,6 +74,7 @@ async function deleteLesson(confirmation?: string) {
     if (lessonId.value === id) lessonId.value = ''
     props.stopPlayback()
     fileCleanup.set(result.cleanup)
+    void forgetReferences(result.reference_urls)
     emit('deleted', result.phrase_ids)
     announceDeletion()
     notice.value = `Deleted lesson “${result.title}”.`
@@ -103,6 +101,7 @@ useDeletionRefresh(() => void finder.value?.reload())
     :language="language"
     :disabled="disabled"
     :play="play"
+    :play-reference="playReference"
     @back="open(null)"
     @remove="pendingDelete = $event"
     @practice="emit('practice', $event)"

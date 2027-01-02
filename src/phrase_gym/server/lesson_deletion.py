@@ -70,20 +70,18 @@ class LessonDeletion:
             now = self.clock()
             zone = learning_zone(connection)
             data_dir = self.database.data_dir
-            unfinished = [
-                phrase["language"]
-                for phrase in phrases
-                if remove_phrase(connection, data_dir, phrase, now, zone)
-            ]
+            removed = [remove_phrase(connection, data_dir, phrase, now, zone) for phrase in phrases]
             connection.execute(
                 "UPDATE current_view SET lesson_id=NULL WHERE lesson_id=?",
                 (lesson_id,),
             )
-            for language in unfinished:
-                keep_begun_phrases(connection, now, zone, language, self.rng)
+            for phrase, outcome in zip(phrases, removed, strict=True):
+                if outcome.unfinished:
+                    keep_begun_phrases(connection, now, zone, phrase["language"], self.rng)
             connection.execute("DELETE FROM lessons WHERE id=?", (lesson_id,))
         return LessonDeletionResult(
             title=title,
             phrase_ids=phrase_ids,
+            reference_urls=[url for outcome in removed for url in outcome.reference_urls],
             cleanup=self.cleanup.retry(),
         )

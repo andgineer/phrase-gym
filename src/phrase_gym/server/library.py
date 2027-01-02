@@ -10,6 +10,7 @@ from phrase_gym.server.contracts import (
     RecordingPage,
     SentenceDetails,
 )
+from phrase_gym.server.freshness import coach_pending
 from phrase_gym.server.lesson_membership import COACH_SOURCE_ID
 from phrase_gym.server.recording_views import saved_recording
 from phrase_gym.server.records import (
@@ -68,6 +69,7 @@ class LibraryService:
                 row["id"]: _matching_text(phrase_sentences(connection, row["id"]), terms)
                 for row in rows[:limit]
             }
+            pending = coach_pending(connection)
         return PhrasePage(
             items=[
                 PhraseSummary(
@@ -80,6 +82,7 @@ class LibraryService:
                 for row in rows[:limit]
             ],
             next_offset=offset + limit if len(rows) > limit else None,
+            coach_pending=pending,
         )
 
     def phrase(self, phrase_id: str) -> PhraseDetails | None:

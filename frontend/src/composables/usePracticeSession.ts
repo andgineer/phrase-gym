@@ -112,7 +112,7 @@ export function usePracticeSession(
     const reference = displayedCard.value?.answer?.reference_url
     if (!reference) return
     referenceHeard = true
-    return playback.play(reference)
+    return playback.playReference(reference)
   }
 
   function playMine() {

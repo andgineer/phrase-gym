@@ -47,9 +47,11 @@ def test_delete_removes_phrase_reference_takes_and_open_view(
     [(target,)] = rows(database, "SELECT target FROM phrases WHERE id=?", opened["phrase_id"])
     interrupted = tmp_path / "recordings" / str(opened["phrase_id"]) / "interrupted.pending"
     interrupted.write_bytes(b"partial upload")
+    details = client.get(f"/api/phrases/{opened['phrase_id']}").json()
     result = client.delete(f"/api/phrases/{opened['phrase_id']}")
     assert result.json() == {
         "deleted_text": target,
+        "reference_urls": [sentence["reference_url"] for sentence in details["sentences"]],
         "cleanup": {"pending": 0, "error": None},
     }
     assert not any(path.exists() for path in files)
@@ -145,7 +147,8 @@ def test_restart_after_deletion_commit_before_file_cleanup(
     files = phrase_files(database, str(opened["phrase_id"]))
     [(target,)] = rows(database, "SELECT target FROM phrases WHERE id=?", opened["phrase_id"])
     deletion = PhraseDeletion(database, FileCleanup(database))
-    assert deletion.commit(str(opened["phrase_id"])) == target
+    committed = deletion.commit(str(opened["phrase_id"]))
+    assert committed is not None and committed[0] == target
     assert all(path.is_file() for path in files)
     pending = {str(row[0]) for row in rows(database, "SELECT path FROM cleanup_paths")}
     assert pending == {str(files[0]), str(tmp_path / "recordings" / str(opened["phrase_id"]))}

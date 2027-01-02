@@ -8,6 +8,7 @@ import {
   journalTakes,
   publishPackage,
   libraryPhrase,
+  playedMedia,
   phraseSearch,
   revealAnswer,
   type ExternalPackage,
@@ -141,14 +142,8 @@ test('mobile import, lesson choice, search, details and confirmed Delete', async
   await expect(details.getByText('Longer help for So far, so good.')).toHaveCount(0)
   await details.getByRole('button', { name: 'Ref' }).tap()
   await expect
-    .poll(() =>
-      page.evaluate(() =>
-        ((window as unknown as { __playedMedia?: HTMLMediaElement[] }).__playedMedia ?? []).map(
-          (media) => new URL(media.src).pathname,
-        ),
-      ),
-    )
-    .toContainEqual(expect.stringMatching(/^\/api\/sentences\/.+\/reference$/))
+    .poll(() => playedMedia(page))
+    .toContainEqual(expect.stringMatching(/\/api\/sentences\/.+\/reference$/))
   await noHorizontalScroll(page)
 
   await details.getByRole('button', { name: '← Back' }).tap()
@@ -270,24 +265,46 @@ test('a take pending for a deleted phrase stays recoverable until discarded', as
   expect(await journalTakes(page)).toEqual([])
 })
 
-test('outstanding file cleanup stays visible until retry succeeds', async ({ page }) => {
-  await page.route('**/api/cleanup', (route) =>
-    route.fulfill({
-      json: {
-        pending: 1,
-        error:
-          '1 file(s) of deleted phrases could not be removed yet: permission denied. ' +
-          'Fix the problem, then retry cleanup.',
-      },
-    }),
-  )
+test('files left behind by a deletion stay visible after a restart until retry succeeds', async ({
+  page,
+}) => {
+  const unfinished = {
+    pending: 1,
+    error:
+      '1 file(s) of deleted phrases could not be removed yet: permission denied. ' +
+      'Fix the problem, then retry cleanup.',
+  }
+  let statusReads = 0
+  await page.route('**/api/cleanup', (route) => {
+    statusReads++
+    return route.fulfill({ json: unfinished })
+  })
   await page.goto('/')
+  await importPackage(page, organizedPackage('cleanup'), 4)
+  expect(statusReads).toBe(0)
+  await page.route('**/api/phrases/*', async (route) => {
+    if (route.request().method() !== 'DELETE') return route.continue()
+    const response = await route.fetch()
+    await route.fulfill({ response, json: { ...(await response.json()), cleanup: unfinished } })
+  })
+  await openDetails(page, 'That works for me.', true)
+  const details = page.locator('.phrase-details')
+  await details.getByRole('button', { name: 'More actions' }).tap()
+  await details.getByRole('button', { name: 'Delete phrase…' }).tap()
+  await page.getByRole('button', { name: 'Delete permanently' }).tap()
   const notice = page.getByRole('alert').filter({ hasText: 'could not be removed yet' })
   await expect(notice).toContainText('permission denied')
-  await page.unroute('**/api/cleanup')
+  expect(statusReads).toBe(0)
+  await page.reload()
+  await expect(notice).toContainText('permission denied')
+  expect(statusReads).toBe(1)
   await page.getByRole('button', { name: 'Retry cleanup' }).tap()
   await expect(notice).toHaveCount(0)
   await expect(page.getByRole('button', { name: 'Retry cleanup' })).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Sync', exact: true })).toBeEnabled()
+  await expect(phraseSearch(page)).toBeVisible()
+  expect(statusReads).toBe(1)
 })
 
 test('missing longer explanation disables expansion in the library and practice', async ({

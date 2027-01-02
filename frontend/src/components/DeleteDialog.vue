@@ -3,10 +3,11 @@ import { nextTick, ref, watch } from 'vue'
 import { ApiError, api } from '../api'
 import { announceDeletion } from '../libraryDeletion'
 import { fileCleanup } from '../cleanupStatus'
+import { forgetReferences } from '../referenceAudio'
 import type { DeletionResult, DeletionTarget } from '../libraryTypes'
 
 const props = defineProps<{ target: DeletionTarget | null }>()
-const emit = defineEmits<{ deleted: [result: DeletionResult]; cancel: [] }>()
+const emit = defineEmits<{ deleted: [text: string]; cancel: [] }>()
 const dialog = ref<HTMLDialogElement | null>(null)
 const cancelButton = ref<HTMLButtonElement | null>(null)
 const deleting = ref(false)
@@ -35,22 +36,23 @@ async function confirm() {
       method: 'DELETE',
     })
     fileCleanup.set(result.cleanup)
-    finish(result)
+    void forgetReferences(result.reference_urls)
+    finish(result.deleted_text)
   } catch (cause) {
     if (cause instanceof ApiError && cause.status === 404) {
       await fileCleanup.refresh()
-      finish({ deleted_text: target.text ?? '', cleanup: fileCleanup.status.value })
+      finish(target.text ?? '')
     } else error.value = String(cause)
   } finally {
     deleting.value = false
   }
 }
 
-function finish(result: DeletionResult) {
+function finish(text: string) {
   completed = true
   announceDeletion()
   dialog.value?.close()
-  emit('deleted', result)
+  emit('deleted', text)
 }
 
 function closed() {

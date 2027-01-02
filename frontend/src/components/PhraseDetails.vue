@@ -14,6 +14,7 @@ const props = defineProps<{
   language: LearningLanguage
   disabled: boolean
   play: (url: string) => Promise<void>
+  playReference: (url: string) => Promise<void>
 }>()
 const emit = defineEmits<{
   back: []
@@ -69,7 +70,7 @@ onMounted(load)
       >
         <p v-if="sentence.text !== phrase.target" :lang="language">{{ sentence.text }}</p>
         <div class="audio-controls">
-          <button :disabled="disabled" @click="play(sentence.reference_url)">
+          <button :disabled="disabled" @click="playReference(sentence.reference_url)">
             <AudioIcon name="reference" /> Ref
           </button>
           <SavedHistory :sentence-id="sentence.id" :disabled="disabled" :play="play" />

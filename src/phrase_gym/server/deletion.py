@@ -3,6 +3,7 @@ import sqlite3
 from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import NamedTuple
 from zoneinfo import ZoneInfo
 
 from phrase_gym.server.contracts import DeletionResult
@@ -10,8 +11,14 @@ from phrase_gym.server.file_cleanup import FileCleanup
 from phrase_gym.server.practice_selection import keep_begun_phrases
 from phrase_gym.server.practice_views import clear_phrase, load_view
 from phrase_gym.server.scheduling import learning_day, learning_zone
-from phrase_gym.server.sentences import phrase_sentences
+from phrase_gym.server.sentences import phrase_sentences, reference_url
 from phrase_gym.server.storage import Database
+
+
+class RemovedPhrase(NamedTuple):
+    reference_urls: list[str]
+    # Whether today's session lost its open card.
+    unfinished: bool
 
 
 def remove_phrase(
@@ -20,14 +27,13 @@ def remove_phrase(
     phrase: sqlite3.Row,
     now: datetime,
     zone: ZoneInfo,
-) -> bool:
-    """Removes the phrase and tells whether today's session lost its open card."""
+) -> RemovedPhrase:
     phrase_id = phrase["id"]
     # Takes live only in the phrase's own folder, which cleanup removes as a whole.
     directory = data_dir / "recordings" / phrase_id
     instant = now.isoformat()
-    references = [item.reference_path for item in phrase_sentences(connection, phrase_id)]
-    paths = [*references, str(directory)]
+    sentences = phrase_sentences(connection, phrase_id)
+    paths = [*(sentence.reference_path for sentence in sentences), str(directory)]
     connection.executemany(
         "INSERT OR IGNORE INTO cleanup_paths (path, phrase_id, recorded_at) VALUES (?,?,?)",
         [(path, phrase_id, instant) for path in paths],
@@ -44,7 +50,7 @@ def remove_phrase(
         "INSERT INTO deleted_phrases (id, deleted_at) VALUES (?, ?)",
         (phrase_id, instant),
     )
-    return unfinished
+    return RemovedPhrase([reference_url(sentence) for sentence in sentences], unfinished)
 
 
 class PhraseDeletion:
@@ -61,12 +67,17 @@ class PhraseDeletion:
         self.rng = rng or random.Random()  # noqa: S311
 
     def delete(self, phrase_id: str) -> DeletionResult | None:
-        text = self.commit(phrase_id)
-        if text is None:
+        committed = self.commit(phrase_id)
+        if committed is None:
             return None
-        return DeletionResult(deleted_text=text, cleanup=self.cleanup.retry())
+        text, reference_urls = committed
+        return DeletionResult(
+            deleted_text=text,
+            reference_urls=reference_urls,
+            cleanup=self.cleanup.retry(),
+        )
 
-    def commit(self, phrase_id: str) -> str | None:
+    def commit(self, phrase_id: str) -> tuple[str, list[str]] | None:
         with self.database.write() as connection:
             phrase = connection.execute(
                 "SELECT id, target, language FROM phrases WHERE id=?",
@@ -76,6 +87,7 @@ class PhraseDeletion:
                 return None
             now = self.clock()
             zone = learning_zone(connection)
-            if remove_phrase(connection, self.database.data_dir, phrase, now, zone):
+            removed = remove_phrase(connection, self.database.data_dir, phrase, now, zone)
+            if removed.unfinished:
                 keep_begun_phrases(connection, now, zone, phrase["language"], self.rng)
-            return phrase["target"]
+            return phrase["target"], removed.reference_urls

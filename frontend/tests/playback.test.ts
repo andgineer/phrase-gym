@@ -1,11 +1,16 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { usePlayback } from '../src/composables/usePlayback'
+import { referenceAudio } from '../src/referenceAudio'
 import type { StoredTake } from '../src/practiceTypes'
 
 vi.mock('vue', async (original) => ({
   ...(await original<typeof import('vue')>()),
   onUnmounted: vi.fn(),
 }))
+
+vi.mock('../src/referenceAudio', () => ({ referenceAudio: vi.fn() }))
+
+const copies = new Map<Blob, string>()
 
 class AudioStub {
   static played: AudioStub[] = []
@@ -40,7 +45,14 @@ beforeEach(() => {
   vi.stubGlobal('window', globalThis)
   vi.stubGlobal('document', { addEventListener: vi.fn(), removeEventListener: vi.fn() })
   vi.stubGlobal('navigator', {})
-  vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:take')
+  vi.mocked(referenceAudio).mockImplementation(async (url) => {
+    const copy = new Blob([url])
+    copies.set(copy, `blob:${url}`)
+    return copy
+  })
+  vi.spyOn(URL, 'createObjectURL').mockImplementation(
+    (blob) => copies.get(blob as Blob) ?? 'blob:take',
+  )
   vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {})
 })
 afterEach(() => {
@@ -53,7 +65,7 @@ it('keeps the local take available through the reference and releases it after t
   const playback = usePlayback()
   await playback.compareTake(take, '/reference')
   const reference = AudioStub.played[0]!
-  expect(reference.src).toBe('/reference')
+  expect(reference.src).toBe('blob:/reference')
   await vi.advanceTimersByTimeAsync(10_000)
   expect(AudioStub.played).toHaveLength(1)
   reference.onended?.()
@@ -101,12 +113,12 @@ it('new playback cancels the old learner fallback and late events', async () => 
   const playback = usePlayback()
   await playback.compareTake(take)
   const learner = AudioStub.played[0]!
-  await playback.play('/another-reference')
+  await playback.play('/another-take')
   learner.onended?.()
   learner.onerror?.()
   await vi.advanceTimersByTimeAsync(10_000)
   expect(AudioStub.played).toHaveLength(2)
-  expect(AudioStub.played[1]!.src).toBe('/another-reference')
+  expect(AudioStub.played[1]!.src).toBe('/another-take')
   expect(playback.active.value).toBe(true)
   expect(playback.error.value).toBe('')
   playback.stop()
@@ -121,7 +133,7 @@ it('prepares a source-less element and uses it for one playback', async () => {
   await play('/reference')
   await play('/second-reference')
   expect(AudioStub.played).toEqual(AudioStub.loaded)
-  expect(AudioStub.played[0]!.src).toBe('/reference')
+  expect(AudioStub.played[0]!.src).toBe('blob:/reference')
   playback.stop()
 })
 
@@ -132,4 +144,39 @@ it('stopping playback cancels an unused preparation', async () => {
   await play('/reference')
   expect(AudioStub.played).toEqual([])
   expect(playback.active.value).toBe(false)
+})
+
+it('a pressed reference claims its element during the gesture and waits for its copy', async () => {
+  let arrive!: (copy: Blob) => void
+  vi.mocked(referenceAudio).mockReturnValue(new Promise((resolve) => (arrive = resolve)))
+  const playback = usePlayback()
+  const finished = playback.playReference('/reference')
+  expect(AudioStub.loaded.map((audio) => audio.src)).toEqual([''])
+  expect(playback.playingUrl.value).toBe('/reference')
+  expect(AudioStub.played).toEqual([])
+  arrive(new Blob(['audio']))
+  await finished
+  expect(AudioStub.played).toEqual(AudioStub.loaded)
+  AudioStub.played[0]!.onended?.()
+  expect(URL.revokeObjectURL).toHaveBeenCalledOnce()
+})
+
+it('a copy that arrives after playback stopped stays silent', async () => {
+  let arrive!: (copy: Blob) => void
+  vi.mocked(referenceAudio).mockReturnValue(new Promise((resolve) => (arrive = resolve)))
+  const playback = usePlayback()
+  const finished = playback.playReference('/reference')
+  playback.stop()
+  arrive(new Blob(['audio']))
+  await finished
+  expect(AudioStub.played).toEqual([])
+  expect(URL.createObjectURL).not.toHaveBeenCalled()
+})
+
+it('a failed download reports the problem and leaves playback free', async () => {
+  vi.mocked(referenceAudio).mockRejectedValue(new Error('Request failed (503)'))
+  const playback = usePlayback()
+  await playback.playReference('/reference')
+  expect(playback.active.value).toBe(false)
+  expect(playback.error.value).toContain('Audio playback failed')
 })

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { usePagedList } from '../composables/usePagedList'
+import { usePageReturn } from '../composables/usePageReturn'
 import LibraryCoach from './LibraryCoach.vue'
 import type { PhrasePage, PhraseSummary } from '../libraryTypes'
 import type { LearningLanguage } from '../languages'
@@ -9,12 +10,21 @@ const props = defineProps<{ language: LearningLanguage; lessonId: string; disabl
 const emit = defineEmits<{ open: [phraseId: string]; coach: [text: string] }>()
 const query = defineModel<string>('query', { default: '' })
 const searching = computed(() => query.value.trim() !== '')
-const phrases = usePagedList<PhraseSummary, PhrasePage>(() => {
-  const params = new URLSearchParams({ language: props.language })
-  if (searching.value) params.set('query', query.value.trim())
-  else if (props.lessonId) params.set('lesson_id', props.lessonId)
-  return `/phrases?${params}`
-})
+const phrases = usePagedList<PhraseSummary, PhrasePage>(
+  () => {
+    const params = new URLSearchParams({ language: props.language })
+    if (searching.value) params.set('query', query.value.trim())
+    else if (props.lessonId) params.set('lesson_id', props.lessonId)
+    return `/phrases?${params}`
+  },
+  undefined,
+  undefined,
+  {
+    when: () => !searching.value,
+    // Coach publishes on its own, so unfinished work keeps this list from being reused.
+    until: (page) => (page.coach_pending ? 0 : Infinity),
+  },
+)
 const queryPending = ref(false)
 let debounce: number | undefined
 
@@ -34,6 +44,7 @@ watch(
   },
 )
 onMounted(() => void phrases.reload())
+usePageReturn(() => (phrases.current() ? undefined : phrases.refresh()))
 onUnmounted(() => window.clearTimeout(debounce))
 defineExpose({ reload: phrases.reload })
 </script>

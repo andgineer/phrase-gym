@@ -1,4 +1,5 @@
 import mimetypes
+import os
 import shutil
 import struct
 from pathlib import Path
@@ -84,3 +85,26 @@ def test_only_files_named_by_their_content_are_kept_forever(
     missing = installed_client.get("/assets/index-gone.js")
     assert missing.status_code == 404
     assert "cache-control" not in missing.headers
+
+
+def test_a_page_is_unchanged_only_when_its_content_is(installed_client: TestClient, tmp_path: Path):
+    index = tmp_path / "static" / "index.html"
+    earlier = index.read_text(encoding="utf-8")
+    index.write_text(earlier.replace("Phrase Gym", "Newer build"), encoding="utf-8")
+    newer = installed_client.get("/")
+    held = {
+        "if-none-match": newer.headers["etag"],
+        "if-modified-since": newer.headers["last-modified"],
+    }
+    assert installed_client.get("/", headers=held).status_code == 304
+
+    index.write_text(earlier, encoding="utf-8")
+    os.utime(index, (1_600_000_000, 1_600_000_000))
+    rolled_back = installed_client.get("/", headers=held)
+    assert rolled_back.status_code == 200
+    assert rolled_back.text == earlier
+
+    os.utime(index)
+    unchanged = installed_client.get("/", headers={"if-none-match": rolled_back.headers["etag"]})
+    assert unchanged.status_code == 304
+    assert unchanged.headers["etag"] == rolled_back.headers["etag"]

@@ -1,4 +1,5 @@
 import type { Page } from '@playwright/test'
+import type { MediaSourceWindow } from './media-source'
 
 export async function installFakeMedia(page: Page) {
   await page.addInitScript(() => {
@@ -44,13 +45,13 @@ export async function installFakeMedia(page: Page) {
     }
     Object.defineProperty(window, 'MediaRecorder', { configurable: true, value: SilentRecorder })
     HTMLMediaElement.prototype.play = async function () {
-      const host = window as unknown as {
+      const host = window as unknown as MediaSourceWindow & {
         __playedMedia?: HTMLMediaElement[]
         __playedUrls?: string[]
       }
       ;(host.__playedMedia ??= []).push(this)
       // Playback cleanup clears src, so keep what each play started with.
-      ;(host.__playedUrls ??= []).push(this.src)
+      ;(host.__playedUrls ??= []).push(host.__mediaSource(this.src))
     }
     HTMLMediaElement.prototype.pause = function () {
       this.dispatchEvent(new Event('pause'))

@@ -689,10 +689,18 @@
           "deleted_text": {
             "title": "Deleted Text",
             "type": "string"
+          },
+          "reference_urls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reference Urls",
+            "type": "array"
           }
         },
         "required": [
           "deleted_text",
+          "reference_urls",
           "cleanup"
         ],
         "title": "DeletionResult",
@@ -1403,6 +1411,13 @@
             "title": "Phrase Ids",
             "type": "array"
           },
+          "reference_urls": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reference Urls",
+            "type": "array"
+          },
           "title": {
             "title": "Title",
             "type": "string"
@@ -1411,6 +1426,7 @@
         "required": [
           "title",
           "phrase_ids",
+          "reference_urls",
           "cleanup"
         ],
         "title": "LessonDeletionResult",
@@ -1831,6 +1847,10 @@
       "PhrasePage": {
         "additionalProperties": false,
         "properties": {
+          "coach_pending": {
+            "title": "Coach Pending",
+            "type": "integer"
+          },
           "items": {
             "items": {
               "$ref": "#/components/schemas/PhraseSummary"
@@ -1852,7 +1872,8 @@
         },
         "required": [
           "items",
-          "next_offset"
+          "next_offset",
+          "coach_pending"
         ],
         "title": "PhrasePage",
         "type": "object"

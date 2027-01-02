@@ -1,6 +1,7 @@
 import { beforeEach, expect, test, vi } from 'vitest'
 import { api } from '../src/api'
 import { usePagedList } from '../src/composables/usePagedList'
+import { invalidate } from '../src/readTopics'
 
 vi.mock('../src/api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../src/api')>()),
@@ -82,4 +83,47 @@ test('pagination waits for an authoritative first page after its old offset is i
   await list.more()
   expect(list.items.value).toHaveLength(40)
   expect(list.items.value[20]).toBe('new-20')
+})
+
+type PendingPage = { items: string[]; next_offset: number | null; pending: boolean }
+const keptList = (pending = () => false, searching = false) => {
+  vi.mocked(api).mockImplementation(async (path) => ({ ...serve(path), pending: pending() }))
+  return usePagedList<string, PendingPage>(() => '/phrases', undefined, undefined, {
+    when: () => !searching,
+    until: (page) => (page.pending ? 0 : Infinity),
+  })
+}
+
+test('a reopened list reuses its kept pages until a write changes them', async () => {
+  const first = keptList()
+  await first.reload()
+  await first.more()
+  const reopened = keptList()
+  await reopened.reload()
+  await reopened.more()
+  expect(reopened.items.value).toHaveLength(40)
+  expect(reopened.current()).toBe(true)
+  expect(requested()).toHaveLength(2)
+  invalidate(['lessons'])
+  expect(reopened.current()).toBe(false)
+  await keptList().reload()
+  expect(requested()).toHaveLength(3)
+})
+
+test('a list read while Coach is preparing is read again', async () => {
+  let pending = true
+  const first = keptList(() => pending)
+  await first.reload()
+  expect(first.current()).toBe(false)
+  pending = false
+  await keptList().reload()
+  await keptList().reload()
+  expect(requested()).toHaveLength(2)
+})
+
+test('search results are not kept', async () => {
+  await keptList(undefined, true).reload()
+  await keptList(undefined, true).reload()
+  expect(requested()).toHaveLength(2)
+  expect(localStorage.length).toBe(0)
 })

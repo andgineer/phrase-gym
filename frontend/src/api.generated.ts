@@ -898,6 +898,8 @@ export interface components {
             cleanup: components["schemas"]["CleanupStatus"];
             /** Deleted Text */
             deleted_text: string;
+            /** Reference Urls */
+            reference_urls: string[];
         };
         /**
          * EasierPuzzle
@@ -1138,6 +1140,8 @@ export interface components {
             outcome: "deleted";
             /** Phrase Ids */
             phrase_ids: string[];
+            /** Reference Urls */
+            reference_urls: string[];
             /** Title */
             title: string;
         };
@@ -1271,6 +1275,8 @@ export interface components {
         };
         /** PhrasePage */
         PhrasePage: {
+            /** Coach Pending */
+            coach_pending: number;
             /** Items */
             items: components["schemas"]["PhraseSummary"][];
             /** Next Offset */

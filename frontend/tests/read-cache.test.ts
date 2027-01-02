@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test, vi } from 'vitest'
 import { api } from '../src/api'
-import { cachedRead, dayMs, forgetReads } from '../src/readCache'
+import { cachedRead, dayMs, forgetReads, pruneReads } from '../src/readCache'
 import { invalidate, topicsWrittenBy } from '../src/readTopics'
 
 let answer = 0
@@ -66,6 +66,18 @@ test('Sync forgets every stored read', async () => {
   await read()
   await cachedRead('/health', [])
   expect(fetched).toHaveLength(4)
+})
+
+test('opening the app drops reads that can no longer be reused', async () => {
+  vi.useFakeTimers({ now: 0, toFake: ['Date'] })
+  await read(() => 1000)
+  await cachedRead('/health', [])
+  const before = localStorage.length
+  vi.setSystemTime(1000)
+  pruneReads()
+  expect(localStorage.length).toBe(before - 1)
+  await cachedRead('/health', [])
+  expect(fetched).toHaveLength(2)
 })
 
 test('writes name the data they can change', () => {

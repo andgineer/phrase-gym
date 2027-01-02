@@ -153,8 +153,13 @@ def test_an_item_is_deleted_with_all_its_sentences(practice: Practice) -> None:
         assert upload_take(client, card, str(uuid4())).status_code == 200
     phrase_id = first["phrase_id"]
     paths = [row["reference_path"] for row in practice.sentences(phrase_id)]
+    sentences = client.get(f"/api/phrases/{phrase_id}").json()["sentences"]
     result = client.delete(f"/api/phrases/{phrase_id}").json()
-    assert result == {"deleted_text": "at the latest", "cleanup": {"pending": 0, "error": None}}
+    assert result == {
+        "deleted_text": "at the latest",
+        "reference_urls": [sentence["reference_url"] for sentence in sentences],
+        "cleanup": {"pending": 0, "error": None},
+    }
     assert practice.rows("SELECT * FROM sentences") == []
     assert practice.rows("SELECT * FROM recordings") == []
     assert len(paths) == 2

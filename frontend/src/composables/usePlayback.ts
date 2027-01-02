@@ -1,22 +1,29 @@
 import { computed, onUnmounted, ref } from 'vue'
 import { setAudioSession } from '../audioSession'
+import { referenceAudio } from '../referenceAudio'
 import type { StoredTake } from '../practiceTypes'
 import type { Recording } from '../studyTypes'
 
-type Clip = { url: string; durationMs?: number | null }
+type Clip = { url: string; reference?: boolean; durationMs?: number | null }
 
 export function usePlayback() {
   let playing: HTMLAudioElement | null = null
   const playingUrl = ref<string | null>(null)
   const active = computed(() => playingUrl.value !== null)
   const error = ref('')
-  let localUrl: string | null = null
+  const objectUrls: string[] = []
   let comparisonTimer: number | null = null
   let preparation = 0
 
   function clearTimer() {
     if (comparisonTimer !== null) window.clearTimeout(comparisonTimer)
     comparisonTimer = null
+  }
+
+  function objectUrl(audio: Blob) {
+    const url = URL.createObjectURL(audio)
+    objectUrls.push(url)
+    return url
   }
 
   function stop() {
@@ -29,8 +36,7 @@ export function usePlayback() {
       current.src = ''
     }
     playingUrl.value = null
-    if (localUrl) URL.revokeObjectURL(localUrl)
-    localUrl = null
+    for (const url of objectUrls.splice(0)) URL.revokeObjectURL(url)
     setAudioSession('auto')
   }
 
@@ -39,7 +45,8 @@ export function usePlayback() {
     error.value = ''
     setAudioSession('playback')
     const audio = prepared ?? new Audio()
-    audio.src = clip.url
+    // WebKit grants media permission for this element when loaded during the button gesture.
+    if (clip.reference && !prepared) audio.load()
     playing = audio
     playingUrl.value = clip.url
     const advance = () => {
@@ -60,6 +67,11 @@ export function usePlayback() {
       if (playing === audio && !audio.ended) stop()
     }
     try {
+      if (clip.reference) {
+        const reference = await referenceAudio(clip.url)
+        if (playing !== audio) return
+        audio.src = objectUrl(reference)
+      } else audio.src = clip.url
       await audio.play()
       // Some browser WebM encoders omit duration metadata and never signal the final frame.
       if (playing === audio && clip.durationMs !== null && clip.durationMs !== undefined)
@@ -71,24 +83,28 @@ export function usePlayback() {
     }
   }
 
-  function play(url: string, prepared?: HTMLAudioElement) {
+  function play(url: string) {
     stop()
-    return playClips([{ url }], prepared)
+    return playClips([{ url }])
+  }
+
+  function playReference(url: string, prepared?: HTMLAudioElement) {
+    stop()
+    return playClips([{ url, reference: true }], prepared)
   }
 
   function preparePlay() {
     const sequence = ++preparation
     const audio = new Audio()
-    // WebKit grants media permission for this element when loaded during the button gesture.
     audio.load()
     return (url: string) => {
-      if (sequence === preparation) return play(url, audio)
+      if (sequence === preparation) return playReference(url, audio)
     }
   }
 
   function compareUrl(url: string, referenceUrl?: string, durationMs?: number | null) {
     const learner = { url, durationMs }
-    return playClips(referenceUrl ? [{ url: referenceUrl }, learner] : [learner])
+    return playClips(referenceUrl ? [{ url: referenceUrl, reference: true }, learner] : [learner])
   }
 
   function compare(recording: Recording, referenceUrl?: string) {
@@ -98,8 +114,8 @@ export function usePlayback() {
 
   function compareTake(take: StoredTake, referenceUrl?: string) {
     stop()
-    localUrl = URL.createObjectURL(new Blob([take.audio], { type: take.mime_type }))
-    return compareUrl(localUrl, referenceUrl, take.duration_ms)
+    const local = objectUrl(new Blob([take.audio], { type: take.mime_type }))
+    return compareUrl(local, referenceUrl, take.duration_ms)
   }
 
   function background() {
@@ -111,5 +127,5 @@ export function usePlayback() {
     document.removeEventListener('visibilitychange', background)
     stop()
   })
-  return { play, preparePlay, compare, compareTake, stop, active, playingUrl, error }
+  return { play, playReference, preparePlay, compare, compareTake, stop, active, playingUrl, error }
 }

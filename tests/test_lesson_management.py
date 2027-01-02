@@ -137,8 +137,15 @@ def test_deletion_compares_exact_membership_and_counts_shared_languages(client: 
     with practice.database.write() as connection:
         connection.execute("DROP TRIGGER stop_delete")
 
+    sentences = practice.rows(
+        "SELECT sentences.id FROM sentences JOIN phrases ON phrases.id=phrase_id WHERE lesson_id=?",
+        shared,
+    )
     result = remove(client, shared, latest["confirmation"]).json()
     assert result["outcome"] == "deleted"
+    assert sorted(result["reference_urls"]) == sorted(
+        f"/api/sentences/{row['id']}/reference" for row in sentences
+    )
     assert old in result["phrase_ids"]
     assert result["cleanup"] == {"pending": 0, "error": None}
     assert not any(path.exists() for path in paths)

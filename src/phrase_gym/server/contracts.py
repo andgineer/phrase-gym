@@ -190,6 +190,7 @@ class PhraseSummary(StrictModel):
 class PhrasePage(StrictModel):
     items: list[PhraseSummary]
     next_offset: int | None
+    coach_pending: int
 
 
 class SentenceDetails(StrictModel):
@@ -225,4 +226,5 @@ class CleanupStatus(StrictModel):
 
 class DeletionResult(StrictModel):
     deleted_text: str
+    reference_urls: list[str]
     cleanup: CleanupStatus

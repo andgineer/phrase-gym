@@ -50,4 +50,5 @@ class LessonDeletionResult(StrictModel):
     outcome: Literal["deleted"] = "deleted"
     title: str
     phrase_ids: list[str]
+    reference_urls: list[str]
     cleanup: CleanupStatus

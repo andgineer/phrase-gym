@@ -12,6 +12,7 @@ import {
   moveServerClock,
   reloadFresh,
   phraseItem,
+  syncPage,
 } from './helpers'
 
 const tab = (page: Page, title: string) =>
@@ -51,7 +52,7 @@ test('moving a studied phrase keeps its schedule, take and original lesson in co
   await installFakeMedia(page)
   await page.goto('/')
   await publishPackage(page, { ...extraPackage, lessons }, 2)
-  await tab(page, 'Practice').click()
+  await syncPage(page)
   await choose(page, 'Shared · Extra course')
   await page.getByRole('button', { name: 'Start' }).click()
   await page.getByRole('button', { name: 'Record a take' }).click()

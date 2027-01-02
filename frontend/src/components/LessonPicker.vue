@@ -3,7 +3,6 @@ import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'v
 import { useDeletionRefresh } from '../libraryDeletion'
 import { usePageReturn } from '../composables/usePageReturn'
 import { usePagedList } from '../composables/usePagedList'
-import { onLearningDayChange } from '../learningDay'
 import type { LessonChoice, LessonPage } from '../libraryTypes'
 import type { LearningLanguage } from '../languages'
 import { hashFor } from '../composables/useAppNavigation'
@@ -18,11 +17,19 @@ const root = ref<HTMLElement | null>(null)
 const field = ref<HTMLInputElement | null>(null)
 const listId = useId()
 const optionId = (index: number) => `${listId}-${index}`
-const lessons = usePagedList<LessonChoice, LessonPage>(() => {
-  const params = new URLSearchParams({ language: props.language, query: query.value.trim() })
-  if (selected.value) params.set('lesson_id', selected.value)
-  return `/lessons?${params}`
-})
+// The kept first page names most choices; only a later lesson has to be asked for by its ID.
+const selectedLater = ref(false)
+const lessons = usePagedList<LessonChoice, LessonPage>(
+  () => {
+    const filter = query.value.trim()
+    const params = new URLSearchParams({ language: props.language, query: filter })
+    if (selected.value && (filter || selectedLater.value)) params.set('lesson_id', selected.value)
+    return `/lessons?${params}`
+  },
+  undefined,
+  undefined,
+  { when: () => !query.value.trim() },
+)
 const label = (lesson: LessonChoice) =>
   lesson.source_label ? `${lesson.title} · ${lesson.source_label}` : lesson.title
 const choices = computed(() => [
@@ -133,10 +140,20 @@ function pressOutside(event: PointerEvent) {
 
 async function reload(refresh = false) {
   const previous = selected.value
-  const page = await (refresh ? lessons.refresh() : lessons.reload())
-  if (page && previous && selected.value === previous && page.selected?.id !== previous) {
-    selected.value = ''
+  const load = refresh ? lessons.refresh : lessons.reload
+  const missing = (page?: LessonPage) =>
+    page &&
+    previous &&
+    selected.value === previous &&
+    page.selected?.id !== previous &&
+    !lessons.items.value.some((lesson) => lesson.id === previous)
+  selectedLater.value = false
+  let page = await load()
+  if (missing(page) && !query.value.trim()) {
+    selectedLater.value = true
+    page = await load()
   }
+  if (missing(page)) selected.value = ''
 }
 
 watch(shown, (value) => {
@@ -155,7 +172,6 @@ onMounted(() => {
   document.addEventListener('pointerdown', pressOutside)
   void reload()
 })
-onLearningDayChange(() => void reload(true))
 usePageReturn(() => (lessons.current() ? undefined : reload(true)))
 useDeletionRefresh(() => void reload(true))
 onUnmounted(() => {

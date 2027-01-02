@@ -3,7 +3,7 @@ import { onMounted } from 'vue'
 import { fileCleanup } from '../cleanupStatus'
 
 const { status, failure } = fileCleanup
-onMounted(() => void fileCleanup.refresh())
+onMounted(() => void fileCleanup.resume())
 </script>
 
 <template>

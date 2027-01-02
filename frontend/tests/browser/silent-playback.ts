@@ -1,4 +1,5 @@
 import type { Browser, BrowserContext, BrowserContextOptions } from '@playwright/test'
+import { nameMediaSources } from './media-source'
 
 export async function silencePlayback(context: BrowserContext) {
   await context.addInitScript(() => {
@@ -14,5 +15,6 @@ export async function silencePlayback(context: BrowserContext) {
 export async function createSilentContext(browser: Browser, options?: BrowserContextOptions) {
   const context = await browser.newContext(options)
   await silencePlayback(context)
+  await nameMediaSources(context)
   return context
 }

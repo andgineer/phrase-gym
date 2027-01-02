@@ -7,8 +7,10 @@ import {
   libraryPhrase,
   savedTakes,
   phraseItem,
+  playedMedia,
   referenceUrl,
 } from './helpers'
+import type { MediaSourceWindow } from './media-source'
 
 async function openDaily(page: import('@playwright/test').Page, reveal = true) {
   await page.getByRole('button', { name: 'Start', exact: true }).click()
@@ -100,7 +102,7 @@ test('native recorder keeps variable encoder output and muted playback clocks', 
   }
   await page.goto('/')
   await page.evaluate(() => {
-    const host = window as unknown as {
+    const host = window as unknown as MediaSourceWindow & {
       __nativeMediaRecorder: typeof MediaRecorder
       __nativeMediaPlay: typeof HTMLMediaElement.prototype.play
       __nativeMediaPause: typeof HTMLMediaElement.prototype.pause
@@ -135,8 +137,9 @@ test('native recorder keeps variable encoder output and muted playback clocks', 
       this.muted = true
       this.volume = 0
       ;(host.__playedMedia ??= []).push(this)
-      ;(host.__playedUrls ??= []).push(this.src)
-      if (this.src.startsWith('blob:')) {
+      const source = host.__mediaSource(this.src)
+      ;(host.__playedUrls ??= []).push(source)
+      if (source.startsWith('blob:')) {
         if (host.__dropLearnerEnded) this.onended = null
         host.__playedBlobBytes = fetch(this.src)
           .then((response) => response.arrayBuffer())
@@ -324,9 +327,7 @@ test('recovers complete pending takes and keeps comparison and completion respon
     ]),
   )
   await activeStudy.getByRole('button', { name: 'Compare', exact: true }).click()
-  const beforePause = await page.evaluate(
-    () => (window as unknown as { __playedMedia: HTMLMediaElement[] }).__playedMedia.length,
-  )
+  await expect.poll(async () => (await playedMedia(page)).length).toBe(1)
   await page.evaluate(() => {
     const media = (window as unknown as { __playedMedia: HTMLMediaElement[] }).__playedMedia.at(-1)!
     media.dispatchEvent(new Event('pause'))
@@ -336,7 +337,7 @@ test('recovers complete pending takes and keeps comparison and completion respon
     await page.evaluate(
       () => (window as unknown as { __playedMedia: HTMLMediaElement[] }).__playedMedia.length,
     ),
-  ).toBe(beforePause)
+  ).toBe(1)
 
   let releaseCompletion!: () => void
   const completionHeld = new Promise<void>((resolve) => {
@@ -570,6 +571,7 @@ test('automatic comparison can be stopped while upload is pending and late end c
       onended: (() => void) | null = null
       onpause: (() => void) | null = null
       onerror: (() => void) | null = null
+      load() {}
       play() {
         const host = window as unknown as { __playedMedia?: SilentAudio[] }
         ;(host.__playedMedia ??= []).push(this)

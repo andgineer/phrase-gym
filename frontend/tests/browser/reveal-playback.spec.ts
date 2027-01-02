@@ -2,10 +2,11 @@ import type { Page } from '@playwright/test'
 import { details, extraPackage, modeLine, openDetails, texts } from './extra-package'
 import { expect, test } from './fixtures'
 import { importPackage, revealAnswer, reloadFresh, savingSettings, referenceUrl } from './helpers'
+import type { MediaSourceWindow } from './media-source'
 import { finishDaily, setSettings } from './practice-api'
 
 type PlaybackEvents = { ended: string[]; attempted: string[]; handledResponses: string[] }
-type PlaybackWindow = Window & { referencePlayback: PlaybackEvents }
+type PlaybackWindow = MediaSourceWindow & { referencePlayback: PlaybackEvents }
 
 const observedPlayback = (page: Page) =>
   page.evaluate(() => (window as unknown as PlaybackWindow).referencePlayback)
@@ -37,16 +38,18 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
     const nativeAudio = window.Audio
     const events: PlaybackEvents = { ended: [], attempted: [], handledResponses: [] }
-    ;(window as unknown as PlaybackWindow).referencePlayback = events
+    const host = window as unknown as PlaybackWindow
+    host.referencePlayback = events
+    const sentence = (src: string) => new URL(host.__mediaSource(src)).pathname
     // Each element still uses native decoding, playback and events with the fixture's mute.
     window.Audio = function (source?: string) {
       const audio = new nativeAudio(source)
       const play = audio.play.bind(audio)
       audio.play = () => {
-        events.attempted.push(audio.getAttribute('src') ?? '')
+        events.attempted.push(sentence(audio.src))
         return play()
       }
-      audio.addEventListener('ended', () => events.ended.push(new URL(audio.currentSrc).pathname))
+      audio.addEventListener('ended', () => events.ended.push(sentence(audio.currentSrc)))
       return audio
     } as unknown as typeof Audio
     const json = Response.prototype.json

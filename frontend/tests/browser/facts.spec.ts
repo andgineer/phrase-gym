@@ -248,7 +248,6 @@ test('returning reuses stored reads, Sync refreshes loaded pages and a new day r
     const url = new URL(request.url())
     return (
       url.pathname === '/api/lessons' &&
-      url.searchParams.has('lesson_id') &&
       url.searchParams.get('offset') === '0' &&
       url.searchParams.get('limit') === '21'
     )

@@ -26,14 +26,16 @@ def test_counts_stay_valid_until_the_next_day_or_the_next_phrase_falls_due(
 def test_unfinished_coach_work_is_counted_until_it_ends(client: TestClient) -> None:
     practice = Practice(client)
 
-    def pending() -> tuple[int, int]:
-        return practice.today()["coach_pending"], client.get("/api/coach/inbox").json()["pending"]
+    def pending() -> tuple[int, int, int]:
+        phrases = client.get("/api/phrases", params={"language": "en"}).json()
+        inbox = client.get("/api/coach/inbox").json()
+        return practice.today()["coach_pending"], inbox["pending"], phrases["coach_pending"]
 
-    assert pending() == (0, 0)
+    assert pending() == (0, 0, 0)
     client.post("/api/coach/requests", json=coach_payload("by and large")).raise_for_status()
-    assert pending() == (1, 1)
+    assert pending() == (1, 1, 1)
     work = client.post("/api/imports/coach/next").json()
-    assert pending() == (1, 1)
+    assert pending() == (1, 1, 1)
     failure = {"error": "service down", "retry_helps": True}
     client.post(f"/api/imports/{work['package_id']}/failure", json=failure).raise_for_status()
-    assert pending() == (0, 0)
+    assert pending() == (0, 0, 0)
