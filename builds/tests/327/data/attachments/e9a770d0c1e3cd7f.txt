@@ -1,0 +1,20 @@
+Checking ubuntu@vm
+Installing phrase-gym 0.0.0+gbf04aa3d3
+Database backup: /tmp/pytest-of-runner/pytest-0/test_repeating_a_rollback_neve0/laptop-deploy/backups/phrase-gym-20270102-035850.sqlite3
+Copying the library from /tmp/pytest-of-runner/pytest-0/test_repeating_a_rollback_neve0/laptop
+Copied and checked 2 phrases and 1 recordings
+Switching the service
+Saved phrase-gym-2027-01-02T0358Z.sqlite3.zst and 3 new of 3 audio files; 1 database snapshots kept
+Checking ubuntu@vm
+Installing phrase-gym 0.0.0+gbf04aa3d3
+Database backup: /tmp/pytest-of-runner/pytest-0/test_repeating_a_rollback_neve0/laptop-deploy/backups/phrase-gym-20270102-035851.sqlite3
+Copying the library from /tmp/pytest-of-runner/pytest-0/test_repeating_a_rollback_neve0/laptop
+Copied and checked 2 phrases and 1 recordings
+Switching the service
+Saved phrase-gym-2027-01-02T0358Z.sqlite3.zst and 3 new of 3 audio files; 1 database snapshots kept
+Checking ubuntu@vm
+Returning from /tmp/pytest-of-runner/pytest-0/test_repeating_a_rollback_neve0/vm/phrase-gym-20270102-035851 to the previous installation
+Checking ubuntu@vm
+Returning from /tmp/pytest-of-runner/pytest-0/test_repeating_a_rollback_neve0/vm/phrase-gym-20270102-035851 to the previous installation
+Checking ubuntu@vm
+Returning from /tmp/pytest-of-runner/pytest-0/test_repeating_a_rollback_neve0/vm/phrase-gym-20270102-035850 to the previous installation
