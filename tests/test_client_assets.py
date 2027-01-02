@@ -89,8 +89,8 @@ def test_only_files_named_by_their_content_are_kept_forever(
 
 def test_a_page_is_unchanged_only_when_its_content_is(installed_client: TestClient, tmp_path: Path):
     index = tmp_path / "static" / "index.html"
-    earlier = index.read_text(encoding="utf-8")
-    index.write_text(earlier.replace("Phrase Gym", "Newer build"), encoding="utf-8")
+    earlier = index.read_bytes()
+    index.write_bytes(earlier.replace(b"Phrase Gym", b"Newer build"))
     newer = installed_client.get("/")
     held = {
         "if-none-match": newer.headers["etag"],
@@ -98,11 +98,11 @@ def test_a_page_is_unchanged_only_when_its_content_is(installed_client: TestClie
     }
     assert installed_client.get("/", headers=held).status_code == 304
 
-    index.write_text(earlier, encoding="utf-8")
+    index.write_bytes(earlier)
     os.utime(index, (1_600_000_000, 1_600_000_000))
     rolled_back = installed_client.get("/", headers=held)
     assert rolled_back.status_code == 200
-    assert rolled_back.text == earlier
+    assert rolled_back.content == earlier
 
     os.utime(index)
     unchanged = installed_client.get("/", headers={"if-none-match": rolled_back.headers["etag"]})
