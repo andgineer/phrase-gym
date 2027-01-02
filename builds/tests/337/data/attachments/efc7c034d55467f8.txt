@@ -1,0 +1,10 @@
+Available backups: 2027-01-02, 2027-01-01
+Chosen backup: 2027-01-02
+Downloading 3 audio files; this can take several minutes
+The library is complete: 2 phrases and 1 recordings
+Installing phrase-gym 0.0.0+g44a429232
+No copy of the replaced database could be made, because it is missing or cannot be read. Its files stay on the server unchanged, in /tmp/pytest-of-runner/pytest-0/test_a_damaged_library_is_repl1/vm/phrase-gym/data
+Copying the library of 2027-01-02
+Copied and checked 2 phrases and 1 recordings
+Switching the service
+Saved phrase-gym-2027-01-02T1911Z.sqlite3.zst and 3 new of 3 audio files; 1 database snapshots kept

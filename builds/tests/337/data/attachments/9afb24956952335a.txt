@@ -1,0 +1,8 @@
+Available backups: 2027-01-02, 2027-01-01
+Chosen backup: 2027-01-02
+Downloading 3 audio files; this can take several minutes
+The library is complete: 2 phrases and 1 recordings
+Installing phrase-gym 0.0.0+g44a429232
+Copying the library of 2027-01-02
+Copied and checked 2 phrases and 1 recordings
+Starting the service

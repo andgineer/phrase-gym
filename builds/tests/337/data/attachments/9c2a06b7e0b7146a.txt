@@ -1,0 +1,12 @@
+Available backups: 2027-01-02, 2027-01-01
+Chosen backup: 2027-01-02
+Downloading 3 audio files; this can take several minutes
+The library is complete: 2 phrases and 1 recordings
+Installing phrase-gym 0.0.0+g44a429232
+A copy of the replaced database is on this computer: /tmp/pytest-of-runner/pytest-0/test_a_failed_restore_over_a_l0/laptop-deploy/backups/phrase-gym-20270102-191139.sqlite3
+Copying the library of 2027-01-02
+Copied and checked 2 phrases and 1 recordings
+Switching the service
+The new installation failed; returning to the previous one
+Checking ubuntu@vm
+Returning from /tmp/pytest-of-runner/pytest-0/test_a_failed_restore_over_a_l0/vm/phrase-gym to the previous installation
