@@ -99,9 +99,13 @@ exit 1
 """
 
 
-def start_release(host: RemoteHost, install: ServerInstall) -> None:
+def start_healthy(host: RemoteHost, install: ServerInstall) -> None:
     host.run(start_script(install))
     host.run(health_script(install))
+
+
+def start_release(host: RemoteHost, install: ServerInstall) -> None:
+    start_healthy(host, install)
     publish_route(host, install.origin, install.port)
 
 

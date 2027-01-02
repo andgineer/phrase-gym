@@ -199,8 +199,9 @@ waited for removal are never restored, so the restored library has nothing left 
 audio still in use is kept. Moving a learner's own folder refuses that state instead, because
 there the files still exist and the running app can finish the job.
 
-An empty server gets a first [deployment](#deployment). If that fails, the server is emptied
-again, so the restore can simply be repeated. A server with a library keeps it: the restored one is
+An empty server gets a first [deployment](#deployment). If the library does not start, the server is
+emptied again, so the restore can simply be repeated. Once it has started it stays, even when opening
+its private address is reported as failed, because practice may already have begun there. A server with a library keeps it: the restored one is
 installed beside it with the same automatic return and rollback as any switch. Practice since the
 backup will be missing, so one explicit option confirms the replacement and the finished uploads
 together. Unlike other switches, a restore continues when the live database cannot be

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from phrase_gym.deploy import server_release
+from phrase_gym.deploy import restored_server, server_release
 from phrase_gym.deploy.server_backup import SCRIPT_PATH, SERVICE_PATH, TIMER_PATH
 from phrase_gym.deploy.server_unit import DATABASE_NAME, UNIT_PATH
 from phrase_gym.deploy.service import ServiceError
@@ -109,7 +109,7 @@ def test_a_server_without_cloud_access_is_restored_and_says_that_no_backup_is_se
     new = live(server)
     assert content(new.data) == original
     own = f"yandex:Backup/{new.folder}"
-    assert "No nightly backup is set up" in report
+    assert "nightly backup could not be set up" in report
     assert f"phrase-gym backup ubuntu@vm --remote {own}" in report
     assert set(system_files(server)) == {UNIT_PATH}
     assert remembered(tmp_path) == SOURCE
@@ -220,6 +220,57 @@ def test_a_first_start_that_fails_leaves_the_server_empty_for_another_try(
     assert content(live(server).data) == content(library)
 
 
+@pytest.mark.parametrize("published", [False, True])
+def test_a_started_library_stays_when_its_address_is_not_confirmed(
+    server, library, tmp_path, published
+):
+    server.be_replaced_by_an_empty_one()
+    tailscale = server.programs / "tailscale"
+    working = tailscale.read_text(encoding="utf-8")
+    opened = tmp_path / "opened"
+    failing = f"{f'touch {opened}; ' if published else ''}exit 1"
+    server.program(
+        "tailscale",
+        working.replace('case "$1 $2" in\n', f"case \"$1 $2\" in\n'serve --bg') {failing} ;;\n", 1),
+    )
+    with pytest.raises(ServiceError, match="restored and runs.*--replace-library"):
+        restore(server.old.port, tmp_path)
+    assert opened.exists() is published
+    first = live(server)
+    assert "bank" not in server.health()
+    assert content(first.data) == content(library)
+
+    server.program("tailscale", working)
+    restore(server.old.port, tmp_path, replace_library=True)
+    assert live(server) != first
+    assert content(first.data) == content(live(server).data) == content(library)
+
+
+def test_a_backup_that_fails_to_start_is_not_blamed_on_the_cloud(
+    monkeypatch, server, library, tmp_path
+):
+    server.be_replaced_by_an_empty_one()
+    monkeypatch.setattr(restored_server, "nightly_script", lambda *args: "exit 1")
+    report = restore(server.old.port, tmp_path)
+    assert content(live(server).data) == content(library)
+    assert "nightly backup could not be set up" in report
+    assert "cannot use the cloud" not in report
+    own = f"yandex:Backup/{live(server).folder}"
+    assert f"phrase-gym backup ubuntu@vm --remote {own}" in report
+    assert remembered(tmp_path) == SOURCE
+
+
+def test_the_new_backup_folder_lies_beside_the_named_source(server, library, tmp_path):
+    source = "yandex:Other/library"
+    server.cloud.back_up(library, "2027-01-03T0220", source)
+    server.be_replaced_by_an_empty_one()
+    record(tmp_path, None)
+    restore(server.old.port, tmp_path, source=source)
+    own = f"yandex:Other/{live(server).folder}"
+    assert remembered(tmp_path) == own
+    assert server.cloud.snapshots(own)
+
+
 def damage_database(data):
     (data / DATABASE_NAME).write_bytes(b"not a database" * 100)
 
@@ -270,7 +321,7 @@ def test_without_a_new_backup_the_replaced_library_no_longer_thins_the_source(
     old_system = system_files(server)
     server.cloud_configured = False
     report = restore(server.old.port, tmp_path, replace_library=True)
-    assert "No nightly backup is set up" in report
+    assert "nightly backup could not be set up" in report
     assert not {SERVICE_PATH, TIMER_PATH, SCRIPT_PATH} & set(system_files(server))
     assert remembered(tmp_path) == SOURCE
 
@@ -300,7 +351,7 @@ def test_a_morning_archive_restores_without_the_cloud(server, library, tmp_path)
     server.cloud.log.write_text("", encoding="utf-8")
     report = restore(server.old.port, tmp_path, source=str(archive))
     assert content(live(server).data) == original
-    assert "No nightly backup is set up" in report
+    assert "nightly backup could not be set up" in report
     assert not (tmp_path / "laptop-deploy/backup-destination").exists()
     assert {words[0] for words in server.cloud.commands()} == {"lsd"}
 

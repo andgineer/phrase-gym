@@ -60,8 +60,8 @@ def switch_service(
     destination: str | None,
     folder: Path,
 ) -> None:
-    worked, answered = answers_on_server(host, live), reachable_from_here(live)
     with discarded_on_failure(host, install):
+        worked, answered = answers_on_server(host, live), reachable_from_here(live)
         host.run(save_script(install))
     print("Switching the service", flush=True)
     with restored_on_failure(host, install, folder, worked=worked):

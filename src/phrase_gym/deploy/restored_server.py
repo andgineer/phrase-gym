@@ -17,7 +17,7 @@ from phrase_gym.deploy.server_backup import (
     nightly_script,
     sibling_destination,
 )
-from phrase_gym.deploy.server_release import back_up_database, install_release, start_release
+from phrase_gym.deploy.server_release import back_up_database, install_release, start_healthy
 from phrase_gym.deploy.server_switch import (
     beside,
     discarded_on_failure,
@@ -26,6 +26,7 @@ from phrase_gym.deploy.server_switch import (
 )
 from phrase_gym.deploy.server_unit import SERVICE_NAME, UNIT_PATH, ServerInstall
 from phrase_gym.deploy.service import ServiceError
+from phrase_gym.deploy.tailscale_route import publish_route
 
 
 @dataclass(frozen=True)
@@ -93,6 +94,19 @@ def emptied_on_failure(host: RemoteHost, install: ServerInstall) -> Iterator[Non
         ) from error
 
 
+def publish_restored(host: RemoteHost, install: ServerInstall) -> None:
+    """A failure may come after the address already opened, so the library is never removed here."""
+    try:
+        publish_route(host, install.origin, install.port)
+    except BaseException as error:
+        reason = str(error) or type(error).__name__
+        raise ServiceError(
+            f"The library is restored and runs on the server, in {install.data}, but opening its "
+            f"private address was not confirmed: {reason} No nightly backup is set up yet. Repeat "
+            "the restore with --replace-library to finish it.",
+        ) from error
+
+
 def start_nightly(host: RemoteHost, install: ServerInstall, destination: str) -> bool:
     try:
         host.run(nightly_script(install, destination))
@@ -105,8 +119,9 @@ def backup_note(host: RemoteHost, destination: str, backup: RestoredBackup, *, w
     command = f"phrase-gym backup {host.destination}"
     if not works:
         return (
-            "No nightly backup is set up, because the server cannot use the cloud disk yet. "
-            f"Connect rclone on the server, then run: {command} --remote {destination}"
+            "The nightly backup could not be set up, so this library has none that is known to "
+            "work; see above. Check rclone on the server, then run: "
+            f"{command} --remote {destination}"
         )
     kept = f"; {backup.remote} stays as it was" if backup.remote else ""
     return (
@@ -142,7 +157,8 @@ def install_restored(
     else:
         print("Starting the service", flush=True)
         with emptied_on_failure(host, install):
-            start_release(host, install)
+            start_healthy(host, install)
+        publish_restored(host, install)
         works = works and start_nightly(host, install, destination)
         if works:
             remember_destination(folder, destination)

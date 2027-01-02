@@ -185,6 +185,22 @@ def test_a_release_that_does_not_start_gives_way_to_the_previous_installation(
     assert remembered(tmp_path) == OLD_REMOTE
 
 
+@pytest.mark.parametrize("check", ["answers_on_server", "reachable_from_here"])
+def test_an_interruption_before_the_switch_leaves_no_copy_behind(
+    monkeypatch, server, tmp_path, laptop_library, capsys, check
+):
+    def interrupted(*args):
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(server_switch, check, interrupted)
+    restarts = server.restarts()
+    with pytest.raises(KeyboardInterrupt):
+        deploy(server, tmp_path, switch_library=laptop_library[0])
+    assert installations(server) == [server.old.folder]
+    assert "Removing the unfinished copy" in capsys.readouterr().out
+    assert server.restarts() == restarts
+
+
 def test_a_private_address_that_stops_answering_brings_the_old_installation_back(
     monkeypatch, server, tmp_path, laptop_library
 ):
