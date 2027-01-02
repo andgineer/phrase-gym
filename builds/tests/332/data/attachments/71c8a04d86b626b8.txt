@@ -1,0 +1,16 @@
+Checking ubuntu@vm
+Installing phrase-gym 0.0.0+gfa0c8a654
+Database backup: /tmp/pytest-of-runner/pytest-0/test_rolling_back_removes_a_ni0/laptop-deploy/backups/phrase-gym-20270102-134257.sqlite3
+Copying the library from /tmp/pytest-of-runner/pytest-0/test_rolling_back_removes_a_ni0/laptop
+Copied and checked 2 phrases and 1 recordings
+Switching the service
+Making the first backup
+Saved phrase-gym-2027-01-02T1342Z.sqlite3.zst and 3 new of 3 audio files; 1 database snapshots kept
+Phrase Gym data folder: /tmp/pytest-of-runner/pytest-0/test_rolling_back_removes_a_ni0/vm/phrase-gym-20270102-134257/data (database phrase-gym.sqlite3)
+INFO:     Started server process [6354]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://127.0.0.1:55149 (Press CTRL+C to quit)
+INFO:     127.0.0.1:55402 - "GET /api/health HTTP/1.1" 200 OK
+Checking ubuntu@vm
+Returning from /tmp/pytest-of-runner/pytest-0/test_rolling_back_removes_a_ni0/vm/phrase-gym-20270102-134257 to the previous installation

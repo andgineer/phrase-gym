@@ -1,0 +1,16 @@
+Checking ubuntu@vm
+Installing phrase-gym 0.0.0+gfa0c8a654
+Database backup: /tmp/pytest-of-runner/pytest-0/test_a_finished_rollback_is_re0/laptop-deploy/backups/phrase-gym-20270102-134319.sqlite3
+Copying the library from /tmp/pytest-of-runner/pytest-0/test_a_finished_rollback_is_re0/laptop
+Copied and checked 2 phrases and 1 recordings
+Switching the service
+Saved phrase-gym-2027-01-02T1343Z.sqlite3.zst and 3 new of 3 audio files; 1 database snapshots kept
+Checking ubuntu@vm
+Installing phrase-gym 0.0.0+gfa0c8a654
+Database backup: /tmp/pytest-of-runner/pytest-0/test_a_finished_rollback_is_re0/laptop-deploy/backups/phrase-gym-20270102-134321.sqlite3
+Copying the library from /tmp/pytest-of-runner/pytest-0/test_a_finished_rollback_is_re0/laptop
+Copied and checked 2 phrases and 1 recordings
+Switching the service
+Saved phrase-gym-2027-01-02T1343Z.sqlite3.zst and 3 new of 3 audio files; 1 database snapshots kept
+Checking ubuntu@vm
+Returning from /tmp/pytest-of-runner/pytest-0/test_a_finished_rollback_is_re0/vm/phrase-gym-20270102-134321 to the previous installation
