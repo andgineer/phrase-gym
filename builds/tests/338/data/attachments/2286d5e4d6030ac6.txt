@@ -1,0 +1,2 @@
+tiny-codex #1 'clean': card
+tiny-codex #2 'insufficient': refused: No English word or expression was found in the input.

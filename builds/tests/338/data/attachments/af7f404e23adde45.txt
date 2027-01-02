@@ -1,0 +1,2 @@
+directory not found
+didn't find section in config file
