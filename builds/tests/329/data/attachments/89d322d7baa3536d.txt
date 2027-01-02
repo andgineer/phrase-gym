@@ -1,0 +1,6 @@
+Coach is preparing “reluctant” (en).
+Coach prepared “reluctant” with Gemini free (gemini-4-hydrogen-low, low) after: Claude: usage limit reached; submit the text again after 6pm (Europe/Belgrade) (during prepare) (details: /tmp/pytest-of-runner/pytest-0/test_a_pinned_subscription_fal0/attempts/20270102-132251-160856-coach-b5c25953-75b8-4082-973b-c44d7cedff44-routes.json)
+Coach published “reluctant” after 0 s.
+Coach is preparing “by and large” (en).
+Coach prepared “by and large” with Gemini free (gemini-4-hydrogen-low, low) after: Claude subscription unavailable: Claude: usage limit reached; submit the text again after 6pm (Europe/Belgrade) (during prepare) (details: /tmp/pytest-of-runner/pytest-0/test_a_pinned_subscription_fal0/attempts/20270102-132251-314715-coach-9b25edf8-d585-4843-899d-545351e56b14-routes.json)
+Coach published “by and large” after 0 s.
