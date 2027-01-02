@@ -295,8 +295,8 @@ rejections, failures, corrections and cards that were **already in the Library**
 identical card existed. Report any rejection or failure.
 
 Coach prepares the cards and synthesizes their audio locally. Coach chooses the voice
-from the language: on supported Apple silicon Macs it uses Qwen for the languages Qwen speaks
-and StyleTTS2 for Serbian, with Piper for other languages and on other hosts. Qwen failures on
+from the language: Qwen for the languages it speaks on supported Apple silicon Macs,
+StyleTTS2 for Serbian on supported Macs, Linux and Windows, and Piper otherwise. Qwen failures on
 supported hosts require an explicit retry.
 See [Coach’s voices](piper-voice.md) for first-use downloads and local configuration. Use
 `POST /api/imports` to preserve external source attribution in a complete package with references.

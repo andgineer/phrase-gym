@@ -53,8 +53,17 @@ with its inference code, grapheme-to-phoneme conversion and `businessman` weight
 the code as well as the weights before execution. The [runtime installer](../src/phrase_gym/coach/styletts_runtime.py)
 uses binary wheels except for pure Python `docopt`, built from pinned source with pinned
 tools without network resolution. CPU synthesis uses two threads and produces mono
-16-bit PCM at 24 kHz. Qualify dependency artifacts and real synthesis before enabling
-another platform.
+16-bit PCM at 24 kHz.
+
+The runtime needs Python 3.13 and supports Apple silicon on macOS 14 or later, Linux with
+glibc 2.28 or later on x86-64 or ARM64, and 64-bit x86 Windows. PyTorch publishes no current
+Intel Mac build. Linux and Windows use PyTorch’s own CPU builds because PyPI’s Linux build
+requires the CUDA packages. Synthesis peaks at about 1.3 GB of memory.
+
+The [speech workflow](../.github/workflows/serbian_speech.yml) installs the pinned runtime on
+Linux and Windows and synthesizes real sentences whenever this code or its pins change. It must
+reproduce the duration of the accepted macOS voice. Require the same before enabling another
+platform.
 
 ### Piper
 

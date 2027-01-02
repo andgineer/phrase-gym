@@ -26,15 +26,14 @@ Validate the whole submission before adding it. The preparation agent corrects v
 
 ## Reference speech
 
-Coach sends each sentence’s complete revealed wording to a local voice separately. Prefer Qwen for the current catalog's supported codec languages: English, German, Spanish, French, Italian, Korean, Portuguese, Russian and Chinese. Apple silicon macOS 14+ with native Python 3.13 is the supported Qwen host boundary. Automatic routing uses Piper where Qwen cannot run or does not support the language; a Qwen setup or synthesis failure on a supported host is retryable and never silently changes to Piper. The voice follows from the language and the host alone; there is no voice setting. Serbian uses the accepted StyleTTS2 `businessman` preset on supported Macs and Piper elsewhere. No additional catalog languages or models are implied.
+Coach sends each sentence’s complete revealed wording to a local voice separately. Prefer Qwen for the current catalog's supported codec languages: English, German, Spanish, French, Italian, Korean, Portuguese, Russian and Chinese. Apple silicon macOS 14+ with native Python 3.13 is the supported Qwen host boundary. Automatic routing uses Piper where Qwen cannot run or does not support the language; a Qwen setup or synthesis failure on a supported host is retryable and never silently changes to Piper. The voice follows from the language and the host alone; there is no voice setting. Serbian uses the accepted StyleTTS2 `businessman` preset wherever its [pinned runtime](coach-speech.md#serbian-styletts2) runs and Piper elsewhere. No language is refused because its better voice cannot run on a computer. No additional catalog languages or models are implied.
 
 The pinned Qwen model supplies native Vivian for Chinese and Sohee for Korean. Aiden remains English's conversational preset and is the learner's audibly compared choice for German over Piper Thorsten and Ryan. The same multilingual Aiden preset serves Spanish, French, Italian, Portuguese and Russian, which have no native preset in this model; this selection does not establish attended speech quality. Each request names its codec language explicitly and separates transcript from language-appropriate delivery. German uses the audition's neutral Standard German instruction at conversational pace; it never receives the American English instruction. The [profiles](../src/phrase_gym/coach/qwen_profiles.py) define the precise delivery instructions.
 
 Coach prepares once per attempt. An unavailable voice is detected in preflight before card preparation. A synthesis failure publishes nothing and requires explicit retry of the same request. Practice plays the saved reference; changed routing applies only to new references.
 
 The learner rejected Serbian Piper for misplaced stress and an affricate-like `t` in
-`vidimo se sutra`, and accepted the male StyleTTS2 audition. Keep Piper on other platforms
-until their dependency artifacts and real synthesis are verified.
+`vidimo se sutra`, and accepted the male StyleTTS2 audition. Piper remains only where StyleTTS2 cannot run.
 
 The [speech runtime constraints](coach-speech.md) cover model storage, provisioning,
 synthesis bounds, delivery and the Piper catalog. The [voice guide](../docs/src/en/piper-voice.md)

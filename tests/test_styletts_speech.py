@@ -38,12 +38,12 @@ def test_serbian_never_falls_back_to_piper_on_a_supported_host(failure):
 
 
 def test_configured_speech_is_lazy_platform_scoped_and_fake_safe(monkeypatch):
-    monkeypatch.setattr(speech_routing, "supports_native_speech", lambda: True)
+    monkeypatch.setattr(speech_routing, "styletts_build", lambda: "linux-x86_64")
     monkeypatch.setenv("PHRASE_GYM_FAKE_TTS", "1")
     assert speech_routing.configured_speech().serbian is None
     monkeypatch.delenv("PHRASE_GYM_FAKE_TTS")
     assert isinstance(speech_routing.configured_speech().serbian, StyleTTSSpeech)
-    monkeypatch.setattr(speech_routing, "supports_native_speech", lambda: False)
+    monkeypatch.setattr(speech_routing, "styletts_build", lambda: None)
     assert speech_routing.configured_speech().serbian is None
 
 

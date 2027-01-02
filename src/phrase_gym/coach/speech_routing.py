@@ -5,7 +5,7 @@ from phrase_gym.coach.piper_speech import configured_piper
 from phrase_gym.coach.qwen_profiles import PROFILES
 from phrase_gym.coach.qwen_speech import QwenSpeech
 from phrase_gym.coach.speech_backend import Speak, SpeechBackend
-from phrase_gym.coach.speech_platform import supports_native_speech
+from phrase_gym.coach.speech_platform import styletts_build, supports_native_speech
 from phrase_gym.coach.styletts_speech import StyleTTSSpeech
 from phrase_gym.contracts.languages import LearningLanguage
 from phrase_gym.contracts.reference_wav import validate_wav
@@ -43,5 +43,5 @@ class SpeechRouter:
 def configured_speech() -> SpeechRouter:
     piper = configured_piper()
     qwen = QwenSpeech() if not piper.fake and supports_native_speech() else None
-    serbian = StyleTTSSpeech() if not piper.fake and supports_native_speech() else None
+    serbian = StyleTTSSpeech() if not piper.fake and styletts_build() else None
     return SpeechRouter(piper, qwen, serbian)
