@@ -8,8 +8,10 @@ import pytest
 from phrase_gym.coach.styletts_speech import SCRIPT
 
 
+@pytest.mark.parametrize("system", sorted({sys.platform, "win32"}))
 @pytest.mark.parametrize("failure", ["", "rate", "nonfinite", "silent"])
-def test_cpu_entry_point_uses_exact_preset_and_pcm_contract(monkeypatch, tmp_path, failure):
+def test_cpu_entry_point_uses_exact_preset_and_pcm_contract(monkeypatch, tmp_path, failure, system):
+    monkeypatch.setattr(sys, "platform", system)
     request = tmp_path / "input.json"
     request.write_text('{"text":"vidimo se sutra"}', encoding="utf-8")
     samples = MagicMock(ndim=1)
@@ -25,7 +27,10 @@ def test_cpu_entry_point_uses_exact_preset_and_pcm_contract(monkeypatch, tmp_pat
     output = Mock()
     monkeypatch.setitem(sys.modules, "numpy", numpy)
     monkeypatch.setitem(sys.modules, "torch", torch)
-    loader = SimpleNamespace(get_data_path=lambda: str(tmp_path / "original-data"))
+    data = tmp_path / "original-data"
+    data.mkdir()
+    (data / "sr_dict").write_bytes(b"stress rules")
+    loader = SimpleNamespace(get_data_path=lambda: str(data))
     monkeypatch.setitem(sys.modules, "espeakng_loader", loader)
     monkeypatch.chdir(tmp_path)
     monkeypatch.setitem(sys.modules, "serbian_tts", SimpleNamespace(SerbianTTS=load))
@@ -40,6 +45,10 @@ def test_cpu_entry_point_uses_exact_preset_and_pcm_contract(monkeypatch, tmp_pat
     else:
         main()
         output.buffer.write.assert_called_once_with(b"\x01\x00")
+    assert loader.get_data_path() == "espeak-ng-data"
+    alias = tmp_path / "espeak-ng-data"
+    assert (alias / "sr_dict").read_bytes() == b"stress rules"
+    assert alias.is_symlink() == (system != "win32")
     torch.set_num_threads.assert_called_once_with(2)
     torch.manual_seed.assert_called_once_with(42)
     load.assert_called_once_with(model_dir=str(tmp_path), device="cpu")
