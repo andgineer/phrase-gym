@@ -2,8 +2,8 @@
 import { computed, nextTick, onMounted, onUnmounted, ref, useId, watch } from 'vue'
 import { useDeletionRefresh } from '../libraryDeletion'
 import { usePageReturn } from '../composables/usePageReturn'
-import { usePagedList } from '../composables/usePagedList'
-import type { LessonChoice, LessonPage } from '../libraryTypes'
+import { useLessonList } from '../composables/useLessonList'
+import type { LessonChoice } from '../libraryTypes'
 import type { LearningLanguage } from '../languages'
 import { hashFor } from '../composables/useAppNavigation'
 
@@ -17,19 +17,7 @@ const root = ref<HTMLElement | null>(null)
 const field = ref<HTMLInputElement | null>(null)
 const listId = useId()
 const optionId = (index: number) => `${listId}-${index}`
-// The kept first page names most choices; only a later lesson has to be asked for by its ID.
-const selectedLater = ref(false)
-const lessons = usePagedList<LessonChoice, LessonPage>(
-  () => {
-    const filter = query.value.trim()
-    const params = new URLSearchParams({ language: props.language, query: filter })
-    if (selected.value && (filter || selectedLater.value)) params.set('lesson_id', selected.value)
-    return `/lessons?${params}`
-  },
-  undefined,
-  undefined,
-  { when: () => !query.value.trim() },
-)
+const { lessons, current, reload } = useLessonList(props.language, query, selected)
 const label = (lesson: LessonChoice) =>
   lesson.source_label ? `${lesson.title} · ${lesson.source_label}` : lesson.title
 const choices = computed(() => [
@@ -40,12 +28,6 @@ const choices = computed(() => [
     source: lesson.source_label,
   })),
 ])
-const current = computed(() => {
-  if (!selected.value) return null
-  const page = lessons.page.value
-  if (page?.selected?.id === selected.value) return page.selected
-  return lessons.items.value.find((lesson) => lesson.id === selected.value) ?? null
-})
 const shown = computed(() => (current.value ? label(current.value) : ''))
 const counts = computed(() => (selected.value ? current.value : lessons.page.value?.all_lessons))
 const empty = computed(
@@ -138,27 +120,13 @@ function pressOutside(event: PointerEvent) {
   field.value?.blur()
 }
 
-async function reload(refresh = false) {
-  const previous = selected.value
-  const load = refresh ? lessons.refresh : lessons.reload
-  const missing = (page?: LessonPage) =>
-    page &&
-    previous &&
-    selected.value === previous &&
-    page.selected?.id !== previous &&
-    !lessons.items.value.some((lesson) => lesson.id === previous)
-  selectedLater.value = false
-  let page = await load()
-  if (missing(page) && !query.value.trim()) {
-    selectedLater.value = true
-    page = await load()
-  }
-  if (missing(page)) selected.value = ''
-}
-
-watch(shown, (value) => {
-  if (!open.value) text.value = value
-})
+watch(
+  shown,
+  (value) => {
+    if (!open.value) text.value = value
+  },
+  { immediate: true },
+)
 watch(query, () => {
   window.clearTimeout(debounce)
   debounce = window.setTimeout(async () => {
