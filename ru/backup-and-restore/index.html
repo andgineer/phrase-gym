@@ -447,6 +447,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Phrase Gym на сервере">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#restore-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Восстановление сервера
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -506,6 +523,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Phrase Gym на сервере">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#restore-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Восстановление сервера
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -552,9 +586,20 @@
 <p>Первая копия создаётся сразу. В папке собираются все аудиозаписи и сжатая копия базы
 за каждую ночь. Старые копии базы постепенно прореживаются, а звук не удаляется никогда,
 даже если вы удалили запись в приложении.</p>
-<p>Для восстановления скачайте папку, распакуйте нужную копию базы командой <code>zstd -d</code> и назовите
-её <code>phrase-gym.sqlite3</code> рядом с папками <code>references</code> и <code>recordings</code>. Затем разверните Phrase Gym
-на пустом сервере, указав эту папку в параметре <code>--library</code>.</p>
+<h3 id="restore-the-server">Восстановление сервера</h3>
+<p>Установите на компьютер <a href="https://rclone.org/docs/">rclone</a> и <code>zstd</code> и подключите rclone к тому же
+облачному диску. Эта команда вернёт самую новую копию:</p>
+<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>restore<span class="w"> </span>ubuntu@203.0.113.10
+</code></pre></div>
+<p>Она покажет доступные даты. Более старую копию выберите параметром <code>--date 2027-01-31</code>. На новом
+компьютере добавьте <code>--from yandex:Backup/phrase-gym</code> со своей папкой. В <code>--from</code> можно указать
+и архив <code>.tar.gz</code> с базой и папками <code>references</code> и <code>recordings</code>, тогда облачный диск не нужен.</p>
+<p>Если на сервере ещё есть библиотека, команда объяснит, что вы потеряете, и ничего не изменит.
+Чтобы продолжить, повторите её с параметром <code>--replace-library</code>. Нынешняя библиотека останется
+на сервере, и к ней можно <a href="../private-access/#replace-the-library-on-the-server">вернуться</a> командой
+<code>phrase-gym deploy ubuntu@203.0.113.10 --rollback</code>.</p>
+<p>Ночные копии восстановленной библиотеки сохраняются в новую папку. Если на новом сервере rclone
+ещё не подключён, команда подскажет, как потом включить резервное копирование.</p>
 
 
 

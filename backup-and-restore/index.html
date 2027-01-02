@@ -447,6 +447,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Phrase Gym on a server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#restore-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Restore the server
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -506,6 +523,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Phrase Gym on a server">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#restore-the-server" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Restore the server
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
     </ul>
@@ -550,9 +584,20 @@ its own folder.</p>
 <p>The first backup starts at once. The folder receives all your audio and a compressed copy of
 the database for each night. Older database copies are thinned out; audio is never removed,
 even after you delete a recording in the app.</p>
-<p>To restore, download the folder, unpack the database copy you need with <code>zstd -d</code> and name it
-<code>phrase-gym.sqlite3</code> beside <code>references</code> and <code>recordings</code>. Then deploy to an empty server with
-<code>--library</code> and that folder.</p>
+<h3 id="restore-the-server">Restore the server</h3>
+<p>Install <a href="https://rclone.org/docs/">rclone</a> and <code>zstd</code> on your computer and connect rclone to the
+same cloud disk. This command brings back the newest backup:</p>
+<div class="highlight"><pre><span></span><code>phrase-gym<span class="w"> </span>restore<span class="w"> </span>ubuntu@203.0.113.10
+</code></pre></div>
+<p>It lists the available dates; <code>--date 2027-01-31</code> picks an older one. On a new computer, add
+<code>--from yandex:Backup/phrase-gym</code> with your own folder. <code>--from</code> also takes a <code>.tar.gz</code> archive
+with the database, <code>references</code> and <code>recordings</code>, so you can restore without the cloud disk.</p>
+<p>If the server still has a library, the command explains what you would lose and changes nothing.
+Repeat it with <code>--replace-library</code> to go ahead. The present library stays on the server, and you
+can <a href="../private-access/#replace-the-library-on-the-server">return to it</a> with
+<code>phrase-gym deploy ubuntu@203.0.113.10 --rollback</code>.</p>
+<p>The restored library gets its own folder for nightly backups. If the new server has no rclone
+connection yet, the command tells you how to set up the backup afterwards.</p>
 
 
 
